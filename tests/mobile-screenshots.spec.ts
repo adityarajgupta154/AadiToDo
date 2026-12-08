@@ -694,4 +694,34 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
 
     await context.close();
   });
+
+  test('desktop showcase screenshots (1280x800) for documentation', async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      isMobile: false,
+      hasTouch: false,
+      deviceScaleFactor: 1,
+    });
+    const page = await context.newPage();
+
+    const desktopRoutes = ROUTES.filter((r) =>
+      ['landing', 'dashboard', 'roadmap', 'dsa', 'practice', 'analytics'].includes(r.key)
+    );
+
+    for (const route of desktopRoutes) {
+      if (route.public) {
+        await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(450);
+      } else {
+        await mountAuthenticatedRoute(page, route);
+      }
+      await page.waitForTimeout(200);
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, `${route.key}-1280x800.png`),
+        fullPage: false,
+      });
+    }
+
+    await context.close();
+  });
 });
