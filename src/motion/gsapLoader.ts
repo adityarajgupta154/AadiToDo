@@ -1,4 +1,9 @@
 let configuredOnce = false;
+let loadedScrollTrigger: typeof import('gsap/ScrollTrigger').ScrollTrigger | null = null;
+
+export function getLoadedScrollTrigger() {
+  return loadedScrollTrigger;
+}
 
 export interface LoadedGsap {
   gsap: typeof import('gsap').default;
@@ -20,6 +25,7 @@ export async function loadGsapMotion(options: { withLenis?: boolean } = {}): Pro
   if (!configuredOnce) {
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ ignoreMobileResize: true });
+    loadedScrollTrigger = ScrollTrigger;
     configuredOnce = true;
   }
 

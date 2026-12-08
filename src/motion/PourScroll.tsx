@@ -333,12 +333,12 @@ function CareerGlassPour({
                       ? 'scale-[1.02] border-[#1F2430] bg-white shadow-[0_6px_0_rgba(31,36,48,0.16)] dark:border-amber-400/75 dark:bg-[#19202e]'
                       : lit
                         ? 'border-black/15 bg-white/95 dark:border-white/15 dark:bg-[#19202e]/85'
-                        : 'border-black/5 bg-poster-pink/35 opacity-70 dark:border-white/5 dark:bg-white/[0.03]'
+                        : 'border-black/10 bg-poster-pink/40 dark:border-white/10 dark:bg-white/[0.04]'
                   }`}
                 >
                   <span
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#1F2430]/80 text-xs font-black text-white shadow-sticker-sm"
-                    style={{ backgroundColor: lit ? m.colour : '#94A3B8' }}
+                    style={{ backgroundColor: lit ? m.colour : '#1F2430' }}
                   >
                     {lit ? <Check className="h-4 w-4" strokeWidth={3} /> : `M${idx + 1}`}
                   </span>

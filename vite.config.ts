@@ -66,6 +66,12 @@ export default defineConfig({
           'assets/PushRevealGoals-*.js',
           'assets/ScrollDemoSection-*.js',
           'assets/HorizontalRoadmapSection-*.js',
+          'assets/HeroLogo3D*.js',
+          'assets/MonthTower3D*.js',
+          'assets/TrophyShelf3D*.js',
+          'assets/FocusModeModal-*.js',
+          'assets/WeeklyWrapUpModal-*.js',
+          'assets/shareCardPng-*.js',
           'assets/gsap-*.js',
           'assets/charts-*.js',
           'assets/three-vendor-*.js',
@@ -161,10 +167,17 @@ export default defineConfig({
       output: {
         hoistTransitiveImports: false,
         manualChunks(id) {
+          if (
+            id.includes('vite/preload-helper') ||
+            id.includes('commonjsHelpers') ||
+            id.includes('node_modules/tslib') ||
+            id.includes('node_modules\\tslib') ||
+            id.includes('node_modules/zustand') ||
+            id.includes('node_modules\\zustand')
+          ) {
+            return 'react-vendor';
+          }
           if (id.includes('node_modules')) {
-            if (id.includes('node_modules/tslib') || id.includes('node_modules\\tslib')) {
-              return 'react-vendor';
-            }
             if (id.includes('@firebase/firestore') || id.includes('firebase/firestore')) {
               return 'firebase-firestore';
             }

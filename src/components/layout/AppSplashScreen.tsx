@@ -51,7 +51,13 @@ export function AppSplashScreen({
             ariaLabel="Initializing Mission Control and loading roadmap"
           >
             <div className="flex flex-col items-center gap-1">
-              <WaterfillLogo progress={activeProgress} size={52} shape="logo" month={1} />
+              <WaterfillLogo
+                progress={activeProgress}
+                size={52}
+                shape="logo"
+                month={1}
+                label={`App loading splash at ${Math.round(activeProgress * 100)}%`}
+              />
               <Mascot mood="thinking" size={44} animate={false} />
             </div>
           </OrbitText>

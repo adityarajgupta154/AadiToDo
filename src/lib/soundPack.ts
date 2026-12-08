@@ -46,6 +46,11 @@ function ensureUserUnlockBinding(): void {
   };
   window.addEventListener('pointerdown', onFirstGesture, { passive: true, once: true });
   window.addEventListener('keydown', onFirstGesture, { passive: true, once: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && !activeAmbient && sfxCtx?.state === 'running') {
+      void sfxCtx.suspend().catch(() => {});
+    }
+  });
 }
 
 export function unlockSoundPack(): boolean {

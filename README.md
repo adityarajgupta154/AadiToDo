@@ -59,16 +59,18 @@ I built **AI Engineering Roadmap Tracker** as a focused, offline-first PWA that 
 
 - **24-Week Roadmap & Month Tracking (`/roadmap`, `/month/:n`, `/week/:n`):** 6 color-coded themed months spanning 24 weeks and `144+` curated tasks across `study`, `practice`, `build`, and `revise` tracks.
 - **Task Tracking & Notes:** Optimistic task completion with ripple/sparkle checkboxes, strike-through row transitions, study notes, resource URLs, time-spent tracking, custom tasks, and drag-and-drop/edit controls.
-- **Daily Briefing (`DailyBriefing`):** Auto-opens once per day on first login (`lastBriefingDate`), featuring a typewriter Hinglish greeting, mascot animations, `- / +` planned study-hours stepper, pinned daily tasks, and focus timer launch.
-- **DSA / LeetCode Tracker (`/dsa`):** Filterable, searchable log table (auto-converts to expandable stacked cards on `< md` mobile), Revisit/Stuck queue, Month target progress (`30`, `65`, `120+`), bulk status updates, and CSV export.
+- **Daily Briefing (`DailyBriefing`) & Smart Today (`SmartTodaySection`):** Auto-opens once per day on first login (`lastBriefingDate`), featuring a Hinglish greeting, planned hours stepper, pinned daily tasks, Next-Best-Action resolver (`overdue` → `today_task` → `revisit` → `dsa`), and one-tap **Start Focus**.
+- **Focus Mode (Pomodoro):** Lazy-loaded full-screen focus timer (`25/5`, `50/10`, `custom`) with draining `WaterfillLogo` hourglass, `focused` Mascot mood, Web Audio ambient sounds (`Rain`, `Lo-Fi`, `Warm Noise`), Screen Wake Lock API, reload survival via `endTimestamp`, and automatic task/log/XP updates.
+- **Daily Quests & Bonus Chest:** 3 midnight-resetting quests/day tailored to your active roadmap progress with an animated `+75 XP` Bonus Chest reward.
+- **DSA / LeetCode Tracker (`/dsa`) & Spaced Revision:** Filterable, searchable log table (auto-converts to stacked cards on mobile), `[1, 3, 7, 14]`-day **Revise Today** 3D flip-card spaced-repetition deck, Month target progress, and CSV export.
 - **Practice Finder (`/practice`):** Topic autocomplete over `273+` curated problems grouped by `Easy` / `Medium` / `Hard`, difficulty tab underline animation, shuffle button, `"Next Recommended"` pick, and one-tap **Mark Solved** with stamp slam feedback.
 - **Streaks & Voice Notifications:** Continuous flame scaling with streak length, daily `safe` / `at_risk` / `broken` status detection after configurable `warnAfterTime` (`21:00` default), worried mascot alerts, snooze for 1 hour, and cached `.mp3` audio notifications (`src/lib/audio.ts`).
 - **Portfolio Projects (`/projects`):** 3 seeded flagship projects + custom project CRUD, milestone checklists (`Not Started` / `In Progress` / `Done` auto-derivation), GitHub/live demo links, and month targets.
 - **Study Log & 24-Week Heatmap (`/log`):** Daily study log with weekday timetable focus defaults, automatic pull of tasks completed today, streak stats, and an interactive 24-week GitHub-style activity heatmap with wave reveal.
 - **Analytics Dashboard (`/analytics`):** Lazy-loaded Recharts visualizations for weekly hours vs. target, DSA solved trend, difficulty donut, weak-topic bars, and month-by-month completion.
-- **XP Ranks & Sticker Achievements:** Deterministic XP calculation (`Rookie` → `Coder` → `Builder` → `Engineer` → `AI Hero`), floating `+XP` bursts, fireworks + mascot celebrations, and 10 starburst sticker badges persisted to `users/{uid}/badges`.
-- **Purposeful Animations & Accessibility:** Framer Motion UI springs, lazy GSAP + Lenis scroll storytelling on the public landing page, GPU-only `transform`/`opacity` transitions, OS `prefers-reduced-motion` support, and a global **Reduce Animations** toggle in Settings.
-- **Offline-First PWA & Mobile Design:** Workbox service worker, custom `offline.html` fallback, update toast, Android/iOS install prompts, `44×44px` minimum tap targets, `16px+` mobile inputs, `0px` horizontal overflow across `320px–1024px`, plus full Light & Dark modes.
+- **XP Ranks, Sticker Achievements, Streak Freeze & Weekly Stories:** Weighted DSA + task + focus XP across 7 ranks (`Rookie` → `Grandmaster`), 1 weekly Streak Freeze token protecting missed days, 10 starburst badges, a 5-slide Sunday **Weekly Wrap-Up Story** deck, and offscreen **1080×1350 PNG Share Card** export.
+- **Chunky 3D UI, Motion Engine, Accent Themes & Outfits:** Playful 3D keycap UI, 4 Accent Themes (`Hero Red`, `Ocean Blue`, `Forest Green`, `Purple Galaxy`), 4 level-unlocked Byte Mascot outfits, procedural Web Audio UI SFX, `PushStack`/`OrbitText`/`WaterfillLogo`/`PourScroll` signature motion (`Full` / `Lite` / `Off`), lazy Three.js 3D hero/tower/trophy scenes with static fallbacks, and `+` Quick Add FAB + swipe/drag gestures.
+- **Offline-First PWA & Mobile Design:** Workbox service worker, custom `offline.html` fallback, update toast, Android/iOS install prompts, `44×44px` minimum tap targets, `16px+` mobile inputs, `0px` horizontal overflow across `320px–1024px`, plus Light & Neon-Navy Dark modes.
 
 ---
 
@@ -599,9 +601,11 @@ firebase deploy  # Deploy dist/ to Firebase Hosting
 | `npm run check` | Run `lint`, `typecheck`, and `build` sequentially |
 | `npm run test:audio` | Unit test auth error-code to sound mapping and audio preferences |
 | `npm run test:import` | Unit test resumable JSON backup validation & chunked import plan |
+| `npm run test:install` | Unit test PWA install prompt state & 3-day dismiss TTL |
 | `npm run test:metrics` | Unit test `RoadmapMetricsProvider` memoization & `StreakProvider` |
-| `node --experimental-strip-types --test tests/gamification.test.mjs` | Unit test XP tier progression and achievement badge evaluation |
-| `npm run test:mobile` / `npm run screenshots` | Run Playwright overflow/input/component checks across 6 viewports & regenerate `docs/screenshots/` |
+| `npm run test:motion` | Unit test Motion Engine Fun Level detection & static fallbacks |
+| `node --test tests/gamificationU5.test.mjs` | Unit test weighted XP, Daily Quests, Streak Freeze, Spaced Revision & Smart Today |
+| `npm run test:mobile` / `npm run screenshots` | Run Playwright overflow/input/leak/CPU-4x checks across `320px–1280px` & update `docs/screenshots/` |
 | `npm run validate:problems` | Validate curated LeetCode dataset (`scripts/validateProblems.mjs`) |
 | `npm run test:rules` | Run `tests/firestore.rules.test.mjs` inside Firebase Firestore Emulator |
 

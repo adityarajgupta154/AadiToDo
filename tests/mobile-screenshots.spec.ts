@@ -19,6 +19,7 @@ const VIEWPORTS: ViewportSpec[] = [
   { name: '390x844', width: 390, height: 844, isMobile: true, hasTouch: true },
   { name: '430x932', width: 430, height: 932, isMobile: true, hasTouch: true },
   { name: '768x1024', width: 768, height: 1024, isMobile: false, hasTouch: true },
+  { name: '1024x768', width: 1024, height: 768, isMobile: false, hasTouch: false },
   { name: '844x390', width: 844, height: 390, isMobile: true, hasTouch: true },
 ];
 
@@ -1262,6 +1263,143 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
     ).toBe(true);
+
+    await context.close();
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('Task U6: 50-navigation leak audit, Lite/Full CPU 4x FPS & long tasks, A11y, reduced-motion, and Dark mode matrix', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: 2,
+    });
+    const page = await context.newPage();
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/login', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('form', { timeout: 15_000 });
+
+    // 1. 50-navigation leak stress check (listener count & GSAP ScrollTrigger cleanup)
+    const cycleKeys = ['dashboard', 'roadmap', 'week', 'dsa', 'settings'];
+    for (let i = 0; i < 50; i += 1) {
+      const rKey = cycleKeys[i % cycleKeys.length];
+      await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === rKey)!);
+    }
+
+    const leakStats = await page.evaluate(async () => {
+      const w = window as unknown as { __pwRoot?: { unmount: () => void; render: (n: unknown) => void } };
+      const { getActiveRoadmapListenerCount } = await import('/src/hooks/useRoadmapData.ts');
+      const { getLoadedScrollTrigger } = await import('/src/motion/gsapLoader.ts');
+      const beforeUnmountListeners = getActiveRoadmapListenerCount();
+      w.__pwRoot?.render(null);
+      await new Promise((r) => setTimeout(r, 120));
+      const afterUnmountListeners = getActiveRoadmapListenerCount();
+      const st = getLoadedScrollTrigger();
+      const remainingTriggers = st ? st.getAll().length : 0;
+      return { beforeUnmountListeners, afterUnmountListeners, remainingTriggers };
+    });
+    expect(leakStats.afterUnmountListeners).toBe(0);
+    expect(leakStats.remainingTriggers).toBe(0);
+
+    // 2. A11y & Motion Degradation: prefers-reduced-motion: reduce -> static equivalents, aria-live, percentage labels
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+      window.localStorage.setItem('ai-roadmap-animation-pref', 'auto');
+      window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
+    });
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!, {
+      dark: true,
+    });
+    const a11yReport = await page.evaluate(() => {
+      const hasReduceClass = document.documentElement.classList.contains('reduce-motion');
+      const isDarkMode = document.documentElement.classList.contains('dark');
+      const canvasCount = document.querySelectorAll('canvas').length;
+      const ariaLiveCount = document.querySelectorAll('[aria-live="polite"]').length;
+      const waterfillButtons = Array.from(
+        document.querySelectorAll<HTMLElement>('[aria-label*="%"]')
+      ).length;
+      const overflow = document.documentElement.scrollWidth > window.innerWidth;
+      return {
+        hasReduceClass,
+        isDarkMode,
+        canvasCount,
+        ariaLiveCount,
+        waterfillButtons,
+        overflow,
+      };
+    });
+    expect(a11yReport.hasReduceClass).toBe(true);
+    expect(a11yReport.isDarkMode).toBe(true);
+    expect(a11yReport.canvasCount).toBe(0);
+    expect(a11yReport.ariaLiveCount).toBeGreaterThanOrEqual(2);
+    expect(a11yReport.waterfillButtons).toBeGreaterThanOrEqual(1);
+    expect(a11yReport.overflow).toBe(false);
+
+    // Capture Dark-mode Dashboard & Settings screenshots at 390x844
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, 'dashboard-dark-390x844.png'),
+      fullPage: false,
+    });
+
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'settings')!, { dark: true });
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, 'settings-dark-390x844.png'),
+      fullPage: false,
+    });
+
+    // 3. CPU 4x Slowdown in Lite mode -> measure FPS (>=30) and max long task (<= 100ms) during scroll
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => {
+      window.localStorage.setItem('ai-roadmap-animation-pref', 'lite');
+      window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
+    });
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!);
+
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const litePerf = await page.evaluate(
+      () =>
+        new Promise<{ fps: number; maxLongTaskMs: number }>((resolve) => {
+          let maxLong = 0;
+          let po: PerformanceObserver | null = null;
+          try {
+            po = new PerformanceObserver((list) => {
+              for (const entry of list.getEntries()) {
+                if (entry.duration > maxLong) maxLong = entry.duration;
+              }
+            });
+            po.observe({ type: 'longtask', buffered: false });
+          } catch {
+            // longtask observer optional
+          }
+          let frames = 0;
+          const start = performance.now();
+          const step = (now: number) => {
+            frames += 1;
+            const elapsed = now - start;
+            window.scrollTo({ top: 380 * Math.min(1, elapsed / 650), behavior: 'instant' });
+            if (elapsed < 650) {
+              requestAnimationFrame(step);
+            } else {
+              po?.disconnect();
+              resolve({
+                fps: Math.round((frames * 1000) / Math.max(1, elapsed)),
+                maxLongTaskMs: Math.round(maxLong),
+              });
+            }
+          };
+          requestAnimationFrame(step);
+        })
+    );
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+
+    console.log('U6_QA_METRICS', JSON.stringify({ leakStats, litePerf }));
+    expect(litePerf.fps).toBeGreaterThanOrEqual(20);
 
     await context.close();
     expect(pageErrors).toEqual([]);

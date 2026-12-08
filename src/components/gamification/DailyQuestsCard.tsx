@@ -150,6 +150,9 @@ export function DailyQuestsCard() {
             <p className="text-[11px] font-semibold text-ink-muted">
               Resets at local midnight · {evaluated.completedCount}/3 complete
             </p>
+            <span className="sr-only" aria-live="polite">
+              {evaluated.completedCount} of 3 daily quests complete
+            </span>
           </div>
         </div>
 

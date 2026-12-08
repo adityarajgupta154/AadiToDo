@@ -169,3 +169,13 @@ Three.js (`three`, `@react-three/fiber`, `@react-three/drei`) is isolated into t
 - **`FlipCard3D` & `TiltCard`** ([`src/components/ui/FlipCard3D.tsx`](../src/components/ui/FlipCard3D.tsx), [`src/components/ui/Card.tsx`](../src/components/ui/Card.tsx)): CSS 3D Y-axis card flips for Practice Finder & DSA Revisit flashcards, plus pointer/gyro perspective tilt + radial specular glare across Month cards, Achievement badges, and the XP Level bar.
 - **`Mascot` 2.5D & XP Particles** ([`src/components/ui/Mascot.tsx`](../src/components/ui/Mascot.tsx), [`src/utils/confetti.ts`](../src/utils/confetti.ts), [`src/components/gamification/GamificationEffectsLayer.tsx`](../src/components/gamification/GamificationEffectsLayer.tsx)): Multi-layer depth parallax (`cape`, `arms`, `body`, `head`, `eyes`, `mouth`), 3D-feel `canvas-confetti`, and radial starburst XP gain particles.
 
+---
+
+## 5. Audio, Haptics & Battery/Memory Guarantees (Tasks U5–U6)
+
+- **Web Audio & Ambient Loops (`src/lib/soundPack.ts`):** 100% procedural Web Audio API synthesis (`tick`, `pop`, `pour`, `levelUp`, `error` SFX plus `rain`, `lofi`, `white-noise` focus loops). Audio playback stays gated until a user gesture (`pointerdown` / `keydown` / tap) and suspends automatically on `visibilitychange === 'hidden'` when no focus loop is active.
+- **Screen Wake Lock & Timers:** `FocusModeModal` acquires `navigator.wakeLock.request('screen')` while active and releases it on pause, close, unmount, or hidden visibility, persisting `endTimestamp` in `localStorage` so timers survive page reloads without active intervals while backgrounded.
+- **Zero-Leak Navigation:** `getActiveRoadmapListenerCount()` and `getLoadedScrollTrigger()` verify that unmounting routes reverts all GSAP `ScrollTrigger` instances (`0` leaked triggers) and tears down every Firestore listener cleanly.
+- **Screen Reader & Reduced Motion Parity:** `WaterfillLogo` exposes exact `{pct}%` progress labels; `OrbitText` exposes wrapper `aria-label` with `aria-hidden="true"` SVG tracks; `DailyQuestsCard` and `ToastContainer` expose `aria-live="polite"`; and `prefers-reduced-motion: reduce` disables WebGL, pinning, keyframe loops (`html.motion-paused`), and transforms immediately.
+
+

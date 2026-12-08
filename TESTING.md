@@ -118,4 +118,16 @@ Run through every section across **`360px` (mobile)**, **`768px` (tablet)**, and
 - [ ] **Screen Reader / HTML Structure:** Every route has one top-level `<h1>`, breadcrumbs (`nav[aria-label="Breadcrumb"]`), and icon buttons have descriptive `aria-label`s.
 - [ ] **Dark Mode Contrast:** Verify Badges, Toasts, Daily Briefing alerts, Progress tracks, Heatmap 0-cells, Month 2/3/5/6 gradients, and Charts remain sharp in Dark Mode.
 - [ ] **Back-to-Top & Service Worker:** Scrolling past `360px` reveals the floating `44x44px` Back-to-Top button above mobile BottomTabBar; playing `cidabhi.mp3` while Service Worker (`sw.js`) is active produces zero `206 Partial response` cache errors in Console.
-- [ ] **Listener Efficiency (Network / Firestore Tab):** Navigating across Dashboard -> Roadmap -> Month -> Week -> DSA -> Analytics -> Settings does **not** attach extra `Listen/channel` Firestore streams beyond the single user doc + 6 synced collections.
+- [ ] **Listener Efficiency (Network / Firestore Tab):** Navigating across Dashboard -> Roadmap -> Month -> Week -> DSA -> Analytics -> Settings does **not** attach extra `Listen/channel` Firestore streams beyond the single user doc + synced subcollections.
+
+---
+
+## 10. Tasks U1–U6: 3D Design, Motion Engine, Focus Mode, Quests & Final QA
+
+- [ ] **Fun Level & Reduced Motion (`Full` / `Lite` / `Off` / `Auto`):** Switching presets in `/settings` updates animations live (`MotionProvider`); enabling OS `prefers-reduced-motion: reduce` switches 3D scenes & animated widgets cleanly to static equivalents (`0` `<canvas>` elements).
+- [ ] **Focus Mode (`FocusModeModal`):** Launch from Smart Today, Weekly task row, or Daily Briefing; switch `25/5`, `50/10`, or `custom`; test ambient `Rain`/`Lo-Fi`/`Warm Noise`; verify `endTimestamp` survives page reload (`ai-roadmap-pomodoro-v1`); click `Finish & Log` to log task `timeSpentMin`, daily study log hours, and Focus XP.
+- [ ] **Daily Quests, Weighted XP & Streak Freeze:** Verify 3 daily quests reset by local `dateKey` on Dashboard, claim `+75 XP` Bonus Chest when all 3 hit target, confirm weighted Easy (`+20`)/Medium (`+40`)/Hard (`+65`) DSA XP, and test **Freeze Yesterday** on missed previous days (`rewards/summary`).
+- [ ] **Weekly Wrap-Up Stories & Share Card PNG:** Open 5-slide story deck from Dashboard or Settings (`ArrowRight` / swipe), trigger **Share Progress PNG**, and verify offscreen 1080×1350 PNG download/Web Share.
+- [ ] **DSA Spaced Revision & Week Gestures:** Tap `"Revise Today"` `FlipCard3D` cards on `/dsa` to flip front/back and schedule `[1, 3, 7, 14]`-day intervals; on `/week/:n`, test drag-to-reorder handle (`reorderWeekTasks`), swipe-right complete, swipe-left edit, and `"Focus"` launcher.
+- [ ] **Quick Add FAB, Themes & Outfits:** Test `+` FAB menu (`Start Focus`, `Add Task`, `Log DSA`, `Log Hours`); switch all 4 Accent Themes and level-unlocked Mascot outfits in `/settings`.
+- [ ] **PWA, Offline & Performance Matrix:** Verify `npm run check`, `npm run test:mobile` (passing `320px..1280px` + Dark mode + 50-navigation zero-leak check), offline navigation fallback, and Lighthouse Mobile Performance/Accessibility audits.

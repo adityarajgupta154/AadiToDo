@@ -154,8 +154,10 @@ export function LandingPage() {
     let cancelled = false;
     let revertMm: (() => void) | undefined;
     let cleanupRefresh: (() => void) | undefined;
+    let idleId: number | undefined;
+    let timerId: number | undefined;
 
-    void (async () => {
+    const runGsapSetup = async () => {
       const { gsap, ScrollTrigger, Lenis } = await loadGsapMotion({
         withLenis: funLevel === 'full',
       });
@@ -545,10 +547,26 @@ export function LandingPage() {
     mm.add('(prefers-reduced-motion: reduce)', () => {
       populateCountersStatically();
     });
-    })();
+    };
+
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      idleId = w.requestIdleCallback(() => void runGsapSetup(), { timeout: 600 });
+    } else {
+      timerId = window.setTimeout(() => void runGsapSetup(), 180);
+    }
 
     return () => {
       cancelled = true;
+      if (idleId !== undefined && typeof w.cancelIdleCallback === 'function') {
+        w.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+      }
       cleanupRefresh?.();
       revertMm?.();
     };
