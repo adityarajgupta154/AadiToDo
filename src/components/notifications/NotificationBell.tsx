@@ -1,10 +1,11 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Bell } from 'lucide-react';
-import { useStreakNotifications } from '@/hooks/useStreakNotifications';
+import { useStreakActions, useStreakState } from '@/contexts/StreakContext';
 
 export function NotificationBell({ className = '' }: { className?: string }) {
   const reduced = useReducedMotion();
-  const { user, showRedDot, panelOpen, report, togglePanel } = useStreakNotifications();
+  const { user, showRedDot, panelOpen, report } = useStreakState();
+  const { togglePanel } = useStreakActions();
 
   if (!user) return null;
 

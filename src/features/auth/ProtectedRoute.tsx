@@ -1,12 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { AppSplashScreen } from '@/components/layout';
+import { AppSplashScreen } from '@/components/layout/AppSplashScreen';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 import { NotificationPanel } from '@/components/notifications/NotificationPanel';
+import { RoadmapMetricsProvider } from '@/contexts/RoadmapMetricsContext';
+import { StreakProvider } from '@/contexts/StreakContext';
 import { DailyBriefing } from '@/features/briefing/DailyBriefing';
 import { PracticeFinderModal } from '@/features/practice/PracticeFinderModal';
 import { StreakNotificationWatcher } from '@/hooks/useStreakNotifications';
-import { useRoadmapSync } from '@/hooks/useRoadmapData';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { formatDateKey } from '@/utils/progress';
 import { useAuth } from './useAuth';
@@ -18,8 +19,6 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
   const roadmapLoading = useRoadmapStore((s) => s.loading);
   const setBriefingOpen = useRoadmapStore((s) => s.setBriefingOpen);
   const autoCheckedForUid = useRef<string | null>(null);
-
-  useRoadmapSync();
 
   // Handle manifest app shortcut (/app?action=briefing)
   useEffect(() => {
@@ -64,13 +63,15 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
   }
 
   return (
-    <>
-      {children ?? <Outlet />}
-      <DailyBriefing />
-      <PracticeFinderModal />
-      <CommandPalette />
-      <NotificationPanel />
-      <StreakNotificationWatcher />
-    </>
+    <RoadmapMetricsProvider>
+      <StreakProvider>
+        {children ?? <Outlet />}
+        <DailyBriefing />
+        <PracticeFinderModal />
+        <CommandPalette />
+        <NotificationPanel />
+        <StreakNotificationWatcher />
+      </StreakProvider>
+    </RoadmapMetricsProvider>
   );
 }

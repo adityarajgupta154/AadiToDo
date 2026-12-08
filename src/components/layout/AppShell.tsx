@@ -5,6 +5,11 @@ import { ToastContainer } from '@/components/ui';
 import { EmailVerificationBanner } from '@/components/notifications/EmailVerificationBanner';
 import { InstallPwaBanner } from '@/components/notifications/InstallPwaBanner';
 import { StreakAlertBanners } from '@/components/notifications/StreakAlertBanners';
+import {
+  RoadmapMetricsProvider,
+  useHasRoadmapMetricsProvider,
+} from '@/contexts/RoadmapMetricsContext';
+import { StreakProvider, useHasStreakProvider } from '@/contexts/StreakContext';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { BackToTopButton } from './BackToTopButton';
 import { BottomTabBar } from './BottomTabBar';
@@ -18,11 +23,13 @@ export interface AppShellProps {
 }
 
 export function AppShell({ children, showFooterBanner = true }: AppShellProps) {
+  const hasMetricsProvider = useHasRoadmapMetricsProvider();
+  const hasStreakProvider = useHasStreakProvider();
   const { pathname } = useLocation();
   const reduced = useReducedMotion();
   const setShortcutsModalOpen = useRoadmapStore((s) => s.setShortcutsModalOpen);
 
-  return (
+  const shellContent = (
     <div className="min-h-dvh-fallback relative flex flex-col overflow-x-clip">
       <a
         href="#main-content"
@@ -59,5 +66,17 @@ export function AppShell({ children, showFooterBanner = true }: AppShellProps) {
       <BottomTabBar />
       <ToastContainer hasBottomBar />
     </div>
+  );
+
+  if (hasMetricsProvider && hasStreakProvider) {
+    return shellContent;
+  }
+  if (hasMetricsProvider && !hasStreakProvider) {
+    return <StreakProvider>{shellContent}</StreakProvider>;
+  }
+  return (
+    <RoadmapMetricsProvider>
+      <StreakProvider>{shellContent}</StreakProvider>
+    </RoadmapMetricsProvider>
   );
 }

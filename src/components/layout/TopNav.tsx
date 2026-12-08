@@ -24,6 +24,7 @@ import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { useAuth } from '@/features/auth/useAuth';
 import { useAppMode } from '@/hooks/useAppMode';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
+import { useIsMobile } from '@/hooks/useResponsive';
 import { updateUserSettings } from '@/lib/firestoreService';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { EmblemA } from './EmblemA';
@@ -52,6 +53,7 @@ function formatElapsed(ms: number): string {
 export function TopNav() {
   const reduced = useReducedMotion();
   const isAppMode = useAppMode();
+  const isMobile = useIsMobile();
   const { connected } = useNetworkStatus();
   const { user, profile, logout } = useAuth();
 
@@ -150,7 +152,7 @@ export function TopNav() {
               <Search className="h-4 w-4 text-brand-red" aria-hidden="true" />
             </button>
           )}
-          <NotificationBell />
+          {isMobile && <NotificationBell />}
           <button
             type="button"
             onClick={handleToggleTheme}
@@ -247,7 +249,7 @@ export function TopNav() {
             </button>
           )}
 
-          <NotificationBell />
+          {!isMobile && <NotificationBell />}
 
           {user && (
             <button

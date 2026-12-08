@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo } from 'react';
-import { format } from 'date-fns';
+import { useCallback, useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useToast } from '@/components/ui';
+import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/features/auth/useAuth';
 import { playPraiseSound } from '@/lib/audio';
 import {
@@ -20,25 +19,17 @@ import {
   updateRoadmapTask,
 } from '@/lib/firestoreService';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
-import type { MonthNumber, ProjectDoc, RoadmapTaskDoc, StudyLogDoc, WeekStatus } from '@/types';
+import type { ProjectDoc, RoadmapTaskDoc, StudyLogDoc } from '@/types';
 import { triggerHaptic } from '@/utils/haptics';
-import {
-  buildActivityMap,
-  computeDsaTargetProgress,
-  computeMonthProgress,
-  computeOverallProgress,
-  computeProjectsByMonth,
-  computeStreaks,
-  computeWeeklyHoursSummary,
-  computeWeekProgress,
-  computeWeekStatus,
-  getCurrentWeekIndex,
-  isRoadmapStarted,
-  triggerMonthConfetti,
-  triggerWeekConfetti,
-  type ProgressCounts,
-} from '@/utils';
+import { triggerMonthConfetti, triggerWeekConfetti } from '@/utils';
 import { loadCachedNotificationSettings } from '@/utils/streakNotifications';
+
+export { useRoadmapMetrics } from '@/contexts/RoadmapMetricsContext';
+
+let activeRoadmapListenerCount = 0;
+export function getActiveRoadmapListenerCount(): number {
+  return activeRoadmapListenerCount;
+}
 
 export function useRoadmapSync() {
   const { user, profile } = useAuth();
@@ -139,8 +130,11 @@ export function useRoadmapSync() {
       ),
     ];
 
+    activeRoadmapListenerCount += unsubs.length;
+
     return () => {
       cancelled = true;
+      activeRoadmapListenerCount = Math.max(0, activeRoadmapListenerCount - unsubs.length);
       unsubs.forEach((unsub) => unsub());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -206,79 +200,6 @@ export function useResources() {
       error: s.error,
     }))
   );
-}
-
-export function useRoadmapMetrics() {
-  const { profile } = useAuth();
-  const { weeks, tasks, questions, projects, logs, loading } = useRoadmapStore(
-    useShallow((s) => ({
-      weeks: s.weeks,
-      tasks: s.tasks,
-      questions: s.leetcode,
-      projects: s.projects,
-      logs: s.logs,
-      loading: s.loading,
-    }))
-  );
-
-  const startDate = profile?.startDate ?? format(new Date(), 'yyyy-MM-dd');
-  const dailyTargetHours = profile?.dailyTargetHours ?? 3.5;
-
-  return useMemo(() => {
-    const today = new Date();
-    const started = isRoadmapStarted(startDate, today);
-    const currentWeekIndex = getCurrentWeekIndex(startDate, today);
-    const overall = computeOverallProgress(tasks);
-
-    const tasksByWeek: Record<string, RoadmapTaskDoc[]> = {};
-    for (const t of tasks) {
-      if (!tasksByWeek[t.weekId]) tasksByWeek[t.weekId] = [];
-      tasksByWeek[t.weekId].push(t);
-    }
-
-    const weekProgress: Record<string, ProgressCounts> = {};
-    const weekStatus: Record<string, WeekStatus> = {};
-    for (const w of weeks) {
-      const wTasks = tasksByWeek[w.id] ?? [];
-      weekProgress[w.id] = computeWeekProgress(wTasks);
-      weekStatus[w.id] = computeWeekStatus(w, wTasks, currentWeekIndex, today, started);
-    }
-
-    const monthProgress = {} as Record<MonthNumber, ProgressCounts>;
-    for (const m of [1, 2, 3, 4, 5, 6] as MonthNumber[]) {
-      monthProgress[m] = computeMonthProgress(weeks, tasks, m);
-    }
-
-    const dsaSummary = computeDsaTargetProgress(questions);
-    const projectsByMonth = computeProjectsByMonth(projects);
-    const activityMap = buildActivityMap(tasks, questions, logs);
-    const streaks = computeStreaks(activityMap, today);
-    const hoursSummary = computeWeeklyHoursSummary(
-      weeks,
-      logs,
-      currentWeekIndex,
-      dailyTargetHours
-    );
-
-    return {
-      loading,
-      startDate,
-      dailyTargetHours,
-      started,
-      currentWeekIndex,
-      overall,
-      tasksByWeek,
-      weekProgress,
-      weekStatus,
-      monthProgress,
-      dsaSolvedCount: dsaSummary.totalSolved,
-      dsaSummary,
-      projectsByMonth,
-      activityMap,
-      streaks,
-      hoursSummary,
-    };
-  }, [loading, startDate, dailyTargetHours, weeks, tasks, questions, projects, logs]);
 }
 
 export function useSaveStudyLog() {
