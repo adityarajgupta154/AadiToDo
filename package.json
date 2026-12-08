@@ -21,6 +21,8 @@
     "test:rules": "firebase emulators:exec --only firestore \"node --test tests/firestore.rules.test.mjs\""
   },
   "dependencies": {
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
     "canvas-confetti": "^1.9.4",
     "date-fns": "^4.1.0",
     "firebase": "^13.4.0",
@@ -32,6 +34,7 @@
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.7",
     "recharts": "^2.13.3",
+    "three": "^0.170.0",
     "zustand": "^5.0.1"
   },
   "devDependencies": {
@@ -41,6 +44,7 @@
     "@types/canvas-confetti": "^1.9.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
+    "@types/three": "^0.170.0",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
     "eslint": "^10.16.0",

@@ -1,5 +1,5 @@
 import { Award, Shield, Sparkles, Zap } from 'lucide-react';
-import { Card } from '@/components/ui/Card';
+import { Card, TiltCard } from '@/components/ui/Card';
 import { OrbitText } from '@/motion';
 import type { XpStats } from '@/utils/gamification';
 import { useGamificationStats } from './useGamificationStats';
@@ -53,12 +53,13 @@ export function XpLevelBar({
   }
 
   return (
-    <Card
-      accent="gold"
-      tinted
-      padding="sm"
-      className={`comic-sticker relative overflow-hidden ${className}`}
-    >
+    <TiltCard className={`rounded-poster ${className}`}>
+      <Card
+        accent="gold"
+        tinted
+        padding="sm"
+        className="comic-sticker relative overflow-hidden"
+      >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <OrbitText
@@ -111,6 +112,7 @@ export function XpLevelBar({
           }}
         />
       </div>
-    </Card>
+      </Card>
+    </TiltCard>
   );
 }

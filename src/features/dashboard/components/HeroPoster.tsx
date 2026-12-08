@@ -3,7 +3,9 @@ import { HeroQuote, TaglineMarks, TitleEyebrow } from '@/components/layout';
 import { Mascot, type MonthNumber } from '@/components/ui';
 import { HEADER_TEXTS } from '@/data/roadmap';
 import { useRoadmapMetrics, useWeeks } from '@/hooks/useRoadmapData';
+import { useIsMobile } from '@/hooks/useResponsive';
 import { WaterfillLogo } from '@/motion';
+import { HeroLogo3D } from '@/three';
 
 /**
  * Faint armoured hero watermark backdrop (scaled down behind mobile hero text so it never overlaps).
@@ -61,6 +63,7 @@ function HeroSilhouette() {
 
 export function HeroPoster() {
   const reduced = useReducedMotion();
+  const isMobile = useIsMobile();
   const { overall, currentWeekIndex } = useRoadmapMetrics();
   const { weeks } = useWeeks();
   const currentWeek = weeks.find((w) => w.index === currentWeekIndex);
@@ -97,9 +100,10 @@ export function HeroPoster() {
         </TaglineMarks>
 
         <div className="mt-3 flex items-center justify-center gap-3 md:hidden">
+          {isMobile && <HeroLogo3D size={50} label="Interactive 3D Dashboard Emblem" />}
           <WaterfillLogo
             progress={overall.percent / 100}
-            size={54}
+            size={50}
             shape="logo"
             month={currentMonth}
             interactive
@@ -110,10 +114,11 @@ export function HeroPoster() {
         </div>
       </div>
 
-      <div className="pointer-events-auto absolute bottom-2 left-3 z-20 hidden md:block">
+      <div className="pointer-events-auto absolute bottom-2 left-3 z-20 hidden items-end gap-2 md:flex">
+        {!isMobile && <HeroLogo3D size={62} label="Interactive 3D Dashboard Emblem" />}
         <WaterfillLogo
           progress={overall.percent / 100}
-          size={66}
+          size={60}
           shape="logo"
           month={currentMonth}
           interactive

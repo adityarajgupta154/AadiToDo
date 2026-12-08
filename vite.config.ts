@@ -68,6 +68,7 @@ export default defineConfig({
           'assets/HorizontalRoadmapSection-*.js',
           'assets/gsap-*.js',
           'assets/charts-*.js',
+          'assets/three-vendor-*.js',
           'assets/firebase-core-*.js',
           'assets/firebase-firestore-*.js',
         ],
@@ -152,7 +153,8 @@ export default defineConfig({
             !dep.includes('firebase-firestore') &&
             !dep.includes('firebase-auth') &&
             !dep.includes('charts') &&
-            !dep.includes('gsap')
+            !dep.includes('gsap') &&
+            !dep.includes('three')
         ),
     },
     rollupOptions: {
@@ -180,6 +182,14 @@ export default defineConfig({
             }
             if (id.includes('gsap') || id.includes('lenis')) {
               return 'gsap';
+            }
+            if (
+              id.includes('node_modules/three') ||
+              id.includes('node_modules\\three') ||
+              id.includes('@react-three') ||
+              id.includes('three-stdlib')
+            ) {
+              return 'three-vendor';
             }
             if (
               id.includes('react-dom') ||

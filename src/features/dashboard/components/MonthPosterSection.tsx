@@ -332,7 +332,9 @@ export function MonthPosterSection({
                 data-month-deck-card={m.month}
                 className="group block w-full"
               >
-                {renderMonthCard(m, true)}
+                <TiltCard className="w-full rounded-poster-sm">
+                  {renderMonthCard(m, true)}
+                </TiltCard>
               </Link>
             ))}
           </PushStack>

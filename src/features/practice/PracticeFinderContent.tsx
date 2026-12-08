@@ -13,7 +13,7 @@ import {
   Sparkles,
   Wand2,
 } from 'lucide-react';
-import { Badge, Button, Card, DifficultyIllustration, ScrollRow, Skeleton, useToast } from '@/components/ui';
+import { Badge, Button, Card, DifficultyIllustration, FlipCard3D, ScrollRow, Skeleton, useToast } from '@/components/ui';
 import { WEEK_DSA_TOPICS } from '@/data/dailyBriefing';
 import {
   getLeetCodeTopicFallbackUrl,
@@ -115,6 +115,7 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
   const [editingTracked, setEditingTracked] = useState<LeetCodeQuestionDoc | null>(null);
   const [prefillData, setPrefillData] = useState<DsaFormPrefill | null>(null);
   const [markingSlug, setMarkingSlug] = useState<string | null>(null);
+  const [flippedSlugs, setFlippedSlugs] = useState<Record<string, boolean>>({});
 
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -336,21 +337,18 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
     const isSolved = tracked?.status === 'Solved';
     const isRevisit = tracked?.status === 'Revisit' || tracked?.status === 'Stuck';
     const isNextRecommended = nextRecommendedSlug === problem.slug;
+    const isFlipped = Boolean(flippedSlugs[problem.slug]);
+    const toggleFlip = () =>
+      setFlippedSlugs((prev) => ({ ...prev, [problem.slug]: !prev[problem.slug] }));
 
-    return (
-      <motion.div
-        key={problem.slug}
-        initial={reduced ? false : { opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: Math.min(idx * 0.03, 0.2), duration: 0.18 }}
-        className={`flex flex-col justify-between gap-2.5 rounded-poster-sm border p-3 text-xs transition-shadow hover:shadow-md ${
-          isNextRecommended
-            ? 'border-brand-gold bg-month-2-tint/75 ring-2 ring-brand-gold/50'
-            : isSolved
-              ? 'border-[#B7E4BC] bg-month-5-tint/55'
-              : 'border-poster-border/70 bg-white'
-        }`}
-      >
+    const cardBorder = isNextRecommended
+      ? 'border-brand-gold bg-month-2-tint/75 ring-2 ring-brand-gold/50'
+      : isSolved
+        ? 'border-[#B7E4BC] bg-month-5-tint/55'
+        : 'border-poster-border/70 bg-white dark:bg-[#151a26]';
+
+    const frontFace = (
+      <div className={`flex flex-col justify-between gap-2.5 rounded-poster-sm border p-3 text-xs transition-shadow hover:shadow-md ${cardBorder}`}>
         <div>
           <div className="flex flex-wrap items-start justify-between gap-1.5">
             <div className="font-display text-xs font-extrabold leading-snug text-ink sm:text-[13px]">
@@ -402,7 +400,7 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
             {problem.topics.slice(0, 4).map((t) => (
               <span
                 key={t}
-                className="rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-ink-muted"
+                className="rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-ink-muted dark:bg-white/10"
               >
                 {t}
               </span>
@@ -425,12 +423,12 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
           <Button
             size="sm"
             variant="outline"
-            leftIcon={<Plus className="h-3.5 w-3.5" />}
-            onClick={() => handleOpenAddToTracker(problem)}
-            aria-label={tracked ? `Edit ${problem.title} in tracker` : `Add ${problem.title} to tracker`}
+            leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+            onClick={toggleFlip}
+            aria-label={`Flip ${problem.title} notes`}
             className="min-h-[44px] sm:min-h-[34px]"
           >
-            {tracked ? 'Edit' : 'Add'}
+            Notes / Flip
           </Button>
 
           {!isSolved && (
@@ -446,6 +444,69 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
             </Button>
           )}
         </div>
+      </div>
+    );
+
+    const backFace = (
+      <div className={`flex min-h-[172px] flex-col justify-between gap-2.5 rounded-poster-sm border p-3 text-xs ${cardBorder}`}>
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-display text-xs font-extrabold text-brand-red-deep">
+              Approach &amp; Tracker
+            </span>
+            <button
+              type="button"
+              onClick={toggleFlip}
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-poster-border px-2 text-[11px] font-bold text-ink hover:bg-poster-pink/40"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              Front
+            </button>
+          </div>
+          <p className="mt-1.5 font-semibold text-ink">
+            #{problem.number} {problem.title}
+          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+            {tracked?.approachNotes
+              ? tracked.approachNotes
+              : `Key pattern: ${problem.topics.slice(0, 3).join(' + ')} (${problem.difficulty}). Track edge cases and time/space complexity in your tracker.`}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <Button
+            size="sm"
+            variant="outline"
+            leftIcon={<Plus className="h-3.5 w-3.5" />}
+            onClick={() => handleOpenAddToTracker(problem)}
+            aria-label={tracked ? `Edit ${problem.title} in tracker` : `Add ${problem.title} to tracker`}
+            className="min-h-[40px] flex-1 sm:min-h-[34px]"
+          >
+            {tracked ? 'Edit Note' : 'Add to tracker'}
+          </Button>
+          {!isSolved && (
+            <Button
+              size="sm"
+              variant="primary"
+              loading={markingSlug === problem.slug}
+              onClick={() => void handleMarkSolved(problem)}
+              className="min-h-[40px] sm:min-h-[34px]"
+            >
+              Solved
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+
+    return (
+      <motion.div
+        key={problem.slug}
+        initial={reduced ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: Math.min(idx * 0.03, 0.2), duration: 0.18 }}
+      >
+        <FlipCard3D flipped={isFlipped} front={frontFace} back={backFace} />
       </motion.div>
     );
   };

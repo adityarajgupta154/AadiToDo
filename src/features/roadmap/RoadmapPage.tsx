@@ -17,6 +17,7 @@ import {
 import { SEED_MONTHS } from '@/data/roadmap';
 import { useRoadmapMetrics, useWeeks } from '@/hooks/useRoadmapData';
 import { PourScroll, type PourMarker } from '@/motion';
+import { MonthTower3D } from '@/three';
 import type { WeekStatus } from '@/types';
 
 type ViewMode = 'timeline' | 'grid';
@@ -120,10 +121,10 @@ export function RoadmapPage() {
         <RibbonBanner title="6 Months · 24-Week Career Roadmap" />
       </div>
 
-      {/* Header with Overall Progress Ring & Current Week Chip */}
+      {/* Header with Overall Progress Ring, Current Week Chip & 3D Month Tower */}
       <Card accent="red" radius="md">
-        <div className="flex flex-wrap items-center justify-between gap-5">
-          <div className="flex items-center gap-4">
+        <div className="grid gap-5 lg:grid-cols-12 lg:items-center">
+          <div className="flex items-center gap-4 lg:col-span-7">
             {loading ? (
               <Skeleton variant="circle" className="h-24 w-24" />
             ) : (
@@ -139,8 +140,8 @@ export function RoadmapPage() {
                 24-Week Roadmap Timeline
               </h1>
               <p className="mt-1 text-xs text-ink-muted">
-                Track all 6 months week by week. Click any week to open its checklist, notes, and
-                DSA log.
+                Track all 6 months week by week. Click any week or 3D month block to inspect
+                tasks and DSA targets.
               </p>
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 <button
@@ -158,6 +159,14 @@ export function RoadmapPage() {
                 </Link>
               </div>
             </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <MonthTower3D
+              monthProgress={monthProgress}
+              currentMonth={Math.min(6, Math.max(1, Math.ceil(currentWeekIndex / 4))) as MonthNumber}
+              height={180}
+            />
           </div>
         </div>
       </Card>

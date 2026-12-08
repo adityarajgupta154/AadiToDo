@@ -41,6 +41,10 @@
     transition: background-color 200ms ease, color 200ms ease;
   }
 
+  canvas {
+    max-width: 100%;
+  }
+
   button,
   a,
   [role='button'],

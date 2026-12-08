@@ -1026,4 +1026,139 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
 
     console.log('U3_FPS_REPORT', JSON.stringify(fpsRecords));
   });
+
+  test('Task U4: 3D scenes, FlipCard3D, TiltCard glare, Fallbacks (Lite/Off/No-WebGL), lazy bundle isolation & CPU 4x FPS at 390x844', async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: 2,
+    });
+    const page = await context.newPage();
+
+    const pageErrors: string[] = [];
+    page.on('pageerror', (e) => pageErrors.push(e.message));
+
+    let captureThreeOnLogin = true;
+    const threeRequestsOnLogin: string[] = [];
+    page.on('request', (req) => {
+      if (captureThreeOnLogin && (req.url().includes('three') || req.url().includes('3DScene'))) {
+        threeRequestsOnLogin.push(req.url());
+      }
+    });
+
+    // 1. /login must NEVER pull three.js / R3F scenes
+    await page.goto('/login', { waitUntil: 'networkidle' });
+    await page.waitForSelector('form', { timeout: 15_000 });
+    captureThreeOnLogin = false;
+    expect(threeRequestsOnLogin).toEqual([]);
+
+    // Enable 4x CPU slowdown on mobile 390x844 via CDP
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+
+    const measureThrottledFps = (scrollDist = 320, duration = 650) =>
+      page.evaluate(
+        ({ dist, ms }) =>
+          new Promise<number>((resolve) => {
+            let frames = 0;
+            const start = performance.now();
+            const startY = window.scrollY;
+            const step = (now: number) => {
+              frames += 1;
+              const elapsed = now - start;
+              window.scrollTo({ top: startY + dist * Math.min(1, elapsed / ms), behavior: 'instant' });
+              if (elapsed < ms) requestAnimationFrame(step);
+              else resolve(Math.round((frames * 1000) / Math.max(1, elapsed)));
+            };
+            requestAnimationFrame(step);
+          }),
+        { dist: scrollDist, ms: duration }
+      );
+
+    // 2. Landing in Lite mode shows SVG/CSS fallbacks & zero Three canvas
+    await page.evaluate(() => {
+      window.localStorage.setItem('ai-roadmap-animation-pref', 'lite');
+      window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('h1', { timeout: 15_000 });
+    expect(await page.locator('canvas').count()).toBe(0);
+    await expect(
+      page.locator('button[aria-label*="Interactive 3D AI Roadmap Emblem"]')
+    ).toBeVisible();
+
+    // Switch back to Full mode
+    await page.evaluate(() => {
+      window.localStorage.setItem('ai-roadmap-animation-pref', 'full');
+      window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
+    });
+    await page.waitForTimeout(300);
+    const landing4xFps = await measureThrottledFps(420, 650);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+      true
+    );
+
+    // 3. Dashboard: HeroLogo3D + Collapsible MonthTower3D + TrophyShelf3D
+    await page.goto('/login', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('form', { timeout: 15_000 });
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!);
+    const towerBtn = page.getByRole('button', { name: /3D Month Journey Tower/i });
+    await expect(towerBtn).toBeVisible();
+    await expect(towerBtn).toHaveAttribute('aria-expanded', 'true');
+    await towerBtn.click();
+    await expect(towerBtn).toHaveAttribute('aria-expanded', 'false');
+    await towerBtn.click();
+    await expect(page.getByText(/Sticker Achievements/i)).toBeVisible();
+    const dash4xFps = await measureThrottledFps(480, 650);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+      true
+    );
+
+    // 4. Practice Finder: CSS 3D FlipCard3D toggles Front <-> Back cleanly
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'practice')!);
+    const flipPracticeBtn = page.locator('button[aria-label*="Flip"][aria-label*="notes"]').first();
+    await expect(flipPracticeBtn).toBeVisible();
+    await flipPracticeBtn.click();
+    await expect(page.getByText(/Approach & Tracker/i).first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+      true
+    );
+
+    // 5. DSA Revisit Flashcard: Flip Hint <-> Revision Flashcard
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dsa')!);
+    const flipDsaBtn = page.locator('button[aria-label*="Flip flashcard"]').first();
+    if ((await flipDsaBtn.count()) > 0) {
+      await flipDsaBtn.click();
+      await expect(page.getByText(/Revision Flashcard/i).first()).toBeVisible();
+    }
+    const dsa4xFps = await measureThrottledFps(300, 600);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+      true
+    );
+
+    // 6. Verify Off fallback renders zero Three canvases & zero overflow
+    await page.evaluate(() => {
+      window.localStorage.setItem('ai-roadmap-animation-pref', 'off');
+      window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
+    });
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'roadmap')!);
+    expect(await page.locator('canvas').count()).toBe(0);
+    await expect(page.getByLabel('6-Month roadmap tower preview')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+      true
+    );
+
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await context.close();
+
+    expect(pageErrors).toEqual([]);
+    console.log(
+      'U4_CPU4X_FPS_REPORT',
+      JSON.stringify({ landing4xFps, dash4xFps, dsa4xFps, threeRequestsOnLoginCount: threeRequestsOnLogin.length })
+    );
+  });
 });

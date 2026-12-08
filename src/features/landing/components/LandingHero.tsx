@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useIsMobile } from '@/hooks/useResponsive';
 import { OrbitText, WaterfillLogo, useScrollProgress } from '@/motion';
+import { HeroLogo3D } from '@/three';
 
 const HERO_PILLS = [
   {
@@ -183,8 +184,14 @@ export function LandingHero() {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Layer 2 (3D Artwork with scroll-only parallax on mobile) */}
+          {/* RIGHT COLUMN: Layer 2 (3D Artwork + Interactive HeroLogo3D + Waterfill Emblem) */}
           <div className="relative flex items-center justify-center pt-2 lg:col-span-6 lg:pt-0">
+            <div className="absolute left-2 top-0 z-20 sm:left-4 sm:top-2">
+              <HeroLogo3D
+                size={isMobile ? 54 : 74}
+                label="Interactive 3D AI Roadmap Emblem — tap to bounce"
+              />
+            </div>
             {/* Soft radial pink spotlight behind artwork (desktop/tablet full, subtle on mobile) */}
             <div
               aria-hidden="true"

@@ -142,8 +142,12 @@ export function Mascot({
           <ellipse cx="60" cy="111" rx="29" ry="5" fill="#1F2430" opacity="0.18" />
         </g>
 
-        {/* Red Hero Cape behind torso */}
-        <g data-layer="cape" className={isAnimated ? 'mascot-cape' : ''}>
+        {/* Red Hero Cape behind torso (2.5D back parallax layer) */}
+        <g
+          data-layer="cape"
+          transform={`translate(${(effectiveGaze.x * 0.45).toFixed(2)}, ${(effectiveGaze.y * 0.4).toFixed(2)})`}
+          className={isAnimated ? 'mascot-cape' : ''}
+        >
           <path
             d={
               mood === 'cheering' || mood === 'celebrating'
@@ -159,8 +163,11 @@ export function Mascot({
           <path d="M85 72 L91 94" stroke="#8F0D22" strokeWidth="2.5" strokeLinecap="round" opacity="0.75" />
         </g>
 
-        {/* Left & Right Arms */}
-        <g data-layer="arms">
+        {/* Left & Right Arms (2.5D mid-back parallax layer) */}
+        <g
+          data-layer="arms"
+          transform={`translate(${(effectiveGaze.x * 0.75).toFixed(2)}, ${(effectiveGaze.y * 0.65).toFixed(2)})`}
+        >
           {mood === 'cheering' || mood === 'celebrating' ? (
             <>
               <path
@@ -236,8 +243,11 @@ export function Mascot({
           )}
         </g>
 
-        {/* Torso + Boots */}
-        <g data-layer="body">
+        {/* Torso + Boots (2.5D mid parallax layer) */}
+        <g
+          data-layer="body"
+          transform={`translate(${(effectiveGaze.x * 0.95).toFixed(2)}, ${(effectiveGaze.y * 0.8).toFixed(2)})`}
+        >
           <rect x="43" y="92" width="12" height="12" rx="5" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
           <rect x="65" y="92" width="12" height="12" rx="5" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
 
@@ -264,8 +274,11 @@ export function Mascot({
           />
         </g>
 
-        {/* Head, Antenna, Ears & Visor */}
-        <g data-layer="head">
+        {/* Head, Antenna, Ears & Visor (2.5D front-mid parallax layer) */}
+        <g
+          data-layer="head"
+          transform={`translate(${(effectiveGaze.x * 1.45).toFixed(2)}, ${(effectiveGaze.y * 1.2).toFixed(2)})`}
+        >
           <line x1="60" y1="22" x2="60" y2="11" stroke="#1F2430" strokeWidth="3" strokeLinecap="round" />
           <circle
             cx="60"
@@ -301,10 +314,10 @@ export function Mascot({
           <circle cx="80" cy="52" r="2.7" fill="#FF7A8B" opacity={mood === 'worried' ? '0.4' : '0.85'} />
         </g>
 
-        {/* Eyes Layer (tracks pointer gently when idle/focused/happy/thinking) */}
+        {/* Eyes Layer (2.5D frontmost parallax + tracks pointer) */}
         <g
           data-layer="eyes"
-          transform={`translate(${effectiveGaze.x}, ${effectiveGaze.y})`}
+          transform={`translate(${(effectiveGaze.x * 1.95).toFixed(2)}, ${(effectiveGaze.y * 1.65).toFixed(2)})`}
           className={isAnimated && mood !== 'worried' ? 'mascot-blink' : ''}
         >
           {mood === 'happy' && (
@@ -359,8 +372,11 @@ export function Mascot({
           )}
         </g>
 
-        {/* Mouth Layer */}
-        <g data-layer="mouth">
+        {/* Mouth Layer (2.5D front-mid parallax synced with head) */}
+        <g
+          data-layer="mouth"
+          transform={`translate(${(effectiveGaze.x * 1.55).toFixed(2)}, ${(effectiveGaze.y * 1.3).toFixed(2)})`}
+        >
           {mood === 'happy' && (
             <path d="M53 50 Q60 55 67 50" stroke="#F5B301" strokeWidth="2.6" strokeLinecap="round" />
           )}

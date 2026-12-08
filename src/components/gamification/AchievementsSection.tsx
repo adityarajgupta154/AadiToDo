@@ -10,7 +10,8 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
-import { Badge, Card, RevealSection, Trophy3D } from '@/components/ui';
+import { Badge, Card, RevealSection, TiltCard, Trophy3D } from '@/components/ui';
+import { TrophyShelf3D } from '@/three';
 import {
   BADGE_CATALOG,
   type AchievementDefinition,
@@ -152,6 +153,14 @@ export function AchievementsSection({ demoUnlockedIds }: AchievementsSectionProp
             </div>
           </div>
 
+          <TrophyShelf3D
+            stats={stats}
+            earnedById={earnedById}
+            recentlyUnlockedBadgeIds={recentlyUnlockedBadgeIds}
+            demoUnlockedIds={demoUnlockedIds}
+            className="mb-4"
+          />
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {BADGE_CATALOG.map((badge) => {
               const unlocked = demoUnlockedIds
@@ -161,35 +170,36 @@ export function AchievementsSection({ demoUnlockedIds }: AchievementsSectionProp
               const palette = TONE_CLASSES[badge.tone];
 
               return (
-                <div
-                  key={badge.id}
-                  className={`relative flex items-center gap-3 rounded-2xl p-3 transition-transform sm:flex-col sm:text-center ${
-                    unlocked
-                      ? `comic-sticker-sm ${palette.unlockedBg} ${isNew ? 'badge-pop' : ''}`
-                      : 'border-2 border-dashed border-ink/20 bg-gray-50/80 opacity-75 dark:border-white/15 dark:bg-[#141926]'
-                  }`}
-                >
-                  {isNew && (
-                    <span className="absolute -right-1.5 -top-2 rounded-full border-2 border-[#1F2430] bg-brand-red px-1.5 py-0.5 font-comic text-[10px] tracking-wider text-white">
-                      NAYA!
-                    </span>
-                  )}
+                <TiltCard key={badge.id} className="h-full rounded-2xl">
+                  <div
+                    className={`relative flex h-full items-center gap-3 rounded-2xl p-3 transition-transform sm:flex-col sm:text-center ${
+                      unlocked
+                        ? `comic-sticker-sm ${palette.unlockedBg} ${isNew ? 'badge-pop' : ''}`
+                        : 'border-2 border-dashed border-ink/20 bg-gray-50/80 opacity-75 dark:border-white/15 dark:bg-[#141926]'
+                    }`}
+                  >
+                    {isNew && (
+                      <span className="absolute -right-1.5 -top-2 rounded-full border-2 border-[#1F2430] bg-brand-red px-1.5 py-0.5 font-comic text-[10px] tracking-wider text-white">
+                        NAYA!
+                      </span>
+                    )}
 
-                  <StarburstMedallion
-                    tone={badge.tone}
-                    symbol={badge.symbol}
-                    unlocked={unlocked}
-                  />
+                    <StarburstMedallion
+                      tone={badge.tone}
+                      symbol={badge.symbol}
+                      unlocked={unlocked}
+                    />
 
-                  <div className="min-w-0 flex-1 sm:flex-initial">
-                    <p className="truncate font-display text-sm font-extrabold text-ink">
-                      {badge.title}
-                    </p>
-                    <p className="mt-0.5 text-[11px] font-semibold leading-tight text-ink-muted">
-                      {unlocked ? badge.subtitle : badge.requirementText}
-                    </p>
+                    <div className="min-w-0 flex-1 sm:flex-initial">
+                      <p className="truncate font-display text-sm font-extrabold text-ink">
+                        {badge.title}
+                      </p>
+                      <p className="mt-0.5 text-[11px] font-semibold leading-tight text-ink-muted">
+                        {unlocked ? badge.subtitle : badge.requirementText}
+                      </p>
+                    </div>
                   </div>
-                </div>
+                </TiltCard>
               );
             })}
           </div>

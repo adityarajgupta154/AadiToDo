@@ -1,6 +1,5 @@
 import { useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
-import { useIsMobile } from '@/hooks/useResponsive';
+import { useMotion, useTilt } from '@/motion';
 import { MONTH_THEMES, type MonthNumber } from './monthThemes';
 
 export type CardRadius = 'sm' | 'md' | 'lg';
@@ -89,54 +88,55 @@ export function Card({
 }
 
 /**
- * Subtle desktop-only 3D perspective tilt wrapper (GPU transforms only).
- * Automatically inert on mobile viewports, touch devices, and prefers-reduced-motion.
+ * Interactive 3D perspective tilt + specular glare wrapper using pointer on desktop
+ * and gyroscope on mobile (permission requested on tap). Inert in Off / reduced-motion.
  */
 export function TiltCard({
   children,
+  enableGlare = true,
   className = '',
 }: {
   children: ReactNode;
+  enableGlare?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  const isMobile = useIsMobile();
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const rotateX = useSpring(rawX, { stiffness: 260, damping: 24 });
-  const rotateY = useSpring(rawY, { stiffness: 260, damping: 24 });
+  const { level, reduced } = useMotion();
+  const isOff = reduced || level === 'off';
+  const { tilt, permissionState, requestOrientationPermission } = useTilt(ref, {
+    maxTilt: isOff ? 0 : level === 'lite' ? 3 : 6,
+    enableDeviceOrientation: !isOff,
+  });
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reduced) return;
-    if (window.innerWidth < 1024 || !window.matchMedia('(pointer: fine)').matches) return;
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    rawX.set(-ny * 5);
-    rawY.set(nx * 5);
-  };
-
-  const handleMouseLeave = () => {
-    rawX.set(0);
-    rawY.set(0);
-  };
-
-  if (reduced || isMobile) {
+  if (isOff) {
     return <div className={className}>{children}</div>;
   }
 
+  const glareX = Math.max(10, Math.min(90, 50 + tilt.rotateY * 5.5));
+  const glareY = Math.max(10, Math.min(90, 50 - tilt.rotateX * 5.5));
+  const glareActive = enableGlare && level === 'full' && (Math.abs(tilt.rotateX) > 0.25 || Math.abs(tilt.rotateY) > 0.25);
+
   return (
-    <motion.div
+    <div
       ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{ perspective: 900, rotateX, rotateY, transformStyle: 'preserve-3d' }}
-      className={className}
+      onClick={() => {
+        if (permissionState === 'prompt') {
+          void requestOrientationPermission();
+        }
+      }}
+      className={`relative transition-transform duration-150 ease-out ${className}`}
     >
       {children}
-    </motion.div>
+      {enableGlare && level === 'full' && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-200"
+          style={{
+            opacity: glareActive ? 0.24 : 0,
+            background: `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 60%)`,
+          }}
+        />
+      )}
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 export { Badge, type BadgeProps, type BadgeVariant } from './Badge';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
 export { Card, TiltCard, type CardAccent, type CardProps, type CardRadius } from './Card';
+export { FlipCard3D, type FlipCard3DProps } from './FlipCard3D';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { EmptyState, type EmptyIllustration, type EmptyStateProps } from './EmptyState';
 export { Mascot, type MascotMood, type MascotProps, type MascotSize } from './Mascot';

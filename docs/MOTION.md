@@ -155,3 +155,17 @@ import { PourScroll } from '@/motion';
 | **Roadmap Page** | Route deck | — | — | Left-edge 24-week vertical liquid tube |
 | **Month Page** | Route deck | — | Month emoji/shield liquid fill (`shape="month"`) | — |
 | **Week Page** | Route deck | `"WEEK X DONE"` 100% celebration ring | Header mini waterfill logo | Sticky task checklist mini-glass + drop pulse |
+
+---
+
+## 4. Lightweight 3D Architecture (`src/three/` + CSS 3D)
+
+Three.js (`three`, `@react-three/fiber`, `@react-three/drei`) is isolated into the lazy `three-vendor` chunk in `vite.config.ts` (`modulePreload` excluded; never loaded on `/login` or in `Lite`/`Off`/non-WebGL environments).
+
+- **`LazyThreeGate` & `ThreeErrorBoundary`** ([`src/three/webglSupport.tsx`](../src/three/webglSupport.tsx), [`src/three/detectWebGL.ts`](../src/three/detectWebGL.ts)): Checks WebGL support once without context leaks, enforces `frameloop="demand"`, pauses when off-screen or tab-hidden, caps DPR to `1.5` on mobile, disables MSAA/shadows on mobile, and catches WebGL runtime errors cleanly.
+- **`HeroLogo3D`** ([`src/three/HeroLogo3D.tsx`](../src/three/HeroLogo3D.tsx)): Procedural red-gold extruded `"A"` emblem (`LandingHero` + Dashboard `HeroPoster`) with cursor/gyroscope tilt and tap bounce (`useHaptics` + Web Audio chime). Falls back to `<HeroLogoFallback3D />`.
+- **`MonthTower3D`** ([`src/three/MonthTower3D.tsx`](../src/three/MonthTower3D.tsx)): Six procedural rounded blocks (Dashboard collapsible card + `RoadmapPage` header): completed months glow solid, active month pulses, future months are translucent; clicking a block opens that month. Falls back to `<MonthTowerFallback3D />`.
+- **`TrophyShelf3D`** ([`src/three/TrophyShelf3D.tsx`](../src/three/TrophyShelf3D.tsx)): Draggable 3D achievement shelf (`AchievementsSection`) with gold medals, greyed locked silhouettes, and `Points` sparkle bursts on newly earned badges. Falls back to `<TrophyShelfFallback3D />`.
+- **`FlipCard3D` & `TiltCard`** ([`src/components/ui/FlipCard3D.tsx`](../src/components/ui/FlipCard3D.tsx), [`src/components/ui/Card.tsx`](../src/components/ui/Card.tsx)): CSS 3D Y-axis card flips for Practice Finder & DSA Revisit flashcards, plus pointer/gyro perspective tilt + radial specular glare across Month cards, Achievement badges, and the XP Level bar.
+- **`Mascot` 2.5D & XP Particles** ([`src/components/ui/Mascot.tsx`](../src/components/ui/Mascot.tsx), [`src/utils/confetti.ts`](../src/utils/confetti.ts), [`src/components/gamification/GamificationEffectsLayer.tsx`](../src/components/gamification/GamificationEffectsLayer.tsx)): Multi-layer depth parallax (`cape`, `arms`, `body`, `head`, `eyes`, `mouth`), 3D-feel `canvas-confetti`, and radial starburst XP gain particles.
+

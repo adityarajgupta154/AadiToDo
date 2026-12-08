@@ -771,3 +771,34 @@ export async function playWrongPasswordSound(
     }
   );
 }
+
+/**
+ * Lightweight procedural Web Audio bounce chime for interactive 3D emblem taps (zero network fetch).
+ */
+export function playUiBounceChime(volume = 0.16): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') {
+      void audioCtx.resume();
+    }
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(523.25, now); // C5
+    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.09); // G5
+    gain.gain.setValueAtTime(Math.max(0.01, Math.min(0.35, volume)), now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.21);
+  } catch {
+    // Ignore blocked Web Audio contexts silently
+  }
+}

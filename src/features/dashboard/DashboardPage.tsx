@@ -1,11 +1,14 @@
-import { Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, Layers, Sparkles } from 'lucide-react';
 import { AppShell } from '@/components/layout';
 import { AchievementsSection } from '@/components/gamification/AchievementsSection';
 import { XpLevelBar } from '@/components/gamification/XpLevelBar';
 import { SundayRevisionBanner } from '@/components/layout/SundayRevisionBanner';
+import { Card, type MonthNumber } from '@/components/ui';
 import { useDailyPlan } from '@/hooks/useDailyPlan';
 import { useRoadmapMetrics } from '@/hooks/useRoadmapData';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
+import { MonthTower3D } from '@/three';
 import { GoalStrip } from './components/GoalStrip';
 import { HeroPoster } from './components/HeroPoster';
 import { LiveOverviewAndTasks } from './components/LiveOverviewAndTasks';
@@ -46,7 +49,9 @@ function StickyTodayPlanBar() {
 }
 
 export function DashboardPage() {
-  const { monthProgress, dsaSolvedCount, projectsByMonth } = useRoadmapMetrics();
+  const { currentWeekIndex, monthProgress, dsaSolvedCount, projectsByMonth } = useRoadmapMetrics();
+  const [towerOpen, setTowerOpen] = useState(true);
+  const currentMonth = Math.min(6, Math.max(1, Math.ceil(currentWeekIndex / 4))) as MonthNumber;
 
   return (
     <AppShell>
@@ -54,6 +59,35 @@ export function DashboardPage() {
       <HeroPoster />
       <XpLevelBar className="mt-4" />
       <GoalStrip />
+
+      {/* Collapsible 3D Month Tower Journey */}
+      <Card accent="red" radius="md" padding="sm" className="mt-5">
+        <button
+          type="button"
+          onClick={() => setTowerOpen((v) => !v)}
+          aria-expanded={towerOpen}
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 text-left"
+        >
+          <span className="flex items-center gap-2">
+            <Layers className="h-4 w-4 text-brand-red" aria-hidden="true" />
+            <span className="font-display text-sm font-extrabold text-ink sm:text-base">
+              3D Month Journey Tower
+            </span>
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 ${
+              towerOpen ? 'rotate-180' : ''
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+        {towerOpen && (
+          <div className="mt-2">
+            <MonthTower3D monthProgress={monthProgress} currentMonth={currentMonth} height={210} />
+          </div>
+        )}
+      </Card>
+
       <MonthPosterSection
         monthProgress={monthProgress}
         dsaSolvedCount={dsaSolvedCount}

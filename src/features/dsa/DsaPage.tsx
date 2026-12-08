@@ -22,6 +22,7 @@ import {
   Card,
   DifficultyIllustration,
   EmptyState,
+  FlipCard3D,
   Modal,
   ProgressBar,
   ResponsiveTable,
@@ -124,9 +125,10 @@ export function DsaPage() {
   const [draftMonth, setDraftMonth] = useState<'All' | MonthNumber>('All');
   const [draftWeek, setDraftWeek] = useState('All');
 
-  // Mobile Revisit Queue collapsible + expandable question cards
+  // Mobile Revisit Queue collapsible + expandable question cards + 3D flashcard flips
   const [revisitOpen, setRevisitOpen] = useState(true);
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
+  const [flippedRevisit, setFlippedRevisit] = useState<Record<string, boolean>>({});
 
   const openFiltersSheet = () => {
     setDraftDiff(diffFilter);
@@ -589,53 +591,110 @@ export function DsaPage() {
                 revision!
               </p>
             ) : (
-              <ScrollRow ariaLabel="Revisit and stuck DSA questions">
-                {revisitQueue.map((q) => (
-                  <div
-                    key={q.id}
-                    className="flex w-[76vw] max-w-[260px] shrink-0 snap-start flex-col justify-between gap-2 rounded-xl border border-[#F8DC88] bg-month-2-tint/60 p-3 text-xs"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <Badge variant={DSA_STATUS_BADGE[q.status]}>{q.status}</Badge>
-                        <Badge variant={DIFFICULTY_BADGE[q.difficulty]}>
-                          <DifficultyIllustration difficulty={q.difficulty} size={15} />
-                          {q.difficulty}
-                        </Badge>
-                      </div>
-                      <div className="mt-1.5 font-bold text-ink">
-                        {q.number ? `#${q.number} ` : ''}
-                        {q.title}
-                      </div>
-                      <div className="mt-0.5 text-[11px] text-ink-muted">
-                        {q.weekId.toUpperCase()} · {q.topicTags.slice(0, 3).join(', ') || 'General'}
-                      </div>
+              <ScrollRow ariaLabel="Revisit and stuck DSA flashcards">
+                {revisitQueue.map((q) => {
+                  const flipped = Boolean(flippedRevisit[q.id]);
+                  const toggleCard = () =>
+                    setFlippedRevisit((prev) => ({ ...prev, [q.id]: !prev[q.id] }));
+
+                  return (
+                    <div
+                      key={q.id}
+                      className="w-[78vw] max-w-[268px] shrink-0 snap-start"
+                    >
+                      <FlipCard3D
+                        flipped={flipped}
+                        front={
+                          <div className="flex min-h-[156px] flex-col justify-between gap-2 rounded-xl border border-[#F8DC88] bg-month-2-tint/60 p-3 text-xs">
+                            <div>
+                              <div className="flex items-center justify-between gap-2">
+                                <Badge variant={DSA_STATUS_BADGE[q.status]}>{q.status}</Badge>
+                                <Badge variant={DIFFICULTY_BADGE[q.difficulty]}>
+                                  <DifficultyIllustration difficulty={q.difficulty} size={15} />
+                                  {q.difficulty}
+                                </Badge>
+                              </div>
+                              <div className="mt-1.5 font-bold text-ink">
+                                {q.number ? `#${q.number} ` : ''}
+                                {q.title}
+                              </div>
+                              <div className="mt-0.5 text-[11px] text-ink-muted">
+                                {q.weekId.toUpperCase()} · {q.topicTags.slice(0, 3).join(', ') || 'General'}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 pt-1">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+                                onClick={toggleCard}
+                                aria-label={`Flip flashcard for ${q.title}`}
+                                className="min-h-[40px] flex-1 sm:min-h-[32px]"
+                              >
+                                Flip Hint
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="primary"
+                                disabled={bulkSaving}
+                                leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
+                                onClick={() => void handleBulkStatus('Solved', [q.id])}
+                                className="min-h-[40px] sm:min-h-[32px]"
+                              >
+                                Solved
+                              </Button>
+                            </div>
+                          </div>
+                        }
+                        back={
+                          <div className="flex min-h-[156px] flex-col justify-between gap-2 rounded-xl border border-brand-gold bg-white p-3 text-xs dark:bg-[#181d29]">
+                            <div>
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="font-display text-[11px] font-extrabold text-brand-red-deep">
+                                  Revision Flashcard
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={toggleCard}
+                                  className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-poster-border px-2 text-[11px] font-bold text-ink"
+                                >
+                                  <RotateCcw className="h-3 w-3" />
+                                  Front
+                                </button>
+                              </div>
+                              <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-ink-muted">
+                                {q.approachNotes || `Review ${q.topicTags.join(', ') || 'pattern'} approach and dry-run edge cases before re-solving.`}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1.5 pt-1">
+                              <Button
+                                size="sm"
+                                variant="primary"
+                                disabled={bulkSaving}
+                                leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
+                                onClick={() => void handleBulkStatus('Solved', [q.id])}
+                                className="min-h-[40px] flex-1 sm:min-h-[32px]"
+                              >
+                                Mark Solved
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setEditingQuestion(q);
+                                  setFormOpen(true);
+                                }}
+                                className="min-h-[40px] sm:min-h-[32px]"
+                              >
+                                Edit
+                              </Button>
+                            </div>
+                          </div>
+                        }
+                      />
                     </div>
-                    <div className="flex items-center gap-1.5 pt-1">
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        disabled={bulkSaving}
-                        leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
-                        onClick={() => void handleBulkStatus('Solved', [q.id])}
-                        className="min-h-[40px] flex-1 sm:min-h-[32px]"
-                      >
-                        Solved
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setEditingQuestion(q);
-                          setFormOpen(true);
-                        }}
-                        className="min-h-[44px] sm:min-h-[32px]"
-                      >
-                        Edit
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </ScrollRow>
             )}
           </div>

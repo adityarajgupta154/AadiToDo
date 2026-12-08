@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, Gauge, Magnet, RotateCcw, Smartphone, Sparkles, Vibrate } from 'lucide-react';
 import { AppShell, RibbonBanner } from '@/components/layout';
-import { Badge, Button, Card } from '@/components/ui';
+import { Badge, Button, Card, FlipCard3D, type MonthNumber } from '@/components/ui';
+import { HeroLogo3D, MonthTower3D, TrophyShelf3D } from '@/three';
 import {
   OrbitText,
   PourScroll,
@@ -108,6 +109,7 @@ export function MotionLabPage() {
   const [waterShape, setWaterShape] = useState<WaterfillShape>('logo');
   const [stepIdx, setStepIdx] = useState(0);
   const [pourPulse, setPourPulse] = useState(0);
+  const [labFlipped, setLabFlipped] = useState(false);
 
   const progressTargetRef = useRef<HTMLDivElement | null>(null);
   const scrollProgress = useScrollProgress(progressTargetRef);
@@ -463,6 +465,73 @@ export function MotionLabPage() {
                   { id: 's2', label: 'Tasks', content: <p className="text-xs font-bold text-ink">Step 2: Tick scheduled tasks to pour into your progress cup.</p> },
                   { id: 's3', label: 'Streak', content: <p className="text-xs font-bold text-ink">Step 3: Keep your flame streak alive every single day.</p> },
                 ]}
+              />
+            </div>
+          </div>
+        </Card>
+
+        {/* 6. Task U4 Lightweight 3D (R3F + CSS 3D) */}
+        <Card accent="gold" radius="md">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-extrabold text-ink">
+                Task U4 — Three.js + CSS 3D Showcase
+              </h2>
+              <p className="text-xs text-ink-muted">
+                Lazy-loaded procedural WebGL (`frameloop=&quot;demand&quot;`, capped mobile DPR) with instant SVG/CSS fallbacks in Lite/Off.
+              </p>
+            </div>
+            <Badge variant="gold">3D WebGL + Fallbacks</Badge>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-3">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-poster-border/70 bg-poster-pink/40 p-4 text-center">
+              <p className="mb-2 text-xs font-extrabold text-ink">HeroLogo3D (Tap to bounce)</p>
+              <HeroLogo3D size={92} />
+            </div>
+
+            <div className="rounded-2xl border border-poster-border/70 bg-poster-pink/40 p-4">
+              <p className="mb-2 text-xs font-extrabold text-ink">MonthTower3D (6 Months)</p>
+              <MonthTower3D
+                currentMonth={2 as MonthNumber}
+                monthProgress={{
+                  1: { done: 24, total: 24, percent: 100 },
+                  2: { done: 10, total: 24, percent: 42 },
+                  3: { done: 0, total: 24, percent: 0 },
+                  4: { done: 0, total: 24, percent: 0 },
+                  5: { done: 0, total: 24, percent: 0 },
+                  6: { done: 0, total: 24, percent: 0 },
+                }}
+                height={165}
+              />
+            </div>
+
+            <div className="space-y-3 rounded-2xl border border-poster-border/70 bg-poster-pink/40 p-4">
+              <p className="text-xs font-extrabold text-ink">FlipCard3D &amp; TrophyShelf3D</p>
+              <FlipCard3D
+                flipped={labFlipped}
+                front={
+                  <Button size="sm" variant="primary" onClick={() => setLabFlipped(true)} className="w-full">
+                    Front: Tap to 3D Flip
+                  </Button>
+                }
+                back={
+                  <Button size="sm" variant="gold" onClick={() => setLabFlipped(false)} className="w-full">
+                    Back: Approach Notes! (Flip Back)
+                  </Button>
+                }
+              />
+              <TrophyShelf3D
+                demoUnlockedIds={['first-step', 'dsa-10', 'streak-7']}
+                stats={{
+                  tasksDone: 18,
+                  dsaSolved: 15,
+                  currentStreak: 7,
+                  longestStreak: 7,
+                  projectsDone: 1,
+                  weeksDone: 2,
+                }}
+                earnedById={{}}
               />
             </div>
           </div>
