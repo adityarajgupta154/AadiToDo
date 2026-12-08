@@ -86,7 +86,7 @@ export function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
-        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <BrowserRouter>
           <AuthProvider>
             <Suspense fallback={<AppSplashScreen label="Loading view..." />}>
               <Routes>
