@@ -30,6 +30,13 @@ export function formatDateKey(date: Date): string {
   return format(date, 'yyyy-MM-dd');
 }
 
+export function formatShortDateRange(startIso: string, endIso: string): string {
+  const s = parseISO(startIso);
+  const e = parseISO(endIso);
+  if (!isValid(s) || !isValid(e)) return `${startIso} → ${endIso}`;
+  return `${format(s, 'd MMM')} → ${format(e, 'd MMM')}`;
+}
+
 export function computeWeekDates(
   userStartDate: string,
   weekIndex: number

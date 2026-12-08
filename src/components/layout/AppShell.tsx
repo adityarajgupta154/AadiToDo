@@ -41,7 +41,7 @@ export function AppShell({ children, showFooterBanner = true }: AppShellProps) {
       <TopNav />
       <main
         id="main-content"
-        className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 pb-[calc(5.25rem+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-10 md:pt-6 lg:px-8"
+        className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-12 md:pt-6 lg:px-8"
       >
         <motion.div
           key={pathname}

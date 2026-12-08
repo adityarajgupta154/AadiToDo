@@ -52,9 +52,9 @@ export function SundayRevisionBanner() {
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-[#F8DC88] bg-white/85 p-3">
-          <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-ink">
-            <span className="inline-flex items-center gap-1.5">
+        <div className="min-w-0 rounded-xl border border-[#F8DC88] bg-white/85 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-ink">
+            <span className="inline-flex min-w-0 items-center gap-1.5">
               <RotateCcw className="h-3.5 w-3.5 text-brand-red" aria-hidden="true" />
               Revisit / Stuck Questions ({revisitQuestions.length})
             </span>
@@ -69,12 +69,12 @@ export function SundayRevisionBanner() {
           ) : (
             <ul className="mt-2 space-y-1 text-xs">
               {revisitQuestions.slice(0, 4).map((q) => (
-                <li key={q.id} className="flex items-center justify-between gap-2">
-                  <span className="truncate font-medium text-ink">
+                <li key={q.id} className="flex min-w-0 items-center justify-between gap-2">
+                  <span className="min-w-0 flex-1 truncate font-medium text-ink">
                     {q.number ? `#${q.number} ` : ''}
                     {q.title}
                   </span>
-                  <Badge variant={q.status === 'Stuck' ? 'danger' : 'warning'}>
+                  <Badge variant={q.status === 'Stuck' ? 'danger' : 'warning'} className="shrink-0">
                     {q.status}
                   </Badge>
                 </li>
@@ -83,8 +83,8 @@ export function SundayRevisionBanner() {
           )}
         </div>
 
-        <div className="rounded-xl border border-[#F8DC88] bg-white/85 p-3">
-          <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-ink">
+        <div className="min-w-0 rounded-xl border border-[#F8DC88] bg-white/85 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-ink">
             <span>
               Week {prevWeekNum} Pending Tasks ({pendingTasks.length})
             </span>

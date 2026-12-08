@@ -384,26 +384,52 @@ async function inspectLayout(page: Page) {
     const scrollWidth = document.documentElement.scrollWidth;
     const clientWidth = document.documentElement.clientWidth;
     const overflowingElements: Array<{ tag: string; text: string; right: number; left: number }> = [];
+    const clippedElements: Array<{ tag: string; text: string; right: number }> = [];
 
-    if (scrollWidth > innerWidth) {
-      const all = Array.from(document.querySelectorAll<HTMLElement>('body *'));
-      for (const el of all) {
-        const st = getComputedStyle(el);
-        if (st.display === 'none' || st.visibility === 'hidden') continue;
-        const r = el.getBoundingClientRect();
-        if (r.width === 0 || r.height === 0) continue;
-        if (r.right > innerWidth + 1 || r.left < -1) {
+    const isInsideScrollableX = (node: HTMLElement): boolean => {
+      let cur: HTMLElement | null = node.parentElement;
+      while (cur && cur !== document.body) {
+        const st = getComputedStyle(cur);
+        if (st.overflowX === 'auto' || st.overflowX === 'scroll') return true;
+        if (cur.dataset.monthCarouselCard !== undefined) return true;
+        cur = cur.parentElement;
+      }
+      return false;
+    };
+
+    const all = Array.from(document.querySelectorAll<HTMLElement>('body *'));
+    for (const el of all) {
+      const st = getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || st.pointerEvents === 'none') continue;
+      if (el.closest('[aria-hidden="true"]')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+
+      if (scrollWidth > innerWidth && (r.right > innerWidth + 1 || r.left < -1)) {
+        if (overflowingElements.length < 12) {
           overflowingElements.push({
-            tag: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}.${String(el.className || '')
-              .split(/\s+/)
-              .slice(0, 3)
-              .join('.')}`,
+            tag: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}`,
             text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40),
             right: Math.round(r.right * 10) / 10,
             left: Math.round(r.left * 10) / 10,
           });
-          if (overflowingElements.length >= 12) break;
         }
+      }
+
+      if (
+        innerWidth <= 430 &&
+        r.right > innerWidth + 1 &&
+        !isInsideScrollableX(el) &&
+        clippedElements.length < 12
+      ) {
+        clippedElements.push({
+          tag: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}.${String(el.className || '')
+            .split(/\s+/)
+            .slice(0, 2)
+            .join('.')}`,
+          text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+          right: Math.round(r.right * 10) / 10,
+        });
       }
     }
 
@@ -434,6 +460,7 @@ async function inspectLayout(page: Page) {
       scrollWidth,
       clientWidth,
       overflowingElements,
+      clippedElements,
       smallInputs,
       textLength: (document.body.innerText || '').trim().length,
     };
@@ -495,6 +522,13 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
             metrics.overflowingElements
           )}`
         ).toBeLessThanOrEqual(metrics.innerWidth);
+
+        expect(
+          metrics.clippedElements,
+          `${route.key} (${route.path}) clipped elements past right edge at ${vp.name}: ${JSON.stringify(
+            metrics.clippedElements
+          )}`
+        ).toEqual([]);
 
         expect(
           metrics.smallInputs,
@@ -723,5 +757,78 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
     }
 
     await context.close();
+  });
+
+  test('Task X0: Settings Computed 24-Week Schedule chips fit inside card & BackToTop hides behind overlays at 320px and 360px', async ({
+    browser,
+  }) => {
+    const settingsRoute = ROUTES.find((r) => r.key === 'settings')!;
+    for (const vp of [
+      { name: '320x568', width: 320, height: 568 },
+      { name: '360x800', width: 360, height: 800 },
+    ]) {
+      const context = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        isMobile: true,
+        hasTouch: true,
+        deviceScaleFactor: 2,
+      });
+      const page = await context.newPage();
+      await page.goto('/login', { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('form', { timeout: 15_000 });
+      await mountAuthenticatedRoute(page, settingsRoute);
+
+      await page.evaluate(() => {
+        const heading = Array.from(document.querySelectorAll('h2')).find((h) =>
+          h.textContent?.includes('Computed 24-Week Schedule')
+        );
+        heading?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        window.scrollBy(0, -64);
+      });
+      await page.waitForTimeout(250);
+
+      const schedStats = await page.evaluate(() => {
+        const heading = Array.from(document.querySelectorAll('h2')).find((h) =>
+          h.textContent?.includes('Computed 24-Week Schedule')
+        );
+        const card = heading?.closest('div.rounded-poster, div[class*="rounded-"]') ?? heading?.parentElement?.parentElement;
+        const cardRect = card?.getBoundingClientRect();
+        const rows = card ? Array.from(card.querySelectorAll<HTMLElement>('a')) : [];
+        const badRows = rows
+          .filter((a) => {
+            const r = a.getBoundingClientRect();
+            const badge = a.querySelector<HTMLElement>('span');
+            const br = badge?.getBoundingClientRect();
+            return (
+              r.height < 44 ||
+              r.right > window.innerWidth + 1 ||
+              (cardRect && r.right > cardRect.right + 1) ||
+              (br && br.right > window.innerWidth + 1)
+            );
+          })
+          .map((a) => a.textContent?.slice(0, 30));
+
+        const backToTop = document.querySelector<HTMLButtonElement>('button[aria-label="Back to top"]');
+        return { rowCount: rows.length, badRows, hasBackToTop: Boolean(backToTop) };
+      });
+
+      expect(schedStats.rowCount).toBe(24);
+      expect(schedStats.badRows).toEqual([]);
+      expect(schedStats.hasBackToTop).toBe(true);
+
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, `settings-schedule-${vp.name}.png`),
+        fullPage: false,
+      });
+
+      // Open Command Palette (via TopNav Search) or scroll slightly up to open BottomTabBar More sheet & confirm BackToTop hides
+      await page.evaluate(() => window.scrollBy(0, -15));
+      await page.waitForTimeout(150);
+      await page.locator('nav[aria-label="Mobile navigation"] button').last().tap();
+      await page.waitForTimeout(250);
+      await expect(page.locator('button[aria-label="Back to top"]')).toHaveCount(0);
+
+      await context.close();
+    }
   });
 });

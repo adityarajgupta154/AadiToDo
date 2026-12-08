@@ -188,7 +188,7 @@ export function RoadmapCustomiser() {
 
       {/* Edit Week Metadata */}
       {selectedWeek && (
-        <form onSubmit={handleSaveWeek} className="mt-4 grid gap-3 rounded-xl bg-poster-pink/45 p-3.5 sm:grid-cols-12">
+        <form onSubmit={handleSaveWeek} className="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-poster-pink/45 p-3.5 sm:grid-cols-12">
           <div className="sm:col-span-5">
             <label htmlFor="cw-title" className="mb-1 block text-[11px] font-bold text-ink">
               Week Title
@@ -226,18 +226,20 @@ export function RoadmapCustomiser() {
         {weekTasks.map((t, idx) => (
           <li
             key={t.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/5 bg-white px-3 py-2 text-xs"
+            className="flex flex-col gap-2 overflow-hidden rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs dark:border-white/10 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div className="min-w-0 flex-1">
-              <span className="mr-1.5 font-mono text-[10px] text-ink-muted">#{idx + 1}</span>
-              <span className="font-semibold text-ink">{t.title}</span>
-              <span className="ml-2 inline-flex gap-1">
+            <div className="min-w-0 flex-1 space-y-1 sm:space-y-0">
+              <div className="min-w-0 [overflow-wrap:break-word]">
+                <span className="mr-1.5 font-mono text-[10px] text-ink-muted">#{idx + 1}</span>
+                <span className="font-semibold text-ink">{t.title}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1 sm:ml-2 sm:inline-flex">
                 <Badge variant="default">{t.type}</Badge>
                 <Badge variant="info">{t.estMinutes}m</Badge>
-              </span>
+              </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center justify-end gap-1">
               <button
                 type="button"
                 aria-label="Move up"

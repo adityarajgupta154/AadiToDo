@@ -213,8 +213,8 @@ export function LogPage() {
       </div>
 
       {/* Form + Weekly Hours Summary */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <Card accent="red" radius="md" className="lg:col-span-7">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <Card accent="red" radius="md" className="w-full min-w-0 max-w-full overflow-hidden lg:col-span-7">
           <h1 className="font-display text-lg font-extrabold text-ink">Daily Study Log</h1>
           <p className="mt-0.5 text-xs text-ink-muted">
             Focus area defaults from your timetable; ticked tasks from that day auto-populate below.
@@ -393,7 +393,7 @@ export function LogPage() {
         </Card>
 
         {/* Weekly Hours Summary vs Target */}
-        <Card accent="red" radius="md" className="flex flex-col justify-between lg:col-span-5">
+        <Card accent="red" radius="md" className="flex w-full min-w-0 max-w-full flex-col justify-between overflow-hidden lg:col-span-5">
           <div>
             <h2 className="font-display text-base font-extrabold text-ink">
               Weekly Hours vs Target ({hoursSummary.weeklyTargetHours}h/wk)

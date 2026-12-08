@@ -166,7 +166,7 @@ export function NotificationPanel() {
             {/* Body */}
             <div className="overscroll-sheet flex-1 space-y-3 overflow-y-auto p-4">
               {!settings.enabled && (
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-black/10 bg-gray-50 px-3 py-2 text-xs text-ink-muted">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/10 bg-gray-50 px-3 py-2 text-xs text-ink-muted">
                   <span className="inline-flex items-center gap-1.5">
                     <BellOff className="h-3.5 w-3.5" aria-hidden="true" />
                     Alerts muted in Settings
@@ -424,8 +424,8 @@ export function NotificationPanel() {
               )}
 
               {otherRemindersCount > 0 && (
-                <div className="flex items-center justify-between rounded-xl border border-black/5 bg-gray-50 px-3 py-2 text-xs">
-                  <span className="font-medium text-ink-muted">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/5 bg-gray-50 px-3 py-2 text-xs">
+                  <span className="min-w-0 font-medium text-ink-muted">
                     {otherRemindersCount} active DSA/Sunday reminder(s)
                   </span>
                   <Link

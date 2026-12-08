@@ -312,13 +312,13 @@ export function StreakNotificationSettingsCard() {
             return (
               <div
                 key={track.id}
-                className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
+                className={`flex min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
                   isPlayingThis || isTodayPick || isFixedSelected
                     ? 'border-brand-red/60 bg-white shadow-sm'
                     : 'border-black/5 bg-white/80'
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
                   <Music
                     className={`h-3.5 w-3.5 shrink-0 ${
                       isPlayingThis ? 'text-brand-red' : 'text-ink-muted'

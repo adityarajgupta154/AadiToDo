@@ -199,7 +199,7 @@ export function LoginPage() {
               padding="none"
               accent="red"
               radius="lg"
-              className="grid overflow-hidden border-2 border-poster-border bg-white/95 shadow-poster md:grid-cols-12"
+              className="grid grid-cols-1 overflow-hidden border-2 border-poster-border bg-white/95 shadow-poster md:grid-cols-12"
             >
               {/* Crimson Avengers Showcase Panel (compact & collapsible below form on mobile, left column on md+) */}
               <div className="order-2 relative flex flex-col justify-between overflow-hidden bg-ribbon-red p-4 text-white sm:p-7 md:order-1 md:col-span-5">

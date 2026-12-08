@@ -254,11 +254,11 @@ export function RoadmapPage() {
                 {/* Month Gradient Header */}
                 <div className={`${mt.gradientClass} px-4 py-4 sm:px-6 ${mt.headerTextClass}`}>
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/25 backdrop-blur-sm">
                         <Icon className="h-6 w-6" aria-hidden="true" />
                       </div>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 className="font-display text-lg font-extrabold">
                             {m.title} ({m.weeksRange})
@@ -397,7 +397,7 @@ export function RoadmapPage() {
                             key={w.id}
                             ref={isCurrent ? currentWeekRef : undefined}
                             to={`/week/${w.index}`}
-                            className={`group flex flex-col justify-between gap-3 rounded-poster-sm border p-3.5 transition-all hover:-translate-y-0.5 ${
+                            className={`group flex w-full min-w-0 max-w-full flex-col justify-between gap-3 overflow-hidden rounded-poster-sm border p-3.5 transition-all hover:-translate-y-0.5 ${
                               isCurrent
                                 ? 'border-brand-red bg-month-1-tint/60 ring-2 ring-brand-red/35 shadow-[0_0_24px_rgba(215,38,61,0.18)]'
                                 : `${mt.tintClass} ${mt.borderClass} hover:shadow-md`

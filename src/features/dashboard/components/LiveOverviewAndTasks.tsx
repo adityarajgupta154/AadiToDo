@@ -144,10 +144,10 @@ export function LiveOverviewAndTasks() {
     <RevealSection>
       <section
         aria-label="Live progress, streak, and today's tasks"
-        className="mt-6 grid gap-5 lg:grid-cols-12"
+        className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12"
       >
       {/* Left: Current Week + 2x2 Stats Grid + Log Today Quick Widget */}
-      <Card accent="red" radius="md" className="flex flex-col justify-between gap-4 lg:col-span-5">
+      <Card accent="red" radius="md" className="flex min-w-0 w-full max-w-full flex-col justify-between gap-4 overflow-hidden lg:col-span-5">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -329,7 +329,7 @@ export function LiveOverviewAndTasks() {
       </Card>
 
       {/* Right: Today's Tasks Checklist */}
-      <Card accent="red" radius="md" className="lg:col-span-7">
+      <Card accent="red" radius="md" className="min-w-0 w-full max-w-full overflow-hidden lg:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/5 pb-3">
           <div>
             <h3 className="font-display text-base font-extrabold text-ink">
@@ -386,7 +386,7 @@ export function LiveOverviewAndTasks() {
                   key={task.id}
                   onTouchStart={handleRowTouchStart}
                   onTouchEnd={handleRowTouchEnd}
-                  className={`flex min-h-[52px] items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2.5 transition-[opacity,background-color,border-color] duration-200 ${
+                  className={`flex min-h-[52px] flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 transition-[opacity,background-color,border-color] duration-200 sm:flex-nowrap ${
                     task.done
                       ? 'border-black/5 bg-gray-50/80 opacity-80'
                       : `${MONTH_THEMES[currentMonth].tintClass} ${MONTH_THEMES[currentMonth].borderClass}`
@@ -397,7 +397,7 @@ export function LiveOverviewAndTasks() {
                     checked={task.done}
                     onChange={(checked) => void toggleTask(task.id, checked)}
                     label={task.title}
-                    className="min-h-[40px] min-w-0 flex-1 items-center text-sm"
+                    className="min-h-[40px] min-w-0 flex-1 basis-full items-center text-sm sm:basis-auto"
                   />
                   <div className="flex shrink-0 items-center gap-1.5">
                     <TaskTypeIllustration type={task.type} size={22} />

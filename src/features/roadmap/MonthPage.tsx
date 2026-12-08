@@ -25,6 +25,7 @@ import {
 import { SEED_MONTHS } from '@/data/roadmap';
 import { useRoadmapMetrics, useToggleTask, useWeeks } from '@/hooks/useRoadmapData';
 import type { TaskType, WeekStatus } from '@/types';
+import { formatShortDateRange } from '@/utils';
 
 const STATUS_BADGE: Record<WeekStatus, 'success' | 'danger' | 'info' | 'default'> = {
   Done: 'success',
@@ -275,7 +276,12 @@ export function MonthPage() {
                         {isCurrent && <Badge variant="red">Current</Badge>}
                         <Badge variant={STATUS_BADGE[status]}>{status}</Badge>
                         <span className="text-[11px] font-medium tabular-nums text-ink-muted">
-                          {week.startDate} → {week.endDate}
+                          <span className="md:hidden">
+                            {formatShortDateRange(week.startDate, week.endDate)}
+                          </span>
+                          <span className="hidden md:inline">
+                            {week.startDate} → {week.endDate}
+                          </span>
                         </span>
                       </div>
                       <h3 className="mt-1 font-display text-sm font-extrabold text-ink sm:text-base">

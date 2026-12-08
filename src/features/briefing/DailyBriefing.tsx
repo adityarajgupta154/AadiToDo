@@ -312,7 +312,7 @@ export function DailyBriefing() {
             {/* Scrollable Body */}
             <div className="flex-1 space-y-4 overflow-y-auto bg-poster-pink/30 p-4 sm:p-6">
               {/* Row 1: Time Goal + Streak */}
-              <div className="grid gap-4 sm:grid-cols-12">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
                 {/* Time Goal Card */}
                 <motion.div
                   initial={reduced ? false : { opacity: 0, y: 10 }}

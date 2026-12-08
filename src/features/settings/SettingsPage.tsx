@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Calendar,
   Download,
@@ -42,7 +43,7 @@ import {
 } from '@/lib/firestoreService';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import type { ThemeMode, WeekStatus } from '@/types';
-import { formatDateKey } from '@/utils';
+import { formatDateKey, formatShortDateRange } from '@/utils';
 import {
   getHapticsEnabled,
   isHapticsSupported,
@@ -655,7 +656,7 @@ export function SettingsPage() {
       <RoadmapCustomiser />
 
       {/* 24-Week Computed Schedule */}
-      <Card accent="red" radius="md" className="mt-6">
+      <Card accent="red" radius="md" className="mt-6 max-w-full overflow-hidden">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base font-extrabold text-ink">
             Computed 24-Week Schedule
@@ -668,25 +669,49 @@ export function SettingsPage() {
         {loading ? (
           <Skeleton variant="rect" className="h-40" />
         ) : (
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {weeks.map((w) => {
               const prog = weekProgress[w.id] ?? { done: 0, total: 0, percent: 0 };
               const status = weekStatus[w.id] ?? 'Upcoming';
               return (
-                <div
+                <Link
                   key={w.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-black/5 bg-poster-pink/40 px-3 py-2 text-xs"
+                  to={`/week/${w.index}`}
+                  className="flex min-h-[48px] w-full min-w-0 max-w-full flex-col justify-between gap-2 rounded-xl border border-black/10 bg-poster-pink/40 px-3 py-2.5 text-xs transition-colors hover:bg-month-1-tint/60 dark:border-white/10 sm:flex-row sm:items-center sm:gap-2.5"
                 >
-                  <div className="min-w-0">
-                    <div className="truncate font-bold text-ink">
-                      W{w.index} · {w.title.replace(/^Week \d+:\s*/, '')}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    {/* Line 1: week badge + wrapped title */}
+                    <div className="flex min-w-0 items-start gap-2">
+                      <span className="mt-0.5 shrink-0 rounded-md bg-brand-red px-1.5 py-0.5 font-display text-[11px] font-extrabold leading-none text-white">
+                        W{w.index}
+                      </span>
+                      <span className="line-clamp-2 min-w-0 flex-1 text-sm font-bold leading-snug text-ink sm:text-xs">
+                        {w.title.replace(/^Week \d+:\s*/, '')}
+                      </span>
                     </div>
-                    <div className="mt-0.5 font-medium tabular-nums text-ink-muted">
-                      {w.startDate} → {w.endDate} ({prog.done}/{prog.total})
+
+                    {/* Line 2 on mobile (< sm): date + (done/total) + status chip */}
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 sm:justify-start">
+                      <span className="text-xs font-medium tracking-normal tabular-nums text-ink-muted sm:text-[11px]">
+                        <span className="md:hidden">
+                          {formatShortDateRange(w.startDate, w.endDate)}
+                        </span>
+                        <span className="hidden md:inline">
+                          {w.startDate} → {w.endDate}
+                        </span>{' '}
+                        ({prog.done}/{prog.total})
+                      </span>
+                      <Badge variant={STATUS_BADGE[status]} className="shrink-0 sm:hidden">
+                        {status}
+                      </Badge>
                     </div>
                   </div>
-                  <Badge variant={STATUS_BADGE[status]}>{status}</Badge>
-                </div>
+
+                  {/* Single-row right chip on sm+ */}
+                  <Badge variant={STATUS_BADGE[status]} className="hidden shrink-0 sm:inline-flex">
+                    {status}
+                  </Badge>
+                </Link>
               );
             })}
           </div>
