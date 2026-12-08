@@ -101,7 +101,7 @@ export function NotificationPanel() {
 
   const ui = STATUS_STYLE[report.status];
   const StatusIcon = ui.Icon;
-  const firstName = (displayName || 'Aditya').split(' ')[0];
+  const firstName = (displayName || 'Builder').split(' ')[0];
   const monthNum = Math.min(6, Math.max(1, Math.ceil(report.currentWeekIndex / 4))) as MonthNumber;
   const dsaPct =
     report.dsaTarget > 0 ? Math.min(100, Math.round((report.dsaSolved / report.dsaTarget) * 100)) : 0;

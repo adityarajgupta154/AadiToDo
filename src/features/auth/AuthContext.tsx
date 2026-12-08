@@ -24,13 +24,6 @@ import {
 import { AuthContext } from './useAuth';
 import { ensureUserDoc } from './userService';
 
-const ALLOWED_EMAIL = (import.meta.env.VITE_ALLOWED_EMAIL ?? '').trim().toLowerCase();
-
-function isAllowedEmail(email: string | null | undefined): boolean {
-  if (!ALLOWED_EMAIL) return true;
-  return (email ?? '').trim().toLowerCase() === ALLOWED_EMAIL;
-}
-
 function formatAuthError(err: unknown): string {
   if (err instanceof FirebaseError) {
     if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') {
@@ -46,7 +39,7 @@ function formatAuthError(err: unknown): string {
       return 'Too many attempts. Wait a moment and try again.';
     }
     if (err.code === 'permission-denied') {
-      return 'Access denied for this account. Please sign in with the authorized email.';
+      return 'This app is private.';
     }
     return 'Authentication failed. Please try again.';
   }
@@ -80,15 +73,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribeAuth = onAuthStateChanged(auth, async (nextUser) => {
       unsubscribeProfile?.();
       unsubscribeProfile = undefined;
-
-      if (nextUser && !isAllowedEmail(nextUser.email)) {
-        await signOut(auth!);
-        setUser(null);
-        setProfile(null);
-        setLoading(false);
-        toast.error('Access restricted to the owner account.');
-        return;
-      }
 
       setUser(nextUser);
       if (nextUser) {
@@ -133,7 +117,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             });
           }
         } catch (err) {
-          toast.error(formatAuthError(err));
+          if (err instanceof FirebaseError && err.code === 'permission-denied') {
+            await signOut(auth!);
+            setUser(null);
+            setProfile(null);
+            toast.error('This app is private.');
+          } else {
+            toast.error(formatAuthError(err));
+          }
         }
       } else {
         setProfile(null);
@@ -157,9 +148,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const effectiveVolume = notif.volume > 0 ? notif.volume : 0.85;
 
     const cleanEmail = email.trim();
-    if (!isAllowedEmail(cleanEmail)) {
-      void playWrongPasswordSound(effectiveVolume);
-      toast.error('Only the authorized owner email can sign in.');
+    if (!cleanEmail) {
+      toast.error('Enter your email address first.');
       return;
     }
     setSigningIn(true);
@@ -192,10 +182,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       toast.error('Enter your account email first.');
       return false;
     }
-    if (!isAllowedEmail(cleanEmail)) {
-      toast.error('Only the authorized owner email can reset this account password.');
-      return false;
-    }
     try {
       await sendPasswordResetEmail(auth, cleanEmail);
       toast.success('Password reset link sent! Check your inbox.');
@@ -225,7 +211,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         signingIn,
         isConfigured: isFirebaseConfigured,
-        allowedEmail: import.meta.env.VITE_ALLOWED_EMAIL ?? '',
         signInWithEmail,
         resetPassword,
         logout,

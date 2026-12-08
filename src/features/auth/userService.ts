@@ -14,7 +14,7 @@ export async function ensureUserDoc(user: User): Promise<UserProfile> {
   const today = format(new Date(), 'yyyy-MM-dd');
   const cachedNotif = loadCachedNotificationSettings();
   const fallbackProfile: UserProfile = {
-    displayName: user.displayName ?? 'Aditya',
+    displayName: user.displayName ?? 'Builder',
     email: user.email ?? '',
     startDate: today,
     dailyTargetHours: 3.5,

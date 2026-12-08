@@ -102,7 +102,7 @@ export function StreakAlertBanners() {
 
   if (!user || loading) return null;
 
-  const firstName = (displayName || 'Aditya').split(' ')[0];
+  const firstName = (displayName || 'Builder').split(' ')[0];
 
   const showUrgentBanner =
     settings.enabled &&

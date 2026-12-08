@@ -24,7 +24,7 @@ export interface OverdueTaskItem {
 
 export function getTimeOfDayGreeting(firstName: string, now: Date = new Date()): string {
   const hour = now.getHours();
-  const name = firstName.trim() || 'Aditya';
+  const name = firstName.trim() || 'Builder';
   if (hour >= 5 && hour < 12) return `Good morning ${name}! Aaj ka mission ready hai.`;
   if (hour >= 12 && hour < 17) return `Good afternoon ${name}! Aaj ka mission ready hai.`;
   if (hour >= 17 && hour < 22) return `Good evening ${name}! Aaj ka mission ready hai.`;
@@ -97,7 +97,7 @@ export function computeDailyPlan({
 }) {
   const todayKey = formatDateKey(now);
   const todayDateLabel = format(now, 'EEEE, d MMM yyyy');
-  const firstName = displayName.split(/\s+/)[0] || 'Aditya';
+  const firstName = displayName.split(/\s+/)[0] || 'Builder';
   const greeting = getTimeOfDayGreeting(firstName, now);
   const timetable = getTodayTimetableConfig(now);
   const motivationalLine = getDailyMotivationalLine(now);

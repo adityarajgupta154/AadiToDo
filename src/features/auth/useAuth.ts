@@ -8,7 +8,6 @@ export interface AuthContextValue {
   loading: boolean;
   signingIn: boolean;
   isConfigured: boolean;
-  allowedEmail: string;
   signInWithEmail: (email: string, password: string) => Promise<void>;
   resetPassword: (email: string) => Promise<boolean>;
   logout: () => Promise<void>;

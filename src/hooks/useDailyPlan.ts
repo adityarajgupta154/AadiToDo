@@ -21,7 +21,7 @@ export function useDailyPlan() {
   const plan = useMemo(
     () =>
       computeDailyPlan({
-        displayName: profile?.displayName ?? user?.displayName ?? 'Aditya',
+        displayName: profile?.displayName ?? user?.displayName ?? 'Builder',
         startDate,
         weeks,
         tasks,

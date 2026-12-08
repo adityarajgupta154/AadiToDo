@@ -52,9 +52,9 @@ const HIGHLIGHTS = [
 export function LoginPage() {
   const reduced = useReducedMotion();
   const isAppMode = useAppMode();
-  const { user, loading, signingIn, isConfigured, allowedEmail, signInWithEmail, resetPassword } =
+  const { user, loading, signingIn, isConfigured, signInWithEmail, resetPassword } =
     useAuth();
-  const [email, setEmail] = useState(allowedEmail);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [sendingReset, setSendingReset] = useState(false);
@@ -243,7 +243,7 @@ export function LoginPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge variant="gold">
                     <Sparkles className="h-3 w-3" aria-hidden="true" />
-                    <span>Private Owner Access</span>
+                    <span>Private Workspace</span>
                   </Badge>
                 </div>
 
@@ -267,7 +267,7 @@ export function LoginPage() {
                       htmlFor="login-email"
                       className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-muted"
                     >
-                      Owner Email
+                      Email Address
                     </label>
                     <div className="relative">
                       <Mail
@@ -280,12 +280,9 @@ export function LoginPage() {
                         required
                         autoComplete="username"
                         value={email}
-                        readOnly={Boolean(allowedEmail)}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className={`w-full rounded-xl border border-poster-border py-2.5 pl-9 pr-3 text-base font-medium text-ink transition-shadow focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20 sm:text-sm ${
-                          allowedEmail ? 'bg-poster-pink/60 text-ink-muted' : 'bg-white'
-                        }`}
+                        className="w-full rounded-xl border border-poster-border bg-white py-2.5 pl-9 pr-3 text-base font-medium text-ink transition-shadow focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20 sm:text-sm"
                       />
                     </div>
                   </div>

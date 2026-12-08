@@ -423,7 +423,7 @@ export function useStreakNotifications() {
 
   return {
     user,
-    displayName: profile?.displayName ?? user?.displayName ?? 'Aditya',
+    displayName: profile?.displayName ?? user?.displayName ?? 'Builder',
     loading: roadmapLoading,
     settings,
     savingSettings,

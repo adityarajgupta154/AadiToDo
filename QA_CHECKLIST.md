@@ -6,7 +6,7 @@ Verify each section below across **360px (mobile)**, **768px (tablet)**, and **1
 
 ## 6.1 Authentication & First-Login Seeding
 - [ ] Visiting `/` or any protected route while logged out immediately redirects to `/login`.
-- [ ] On `/login`, Owner Email is locked/pre-filled to `adityarajguptacahs@gmail.com`; entering a wrong password shows an inline toast error.
+- [ ] On `/login`, the Email Address field starts empty and editable; entering a wrong password shows an inline toast error.
 - [ ] Signing in redirects to `/`, creates `users/{uid}` if missing, and seeds **24 weeks**, **144 tasks**, **3 projects**, and **12 resources** once.
 - [ ] Refreshing or logging out and signing back in creates **zero duplicate** documents.
 - [ ] Clicking **Logout** (desktop top bar or mobile **More → Logout**) signs out cleanly and redirects to `/login`.

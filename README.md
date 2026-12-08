@@ -35,13 +35,13 @@ VITE_FIREBASE_PROJECT_ID=
 VITE_FIREBASE_STORAGE_BUCKET=
 VITE_FIREBASE_MESSAGING_SENDER_ID=
 VITE_FIREBASE_APP_ID=
-VITE_ALLOWED_EMAIL=
 ```
 
 | Variable | Description |
 | --- | --- |
 | `VITE_FIREBASE_*` | Web App SDK keys from Firebase Console → Project Settings → Your apps |
-| `VITE_ALLOWED_EMAIL` | Single owner email allowed to sign in on `/login` |
+
+> Owner-only access is enforced server-side in `firestore.rules`.
 
 ---
 
@@ -76,14 +76,13 @@ VITE_ALLOWED_EMAIL=
 
 1. Push your repo to **GitHub** (`.env` is gitignored and will not be committed).
 2. Open [Vercel](https://vercel.com/) → **Add New → Project** → import your GitHub repo (`Framework Preset: Vite`).
-3. Under **Environment Variables**, add all 7 keys from your local `.env`:
+3. Under **Environment Variables**, add all 6 Firebase keys from your local `.env`:
    - `VITE_FIREBASE_API_KEY`
    - `VITE_FIREBASE_AUTH_DOMAIN`
    - `VITE_FIREBASE_PROJECT_ID`
    - `VITE_FIREBASE_STORAGE_BUCKET`
    - `VITE_FIREBASE_MESSAGING_SENDER_ID`
    - `VITE_FIREBASE_APP_ID`
-   - `VITE_ALLOWED_EMAIL`
 4. Click **Deploy**.
 5. Copy your live Vercel URL (e.g. `https://your-app.vercel.app`), open **Firebase Console → Authentication → Settings → Authorized domains**, and add `your-app.vercel.app`.
 
