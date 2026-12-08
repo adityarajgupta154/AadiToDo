@@ -42,6 +42,10 @@ const STATUS_BADGE: Record<ProjectStatus, 'default' | 'info' | 'success'> = {
 
 const TARGET_MONTHS = SEED_MONTHS.filter((m) => (m.projectTargetCount ?? 0) > 0);
 
+function makeMilestoneId() {
+  return `ms-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
 export function ProjectsPage() {
   const { user } = useAuth();
   const { projects, loading } = useProjects();
@@ -94,7 +98,7 @@ export function ProjectsPage() {
     if (!title) return;
     const nextMilestones = [
       ...project.milestones,
-      { id: `ms-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, title, done: false },
+      { id: makeMilestoneId(), title, done: false },
     ];
     const nextStatus = deriveProjectStatus(nextMilestones, project.status);
     try {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { CalendarDays, Clock, Flame, Minus, Plus, Trash2, Trophy } from 'lucide-react';
 import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
 import {
@@ -66,15 +66,21 @@ export function LogPage() {
   );
 
   // Sync form fields whenever selectedDate or saved logs change
-  useEffect(() => {
-    const existing = logs.find((l) => l.date === selectedDate);
-    if (existing) {
-      setHoursStudied(String(existing.hoursStudied));
-      setFocusArea(existing.focusArea || getTimetableForDate(selectedDate).focus);
-      setMood(existing.mood || '🙂 Good');
-      setNote(existing.note);
+  const existingLogForSelected = logs.find((l) => l.date === selectedDate);
+  const logSyncKey = existingLogForSelected
+    ? `${selectedDate}|${existingLogForSelected.hoursStudied}|${existingLogForSelected.focusArea}|${existingLogForSelected.mood}|${existingLogForSelected.note}|${existingLogForSelected.topicsDone.join('\u0000')}`
+    : `${selectedDate}|none|${dailyTargetHours}|${autoTopicsToday.join('\u0000')}`;
+  const [prevLogSyncKey, setPrevLogSyncKey] = useState(logSyncKey);
+
+  if (logSyncKey !== prevLogSyncKey) {
+    setPrevLogSyncKey(logSyncKey);
+    if (existingLogForSelected) {
+      setHoursStudied(String(existingLogForSelected.hoursStudied));
+      setFocusArea(existingLogForSelected.focusArea || getTimetableForDate(selectedDate).focus);
+      setMood(existingLogForSelected.mood || '🙂 Good');
+      setNote(existingLogForSelected.note);
       const autoSet = new Set(autoTopicsToday);
-      setCustomTopics(existing.topicsDone.filter((t) => !autoSet.has(t)));
+      setCustomTopics(existingLogForSelected.topicsDone.filter((t) => !autoSet.has(t)));
     } else {
       setHoursStudied(String(dailyTargetHours));
       setFocusArea(getTimetableForDate(selectedDate).focus);
@@ -82,7 +88,7 @@ export function LogPage() {
       setNote('');
       setCustomTopics([]);
     }
-  }, [selectedDate, logs, dailyTargetHours, autoTopicsToday]);
+  }
 
   const combinedTopics = useMemo(
     () => Array.from(new Set([...autoTopicsToday, ...customTopics])),

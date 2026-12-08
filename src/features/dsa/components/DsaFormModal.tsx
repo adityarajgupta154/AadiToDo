@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { AlertTriangle, Check, Minus, Plus, Search, Tags } from 'lucide-react';
 import { BottomSheet, Button, Modal } from '@/components/ui';
 import { SEED_WEEKS } from '@/data/roadmap';
@@ -68,54 +68,59 @@ export function DsaFormModal({
   const [tagsSheetOpen, setTagsSheetOpen] = useState(false);
   const [tagSearch, setTagSearch] = useState('');
 
-  useEffect(() => {
+  const formSyncKey = open
+    ? `open|${initialQuestion?.id ?? 'new'}|${prefillQuestion?.title ?? ''}|${defaultWeekId}`
+    : 'closed';
+  const [prevFormSyncKey, setPrevFormSyncKey] = useState('');
+  if (formSyncKey !== prevFormSyncKey) {
+    setPrevFormSyncKey(formSyncKey);
     if (!open) {
       setTagsSheetOpen(false);
       setTagSearch('');
-      return;
-    }
-    setError('');
-    if (initialQuestion) {
-      setTitle(initialQuestion.title);
-      setNumber(initialQuestion.number ? String(initialQuestion.number) : '');
-      setLink(initialQuestion.link);
-      setDifficulty(initialQuestion.difficulty);
-      setStatus(initialQuestion.status);
-      setTopicTags(initialQuestion.topicTags);
-      setAttempts(String(initialQuestion.attempts));
-      setTimeTakenMin(String(initialQuestion.timeTakenMin));
-      setComplexity(initialQuestion.complexity);
-      setWeekId(initialQuestion.weekId || defaultWeekId);
-      setSolvedAt(initialQuestion.solvedAt || formatDateKey(new Date()));
-      setApproachNotes(initialQuestion.approachNotes);
-    } else if (prefillQuestion) {
-      setTitle(prefillQuestion.title ?? '');
-      setNumber(prefillQuestion.number ? String(prefillQuestion.number) : '');
-      setLink(prefillQuestion.link ?? '');
-      setDifficulty(prefillQuestion.difficulty ?? 'Medium');
-      setStatus(prefillQuestion.status ?? '');
-      setTopicTags(prefillQuestion.topicTags ?? ['Array']);
-      setAttempts('1');
-      setTimeTakenMin('25');
-      setComplexity('');
-      setWeekId(prefillQuestion.weekId || defaultWeekId);
-      setSolvedAt(formatDateKey(new Date()));
-      setApproachNotes('');
     } else {
-      setTitle('');
-      setNumber('');
-      setLink('');
-      setDifficulty('Medium');
-      setStatus('Solved');
-      setTopicTags(['Array']);
-      setAttempts('1');
-      setTimeTakenMin('25');
-      setComplexity('');
-      setWeekId(defaultWeekId);
-      setSolvedAt(formatDateKey(new Date()));
-      setApproachNotes('');
+      setError('');
+      if (initialQuestion) {
+        setTitle(initialQuestion.title);
+        setNumber(initialQuestion.number ? String(initialQuestion.number) : '');
+        setLink(initialQuestion.link);
+        setDifficulty(initialQuestion.difficulty);
+        setStatus(initialQuestion.status);
+        setTopicTags(initialQuestion.topicTags);
+        setAttempts(String(initialQuestion.attempts));
+        setTimeTakenMin(String(initialQuestion.timeTakenMin));
+        setComplexity(initialQuestion.complexity);
+        setWeekId(initialQuestion.weekId || defaultWeekId);
+        setSolvedAt(initialQuestion.solvedAt || formatDateKey(new Date()));
+        setApproachNotes(initialQuestion.approachNotes);
+      } else if (prefillQuestion) {
+        setTitle(prefillQuestion.title ?? '');
+        setNumber(prefillQuestion.number ? String(prefillQuestion.number) : '');
+        setLink(prefillQuestion.link ?? '');
+        setDifficulty(prefillQuestion.difficulty ?? 'Medium');
+        setStatus(prefillQuestion.status ?? '');
+        setTopicTags(prefillQuestion.topicTags ?? ['Array']);
+        setAttempts('1');
+        setTimeTakenMin('25');
+        setComplexity('');
+        setWeekId(prefillQuestion.weekId || defaultWeekId);
+        setSolvedAt(formatDateKey(new Date()));
+        setApproachNotes('');
+      } else {
+        setTitle('');
+        setNumber('');
+        setLink('');
+        setDifficulty('Medium');
+        setStatus('Solved');
+        setTopicTags(['Array']);
+        setAttempts('1');
+        setTimeTakenMin('25');
+        setComplexity('');
+        setWeekId(defaultWeekId);
+        setSolvedAt(formatDateKey(new Date()));
+        setApproachNotes('');
+      }
     }
-  }, [open, initialQuestion, prefillQuestion, defaultWeekId]);
+  }
 
   const duplicateMatch = useMemo(() => {
     const clean = title.trim().toLowerCase();

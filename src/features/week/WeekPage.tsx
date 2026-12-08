@@ -105,16 +105,22 @@ export function WeekPage() {
   const [completing, setCompleting] = useState(false);
 
   // Week Reflection auto-save
-  const [reflection, setReflection] = useState('');
+  const serverRefl = week?.reflection ?? '';
+  const reflSyncKey = `${weekId}|${serverRefl}`;
+  const [prevReflSyncKey, setPrevReflSyncKey] = useState(reflSyncKey);
+  const [reflection, setReflection] = useState(serverRefl);
   const [reflectionState, setReflectionState] = useState<'idle' | 'saving' | 'saved'>('idle');
-  const lastSavedReflection = useRef('');
+  const lastSavedReflection = useRef(serverRefl);
   const debounceTimer = useRef<number | null>(null);
 
-  useEffect(() => {
-    const serverRefl = week?.reflection ?? '';
+  if (reflSyncKey !== prevReflSyncKey) {
+    setPrevReflSyncKey(reflSyncKey);
     setReflection(serverRefl);
-    lastSavedReflection.current = serverRefl;
     setReflectionState('idle');
+  }
+
+  useEffect(() => {
+    lastSavedReflection.current = week?.reflection ?? '';
   }, [weekId, week?.reflection]);
 
   // Auto-grow reflection textarea as content changes

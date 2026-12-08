@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronDown,
@@ -61,11 +61,14 @@ export function WeekTaskRow({
   const [resourceLink, setResourceLink] = useState(task.resourceLink);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
+  const taskSyncKey = `${task.id}|${task.notes}|${task.timeSpentMin}|${task.resourceLink}`;
+  const [prevTaskSyncKey, setPrevTaskSyncKey] = useState(taskSyncKey);
+  if (taskSyncKey !== prevTaskSyncKey) {
+    setPrevTaskSyncKey(taskSyncKey);
     setNotes(task.notes);
     setTimeSpentMin(String(task.timeSpentMin || 0));
     setResourceLink(task.resourceLink);
-  }, [task.notes, task.timeSpentMin, task.resourceLink]);
+  }
 
   const hasSavedDetails =
     Boolean(task.notes.trim()) || task.timeSpentMin > 0 || Boolean(task.resourceLink.trim());

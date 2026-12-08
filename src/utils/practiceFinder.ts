@@ -23,7 +23,7 @@ export function matchTopicSuggestions(rawQuery: string): TopicMeta[] {
 
   const scored = PRACTICE_TOPICS.map((t) => {
     const nameLower = t.name.toLowerCase();
-    let score = 0;
+    let score: number;
 
     if (nameLower === q || t.aliases.includes(q)) score = 100;
     else if (nameLower.startsWith(q)) score = 80;

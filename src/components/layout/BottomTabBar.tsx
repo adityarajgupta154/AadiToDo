@@ -54,11 +54,12 @@ export function BottomTabBar() {
   const reduced = usePrefersReducedMotion();
   const [moreOpen, setMoreOpen] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
-  const [scrollHidden, setScrollHidden] = useState(false);
+  const [hiddenPath, setHiddenPath] = useState<string | null>(null);
   const lastScrollY = useRef(0);
   const blurTimer = useRef<number | null>(null);
 
   const { pathname } = useLocation();
+  const scrollHidden = hiddenPath === pathname;
   const { user, profile, logout } = useAuth();
   const setBriefingOpen = useRoadmapStore((s) => s.setBriefingOpen);
   const setCommandPaletteOpen = useRoadmapStore((s) => s.setCommandPaletteOpen);
@@ -139,22 +140,17 @@ export function BottomTabBar() {
       const y = window.scrollY;
       const delta = y - lastScrollY.current;
       if (y < 60) {
-        setScrollHidden(false);
+        setHiddenPath(null);
       } else if (delta > 12) {
-        setScrollHidden(true);
+        setHiddenPath(pathname);
       } else if (delta < -8) {
-        setScrollHidden(false);
+        setHiddenPath(null);
       }
       lastScrollY.current = y;
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Reset scroll visibility on route changes
-  useEffect(() => {
-    setScrollHidden(false);
   }, [pathname]);
 
   const hideBar = !moreOpen && (keyboardOpen || scrollHidden);

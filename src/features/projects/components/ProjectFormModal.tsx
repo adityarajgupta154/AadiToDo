@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button, Modal } from '@/components/ui';
 import { SEED_MONTHS } from '@/data/roadmap';
@@ -45,33 +45,39 @@ export function ProjectFormModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (!open) return;
-    setError('');
-    setNewMilestoneTitle('');
-    if (initialProject) {
-      setName(initialProject.name);
-      setDescription(initialProject.description);
-      setMonth(initialProject.month);
-      setStatus(initialProject.status);
-      setTechText(initialProject.techUsed.join(', '));
-      setGithubLink(initialProject.githubLink);
-      setLiveLink(initialProject.liveLink);
-      setMilestones(initialProject.milestones.map((m) => ({ ...m })));
-    } else {
-      setName('');
-      setDescription('');
-      setMonth(defaultMonth);
-      setStatus('Not Started');
-      setTechText('React, Python, FastAPI');
-      setGithubLink('');
-      setLiveLink('');
-      setMilestones([
-        { id: `ms-${Date.now()}-1`, title: 'Core implementation', done: false },
-        { id: `ms-${Date.now()}-2`, title: 'Testing & deployment', done: false },
-      ]);
+  const formSyncKey = open
+    ? `open|${initialProject?.id ?? 'new'}|${defaultMonth}`
+    : 'closed';
+  const [prevFormSyncKey, setPrevFormSyncKey] = useState('');
+  if (formSyncKey !== prevFormSyncKey) {
+    setPrevFormSyncKey(formSyncKey);
+    if (open) {
+      setError('');
+      setNewMilestoneTitle('');
+      if (initialProject) {
+        setName(initialProject.name);
+        setDescription(initialProject.description);
+        setMonth(initialProject.month);
+        setStatus(initialProject.status);
+        setTechText(initialProject.techUsed.join(', '));
+        setGithubLink(initialProject.githubLink);
+        setLiveLink(initialProject.liveLink);
+        setMilestones(initialProject.milestones.map((m) => ({ ...m })));
+      } else {
+        setName('');
+        setDescription('');
+        setMonth(defaultMonth);
+        setStatus('Not Started');
+        setTechText('React, Python, FastAPI');
+        setGithubLink('');
+        setLiveLink('');
+        setMilestones([
+          { id: 'ms-default-1', title: 'Core implementation', done: false },
+          { id: 'ms-default-2', title: 'Testing & deployment', done: false },
+        ]);
+      }
     }
-  }, [open, initialProject, defaultMonth]);
+  }
 
   const handleAddMilestone = () => {
     const trimmed = newMilestoneTitle.trim();

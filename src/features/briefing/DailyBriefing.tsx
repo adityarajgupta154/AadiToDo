@@ -45,10 +45,7 @@ function CountUpValue({
   const [display, setDisplay] = useState(reduced ? value : 0);
 
   useEffect(() => {
-    if (reduced) {
-      setDisplay(value);
-      return;
-    }
+    if (reduced) return;
     let raf = 0;
     const start = performance.now();
     const duration = 450;
@@ -61,9 +58,11 @@ function CountUpValue({
     return () => cancelAnimationFrame(raf);
   }, [value, reduced]);
 
+  const shown = reduced ? value : display;
+
   return (
     <span className="tabular-nums">
-      {display.toFixed(decimals)}
+      {shown.toFixed(decimals)}
       {suffix}
     </span>
   );

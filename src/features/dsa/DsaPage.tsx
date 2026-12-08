@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -74,20 +74,38 @@ export function DsaPage() {
   const openPracticeFinder = useRoadmapStore((s) => s.openPracticeFinder);
   const toast = useToast();
 
-  // Search, Filters, Sort
-  const [search, setSearch] = useState(searchParams.get('topic') ?? '');
+  // Selection & Modals
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [formOpen, setFormOpen] = useState(() => searchParams.get('new') === '1');
+  const [editingQuestion, setEditingQuestion] = useState<LeetCodeQuestionDoc | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<LeetCodeQuestionDoc | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [bulkSaving, setBulkSaving] = useState(false);
 
-  useEffect(() => {
-    const paramTopic = searchParams.get('topic');
+  // Search, Filters, Sort
+  const paramTopic = searchParams.get('topic') ?? '';
+  const openNewParam = searchParams.get('new') === '1';
+  const [search, setSearch] = useState(paramTopic);
+  const [prevParamTopic, setPrevParamTopic] = useState(paramTopic);
+  if (paramTopic !== prevParamTopic) {
+    setPrevParamTopic(paramTopic);
     if (paramTopic) setSearch(paramTopic);
-    if (searchParams.get('new') === '1') {
+  }
+  const [prevOpenNew, setPrevOpenNew] = useState(openNewParam);
+  if (openNewParam !== prevOpenNew) {
+    setPrevOpenNew(openNewParam);
+    if (openNewParam) {
       setEditingQuestion(null);
       setFormOpen(true);
-      const next = new URLSearchParams(searchParams);
-      next.delete('new');
-      setSearchParams(next, { replace: true });
     }
-  }, [searchParams, setSearchParams]);
+  }
+
+  useEffect(() => {
+    if (!openNewParam) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('new');
+    setSearchParams(next, { replace: true });
+  }, [openNewParam, searchParams, setSearchParams]);
 
   const [diffFilter, setDiffFilter] = useState<'All' | Difficulty>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | DsaStatus>('All');
@@ -107,14 +125,6 @@ export function DsaPage() {
   // Mobile Revisit Queue collapsible + expandable question cards
   const [revisitOpen, setRevisitOpen] = useState(true);
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
-
-  // Selection & Modals
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [formOpen, setFormOpen] = useState(false);
-  const [editingQuestion, setEditingQuestion] = useState<LeetCodeQuestionDoc | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<LeetCodeQuestionDoc | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const [bulkSaving, setBulkSaving] = useState(false);
 
   const openFiltersSheet = () => {
     setDraftDiff(diffFilter);
@@ -231,11 +241,11 @@ export function DsaPage() {
     setWeekFilter('All');
   };
 
-  const toggleSelect = (id: string) => {
+  const toggleSelect = useCallback((id: string) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
-  };
+  }, []);
 
   const toggleSelectAllFiltered = () => {
     const visibleIds = filteredQuestions.map((q) => q.id);
@@ -282,6 +292,15 @@ export function DsaPage() {
       setBulkSaving(false);
     }
   };
+
+  const openEditQuestion = useCallback((q: LeetCodeQuestionDoc) => {
+    setEditingQuestion(q);
+    setFormOpen(true);
+  }, []);
+
+  const openDeleteQuestion = useCallback((q: LeetCodeQuestionDoc) => {
+    setDeleteTarget(q);
+  }, []);
 
   const tableColumns = useMemo<ResponsiveColumn<LeetCodeQuestionDoc>[]>(
     () => [
@@ -394,10 +413,7 @@ export function DsaPage() {
             <button
               type="button"
               aria-label={`Edit ${q.title}`}
-              onClick={() => {
-                setEditingQuestion(q);
-                setFormOpen(true);
-              }}
+              onClick={() => openEditQuestion(q)}
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-1.5 text-ink-muted hover:bg-gray-100 hover:text-ink sm:min-h-0 sm:min-w-0"
             >
               <Pencil className="h-3.5 w-3.5" />
@@ -405,7 +421,7 @@ export function DsaPage() {
             <button
               type="button"
               aria-label={`Delete ${q.title}`}
-              onClick={() => setDeleteTarget(q)}
+              onClick={() => openDeleteQuestion(q)}
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-1.5 text-ink-muted hover:bg-month-1-tint hover:text-brand-red-deep sm:min-h-0 sm:min-w-0"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -414,8 +430,7 @@ export function DsaPage() {
         ),
       },
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedIds]
+    [selectedIds, toggleSelect, openEditQuestion, openDeleteQuestion]
   );
 
   return (
@@ -604,7 +619,7 @@ export function DsaPage() {
                           setEditingQuestion(q);
                           setFormOpen(true);
                         }}
-                        className="min-h-[40px] sm:min-h-[32px]"
+                        className="min-h-[44px] sm:min-h-[32px]"
                       >
                         Edit
                       </Button>
@@ -927,7 +942,7 @@ export function DsaPage() {
                           )}
                           <Link
                             to={`/week/${weekNum}`}
-                            className="font-bold text-brand-red-deep hover:underline"
+                            className="inline-flex min-h-[44px] items-center font-bold text-brand-red-deep hover:underline sm:min-h-0"
                           >
                             Week {weekNum} →
                           </Link>

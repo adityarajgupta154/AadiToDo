@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, Modal, useToast } from '@/components/ui';
 import { useAuth } from '@/features/auth/useAuth';
@@ -24,8 +24,19 @@ export function RoadmapCustomiser() {
   const [selectedWeekId, setSelectedWeekId] = useState('w1');
   const selectedWeek = weeks.find((w) => w.id === selectedWeekId);
 
-  const [weekTitle, setWeekTitle] = useState('');
-  const [weekTheme, setWeekTheme] = useState('');
+  const [weekTitle, setWeekTitle] = useState(selectedWeek?.title ?? '');
+  const [weekTheme, setWeekTheme] = useState(selectedWeek?.theme ?? '');
+  const weekSyncKey = selectedWeek
+    ? `${selectedWeek.id}|${selectedWeek.title}|${selectedWeek.theme}`
+    : '';
+  const [prevWeekSyncKey, setPrevWeekSyncKey] = useState(weekSyncKey);
+  if (weekSyncKey !== prevWeekSyncKey) {
+    setPrevWeekSyncKey(weekSyncKey);
+    if (selectedWeek) {
+      setWeekTitle(selectedWeek.title);
+      setWeekTheme(selectedWeek.theme);
+    }
+  }
   const [savingWeek, setSavingWeek] = useState(false);
 
   // Add Task form
@@ -42,12 +53,6 @@ export function RoadmapCustomiser() {
   const [editLink, setEditLink] = useState('');
   const [savingTask, setSavingTask] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<RoadmapTaskDoc | null>(null);
-
-  useEffect(() => {
-    if (!selectedWeek) return;
-    setWeekTitle(selectedWeek.title);
-    setWeekTheme(selectedWeek.theme);
-  }, [selectedWeek]);
 
   const weekTasks = useMemo(
     () =>

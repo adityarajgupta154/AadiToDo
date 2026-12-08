@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calendar, Home, Moon, Play, Star, Sun, User } from 'lucide-react';
 import { EmblemA } from '@/components/layout/EmblemA';
@@ -63,7 +63,7 @@ export function LandingPage() {
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   );
 
-  const handleSectionsReady = useRef(() => setBelowFoldReady(true)).current;
+  const handleSectionsReady = useCallback(() => setBelowFoldReady(true), []);
 
   const toggleTheme = () => {
     const next = !isDark;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type TouchEvent } from 'react';
+import { useRef, useState, type FormEvent, type TouchEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, Code2, Compass, Flame, Share2 } from 'lucide-react';
 import {
@@ -73,13 +73,15 @@ export function LiveOverviewAndTasks() {
     String(existingTodayLog?.hoursStudied ?? dailyTargetHours)
   );
   const [quickNote, setQuickNote] = useState(existingTodayLog?.note ?? '');
-  const [savingToday, setSavingToday] = useState(false);
-  const taskTouchRef = useRef<{ x: number; y: number } | null>(null);
-
-  useEffect(() => {
+  const todaySyncKey = `${todayKey}|${existingTodayLog?.hoursStudied ?? dailyTargetHours}|${existingTodayLog?.note ?? ''}`;
+  const [prevTodaySyncKey, setPrevTodaySyncKey] = useState(todaySyncKey);
+  if (todaySyncKey !== prevTodaySyncKey) {
+    setPrevTodaySyncKey(todaySyncKey);
     setQuickHours(String(existingTodayLog?.hoursStudied ?? dailyTargetHours));
     setQuickNote(existingTodayLog?.note ?? '');
-  }, [existingTodayLog?.hoursStudied, existingTodayLog?.note, dailyTargetHours]);
+  }
+  const [savingToday, setSavingToday] = useState(false);
+  const taskTouchRef = useRef<{ x: number; y: number } | null>(null);
 
   const currentWeek = weeks.find((w) => w.index === currentWeekIndex);
   const currentWeekId = currentWeek?.id ?? `w${currentWeekIndex}`;

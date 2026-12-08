@@ -72,12 +72,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState<boolean>(() =>
-    isFirebaseConfigured && !shouldDeferAuthInit(typeof window !== 'undefined' ? window.location.pathname : '/')
-  );
+  const [loading, setLoading] = useState<boolean>(true);
   const [signingIn, setSigningIn] = useState(false);
   const [emailVerified, setEmailVerified] = useState(false);
   const [authInitialized, setAuthInitialized] = useState(false);
+  const authDeferred = !authInitialized && shouldDeferAuthInit(pathname);
+  const effectiveLoading = isFirebaseConfigured && !authDeferred && loading;
 
   useEffect(() => {
     const cachedTheme = window.localStorage.getItem('ai-roadmap-theme');
@@ -89,23 +89,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [profile?.theme]);
 
   useEffect(() => {
-    if (!isFirebaseConfigured) {
-      setLoading(false);
-      return;
-    }
-
-    if (!authInitialized && shouldDeferAuthInit(pathname)) {
-      setLoading(false);
-      return;
-    }
+    if (!isFirebaseConfigured || authDeferred) return;
 
     let disposed = false;
     let unsubscribeAuth: (() => void) | undefined;
     let unsubscribeProfile: (() => void) | undefined;
-
-    if (!authInitialized) {
-      setLoading(true);
-    }
 
     void (async () => {
       const [auth, { onAuthStateChanged, signOut }] = await Promise.all([
@@ -113,7 +101,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         import('firebase/auth'),
       ]);
       if (disposed || !auth) {
-        if (!disposed) setLoading(false);
+        if (!disposed) {
+          setAuthInitialized(true);
+          setLoading(false);
+        }
         return;
       }
       setAuthInitialized(true);
@@ -203,8 +194,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       unsubscribeProfile?.();
       unsubscribeAuth?.();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, authInitialized]);
+  }, [authDeferred, toast]);
 
   const signInWithEmail = async (email: string, password: string) => {
     const auth = await getFirebaseAuth();
@@ -318,7 +308,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         profile,
-        loading,
+        loading: effectiveLoading,
         signingIn,
         isConfigured: isFirebaseConfigured,
         emailVerified,

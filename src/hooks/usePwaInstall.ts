@@ -77,7 +77,6 @@ export function usePwaInstall() {
   useEffect(() => {
     const listener = (next: BeforeInstallPromptEvent | null) => setDeferredPrompt(next);
     promptListeners.add(listener);
-    setDeferredPrompt(globalDeferredPrompt);
     return () => {
       promptListeners.delete(listener);
     };

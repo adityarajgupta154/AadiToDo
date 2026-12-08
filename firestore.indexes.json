@@ -1,13 +1,4 @@
 {
-  "indexes": [
-    {
-      "collectionGroup": "leetcode",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "weekId", "order": "ASCENDING" },
-        { "fieldPath": "solvedAt", "order": "DESCENDING" }
-      ]
-    }
-  ],
+  "indexes": [],
   "fieldOverrides": []
 }

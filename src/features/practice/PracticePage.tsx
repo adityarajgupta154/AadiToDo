@@ -1,16 +1,10 @@
-import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
 import { PracticeFinderContent } from './PracticeFinderContent';
 
 export function PracticePage() {
   const [searchParams] = useSearchParams();
-  const [topicParam, setTopicParam] = useState(searchParams.get('topic') ?? undefined);
-
-  useEffect(() => {
-    const next = searchParams.get('topic') ?? undefined;
-    if (next) setTopicParam(next);
-  }, [searchParams]);
+  const topicParam = searchParams.get('topic') ?? undefined;
 
   return (
     <AppShell>

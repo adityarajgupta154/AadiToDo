@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -65,20 +65,17 @@ export function MonthPage() {
   const mProg = monthProgress[monthNum] ?? { done: 0, total: 24, percent: 0 };
   const monthWeeks = weeks.filter((w) => w.month === monthNum);
 
-  const [expandedWeeks, setExpandedWeeks] = useState<Record<string, boolean>>({});
+  const currentInMonth = monthWeeks.find((w) => w.index === currentWeekIndex);
+  const defaultExpandedWeekId = currentInMonth?.id ?? monthWeeks[0]?.id ?? '';
+  const [expandedOverrides, setExpandedOverrides] = useState<Record<string, boolean>>({});
   const reduced = useReducedMotion();
 
-  // Default expand current week if in this month, otherwise the first week of this month
-  useEffect(() => {
-    if (monthWeeks.length === 0) return;
-    const currentInMonth = monthWeeks.find((w) => w.index === currentWeekIndex);
-    const defaultId = currentInMonth?.id ?? monthWeeks[0].id;
-    setExpandedWeeks({ [defaultId]: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [monthNum, weeks.length]);
-
   const toggleWeek = (weekId: string) => {
-    setExpandedWeeks((prev) => ({ ...prev, [weekId]: !prev[weekId] }));
+    const key = `${monthNum}:${weekId}`;
+    setExpandedOverrides((prev) => ({
+      ...prev,
+      [key]: !(prev[key] ?? weekId === defaultExpandedWeekId),
+    }));
   };
 
   const projCount = projectsByMonth[monthNum] ?? { done: 0, total: 0 };
@@ -235,7 +232,8 @@ export function MonthPage() {
           />
         ) : (
           monthWeeks.map((week) => {
-            const isExpanded = Boolean(expandedWeeks[week.id]);
+            const isExpanded =
+              expandedOverrides[`${monthNum}:${week.id}`] ?? week.id === defaultExpandedWeekId;
             const isCurrent = week.index === currentWeekIndex;
             const weekTasks = tasksByWeek[week.id] ?? [];
             const prog = weekProgress[week.id] ?? { done: 0, total: 0, percent: 0 };

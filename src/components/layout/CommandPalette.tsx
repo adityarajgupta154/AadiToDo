@@ -100,12 +100,17 @@ export function CommandPalette() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [setOpen, setShortcutsOpen]);
 
-  useEffect(() => {
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (!open) {
       setQuery('');
       setActiveIdx(0);
-      return;
     }
+  }
+
+  useEffect(() => {
+    if (!open) return;
     const id = window.setTimeout(() => inputRef.current?.focus(), 20);
     return () => window.clearTimeout(id);
   }, [open]);
@@ -310,10 +315,6 @@ export function CommandPalette() {
   }, [commands, query]);
 
   useEffect(() => {
-    setActiveIdx(0);
-  }, [query]);
-
-  useEffect(() => {
     if (!open) return;
     const activeEl = document.querySelector<HTMLElement>('[data-cmd-active="true"]');
     activeEl?.scrollIntoView({ block: 'nearest' });
@@ -365,7 +366,10 @@ export function CommandPalette() {
                   ref={inputRef}
                   type="text"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setActiveIdx(0);
+                  }}
                   onKeyDown={handleListKeyDown}
                   placeholder="Jump to page, W1–W24, M1–M6, Practice Finder, Add DSA..."
                   aria-label="Search commands and pages"

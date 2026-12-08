@@ -86,8 +86,12 @@ export function SettingsPage() {
   } = usePwaInstall();
   const toast = useToast();
 
-  const [dateInput, setDateInput] = useState(startDate);
-  const [hoursInput, setHoursInput] = useState(String(dailyTargetHours));
+  const [dateDraft, setDateDraft] = useState<string | null>(null);
+  const [hoursDraft, setHoursDraft] = useState<string | null>(null);
+  const dateInput = dateDraft ?? startDate;
+  const hoursInput = hoursDraft ?? String(dailyTargetHours);
+  const setDateInput = (val: string) => setDateDraft(val);
+  const setHoursInput = (val: string) => setHoursDraft(val);
   const [savingDate, setSavingDate] = useState(false);
   const [savingPrefs, setSavingPrefs] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
@@ -118,9 +122,6 @@ export function SettingsPage() {
     }
   };
 
-  useEffect(() => {
-    setDateInput(startDate);
-  }, [startDate]);
 
   useEffect(() => {
     if (!user) return;
@@ -148,9 +149,6 @@ export function SettingsPage() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [importing]);
 
-  useEffect(() => {
-    setHoursInput(String(dailyTargetHours));
-  }, [dailyTargetHours]);
 
   const handleSaveStartDate = async (e: FormEvent) => {
     e.preventDefault();
@@ -158,6 +156,7 @@ export function SettingsPage() {
     setSavingDate(true);
     try {
       await updateUserStartDate(user.uid, dateInput, weeks);
+      setDateDraft(null);
       toast.success('Start date updated and all 24 weeks recalculated!');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update start date.');
@@ -179,6 +178,7 @@ export function SettingsPage() {
       await updateUserSettings(user.uid, {
         dailyTargetHours: Math.round(parsed * 10) / 10,
       });
+      setHoursDraft(null);
       toast.success('Daily hour target saved.');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to save target.');

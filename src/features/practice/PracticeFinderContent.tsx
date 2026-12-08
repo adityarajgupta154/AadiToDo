@@ -111,13 +111,16 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
 
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (!initialTopic) return;
-    const matched = resolveExactTopic(initialTopic) ?? matchTopicSuggestions(initialTopic)[0];
-    const resolvedName = matched ? matched.name : initialTopic;
-    setQueryInput(resolvedName);
-    setActiveTopic(resolvedName);
-  }, [initialTopic]);
+  const [prevInitialTopic, setPrevInitialTopic] = useState(initialTopic);
+  if (initialTopic !== prevInitialTopic) {
+    setPrevInitialTopic(initialTopic);
+    if (initialTopic) {
+      const matched = resolveExactTopic(initialTopic) ?? matchTopicSuggestions(initialTopic)[0];
+      const resolvedName = matched ? matched.name : initialTopic;
+      setQueryInput(resolvedName);
+      setActiveTopic(resolvedName);
+    }
+  }
 
   // Close autocomplete on outside click
   useEffect(() => {

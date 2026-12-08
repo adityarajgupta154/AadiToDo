@@ -73,15 +73,14 @@ export function TopNav() {
   }, []);
 
   useEffect(() => {
-    if (!focusStartedAt) {
-      setElapsedMs(0);
-      return;
-    }
-    setElapsedMs(Date.now() - focusStartedAt);
-    const id = window.setInterval(() => {
-      setElapsedMs(Date.now() - focusStartedAt);
-    }, 1000);
-    return () => window.clearInterval(id);
+    if (!focusStartedAt) return;
+    const syncElapsed = () => setElapsedMs(Date.now() - focusStartedAt);
+    const immediate = window.setTimeout(syncElapsed, 0);
+    const id = window.setInterval(syncElapsed, 1000);
+    return () => {
+      window.clearTimeout(immediate);
+      window.clearInterval(id);
+    };
   }, [focusStartedAt]);
 
   const isDark = profile?.theme === 'dark';
