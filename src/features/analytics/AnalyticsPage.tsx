@@ -361,7 +361,7 @@ export function AnalyticsPage() {
             type="button"
             onClick={() => setMobileChartMode('stack')}
             aria-pressed={mobileChartMode === 'stack'}
-            className={`min-h-[38px] rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
+            className={`min-h-[44px] rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
               mobileChartMode === 'stack'
                 ? 'bg-ribbon-red text-white shadow-sm'
                 : 'text-ink-muted hover:text-ink'
@@ -373,7 +373,7 @@ export function AnalyticsPage() {
             type="button"
             onClick={() => setMobileChartMode('swipe')}
             aria-pressed={mobileChartMode === 'swipe'}
-            className={`min-h-[38px] rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
+            className={`min-h-[44px] rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
               mobileChartMode === 'swipe'
                 ? 'bg-ribbon-red text-white shadow-sm'
                 : 'text-ink-muted hover:text-ink'

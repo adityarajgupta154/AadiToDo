@@ -13,7 +13,7 @@ import {
 import type { RoadmapTaskDoc, TaskType } from '@/types';
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-xs font-medium text-ink focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20';
+  'min-h-[44px] w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-base font-medium text-ink focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20 sm:min-h-[38px] sm:text-xs';
 
 export function RoadmapCustomiser() {
   const { user } = useAuth();
@@ -171,7 +171,7 @@ export function RoadmapCustomiser() {
           aria-label="Select week to customize"
           value={selectedWeekId}
           onChange={(e) => setSelectedWeekId(e.target.value)}
-          className="w-full max-w-full rounded-xl border border-poster-border bg-white px-3 py-1.5 text-xs font-bold text-ink focus:border-brand-red focus:outline-none sm:w-auto"
+          className="min-h-[44px] w-full max-w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-base font-bold text-ink focus:border-brand-red focus:outline-none sm:min-h-[38px] sm:w-auto sm:py-1.5 sm:text-xs"
         >
           {weeks.map((w) => (
             <option key={w.id} value={w.id}>
@@ -238,7 +238,7 @@ export function RoadmapCustomiser() {
                 aria-label="Move up"
                 disabled={idx === 0}
                 onClick={() => void handleMoveTask(idx, -1)}
-                className="rounded p-1 text-ink-muted hover:bg-gray-100 hover:text-ink disabled:opacity-30"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl p-2 text-ink-muted hover:bg-gray-100 hover:text-ink disabled:opacity-30 sm:min-h-[30px] sm:min-w-[30px] sm:rounded sm:p-1"
               >
                 <ArrowUp className="h-3.5 w-3.5" />
               </button>
@@ -247,7 +247,7 @@ export function RoadmapCustomiser() {
                 aria-label="Move down"
                 disabled={idx === weekTasks.length - 1}
                 onClick={() => void handleMoveTask(idx, 1)}
-                className="rounded p-1 text-ink-muted hover:bg-gray-100 hover:text-ink disabled:opacity-30"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl p-2 text-ink-muted hover:bg-gray-100 hover:text-ink disabled:opacity-30 sm:min-h-[30px] sm:min-w-[30px] sm:rounded sm:p-1"
               >
                 <ArrowDown className="h-3.5 w-3.5" />
               </button>
@@ -255,7 +255,7 @@ export function RoadmapCustomiser() {
                 type="button"
                 aria-label={`Edit ${t.title}`}
                 onClick={() => openEditTask(t)}
-                className="rounded p-1 text-ink-muted hover:bg-gray-100 hover:text-ink"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl p-2 text-ink-muted hover:bg-gray-100 hover:text-ink sm:min-h-[30px] sm:min-w-[30px] sm:rounded sm:p-1"
               >
                 <Pencil className="h-3.5 w-3.5" />
               </button>
@@ -263,7 +263,7 @@ export function RoadmapCustomiser() {
                 type="button"
                 aria-label={`Delete ${t.title}`}
                 onClick={() => setDeleteTarget(t)}
-                className="rounded p-1 text-ink-muted hover:bg-month-1-tint hover:text-brand-red-deep"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl p-2 text-ink-muted hover:bg-month-1-tint hover:text-brand-red-deep sm:min-h-[30px] sm:min-w-[30px] sm:rounded sm:p-1"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -280,13 +280,13 @@ export function RoadmapCustomiser() {
           value={newTitle}
           onChange={(e) => setNewTitle(e.target.value)}
           placeholder={`Add new task to ${selectedWeekId.toUpperCase()}...`}
-          className="w-full min-w-0 rounded-xl border border-poster-border bg-white px-3 py-1.5 text-xs text-ink focus:border-brand-red focus:outline-none sm:w-auto sm:min-w-[200px] sm:flex-1"
+          className="min-h-[44px] w-full min-w-0 rounded-xl border border-poster-border bg-white px-3 py-2 text-base text-ink focus:border-brand-red focus:outline-none sm:min-h-[38px] sm:w-auto sm:min-w-[200px] sm:flex-1 sm:py-1.5 sm:text-xs"
         />
         <select
           aria-label="New task type"
           value={newType}
           onChange={(e) => setNewType(e.target.value as TaskType)}
-          className="rounded-xl border border-poster-border bg-white px-2.5 py-1.5 text-xs font-semibold text-ink"
+          className="min-h-[44px] rounded-xl border border-poster-border bg-white px-2.5 py-2 text-base font-semibold text-ink sm:min-h-[38px] sm:py-1.5 sm:text-xs"
         >
           <option value="study">study</option>
           <option value="practice">practice</option>
@@ -299,7 +299,7 @@ export function RoadmapCustomiser() {
           aria-label="Estimated minutes"
           value={newMinutes}
           onChange={(e) => setNewMinutes(e.target.value)}
-          className="w-20 rounded-xl border border-poster-border bg-white px-2.5 py-1.5 text-xs font-semibold tabular-nums text-ink"
+          className="min-h-[44px] w-24 rounded-xl border border-poster-border bg-white px-2.5 py-2 text-base font-semibold tabular-nums text-ink sm:min-h-[38px] sm:w-20 sm:py-1.5 sm:text-xs"
         />
         <Button
           type="submit"

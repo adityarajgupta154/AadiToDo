@@ -57,7 +57,7 @@ export function EmailVerificationBanner() {
           type="button"
           onClick={handleResend}
           disabled={sending}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-amber-700 disabled:opacity-60"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-amber-700 disabled:opacity-60 sm:min-h-[36px]"
         >
           <MailCheck className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{sending ? 'Sending...' : 'Resend verification'}</span>
@@ -66,7 +66,7 @@ export function EmailVerificationBanner() {
           type="button"
           onClick={handleRefresh}
           disabled={checking}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-amber-500/50 bg-white/80 px-3 py-1.5 text-xs font-bold text-amber-950 transition-colors hover:bg-white disabled:opacity-60 dark:bg-amber-900/40 dark:text-amber-100 dark:hover:bg-amber-900/60"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-500/50 bg-white/80 px-3 py-1.5 text-xs font-bold text-amber-950 transition-colors hover:bg-white disabled:opacity-60 dark:bg-amber-900/40 dark:text-amber-100 dark:hover:bg-amber-900/60 sm:min-h-[36px]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${checking ? 'animate-spin' : ''}`} aria-hidden="true" />
           <span>{checking ? 'Checking...' : "I've verified"}</span>

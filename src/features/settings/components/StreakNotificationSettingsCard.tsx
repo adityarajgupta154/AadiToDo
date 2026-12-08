@@ -45,7 +45,7 @@ function ToggleRow({
           aria-checked={checked}
           disabled={disabled}
           onClick={() => onToggle(!checked)}
-          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red disabled:cursor-not-allowed disabled:opacity-50 ${
             checked ? 'bg-brand-red' : 'bg-gray-300 dark:bg-white/20'
           }`}
         >
@@ -290,7 +290,7 @@ export function StreakNotificationSettingsCard() {
                 type="button"
                 disabled={!settings.enabled || !settings.playSound}
                 onClick={() => void updateSettings({ soundMode: opt.id })}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition-colors disabled:opacity-50 ${
+                className={`min-h-[44px] rounded-full px-3.5 py-2 text-xs font-bold transition-colors disabled:opacity-50 sm:min-h-[32px] sm:px-3 sm:py-1 ${
                   soundMode === opt.id
                     ? 'bg-ribbon-red text-white shadow-sm'
                     : 'border border-poster-border bg-white text-ink-muted hover:text-ink'
@@ -345,7 +345,7 @@ export function StreakNotificationSettingsCard() {
                     <button
                       type="button"
                       onClick={() => void updateSettings({ selectedSoundId: track.id })}
-                      className="rounded-lg px-2 py-1 text-[10.5px] font-bold text-brand-red-deep hover:bg-month-1-tint"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg px-2.5 py-1 text-xs font-bold text-brand-red-deep hover:bg-month-1-tint sm:min-h-[32px] sm:min-w-[36px] sm:px-2 sm:text-[10.5px]"
                     >
                       Use
                     </button>
@@ -354,7 +354,7 @@ export function StreakNotificationSettingsCard() {
                     type="button"
                     aria-label={isPlayingThis ? `Stop ${track.label}` : `Preview ${track.label}`}
                     onClick={() => void previewSoundTrack(track.id)}
-                    className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors sm:h-8 sm:w-8 sm:rounded-lg ${
                       isPlayingThis
                         ? 'border-brand-red bg-brand-red text-white'
                         : 'border-poster-border bg-poster-pink/55 text-brand-red-deep hover:bg-month-1-tint'
@@ -390,7 +390,7 @@ export function StreakNotificationSettingsCard() {
                 : `Preview ${praiseSound.label}`
             }
             onClick={() => void previewSoundTrack(praiseSound.id)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-colors ${
+            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors sm:min-h-[32px] sm:min-w-0 sm:px-2.5 sm:py-1 sm:text-[11px] ${
               audioState.playing && audioState.currentTrackId === praiseSound.id
                 ? 'border-brand-red bg-brand-red text-white'
                 : 'border-poster-border bg-white text-brand-red-deep hover:bg-month-1-tint'
@@ -428,7 +428,7 @@ export function StreakNotificationSettingsCard() {
                 : `Preview ${signInSound.label}`
             }
             onClick={() => void previewSoundTrack(signInSound.id)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-colors ${
+            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors sm:min-h-[32px] sm:min-w-0 sm:px-2.5 sm:py-1 sm:text-[11px] ${
               audioState.playing && audioState.currentTrackId === signInSound.id
                 ? 'border-brand-red bg-brand-red text-white'
                 : 'border-poster-border bg-poster-pink/55 text-brand-red-deep hover:bg-month-1-tint'
@@ -461,7 +461,7 @@ export function StreakNotificationSettingsCard() {
               <button
                 type="button"
                 onClick={() => setSimulatedStatus(null)}
-                className="text-xs font-bold text-brand-red-deep hover:underline"
+                className="inline-flex min-h-[44px] items-center px-2 text-xs font-bold text-brand-red-deep hover:underline sm:min-h-0 sm:px-0"
               >
                 Reset to live ({report.liveStatus})
               </button>

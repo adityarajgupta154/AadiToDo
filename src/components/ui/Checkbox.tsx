@@ -41,7 +41,7 @@ export function Checkbox({
   return (
     <label
       htmlFor={id}
-      className={`group inline-flex ${isLarge ? 'min-h-[48px] items-center gap-3' : 'min-h-[28px] items-start gap-2.5'} ${
+      className={`group inline-flex ${isLarge ? 'min-h-[48px] items-center gap-3' : 'min-h-[44px] min-w-[44px] items-center gap-2.5 sm:min-h-[28px] sm:min-w-0 sm:items-start'} ${
         disabled ? 'cursor-not-allowed opacity-55' : 'cursor-pointer'
       } ${className}`}
     >

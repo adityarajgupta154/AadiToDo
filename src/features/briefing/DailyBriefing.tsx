@@ -313,7 +313,7 @@ export function DailyBriefing() {
                         aria-label="Decrease planned hours"
                         disabled={plan.targetHours <= 0.5}
                         onClick={() => void plan.setPlannedHours(plan.targetHours - 0.5)}
-                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg bg-white text-ink hover:bg-month-1-tint disabled:opacity-40 sm:min-h-[32px] sm:min-w-[32px]"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-white text-ink hover:bg-month-1-tint disabled:opacity-40 sm:min-h-[32px] sm:min-w-[32px]"
                       >
                         <Minus className="h-4 w-4" />
                       </button>
@@ -325,7 +325,7 @@ export function DailyBriefing() {
                         aria-label="Increase planned hours"
                         disabled={plan.targetHours >= 16}
                         onClick={() => void plan.setPlannedHours(plan.targetHours + 0.5)}
-                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg bg-white text-ink hover:bg-month-1-tint disabled:opacity-40 sm:min-h-[32px] sm:min-w-[32px]"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-white text-ink hover:bg-month-1-tint disabled:opacity-40 sm:min-h-[32px] sm:min-w-[32px]"
                       >
                         <Plus className="h-4 w-4" />
                       </button>
@@ -465,7 +465,7 @@ export function DailyBriefing() {
                               }
                               title={pinned ? 'Pinned for today' : 'Plan for today'}
                               onClick={() => void plan.togglePinForToday(task.id, pinned)}
-                              className={`rounded-lg p-1 transition-colors ${
+                              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-1.5 transition-colors sm:min-h-0 sm:min-w-0 sm:p-1 ${
                                 pinned
                                   ? 'bg-brand-red text-white'
                                   : 'text-ink-muted hover:bg-white hover:text-ink'
@@ -551,7 +551,7 @@ export function DailyBriefing() {
                               handleClose();
                               navigate(`/week/${weekIndex}`);
                             }}
-                            className="truncate text-left font-semibold text-brand-red-deep hover:underline"
+                            className="inline-flex min-h-[44px] items-center truncate text-left font-semibold text-brand-red-deep hover:underline sm:min-h-0"
                           >
                             W{weekIndex}: {task.title}
                           </button>
@@ -579,7 +579,7 @@ export function DailyBriefing() {
               className="flex shrink-0 flex-col gap-3 border-t border-black/5 bg-white px-4 py-3.5 dark:border-white/10 dark:bg-[#151a26] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6"
               style={{ paddingBottom: 'max(0.875rem, env(safe-area-inset-bottom))' }}
             >
-              <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-medium text-ink-muted">
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-medium text-ink-muted sm:min-h-[36px]">
                 <input
                   type="checkbox"
                   checked={dontShowAuto}

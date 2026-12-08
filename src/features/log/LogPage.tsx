@@ -272,7 +272,7 @@ export function LogPage() {
                       key={h}
                       type="button"
                       onClick={() => setHoursStudied(String(h))}
-                      className={`inline-flex min-h-[40px] items-center rounded-full px-3.5 py-1 text-xs font-bold transition-colors sm:min-h-[30px] sm:px-2.5 sm:text-[11px] ${
+                      className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors sm:min-h-[30px] sm:min-w-0 sm:px-2.5 sm:py-1 sm:text-[11px] ${
                         Number(hoursStudied) === h
                           ? 'bg-brand-red text-white'
                           : 'bg-gray-100 text-ink-muted hover:text-ink'
@@ -306,7 +306,7 @@ export function LogPage() {
                     key={m}
                     type="button"
                     onClick={() => setMood(m)}
-                    className={`min-h-[40px] rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:min-h-[32px] sm:px-3 sm:py-1 ${
+                    className={`min-h-[44px] rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:min-h-[32px] sm:px-3 sm:py-1 ${
                       mood === m
                         ? 'border-brand-red bg-month-1-tint text-brand-red-deep'
                         : 'border-gray-200 bg-white text-ink-muted hover:text-ink'

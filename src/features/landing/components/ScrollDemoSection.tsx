@@ -71,7 +71,7 @@ export function ScrollDemoSection({ demoStep, onSelectStep }: ScrollDemoSectionP
                 key={cap}
                 type="button"
                 onClick={() => onSelectStep(idx)}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                className={`min-h-[44px] rounded-full px-3.5 py-2 text-xs font-bold transition-colors sm:min-h-[34px] sm:px-3 sm:py-1.5 ${
                   active
                     ? 'bg-ribbon-red text-white shadow-sm'
                     : 'border border-poster-border bg-white text-ink-muted hover:text-ink dark:bg-[#19202e]'
@@ -267,7 +267,7 @@ export function ScrollDemoSection({ demoStep, onSelectStep }: ScrollDemoSectionP
                   aria-selected={active}
                   aria-label={cap}
                   onClick={() => onSelectStep(idx)}
-                  className="inline-flex min-h-[44px] min-w-[28px] items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
                 >
                   <span
                     className={`block h-2.5 rounded-full transition-all duration-200 ${

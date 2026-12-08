@@ -243,7 +243,7 @@ export function LandingHero() {
                   alt="3D illustration of a developer sitting on AI, DSA, and Full Stack Dev books with 6-Month Plan and Track Progress widgets"
                   width={960}
                   height={540}
-                  fetchPriority="high"
+                  {...({ fetchpriority: 'high' } as Record<string, string>)}
                   className="aspect-[16/9] h-auto w-full max-w-[320px] object-contain xs:max-w-[360px] sm:max-w-[500px] md:drop-shadow-[0_18px_36px_rgba(31,36,48,0.12)] lg:max-w-[580px]"
                   loading="eager"
                   decoding="async"

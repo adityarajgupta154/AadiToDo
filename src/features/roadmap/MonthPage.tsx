@@ -255,7 +255,7 @@ export function MonthPage() {
                     type="button"
                     aria-expanded={isExpanded}
                     onClick={() => toggleWeek(week.id)}
-                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    className="flex min-h-[44px] min-w-0 flex-1 items-center gap-3 text-left"
                   >
                     <ChevronDown
                       className={`h-5 w-5 shrink-0 text-ink transition-transform duration-200 ${

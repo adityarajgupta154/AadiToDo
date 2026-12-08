@@ -50,7 +50,7 @@ const STATUS_BADGE: Record<WeekStatus, 'success' | 'danger' | 'info' | 'default'
 };
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-base font-medium text-ink focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20 sm:text-sm';
+  'min-h-[44px] w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-base font-medium text-ink focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20 sm:min-h-[38px] sm:text-sm';
 
 export function WeekPage() {
   const { n } = useParams<{ n: string }>();
@@ -502,13 +502,13 @@ export function WeekPage() {
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder={`Add custom task to W${weekNum}...`}
-                className="w-full min-w-0 rounded-xl border border-poster-border bg-white px-3 py-2 text-base text-ink focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20 sm:w-auto sm:min-w-[190px] sm:flex-1 sm:text-xs"
+                className="min-h-[44px] w-full min-w-0 rounded-xl border border-poster-border bg-white px-3 py-2 text-base text-ink focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20 sm:min-h-[38px] sm:w-auto sm:min-w-[190px] sm:flex-1 sm:text-xs"
               />
               <select
                 aria-label="Custom task type"
                 value={newType}
                 onChange={(e) => setNewType(e.target.value as TaskType)}
-                className="rounded-xl border border-poster-border bg-white px-2.5 py-2 text-base font-semibold text-ink sm:text-xs"
+                className="min-h-[44px] rounded-xl border border-poster-border bg-white px-2.5 py-2 text-base font-semibold text-ink sm:min-h-[38px] sm:text-xs"
               >
                 <option value="study">study</option>
                 <option value="practice">practice</option>
@@ -521,7 +521,7 @@ export function WeekPage() {
                 aria-label="Estimated minutes"
                 value={newMinutes}
                 onChange={(e) => setNewMinutes(e.target.value)}
-                className="w-20 rounded-xl border border-poster-border bg-white px-2.5 py-2 text-base font-semibold tabular-nums text-ink sm:text-xs"
+                className="min-h-[44px] w-24 rounded-xl border border-poster-border bg-white px-2.5 py-2 text-base font-semibold tabular-nums text-ink sm:min-h-[38px] sm:w-20 sm:text-xs"
               />
               <Button
                 type="submit"

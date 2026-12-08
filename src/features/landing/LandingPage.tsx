@@ -586,7 +586,7 @@ export function LandingPage() {
       {/* Floating Pill Navbar */}
       <header className="sticky top-2 z-40 mx-auto max-w-6xl px-3 pt-safe-top xs:px-4 sm:top-3 sm:px-6">
         <div className="flex h-14 items-center justify-between gap-2 rounded-2xl border border-poster-border/70 bg-white px-3 shadow-[0_10px_30px_rgba(215,38,61,0.07)] dark:border-white/10 dark:bg-[#151a26] sm:h-16 sm:gap-3 sm:px-5 md:bg-white/95 md:backdrop-blur-md dark:md:bg-[#151a26]/95">
-          <Link to="/" className="group flex min-w-0 flex-1 items-center gap-2 focus-visible:outline-none xs:gap-2.5 md:flex-none">
+          <Link to="/" className="group flex min-h-[44px] min-w-0 flex-1 items-center gap-2 focus-visible:outline-none xs:gap-2.5 md:flex-none">
             <EmblemA size={32} variant="on-light" className="shrink-0 sm:h-[34px] sm:w-[34px]" />
             <div className="min-w-0">
               <span className="block truncate font-display text-sm font-extrabold leading-tight tracking-tight text-ink sm:text-base">

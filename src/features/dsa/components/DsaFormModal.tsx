@@ -373,7 +373,7 @@ export function DsaFormModal({
                   type="button"
                   aria-label="Decrease attempts"
                   onClick={() => stepAttempts(-1)}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg bg-white text-ink hover:bg-month-1-tint"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-white text-ink hover:bg-month-1-tint"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
@@ -383,13 +383,13 @@ export function DsaFormModal({
                   min={1}
                   value={attempts}
                   onChange={(e) => setAttempts(e.target.value)}
-                  className="min-w-0 flex-1 rounded-lg bg-white px-2 py-1.5 text-center text-base font-bold tabular-nums text-ink focus:outline-none sm:text-sm"
+                  className="min-h-[44px] min-w-0 flex-1 rounded-lg bg-white px-2 py-2 text-center text-base font-bold tabular-nums text-ink focus:outline-none sm:min-h-0 sm:py-1.5 sm:text-sm"
                 />
                 <button
                   type="button"
                   aria-label="Increase attempts"
                   onClick={() => stepAttempts(1)}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg bg-white text-ink hover:bg-month-1-tint"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-white text-ink hover:bg-month-1-tint"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -405,7 +405,7 @@ export function DsaFormModal({
                   type="button"
                   aria-label="Decrease time by 5 minutes"
                   onClick={() => stepMinutes(-5)}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg bg-white text-ink hover:bg-month-1-tint"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-white text-ink hover:bg-month-1-tint"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
@@ -415,13 +415,13 @@ export function DsaFormModal({
                   min={0}
                   value={timeTakenMin}
                   onChange={(e) => setTimeTakenMin(e.target.value)}
-                  className="min-w-0 flex-1 rounded-lg bg-white px-2 py-1.5 text-center text-base font-bold tabular-nums text-ink focus:outline-none sm:text-sm"
+                  className="min-h-[44px] min-w-0 flex-1 rounded-lg bg-white px-2 py-2 text-center text-base font-bold tabular-nums text-ink focus:outline-none sm:min-h-0 sm:py-1.5 sm:text-sm"
                 />
                 <button
                   type="button"
                   aria-label="Increase time by 5 minutes"
                   onClick={() => stepMinutes(5)}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg bg-white text-ink hover:bg-month-1-tint"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg bg-white text-ink hover:bg-month-1-tint"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -467,7 +467,7 @@ export function DsaFormModal({
                       key={tag}
                       type="button"
                       onClick={() => toggleTag(tag)}
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-brand-red px-2.5 py-1 text-xs font-semibold text-white"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-brand-red px-3 py-1.5 text-xs font-semibold text-white"
                     >
                       <span>{tag}</span>
                       <span aria-hidden="true">×</span>

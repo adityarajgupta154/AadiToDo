@@ -178,7 +178,7 @@ export function ProjectsPage() {
                     setDefaultMonth(m.month);
                     setFormOpen(true);
                   }}
-                  className="mt-2 inline-flex min-h-[36px] items-center text-xs font-bold text-brand-red-deep hover:underline"
+                  className="mt-1 inline-flex min-h-[44px] items-center px-1 text-xs font-bold text-brand-red-deep hover:underline sm:min-h-0"
                 >
                   + Add M{m.month} build
                 </button>
@@ -221,7 +221,7 @@ export function ProjectsPage() {
                   setDefaultMonth(m.month);
                   setFormOpen(true);
                 }}
-                className="mt-2 text-[10.5px] font-bold text-brand-red-deep hover:underline"
+                className="mt-1 inline-flex min-h-[44px] items-center text-xs font-bold text-brand-red-deep hover:underline sm:min-h-0 sm:text-[10.5px]"
               >
                 + Add M{m.month} build
               </button>
@@ -239,7 +239,7 @@ export function ProjectsPage() {
               key={tab}
               type="button"
               onClick={() => setStatusFilter(tab)}
-              className={`min-h-[40px] shrink-0 rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+              className={`min-h-[44px] shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-colors sm:min-h-[36px] sm:py-1.5 ${
                 active
                   ? 'bg-ribbon-red text-white shadow-sm'
                   : 'border border-poster-border/60 bg-white text-ink-muted hover:text-ink'
@@ -381,7 +381,7 @@ export function ProjectsPage() {
                           [project.id]: !prev[project.id],
                         }))
                       }
-                      className="flex min-h-[40px] w-full items-center justify-between gap-2 text-left text-xs font-extrabold text-ink md:pointer-events-none md:min-h-0"
+                      className="flex min-h-[44px] w-full items-center justify-between gap-2 text-left text-xs font-extrabold text-ink md:pointer-events-none md:min-h-0"
                     >
                       <span>
                         Milestones ({prog.done}/{prog.total})

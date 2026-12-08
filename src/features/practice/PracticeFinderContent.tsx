@@ -525,7 +525,7 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
                 key={t}
                 type="button"
                 onClick={() => selectTopic(t)}
-                className="rounded-full border border-black/10 bg-gray-50 px-2.5 py-0.5 font-semibold text-ink hover:border-poster-border hover:bg-month-1-tint"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-black/10 bg-gray-50 px-3 py-1.5 text-xs font-semibold text-ink hover:border-poster-border hover:bg-month-1-tint sm:min-h-0 sm:px-2.5 sm:py-0.5 sm:text-[inherit]"
               >
                 {t}
               </button>
@@ -543,7 +543,7 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
                   key={t.leetcodeSlug}
                   type="button"
                   onClick={() => selectTopic(t.name)}
-                  className={`inline-flex min-h-[40px] shrink-0 snap-start items-center rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  className={`inline-flex min-h-[44px] shrink-0 snap-start items-center rounded-full px-3.5 py-2 text-xs font-bold transition-colors sm:min-h-[36px] sm:py-1.5 ${
                     isSelected
                       ? 'bg-ribbon-red text-white shadow-sm'
                       : 'border border-poster-border/60 bg-poster-pink/45 text-ink-muted hover:text-ink'
@@ -607,7 +607,7 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
                 type="button"
                 onClick={() => setPickedItem(null)}
                 aria-label="Dismiss Today's Pick"
-                className="inline-flex min-h-[36px] items-center px-2 text-xs font-bold text-ink-muted hover:text-ink"
+                className="inline-flex min-h-[44px] items-center px-3 text-xs font-bold text-ink-muted hover:text-ink sm:min-h-[36px] sm:px-2"
               >
                 Dismiss
               </button>

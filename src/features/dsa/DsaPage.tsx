@@ -398,7 +398,7 @@ export function DsaPage() {
                 setEditingQuestion(q);
                 setFormOpen(true);
               }}
-              className="rounded-lg p-1.5 text-ink-muted hover:bg-gray-100 hover:text-ink"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-1.5 text-ink-muted hover:bg-gray-100 hover:text-ink sm:min-h-0 sm:min-w-0"
             >
               <Pencil className="h-3.5 w-3.5" />
             </button>
@@ -406,7 +406,7 @@ export function DsaPage() {
               type="button"
               aria-label={`Delete ${q.title}`}
               onClick={() => setDeleteTarget(q)}
-              className="rounded-lg p-1.5 text-ink-muted hover:bg-month-1-tint hover:text-brand-red-deep"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-1.5 text-ink-muted hover:bg-month-1-tint hover:text-brand-red-deep sm:min-h-0 sm:min-w-0"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -745,7 +745,7 @@ export function DsaPage() {
                 key={chip.key}
                 type="button"
                 onClick={chip.clear}
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-poster-border bg-month-1-tint px-3 py-1 text-xs font-bold text-brand-red-deep"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-poster-border bg-month-1-tint px-3 py-1.5 text-xs font-bold text-brand-red-deep sm:min-h-[36px] sm:py-1"
               >
                 <span>{chip.label}</span>
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -755,7 +755,7 @@ export function DsaPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex min-h-[36px] items-center rounded-full px-2.5 text-xs font-bold text-ink-muted hover:text-ink"
+                className="inline-flex min-h-[44px] items-center rounded-full px-3 text-xs font-bold text-ink-muted hover:text-ink sm:min-h-[36px] sm:px-2.5"
               >
                 Reset all
               </button>
@@ -766,7 +766,7 @@ export function DsaPage() {
         {/* Select-all + Bulk Action Bar */}
         {filteredQuestions.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-black/5 pt-3">
-            <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-bold text-ink-muted">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-bold text-ink-muted sm:min-h-[36px]">
               <input
                 type="checkbox"
                 aria-label="Select all visible questions"
@@ -866,7 +866,7 @@ export function DsaPage() {
                 return (
                   <div className="rounded-poster-sm border border-poster-border/75 bg-poster-pink/35 p-3.5 text-sm">
                     <div className="flex items-start gap-2">
-                      <label className="inline-flex min-h-[44px] min-w-[36px] shrink-0 cursor-pointer items-center justify-center">
+                      <label className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center">
                         <input
                           type="checkbox"
                           aria-label={`Select ${q.title}`}
@@ -882,7 +882,7 @@ export function DsaPage() {
                         onClick={() =>
                           setExpandedCards((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
                         }
-                        className="min-w-0 flex-1 text-left"
+                        className="min-h-[44px] min-w-0 flex-1 py-1 text-left"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <span className="font-display text-sm font-extrabold leading-snug text-ink [overflow-wrap:break-word]">

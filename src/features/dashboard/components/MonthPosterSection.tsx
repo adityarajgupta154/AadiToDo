@@ -223,7 +223,7 @@ export function MonthPosterSection({
 
         {/* Mobile Carousel Dot Indicators */}
         <div
-          className="mt-3 flex items-center justify-center gap-1.5 sm:hidden"
+          className="mt-2 flex items-center justify-center gap-1 sm:hidden"
           role="tablist"
           aria-label="Select roadmap month card"
         >
@@ -237,7 +237,7 @@ export function MonthPosterSection({
                 aria-selected={active}
                 aria-label={`Jump to ${m.title}`}
                 onClick={() => scrollToMonth(idx)}
-                className="inline-flex min-h-[36px] min-w-[24px] items-center justify-center px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
               >
                 <span
                   className={`h-2 rounded-full transition-all duration-200 ${

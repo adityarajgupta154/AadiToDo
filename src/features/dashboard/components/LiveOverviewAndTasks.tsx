@@ -264,7 +264,7 @@ export function LiveOverviewAndTasks() {
                 key={h}
                 type="button"
                 onClick={() => setQuickHours(String(h))}
-                className={`inline-flex min-h-[38px] items-center justify-center rounded-full px-3 py-1 text-xs font-bold transition-colors sm:min-h-[28px] sm:px-2.5 sm:py-0.5 sm:text-[11px] ${
+                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors sm:min-h-[28px] sm:min-w-0 sm:px-2.5 sm:py-0.5 sm:text-[11px] ${
                   Number(quickHours) === h
                     ? 'bg-brand-red text-white'
                     : 'bg-white text-ink-muted hover:text-ink'
@@ -281,7 +281,7 @@ export function LiveOverviewAndTasks() {
               aria-label="Hours studied today"
               value={quickHours}
               onChange={(e) => setQuickHours(e.target.value)}
-              className="ml-auto w-16 rounded-lg border border-poster-border bg-white px-2 py-1 text-center text-xs font-bold tabular-nums text-ink focus:border-brand-red focus:outline-none"
+              className="ml-auto min-h-[44px] w-20 rounded-lg border border-poster-border bg-white px-2 py-1.5 text-center text-base font-bold tabular-nums text-ink focus:border-brand-red focus:outline-none sm:min-h-0 sm:w-16 sm:py-1 sm:text-xs"
             />
           </div>
 
@@ -291,7 +291,7 @@ export function LiveOverviewAndTasks() {
               value={quickNote}
               onChange={(e) => setQuickNote(e.target.value)}
               placeholder={`Note (${todayPlan.focus})...`}
-              className="min-w-0 flex-1 rounded-xl border border-poster-border/80 bg-white px-2.5 py-1.5 text-xs text-ink focus:border-brand-red focus:outline-none"
+              className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-poster-border/80 bg-white px-3 py-2 text-base text-ink focus:border-brand-red focus:outline-none sm:min-h-0 sm:px-2.5 sm:py-1.5 sm:text-xs"
             />
             <Button type="submit" variant="primary" size="sm" loading={savingToday}>
               {existingTodayLog ? 'Update' : 'Log'}

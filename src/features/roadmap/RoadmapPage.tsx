@@ -119,7 +119,7 @@ export function RoadmapPage() {
                 <button
                   type="button"
                   onClick={scrollToCurrent}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-poster-border bg-month-1-tint px-3 py-1 text-xs font-extrabold text-brand-red-deep transition-colors hover:bg-brand-red hover:text-white"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-poster-border bg-month-1-tint px-3.5 py-2 text-xs font-extrabold text-brand-red-deep transition-colors hover:bg-brand-red hover:text-white sm:min-h-0 sm:px-3 sm:py-1"
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Current week: W{currentWeekIndex}</span>
@@ -151,7 +151,7 @@ export function RoadmapPage() {
               role="tab"
               aria-selected={monthFilter === 'All'}
               onClick={() => setMonthFilter('All')}
-              className={`min-h-[40px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+              className={`min-h-[44px] shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition-colors sm:min-h-[36px] sm:py-1.5 ${
                 monthFilter === 'All'
                   ? 'bg-ribbon-red text-white shadow-sm'
                   : 'bg-gray-100 text-ink-muted hover:text-ink'
@@ -172,7 +172,7 @@ export function RoadmapPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setMonthFilter(m.month)}
-                  className={`min-h-[40px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  className={`min-h-[44px] shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition-colors sm:min-h-[36px] sm:py-1.5 ${
                     active
                       ? `${mt.gradientClass} ${mt.headerTextClass} shadow-sm`
                       : 'bg-gray-100 text-ink-muted hover:text-ink'
@@ -189,7 +189,7 @@ export function RoadmapPage() {
               type="button"
               onClick={() => setViewMode('timeline')}
               aria-pressed={viewMode === 'timeline'}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:min-h-[36px] sm:py-1 ${
                 viewMode === 'timeline'
                   ? 'bg-white text-brand-red-deep shadow-sm'
                   : 'text-ink-muted hover:text-ink'
@@ -202,7 +202,7 @@ export function RoadmapPage() {
               type="button"
               onClick={() => setViewMode('grid')}
               aria-pressed={viewMode === 'grid'}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:min-h-[36px] sm:py-1 ${
                 viewMode === 'grid'
                   ? 'bg-white text-brand-red-deep shadow-sm'
                   : 'text-ink-muted hover:text-ink'

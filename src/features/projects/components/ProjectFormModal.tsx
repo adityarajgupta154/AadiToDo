@@ -270,19 +270,21 @@ export function ProjectFormModal({
           <div className="space-y-2">
             {milestones.map((ms, idx) => (
               <div key={ms.id} className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  aria-label={`Mark milestone ${idx + 1} done`}
-                  checked={ms.done}
-                  onChange={(e) =>
-                    setMilestones((prev) =>
-                      prev.map((item) =>
-                        item.id === ms.id ? { ...item, done: e.target.checked } : item
+                <label className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center sm:min-h-0 sm:min-w-0">
+                  <input
+                    type="checkbox"
+                    aria-label={`Mark milestone ${idx + 1} done`}
+                    checked={ms.done}
+                    onChange={(e) =>
+                      setMilestones((prev) =>
+                        prev.map((item) =>
+                          item.id === ms.id ? { ...item, done: e.target.checked } : item
+                        )
                       )
-                    )
-                  }
-                  className="h-4 w-4 rounded border-gray-300 text-brand-red"
-                />
+                    }
+                    className="h-4 w-4 rounded border-gray-300 text-brand-red"
+                  />
+                </label>
                 <input
                   type="text"
                   value={ms.title}
@@ -293,7 +295,7 @@ export function ProjectFormModal({
                       )
                     )
                   }
-                  className="flex-1 rounded-xl border border-gray-200 px-2.5 py-1.5 text-xs text-ink focus:border-brand-red focus:outline-none"
+                  className="min-h-[44px] flex-1 rounded-xl border border-gray-200 px-2.5 py-2 text-base text-ink focus:border-brand-red focus:outline-none sm:min-h-0 sm:py-1.5 sm:text-xs"
                 />
                 <button
                   type="button"
@@ -301,7 +303,7 @@ export function ProjectFormModal({
                   onClick={() =>
                     setMilestones((prev) => prev.filter((item) => item.id !== ms.id))
                   }
-                  className="rounded-lg p-1.5 text-ink-muted hover:bg-month-1-tint hover:text-brand-red-deep"
+                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg p-1.5 text-ink-muted hover:bg-month-1-tint hover:text-brand-red-deep sm:min-h-0 sm:min-w-0"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -321,7 +323,7 @@ export function ProjectFormModal({
                 }
               }}
               placeholder="Add new milestone..."
-              className="flex-1 rounded-xl border border-poster-border px-3 py-1.5 text-xs text-ink focus:border-brand-red focus:outline-none"
+              className="min-h-[44px] flex-1 rounded-xl border border-poster-border px-3 py-2 text-base text-ink focus:border-brand-red focus:outline-none sm:min-h-0 sm:py-1.5 sm:text-xs"
             />
             <Button
               type="button"

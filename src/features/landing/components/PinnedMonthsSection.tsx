@@ -47,7 +47,7 @@ export function PinnedMonthsSection({ activePillarIdx }: { activePillarIdx: numb
                   key={p.word}
                   type="button"
                   onClick={() => scrollToMonthCard(p.monthTarget)}
-                  className={`min-h-[38px] rounded-xl border px-1.5 py-1 text-center font-display text-[11px] font-black transition-colors xs:text-xs ${
+                  className={`min-h-[44px] rounded-xl border px-1.5 py-1.5 text-center font-display text-[11px] font-black transition-colors xs:text-xs sm:min-h-[38px] sm:py-1 ${
                     active
                       ? 'border-brand-red bg-white text-brand-red shadow-sm dark:bg-[#19202e]'
                       : 'border-poster-border/50 bg-white/70 text-ink-muted dark:border-white/10 dark:bg-white/5'

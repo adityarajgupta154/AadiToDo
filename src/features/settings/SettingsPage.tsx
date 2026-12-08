@@ -362,7 +362,7 @@ export function SettingsPage() {
                 required
                 value={dateInput}
                 onChange={(e) => setDateInput(e.target.value)}
-                className="w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-sm font-semibold text-ink focus:border-brand-red focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-base font-semibold text-ink focus:border-brand-red focus:outline-none sm:text-sm"
               />
             </div>
 
@@ -396,7 +396,7 @@ export function SettingsPage() {
                 max={16}
                 value={hoursInput}
                 onChange={(e) => setHoursInput(e.target.value)}
-                className="w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-sm font-semibold tabular-nums text-ink focus:border-brand-red focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-base font-semibold tabular-nums text-ink focus:border-brand-red focus:outline-none sm:text-sm"
               />
             </div>
             <Button

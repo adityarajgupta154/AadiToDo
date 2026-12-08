@@ -24,7 +24,7 @@ export function Breadcrumbs({
       >
         <Link
           to="/"
-          className="inline-flex min-h-[28px] items-center rounded-md px-1 hover:text-brand-red-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/50"
+          className="inline-flex min-h-[44px] items-center rounded-md px-1 hover:text-brand-red-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/50 sm:min-h-[28px]"
         >
           Dashboard
         </Link>
@@ -34,7 +34,7 @@ export function Breadcrumbs({
             {item.to ? (
               <Link
                 to={item.to}
-                className="inline-flex min-h-[28px] items-center rounded-md px-1 hover:text-brand-red-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/50"
+                className="inline-flex min-h-[44px] items-center rounded-md px-1 hover:text-brand-red-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/50 sm:min-h-[28px]"
               >
                 {item.label}
               </Link>

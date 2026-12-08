@@ -40,7 +40,7 @@ const TYPE_BADGE: Record<TaskType, 'info' | 'warning' | 'gold' | 'success'> = {
 };
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-base text-ink focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20 sm:py-1.5 sm:text-xs';
+  'min-h-[44px] w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-base text-ink focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20 sm:min-h-0 sm:py-1.5 sm:text-xs';
 
 export function WeekTaskRow({
   task,
