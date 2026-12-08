@@ -3,6 +3,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   limit,
   onSnapshot,
@@ -18,6 +19,20 @@ import {
   type WriteBatch,
 } from 'firebase/firestore';
 import { KEY_PROJECTS, LEARNING_RESOURCES, SEED_TASKS, SEED_WEEKS } from '@/data/roadmap';
+import {
+  BACKUP_SUBCOLLECTIONS,
+  computeBackupImportPlan,
+  runSafeBackupImport,
+  validateRoadmapBackup,
+  type BackupImportPlan,
+  type BackupSubcollection,
+  type ImportJournalRecord,
+  type ImportProgress,
+  type ImportStoreAdapter,
+  type ImportWriteOp,
+  type RoadmapBackupPayload,
+  type SafeImportOptions,
+} from '@/lib/backupImport';
 import { db } from '@/lib/firebase';
 import type {
   LeetCodeQuestionDoc,
@@ -26,7 +41,6 @@ import type {
   RoadmapTaskDoc,
   RoadmapWeekDoc,
   StudyLogDoc,
-  ThemeMode,
   UserProfile,
 } from '@/types';
 import { computeWeekDates } from '@/utils/progress';
@@ -587,93 +601,82 @@ export async function updateUserSettings(
   await updateDoc(userRef, patch);
 }
 
-export interface RoadmapBackupPayload {
-  version: number;
-  exportedAt: string;
-  profile: {
-    startDate: string;
-    dailyTargetHours: number;
-    theme: ThemeMode;
+export type {
+  BackupImportPlan,
+  ImportJournalRecord,
+  ImportProgress,
+  RoadmapBackupPayload,
+  SafeImportOptions,
+};
+export { validateRoadmapBackup };
+
+function createFirestoreImportAdapter(firestore: Firestore, uid: string): ImportStoreAdapter {
+  const journalRef = doc(firestore, 'users', uid, 'meta', 'import');
+
+  return {
+    async listExistingIds() {
+      const snaps = await Promise.all(
+        BACKUP_SUBCOLLECTIONS.map((sub) => getDocs(collection(firestore, 'users', uid, sub)))
+      );
+      const out = {} as Record<BackupSubcollection, string[]>;
+      BACKUP_SUBCOLLECTIONS.forEach((sub, idx) => {
+        out[sub] = snaps[idx].docs.map((d) => d.id);
+      });
+      return out;
+    },
+    async commitChunk(ops: ImportWriteOp[]) {
+      const batchOps: BatchOp[] = ops.map((op) => {
+        if (op.kind === 'updateProfile') {
+          const userRef = doc(firestore, 'users', uid);
+          return (batch) => batch.update(userRef, op.data);
+        }
+        const ref = doc(firestore, 'users', uid, op.subcollection, op.id);
+        if (op.kind === 'set') {
+          return (batch) => batch.set(ref, op.data);
+        }
+        return (batch) => batch.delete(ref);
+      });
+      await commitInChunks(firestore, batchOps);
+    },
+    async readJournal() {
+      const snap = await getDoc(journalRef);
+      if (!snap.exists()) return null;
+      return snap.data() as ImportJournalRecord;
+    },
+    async writeJournal(journal: ImportJournalRecord) {
+      await setDoc(journalRef, journal);
+    },
   };
-  weeks: RoadmapWeekDoc[];
-  tasks: RoadmapTaskDoc[];
-  leetcode: LeetCodeQuestionDoc[];
-  projects: ProjectDoc[];
-  logs: StudyLogDoc[];
-  resources: ResourceDoc[];
+}
+
+export async function getPendingImportJournal(uid: string): Promise<ImportJournalRecord | null> {
+  if (!db) return null;
+  const adapter = createFirestoreImportAdapter(db, uid);
+  return adapter.readJournal();
+}
+
+export async function previewUserBackupImport(
+  uid: string,
+  rawBackup: unknown
+): Promise<{ backup: RoadmapBackupPayload; plan: BackupImportPlan }> {
+  if (!db) throw new Error('Firestore is not initialized.');
+  const backup = validateRoadmapBackup(rawBackup);
+  const adapter = createFirestoreImportAdapter(db, uid);
+  const existingIds = await adapter.listExistingIds();
+  return {
+    backup,
+    plan: computeBackupImportPlan(existingIds, backup),
+  };
 }
 
 export async function importUserBackup(
   uid: string,
-  backup: RoadmapBackupPayload
-): Promise<void> {
+  rawBackup: unknown,
+  options: SafeImportOptions = {}
+): Promise<BackupImportPlan> {
   if (!db) throw new Error('Firestore is not initialized.');
-  const firestore = db;
-
-  const subcollections = [
-    'weeks',
-    'tasks',
-    'leetcode',
-    'projects',
-    'logs',
-    'resources',
-  ] as const;
-
-  const existingSnaps = await Promise.all(
-    subcollections.map((sub) => getDocs(collection(firestore, 'users', uid, sub)))
-  );
-
-  const ops: BatchOp[] = [];
-  existingSnaps.forEach((snap) => {
-    snap.docs.forEach((d) => ops.push((batch) => batch.delete(d.ref)));
-  });
-
-  const userRef = doc(firestore, 'users', uid);
-  ops.push((batch) =>
-    batch.update(userRef, {
-      startDate: backup.profile.startDate,
-      dailyTargetHours: backup.profile.dailyTargetHours,
-      theme: backup.profile.theme,
-    })
-  );
-
-  for (const w of backup.weeks) {
-    const ref = doc(firestore, 'users', uid, 'weeks', w.id);
-    const { id: _id, ...rest } = w;
-    ops.push((batch) => batch.set(ref, rest));
-  }
-
-  for (const t of backup.tasks) {
-    const ref = doc(firestore, 'users', uid, 'tasks', t.id);
-    const { id: _id, ...rest } = t;
-    ops.push((batch) => batch.set(ref, rest));
-  }
-
-  for (const q of backup.leetcode) {
-    const ref = doc(firestore, 'users', uid, 'leetcode', q.id);
-    const { id: _id, ...rest } = q;
-    ops.push((batch) => batch.set(ref, { ...rest, number: rest.number ?? null }));
-  }
-
-  for (const p of backup.projects) {
-    const ref = doc(firestore, 'users', uid, 'projects', p.id);
-    const { id: _id, ...rest } = p;
-    ops.push((batch) => batch.set(ref, rest));
-  }
-
-  for (const l of backup.logs) {
-    const ref = doc(firestore, 'users', uid, 'logs', l.date);
-    const { date: _date, ...rest } = l;
-    ops.push((batch) => batch.set(ref, rest));
-  }
-
-  for (const r of backup.resources) {
-    const ref = doc(firestore, 'users', uid, 'resources', r.id);
-    const { id: _id, ...rest } = r;
-    ops.push((batch) => batch.set(ref, rest));
-  }
-
-  await commitInChunks(firestore, ops);
+  const adapter = createFirestoreImportAdapter(db, uid);
+  return runSafeBackupImport(adapter, rawBackup, options);
 }
 
 function subscribeSubcollection<T>(

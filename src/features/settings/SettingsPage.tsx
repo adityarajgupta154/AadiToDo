@@ -24,10 +24,20 @@ import {
   useWeeks,
 } from '@/hooks/useRoadmapData';
 import {
+  clearPendingImportBackup,
+  loadPendingImportBackup,
+  savePendingImportBackup,
+} from '@/lib/backupImport';
+import {
+  getPendingImportJournal,
   importUserBackup,
+  previewUserBackupImport,
   resetRoadmapToDefault,
   updateUserSettings,
   updateUserStartDate,
+  type BackupImportPlan,
+  type ImportJournalRecord,
+  type ImportProgress,
   type RoadmapBackupPayload,
 } from '@/lib/firestoreService';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
@@ -85,6 +95,10 @@ export function SettingsPage() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [pendingImport, setPendingImport] = useState<RoadmapBackupPayload | null>(null);
+  const [importPlan, setImportPlan] = useState<BackupImportPlan | null>(null);
+  const [importProgress, setImportProgress] = useState<ImportProgress | null>(null);
+  const [importJournal, setImportJournal] = useState<ImportJournalRecord | null>(null);
+  const [preparingImport, setPreparingImport] = useState(false);
   const [importing, setImporting] = useState(false);
   const [hapticsOn, setHapticsOn] = useState<boolean>(() => getHapticsEnabled());
 
@@ -107,6 +121,32 @@ export function SettingsPage() {
   useEffect(() => {
     setDateInput(startDate);
   }, [startDate]);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    void getPendingImportJournal(user.uid)
+      .then((journal) => {
+        if (!active) return;
+        setImportJournal(journal?.status === 'in_progress' ? journal : null);
+      })
+      .catch(() => {
+        // Ignore journal check errors cleanly on offline/cold load
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (!importing) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [importing]);
 
   useEffect(() => {
     setHoursInput(String(dailyTargetHours));
@@ -160,75 +200,115 @@ export function SettingsPage() {
     }
   };
 
-  const handleExportJson = () => {
-    const payload: RoadmapBackupPayload = {
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      profile: {
-        startDate,
-        dailyTargetHours,
-        theme: currentTheme,
-      },
-      weeks,
-      tasks,
-      leetcode: questions,
-      projects,
-      logs,
-      resources,
-    };
+  const buildBackupPayload = (): RoadmapBackupPayload => ({
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    profile: {
+      startDate,
+      dailyTargetHours,
+      theme: currentTheme,
+    },
+    weeks,
+    tasks,
+    leetcode: questions,
+    projects,
+    logs,
+    resources,
+  });
+
+  const downloadBackupFile = (payload: RoadmapBackupPayload, filename: string) => {
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json',
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ai-roadmap-backup-${formatDateKey(new Date())}.json`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportJson = () => {
+    downloadBackupFile(buildBackupPayload(), `ai-roadmap-backup-${formatDateKey(new Date())}.json`);
     toast.success('Full JSON backup downloaded!');
   };
 
   const handleFilePick = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
+    if (!file || !user) return;
+    setPreparingImport(true);
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text) as RoadmapBackupPayload;
-      if (
-        !parsed ||
-        typeof parsed !== 'object' ||
-        !parsed.profile?.startDate ||
-        !Array.isArray(parsed.weeks) ||
-        !Array.isArray(parsed.tasks) ||
-        !Array.isArray(parsed.leetcode) ||
-        !Array.isArray(parsed.projects) ||
-        !Array.isArray(parsed.logs) ||
-        !Array.isArray(parsed.resources)
-      ) {
-        toast.error('Invalid backup JSON file format.');
-        return;
+      const parsed = JSON.parse(text) as unknown;
+      const { backup, plan } = await previewUserBackupImport(user.uid, parsed);
+      setPendingImport(backup);
+      setImportPlan(plan);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Invalid backup JSON file format.');
+    } finally {
+      setPreparingImport(false);
+    }
+  };
+
+  const executeImport = async (backup: RoadmapBackupPayload, resumeMode: boolean) => {
+    if (!user) return;
+    setImporting(true);
+    setImportProgress(null);
+    if (!resumeMode) {
+      downloadBackupFile(
+        buildBackupPayload(),
+        `ai-roadmap-pre-import-${formatDateKey(new Date())}.json`
+      );
+      toast.info('Safety backup downloaded before restore.');
+    }
+    savePendingImportBackup(user.uid, backup);
+    try {
+      await importUserBackup(user.uid, backup, {
+        resume: resumeMode,
+        onProgress: (p) => setImportProgress(p),
+      });
+      clearPendingImportBackup(user.uid);
+      setImportJournal(null);
+      toast.success('Backup restored to cloud!');
+      setPendingImport(null);
+      setImportPlan(null);
+    } catch (err) {
+      const latest = await getPendingImportJournal(user.uid).catch(() => null);
+      if (latest?.status === 'in_progress') {
+        setImportJournal(latest);
       }
-      setPendingImport(parsed);
-    } catch {
-      toast.error('Could not read JSON file.');
+      toast.error(
+        err instanceof Error
+          ? `${err.message} You can safely resume from Settings without losing existing data.`
+          : 'Failed to restore backup.'
+      );
+    } finally {
+      setImporting(false);
     }
   };
 
   const handleConfirmImport = async () => {
-    if (!user || !pendingImport) return;
-    setImporting(true);
-    try {
-      await importUserBackup(user.uid, pendingImport);
-      toast.success('Backup restored to cloud!');
-      setPendingImport(null);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to restore backup.');
-    } finally {
-      setImporting(false);
+    if (!pendingImport) return;
+    const isResuming =
+      importJournal?.status === 'in_progress' &&
+      importJournal.exportedAt === pendingImport.exportedAt;
+    await executeImport(pendingImport, isResuming);
+  };
+
+  const handleResumeImport = async () => {
+    if (!user || !importJournal) return;
+    const cached = loadPendingImportBackup(user.uid);
+    if (cached && cached.exportedAt === importJournal.exportedAt) {
+      await executeImport(cached, true);
+      return;
     }
+    toast.info(
+      `Select the backup file exported on ${importJournal.exportedAt.slice(0, 10)} to resume.`
+    );
+    fileInputRef.current?.click();
   };
 
   const handleConfirmReset = async () => {
@@ -432,12 +512,34 @@ export function SettingsPage() {
             </Button>
           </div>
 
+          {importJournal?.status === 'in_progress' && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/70 bg-amber-50/90 px-3 py-2.5 text-xs text-amber-950 dark:border-amber-600/60 dark:bg-amber-950/35 dark:text-amber-100">
+              <div>
+                <p className="font-bold">Interrupted backup import detected</p>
+                <p className="text-amber-900/80 dark:text-amber-200/80">
+                  {importJournal.writtenDocs} of {importJournal.totalDocs} steps saved. Existing
+                  items were preserved cleanly.
+                </p>
+              </div>
+              <Button
+                variant="primary"
+                size="sm"
+                loading={importing}
+                disabled={importing}
+                onClick={handleResumeImport}
+              >
+                Resume import
+              </Button>
+            </div>
+          )}
+
           <div className="flex flex-col gap-2.5 border-t border-black/5 pt-4 sm:flex-row sm:flex-wrap">
             <Button
               variant="primary"
               size="md"
               leftIcon={<Download className="h-4 w-4" />}
               onClick={handleExportJson}
+              disabled={importing}
               className="min-h-[48px] w-full sm:min-h-[38px] sm:w-auto"
             >
               Export JSON
@@ -446,6 +548,8 @@ export function SettingsPage() {
               variant="outline"
               size="md"
               leftIcon={<Upload className="h-4 w-4" />}
+              loading={preparingImport}
+              disabled={importing || preparingImport}
               onClick={() => fileInputRef.current?.click()}
               className="min-h-[48px] w-full sm:min-h-[38px] sm:w-auto"
             >
@@ -462,6 +566,7 @@ export function SettingsPage() {
               variant="ghost"
               size="md"
               leftIcon={<RotateCcw className="h-4 w-4 text-brand-red-deep" />}
+              disabled={importing || resetting}
               onClick={() => setResetOpen(true)}
               className="min-h-[48px] w-full sm:min-h-[38px] sm:w-auto"
             >
@@ -586,30 +691,42 @@ export function SettingsPage() {
       {/* Import Confirmation Modal */}
       <Modal
         open={Boolean(pendingImport)}
-        onClose={() => setPendingImport(null)}
+        onClose={() => {
+          if (importing) return;
+          setPendingImport(null);
+          setImportPlan(null);
+        }}
         size="sm"
         title="Restore JSON Backup?"
         footer={
           <>
             <Button
               variant="ghost"
-              onClick={() => setPendingImport(null)}
+              onClick={() => {
+                setPendingImport(null);
+                setImportPlan(null);
+              }}
               disabled={importing}
             >
               Cancel
             </Button>
-            <Button variant="primary" loading={importing} onClick={handleConfirmImport}>
+            <Button variant="primary" loading={importing} disabled={importing} onClick={handleConfirmImport}>
               Restore Backup
             </Button>
           </>
         }
       >
-        <div className="space-y-2 text-xs text-ink-muted">
+        <div className="space-y-3 text-xs text-ink-muted">
           <p>
-            Importing this backup from{' '}
-            <strong className="text-ink">{pendingImport?.exportedAt.slice(0, 10)}</strong> will
-            replace your current tracker data with:
+            Backup exported on{' '}
+            <strong className="text-ink">{pendingImport?.exportedAt.slice(0, 10)}</strong>.
           </p>
+          {importPlan && (
+            <p className="rounded-xl border border-black/10 bg-poster-pink/40 px-3 py-2 font-semibold text-ink">
+              {importPlan.addedOrUpdatedCount} documents will be added/updated,{' '}
+              {importPlan.removedCount} removed.
+            </p>
+          )}
           <ul className="list-disc pl-5 font-semibold text-ink">
             <li>{pendingImport?.weeks.length} weeks</li>
             <li>{pendingImport?.tasks.length} tasks</li>
@@ -618,6 +735,33 @@ export function SettingsPage() {
             <li>{pendingImport?.logs.length} study logs</li>
             <li>{pendingImport?.resources.length} resources</li>
           </ul>
+          <p>
+            Your current data will auto-download as a safety backup before importing. Imported
+            documents are written first; stale documents are only removed after all writes succeed.
+          </p>
+          {importing && importProgress && (
+            <div className="space-y-1.5 pt-1">
+              <div className="flex items-center justify-between font-semibold text-ink">
+                <span className="capitalize">{importProgress.phase}...</span>
+                <span className="tabular-nums">
+                  {importProgress.completedOps} / {Math.max(importProgress.totalOps, 1)}
+                </span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-black/10">
+                <div
+                  className="h-full rounded-full bg-brand-red transition-[width] duration-150"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round(
+                        (importProgress.completedOps / Math.max(importProgress.totalOps, 1)) * 100
+                      )
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
         </div>
       </Modal>
     </AppShell>

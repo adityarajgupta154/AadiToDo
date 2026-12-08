@@ -1,0 +1,659 @@
+import type {
+  LeetCodeQuestionDoc,
+  ProjectDoc,
+  ResourceDoc,
+  RoadmapTaskDoc,
+  RoadmapWeekDoc,
+  StudyLogDoc,
+  ThemeMode,
+} from '@/types';
+
+export const BACKUP_SUBCOLLECTIONS = [
+  'weeks',
+  'tasks',
+  'leetcode',
+  'projects',
+  'logs',
+  'resources',
+] as const;
+
+export type BackupSubcollection = (typeof BACKUP_SUBCOLLECTIONS)[number];
+
+export interface RoadmapBackupPayload {
+  version: number;
+  exportedAt: string;
+  profile: {
+    startDate: string;
+    dailyTargetHours: number;
+    theme: ThemeMode;
+  };
+  weeks: RoadmapWeekDoc[];
+  tasks: RoadmapTaskDoc[];
+  leetcode: LeetCodeQuestionDoc[];
+  projects: ProjectDoc[];
+  logs: StudyLogDoc[];
+  resources: ResourceDoc[];
+}
+
+export interface BackupImportPlan {
+  addedOrUpdatedCount: number;
+  addedCount: number;
+  updatedCount: number;
+  removedCount: number;
+  staleIdsByCollection: Record<BackupSubcollection, string[]>;
+  perCollection: Record<
+    BackupSubcollection,
+    { incoming: number; added: number; updated: number; removed: number }
+  >;
+}
+
+export interface ImportJournalRecord {
+  status: 'in_progress' | 'completed' | 'failed';
+  totalDocs: number;
+  writtenDocs: number;
+  deletedDocs: number;
+  backupVersion: number;
+  exportedAt: string;
+  startedAt: string;
+  updatedAt: string;
+  errorMessage: string | null;
+}
+
+export type ImportWriteOp =
+  | { kind: 'updateProfile'; data: RoadmapBackupPayload['profile'] }
+  | { kind: 'set'; subcollection: BackupSubcollection; id: string; data: Record<string, unknown> }
+  | { kind: 'delete'; subcollection: BackupSubcollection; id: string };
+
+export interface ImportProgress {
+  phase: 'validating' | 'writing' | 'deleting' | 'completed';
+  completedOps: number;
+  totalOps: number;
+  writtenDocs: number;
+  deletedDocs: number;
+}
+
+export interface ImportStoreAdapter {
+  listExistingIds: () => Promise<Record<BackupSubcollection, string[]>>;
+  commitChunk: (ops: ImportWriteOp[]) => Promise<void>;
+  readJournal: () => Promise<ImportJournalRecord | null>;
+  writeJournal: (journal: ImportJournalRecord) => Promise<void>;
+}
+
+export interface SafeImportOptions {
+  resume?: boolean;
+  chunkSize?: number;
+  maxRetries?: number;
+  sleep?: (ms: number) => Promise<void>;
+  onProgress?: (progress: ImportProgress) => void;
+}
+
+const VALID_WEEK_STATUSES = new Set(['Upcoming', 'In Progress', 'Done', 'Late']);
+const VALID_TASK_TYPES = new Set(['study', 'practice', 'build', 'revise']);
+const VALID_DIFFICULTIES = new Set(['Easy', 'Medium', 'Hard']);
+const VALID_DSA_STATUSES = new Set(['Solved', 'Revisit', 'Stuck']);
+const VALID_PROJECT_STATUSES = new Set(['Not Started', 'In Progress', 'Done']);
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function assertStr(v: unknown, label: string, maxLen: number, minLen = 0): string {
+  if (typeof v !== 'string') throw new Error(`${label} must be a string.`);
+  if (v.length < minLen) throw new Error(`${label} cannot be empty.`);
+  if (v.length > maxLen) throw new Error(`${label} exceeds ${maxLen} characters.`);
+  return v;
+}
+
+function assertNum(v: unknown, label: string, min: number, max: number, integer = false): number {
+  if (typeof v !== 'number' || Number.isNaN(v) || !Number.isFinite(v)) {
+    throw new Error(`${label} must be a valid number.`);
+  }
+  if (integer && !Number.isInteger(v)) throw new Error(`${label} must be an integer.`);
+  if (v < min || v > max) throw new Error(`${label} must be between ${min} and ${max}.`);
+  return v;
+}
+
+function assertStrArray(v: unknown, label: string, maxItems = 200, maxItemLen = 200): string[] {
+  if (!Array.isArray(v)) throw new Error(`${label} must be an array.`);
+  if (v.length > maxItems) throw new Error(`${label} exceeds ${maxItems} items.`);
+  return v.map((item, idx) => assertStr(item, `${label}[${idx}]`, maxItemLen));
+}
+
+function assertUniqueIds(ids: string[], collectionName: string): void {
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (seen.has(id)) {
+      throw new Error(`Duplicate document ID "${id}" in ${collectionName}.`);
+    }
+    seen.add(id);
+  }
+}
+
+/**
+ * Strictly validates an exported JSON backup payload against the app & Firestore schemas.
+ */
+export function validateRoadmapBackup(raw: unknown): RoadmapBackupPayload {
+  if (!isPlainObject(raw)) {
+    throw new Error('Backup file must be a JSON object.');
+  }
+
+  const version = assertNum(raw.version, 'version', 1, 100, true);
+  const exportedAt = assertStr(raw.exportedAt, 'exportedAt', 64, 1);
+
+  if (!isPlainObject(raw.profile)) {
+    throw new Error('Backup is missing the profile object.');
+  }
+  const startDate = assertStr(raw.profile.startDate, 'profile.startDate', 32, 1);
+  const dailyTargetHours = assertNum(raw.profile.dailyTargetHours, 'profile.dailyTargetHours', 0, 24);
+  if (raw.profile.theme !== 'light' && raw.profile.theme !== 'dark') {
+    throw new Error('profile.theme must be "light" or "dark".');
+  }
+  const theme: ThemeMode = raw.profile.theme;
+
+  if (!Array.isArray(raw.weeks) || raw.weeks.length > 50) {
+    throw new Error('weeks must be an array of at most 50 entries.');
+  }
+  const weeks: RoadmapWeekDoc[] = raw.weeks.map((item, idx) => {
+    if (!isPlainObject(item)) throw new Error(`weeks[${idx}] must be an object.`);
+    const status = assertStr(item.status, `weeks[${idx}].status`, 32, 1);
+    if (!VALID_WEEK_STATUSES.has(status)) throw new Error(`weeks[${idx}].status is invalid.`);
+    return {
+      id: assertStr(item.id, `weeks[${idx}].id`, 64, 1),
+      index: assertNum(item.index, `weeks[${idx}].index`, 1, 24, true),
+      month: assertNum(item.month, `weeks[${idx}].month`, 1, 6, true) as RoadmapWeekDoc['month'],
+      title: assertStr(item.title, `weeks[${idx}].title`, 500),
+      theme: assertStr(item.theme, `weeks[${idx}].theme`, 500),
+      startDate: assertStr(item.startDate, `weeks[${idx}].startDate`, 32, 1),
+      endDate: assertStr(item.endDate, `weeks[${idx}].endDate`, 32, 1),
+      status: status as RoadmapWeekDoc['status'],
+      reflection: assertStr(item.reflection ?? '', `weeks[${idx}].reflection`, 20000),
+    };
+  });
+  assertUniqueIds(
+    weeks.map((w) => w.id),
+    'weeks'
+  );
+
+  if (!Array.isArray(raw.tasks) || raw.tasks.length > 5000) {
+    throw new Error('tasks must be an array of at most 5000 entries.');
+  }
+  const tasks: RoadmapTaskDoc[] = raw.tasks.map((item, idx) => {
+    if (!isPlainObject(item)) throw new Error(`tasks[${idx}] must be an object.`);
+    const type = assertStr(item.type, `tasks[${idx}].type`, 32, 1);
+    if (!VALID_TASK_TYPES.has(type)) throw new Error(`tasks[${idx}].type is invalid.`);
+    if (typeof item.done !== 'boolean') throw new Error(`tasks[${idx}].done must be a boolean.`);
+    const completedAt =
+      item.completedAt === null || item.completedAt === undefined
+        ? null
+        : assertStr(item.completedAt, `tasks[${idx}].completedAt`, 64);
+    const plannedForDate =
+      item.plannedForDate === null || item.plannedForDate === undefined
+        ? null
+        : assertStr(item.plannedForDate, `tasks[${idx}].plannedForDate`, 32);
+    return {
+      id: assertStr(item.id, `tasks[${idx}].id`, 128, 1),
+      weekId: assertStr(item.weekId, `tasks[${idx}].weekId`, 64, 1),
+      title: assertStr(item.title, `tasks[${idx}].title`, 500),
+      type: type as RoadmapTaskDoc['type'],
+      estMinutes: assertNum(item.estMinutes, `tasks[${idx}].estMinutes`, 0, 10000),
+      order: assertNum(item.order, `tasks[${idx}].order`, 0, 10000),
+      done: item.done,
+      completedAt,
+      notes: assertStr(item.notes ?? '', `tasks[${idx}].notes`, 20000),
+      timeSpentMin: assertNum(item.timeSpentMin ?? 0, `tasks[${idx}].timeSpentMin`, 0, 100000),
+      resourceLink: assertStr(item.resourceLink ?? '', `tasks[${idx}].resourceLink`, 2000),
+      ...(plannedForDate !== null ? { plannedForDate } : {}),
+    };
+  });
+  assertUniqueIds(
+    tasks.map((t) => t.id),
+    'tasks'
+  );
+
+  if (!Array.isArray(raw.leetcode) || raw.leetcode.length > 5000) {
+    throw new Error('leetcode must be an array of at most 5000 entries.');
+  }
+  const leetcode: LeetCodeQuestionDoc[] = raw.leetcode.map((item, idx) => {
+    if (!isPlainObject(item)) throw new Error(`leetcode[${idx}] must be an object.`);
+    const difficulty = assertStr(item.difficulty, `leetcode[${idx}].difficulty`, 32, 1);
+    if (!VALID_DIFFICULTIES.has(difficulty)) {
+      throw new Error(`leetcode[${idx}].difficulty is invalid.`);
+    }
+    const status = assertStr(item.status, `leetcode[${idx}].status`, 32, 1);
+    if (!VALID_DSA_STATUSES.has(status)) throw new Error(`leetcode[${idx}].status is invalid.`);
+    const num =
+      item.number === null || item.number === undefined
+        ? undefined
+        : assertNum(item.number, `leetcode[${idx}].number`, 0, 1000000);
+    return {
+      id: assertStr(item.id, `leetcode[${idx}].id`, 128, 1),
+      title: assertStr(item.title, `leetcode[${idx}].title`, 500),
+      link: assertStr(item.link ?? '', `leetcode[${idx}].link`, 2000),
+      ...(num !== undefined ? { number: num } : {}),
+      difficulty: difficulty as LeetCodeQuestionDoc['difficulty'],
+      topicTags: assertStrArray(item.topicTags ?? [], `leetcode[${idx}].topicTags`, 200),
+      status: status as LeetCodeQuestionDoc['status'],
+      attempts: assertNum(item.attempts ?? 1, `leetcode[${idx}].attempts`, 0, 10000),
+      timeTakenMin: assertNum(item.timeTakenMin ?? 0, `leetcode[${idx}].timeTakenMin`, 0, 10000),
+      approachNotes: assertStr(item.approachNotes ?? '', `leetcode[${idx}].approachNotes`, 20000),
+      complexity: assertStr(item.complexity ?? '', `leetcode[${idx}].complexity`, 500),
+      weekId: assertStr(item.weekId, `leetcode[${idx}].weekId`, 64, 1),
+      solvedAt: assertStr(item.solvedAt ?? '', `leetcode[${idx}].solvedAt`, 32),
+      createdAt: assertStr(item.createdAt ?? '', `leetcode[${idx}].createdAt`, 64),
+    };
+  });
+  assertUniqueIds(
+    leetcode.map((q) => q.id),
+    'leetcode'
+  );
+
+  if (!Array.isArray(raw.projects) || raw.projects.length > 500) {
+    throw new Error('projects must be an array of at most 500 entries.');
+  }
+  const projects: ProjectDoc[] = raw.projects.map((item, idx) => {
+    if (!isPlainObject(item)) throw new Error(`projects[${idx}] must be an object.`);
+    const status = assertStr(item.status, `projects[${idx}].status`, 32, 1);
+    if (!VALID_PROJECT_STATUSES.has(status)) {
+      throw new Error(`projects[${idx}].status is invalid.`);
+    }
+    if (!Array.isArray(item.milestones) || item.milestones.length > 200) {
+      throw new Error(`projects[${idx}].milestones must be an array of at most 200 items.`);
+    }
+    const milestones = item.milestones.map((m, mIdx) => {
+      if (!isPlainObject(m)) {
+        throw new Error(`projects[${idx}].milestones[${mIdx}] must be an object.`);
+      }
+      if (typeof m.done !== 'boolean') {
+        throw new Error(`projects[${idx}].milestones[${mIdx}].done must be a boolean.`);
+      }
+      return {
+        id: assertStr(m.id, `projects[${idx}].milestones[${mIdx}].id`, 128, 1),
+        title: assertStr(m.title, `projects[${idx}].milestones[${mIdx}].title`, 500),
+        done: m.done,
+      };
+    });
+    return {
+      id: assertStr(item.id, `projects[${idx}].id`, 128, 1),
+      name: assertStr(item.name, `projects[${idx}].name`, 500),
+      description: assertStr(item.description ?? '', `projects[${idx}].description`, 5000),
+      techUsed: assertStrArray(item.techUsed ?? [], `projects[${idx}].techUsed`, 200),
+      githubLink: assertStr(item.githubLink ?? '', `projects[${idx}].githubLink`, 2000),
+      liveLink: assertStr(item.liveLink ?? '', `projects[${idx}].liveLink`, 2000),
+      status: status as ProjectDoc['status'],
+      milestones,
+      month: assertNum(item.month, `projects[${idx}].month`, 1, 6, true) as ProjectDoc['month'],
+    };
+  });
+  assertUniqueIds(
+    projects.map((p) => p.id),
+    'projects'
+  );
+
+  if (!Array.isArray(raw.logs) || raw.logs.length > 5000) {
+    throw new Error('logs must be an array of at most 5000 entries.');
+  }
+  const logs: StudyLogDoc[] = raw.logs.map((item, idx) => {
+    if (!isPlainObject(item)) throw new Error(`logs[${idx}] must be an object.`);
+    const plannedHours =
+      item.plannedHours === undefined || item.plannedHours === null
+        ? undefined
+        : assertNum(item.plannedHours, `logs[${idx}].plannedHours`, 0, 24);
+    const mood =
+      item.mood === undefined || item.mood === null
+        ? undefined
+        : assertStr(item.mood, `logs[${idx}].mood`, 200);
+    return {
+      date: assertStr(item.date, `logs[${idx}].date`, 32, 1),
+      hoursStudied: assertNum(item.hoursStudied ?? 0, `logs[${idx}].hoursStudied`, 0, 24),
+      ...(plannedHours !== undefined ? { plannedHours } : {}),
+      focusArea: assertStr(item.focusArea ?? '', `logs[${idx}].focusArea`, 500),
+      topicsDone: assertStrArray(item.topicsDone ?? [], `logs[${idx}].topicsDone`, 200),
+      ...(mood !== undefined ? { mood } : {}),
+      note: assertStr(item.note ?? '', `logs[${idx}].note`, 20000),
+    };
+  });
+  assertUniqueIds(
+    logs.map((l) => l.date),
+    'logs'
+  );
+
+  if (!Array.isArray(raw.resources) || raw.resources.length > 1000) {
+    throw new Error('resources must be an array of at most 1000 entries.');
+  }
+  const resources: ResourceDoc[] = raw.resources.map((item, idx) => {
+    if (!isPlainObject(item)) throw new Error(`resources[${idx}] must be an object.`);
+    return {
+      id: assertStr(item.id, `resources[${idx}].id`, 128, 1),
+      category: assertStr(item.category, `resources[${idx}].category`, 500),
+      title: assertStr(item.title, `resources[${idx}].title`, 500),
+      url: assertStr(item.url, `resources[${idx}].url`, 2000),
+    };
+  });
+  assertUniqueIds(
+    resources.map((r) => r.id),
+    'resources'
+  );
+
+  return {
+    version,
+    exportedAt,
+    profile: {
+      startDate,
+      dailyTargetHours,
+      theme,
+    },
+    weeks,
+    tasks,
+    leetcode,
+    projects,
+    logs,
+    resources,
+  };
+}
+
+function getBackupDocIds(backup: RoadmapBackupPayload): Record<BackupSubcollection, string[]> {
+  return {
+    weeks: backup.weeks.map((w) => w.id),
+    tasks: backup.tasks.map((t) => t.id),
+    leetcode: backup.leetcode.map((q) => q.id),
+    projects: backup.projects.map((p) => p.id),
+    logs: backup.logs.map((l) => l.date),
+    resources: backup.resources.map((r) => r.id),
+  };
+}
+
+/**
+ * Computes exact document diff counts between existing cloud docs and a validated backup.
+ */
+export function computeBackupImportPlan(
+  existingIds: Record<BackupSubcollection, string[]>,
+  backup: RoadmapBackupPayload
+): BackupImportPlan {
+  const incomingIds = getBackupDocIds(backup);
+  const staleIdsByCollection = {} as Record<BackupSubcollection, string[]>;
+  const perCollection = {} as BackupImportPlan['perCollection'];
+
+  let addedCount = 0;
+  let updatedCount = 1; // users/{uid} profile update
+  let removedCount = 0;
+
+  for (const sub of BACKUP_SUBCOLLECTIONS) {
+    const existingSet = new Set(existingIds[sub] ?? []);
+    const incomingSet = new Set(incomingIds[sub]);
+
+    let added = 0;
+    let updated = 0;
+    for (const id of incomingIds[sub]) {
+      if (existingSet.has(id)) updated += 1;
+      else added += 1;
+    }
+    const stale = (existingIds[sub] ?? []).filter((id) => !incomingSet.has(id));
+    staleIdsByCollection[sub] = stale;
+    perCollection[sub] = {
+      incoming: incomingIds[sub].length,
+      added,
+      updated,
+      removed: stale.length,
+    };
+
+    addedCount += added;
+    updatedCount += updated;
+    removedCount += stale.length;
+  }
+
+  return {
+    addedOrUpdatedCount: addedCount + updatedCount,
+    addedCount,
+    updatedCount,
+    removedCount,
+    staleIdsByCollection,
+    perCollection,
+  };
+}
+
+export function buildDeterministicWriteOps(backup: RoadmapBackupPayload): ImportWriteOp[] {
+  const ops: ImportWriteOp[] = [{ kind: 'updateProfile', data: backup.profile }];
+
+  for (const w of backup.weeks) {
+    const { id, ...rest } = w;
+    ops.push({ kind: 'set', subcollection: 'weeks', id, data: rest });
+  }
+  for (const t of backup.tasks) {
+    const { id, ...rest } = t;
+    ops.push({ kind: 'set', subcollection: 'tasks', id, data: rest });
+  }
+  for (const q of backup.leetcode) {
+    const { id, ...rest } = q;
+    ops.push({
+      kind: 'set',
+      subcollection: 'leetcode',
+      id,
+      data: { ...rest, number: rest.number ?? null },
+    });
+  }
+  for (const p of backup.projects) {
+    const { id, ...rest } = p;
+    ops.push({ kind: 'set', subcollection: 'projects', id, data: rest });
+  }
+  for (const l of backup.logs) {
+    const { date, ...rest } = l;
+    ops.push({ kind: 'set', subcollection: 'logs', id: date, data: rest });
+  }
+  for (const r of backup.resources) {
+    const { id, ...rest } = r;
+    ops.push({ kind: 'set', subcollection: 'resources', id, data: rest });
+  }
+
+  return ops;
+}
+
+async function commitWithRetry(
+  adapter: ImportStoreAdapter,
+  ops: ImportWriteOp[],
+  maxRetries: number,
+  sleep: (ms: number) => Promise<void>
+): Promise<void> {
+  let attempt = 0;
+  for (;;) {
+    try {
+      await adapter.commitChunk(ops);
+      return;
+    } catch (err) {
+      attempt += 1;
+      if (attempt > maxRetries) {
+        throw err;
+      }
+      const delayMs = 250 * 2 ** (attempt - 1);
+      await sleep(delayMs);
+    }
+  }
+}
+
+const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Executes a non-destructive, resumable backup import:
+ * 1) Validates schema first
+ * 2) Writes/updates all backup documents in bounded chunks with retry backoff
+ * 3) Deletes only stale documents not present in the backup AFTER all writes succeed
+ * 4) Tracks progress in an import journal so interrupted imports can resume cleanly
+ */
+export async function runSafeBackupImport(
+  adapter: ImportStoreAdapter,
+  rawBackup: unknown,
+  options: SafeImportOptions = {}
+): Promise<BackupImportPlan> {
+  const chunkSize = options.chunkSize ?? 400;
+  const maxRetries = options.maxRetries ?? 3;
+  const sleep = options.sleep ?? defaultSleep;
+
+  options.onProgress?.({
+    phase: 'validating',
+    completedOps: 0,
+    totalOps: 0,
+    writtenDocs: 0,
+    deletedDocs: 0,
+  });
+
+  const backup = validateRoadmapBackup(rawBackup);
+  const existingIds = await adapter.listExistingIds();
+  const plan = computeBackupImportPlan(existingIds, backup);
+
+  const writeOps = buildDeterministicWriteOps(backup);
+  const deleteOps: ImportWriteOp[] = [];
+  for (const sub of BACKUP_SUBCOLLECTIONS) {
+    for (const id of plan.staleIdsByCollection[sub]) {
+      deleteOps.push({ kind: 'delete', subcollection: sub, id });
+    }
+  }
+
+  const totalOps = writeOps.length + deleteOps.length;
+  const priorJournal = options.resume ? await adapter.readJournal() : null;
+  const canResume =
+    Boolean(priorJournal) &&
+    priorJournal!.status === 'in_progress' &&
+    priorJournal!.exportedAt === backup.exportedAt &&
+    priorJournal!.backupVersion === backup.version;
+
+  let writtenDocs = canResume
+    ? Math.min(Math.max(priorJournal!.writtenDocs, 0), writeOps.length)
+    : 0;
+  let deletedDocs = canResume
+    ? Math.min(Math.max(priorJournal!.deletedDocs, 0), deleteOps.length)
+    : 0;
+  const startedAt = canResume ? priorJournal!.startedAt : new Date().toISOString();
+
+  await adapter.writeJournal({
+    status: 'in_progress',
+    totalDocs: totalOps,
+    writtenDocs,
+    deletedDocs,
+    backupVersion: backup.version,
+    exportedAt: backup.exportedAt,
+    startedAt,
+    updatedAt: new Date().toISOString(),
+    errorMessage: null,
+  });
+
+  try {
+    for (let i = writtenDocs; i < writeOps.length; i += chunkSize) {
+      const slice = writeOps.slice(i, i + chunkSize);
+      await commitWithRetry(adapter, slice, maxRetries, sleep);
+      writtenDocs += slice.length;
+
+      await adapter.writeJournal({
+        status: 'in_progress',
+        totalDocs: totalOps,
+        writtenDocs,
+        deletedDocs,
+        backupVersion: backup.version,
+        exportedAt: backup.exportedAt,
+        startedAt,
+        updatedAt: new Date().toISOString(),
+        errorMessage: null,
+      });
+
+      options.onProgress?.({
+        phase: 'writing',
+        completedOps: writtenDocs + deletedDocs,
+        totalOps,
+        writtenDocs,
+        deletedDocs,
+      });
+    }
+
+    for (let i = deletedDocs; i < deleteOps.length; i += chunkSize) {
+      const slice = deleteOps.slice(i, i + chunkSize);
+      await commitWithRetry(adapter, slice, maxRetries, sleep);
+      deletedDocs += slice.length;
+
+      await adapter.writeJournal({
+        status: 'in_progress',
+        totalDocs: totalOps,
+        writtenDocs,
+        deletedDocs,
+        backupVersion: backup.version,
+        exportedAt: backup.exportedAt,
+        startedAt,
+        updatedAt: new Date().toISOString(),
+        errorMessage: null,
+      });
+
+      options.onProgress?.({
+        phase: 'deleting',
+        completedOps: writtenDocs + deletedDocs,
+        totalOps,
+        writtenDocs,
+        deletedDocs,
+      });
+    }
+
+    await adapter.writeJournal({
+      status: 'completed',
+      totalDocs: totalOps,
+      writtenDocs,
+      deletedDocs,
+      backupVersion: backup.version,
+      exportedAt: backup.exportedAt,
+      startedAt,
+      updatedAt: new Date().toISOString(),
+      errorMessage: null,
+    });
+
+    options.onProgress?.({
+      phase: 'completed',
+      completedOps: totalOps,
+      totalOps,
+      writtenDocs,
+      deletedDocs,
+    });
+
+    return plan;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Backup import failed.';
+    try {
+      await adapter.writeJournal({
+        status: 'in_progress',
+        totalDocs: totalOps,
+        writtenDocs,
+        deletedDocs,
+        backupVersion: backup.version,
+        exportedAt: backup.exportedAt,
+        startedAt,
+        updatedAt: new Date().toISOString(),
+        errorMessage: message,
+      });
+    } catch {
+      // Preserve original failure even if journal update fails
+    }
+    throw err;
+  }
+}
+
+const PENDING_BACKUP_STORAGE_PREFIX = 'ai-roadmap-pending-import:';
+
+export function savePendingImportBackup(uid: string, backup: RoadmapBackupPayload): void {
+  try {
+    window.localStorage.setItem(`${PENDING_BACKUP_STORAGE_PREFIX}${uid}`, JSON.stringify(backup));
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
+
+export function loadPendingImportBackup(uid: string): RoadmapBackupPayload | null {
+  try {
+    const raw = window.localStorage.getItem(`${PENDING_BACKUP_STORAGE_PREFIX}${uid}`);
+    if (!raw) return null;
+    return validateRoadmapBackup(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingImportBackup(uid: string): void {
+  try {
+    window.localStorage.removeItem(`${PENDING_BACKUP_STORAGE_PREFIX}${uid}`);
+  } catch {
+    // Ignore storage errors
+  }
+}
