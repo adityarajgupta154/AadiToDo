@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test:audio": "node --experimental-strip-types --test tests/authAudio.test.mjs",
     "test:import": "node --experimental-strip-types --test tests/importUserBackup.test.mjs",
     "test:rules": "firebase emulators:exec --only firestore \"node --test tests/firestore.rules.test.mjs\""
   },

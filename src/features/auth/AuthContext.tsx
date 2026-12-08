@@ -23,26 +23,16 @@ import {
   saveCachedNotificationSettings,
 } from '@/utils/streakNotifications';
 import { AuthContext } from './useAuth';
+import {
+  formatFirebaseAuthErrorCode,
+  resolveAuthSoundConfig,
+  shouldPlayWrongPasswordSound,
+} from './authErrors';
 import { ensureUserDoc } from './userService';
 
 function formatAuthError(err: unknown): string {
   if (err instanceof FirebaseError) {
-    if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') {
-      return 'Incorrect email or password. Please check your credentials and try again.';
-    }
-    if (err.code === 'auth/user-not-found') {
-      return 'Account not found. Please check your email address.';
-    }
-    if (err.code === 'auth/operation-not-allowed') {
-      return 'Sign-in is currently disabled for this account.';
-    }
-    if (err.code === 'auth/too-many-requests') {
-      return 'Too many attempts. Wait a moment and try again.';
-    }
-    if (err.code === 'permission-denied') {
-      return 'This app is private.';
-    }
-    return 'Authentication failed. Please try again.';
+    return formatFirebaseAuthErrorCode(err.code, err.message);
   }
   return err instanceof Error ? err.message : 'Authentication failed.';
 }
@@ -147,8 +137,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       toast.error('Sign-in service is not configured yet.');
       return;
     }
-    const notif = loadCachedNotificationSettings();
-    const effectiveVolume = notif.volume > 0 ? notif.volume : 0.85;
+    const soundCfg = resolveAuthSoundConfig(
+      profile?.notificationSettings ?? loadCachedNotificationSettings()
+    );
 
     const cleanEmail = email.trim();
     if (!cleanEmail) {
@@ -158,16 +149,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSigningIn(true);
     try {
       await signInWithEmailAndPassword(auth, cleanEmail, password);
-      void playSignInSound(effectiveVolume);
+      if (soundCfg.enabled) {
+        void playSignInSound(soundCfg.volume);
+      }
       toast.success('Signed in! Welcome back.');
     } catch (err) {
       if (
         err instanceof FirebaseError &&
-        (err.code === 'auth/invalid-credential' ||
-          err.code === 'auth/wrong-password' ||
-          err.code === 'auth/user-not-found')
+        shouldPlayWrongPasswordSound(err.code) &&
+        soundCfg.enabled
       ) {
-        void playWrongPasswordSound(effectiveVolume);
+        void playWrongPasswordSound(soundCfg.volume);
       }
       toast.error(formatAuthError(err));
     } finally {

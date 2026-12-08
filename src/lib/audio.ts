@@ -65,10 +65,8 @@ const inFlightChecks = new Map<string, Promise<boolean>>();
 let activeAudio: HTMLAudioElement | null = null;
 let audioCtx: AudioContext | null = null;
 let preloadPromise: Promise<boolean> | null = null;
-let signInBlobUrl: string | null = null;
-let signInBlobPromise: Promise<string | null> | null = null;
-let wrongPasswordBlobUrl: string | null = null;
-let wrongPasswordBlobPromise: Promise<string | null> | null = null;
+let signInBufferPromise: Promise<boolean> | null = null;
+let wrongPasswordBufferPromise: Promise<boolean> | null = null;
 const authAudioBuffers = new Map<string, ArrayBuffer>();
 const authDecodedBuffers = new Map<string, AudioBuffer>();
 let activeBufferSource: AudioBufferSourceNode | null = null;
@@ -400,15 +398,14 @@ async function decodeAuthBufferIfReady(trackId: string): Promise<AudioBuffer | n
   }
 }
 
-function preloadAuthTrackBlob(
-  track: StreakSoundTrack,
-  getExisting: () => string | null,
-  setBlobUrl: (url: string) => void
-): Promise<string | null> {
-  if (typeof window === 'undefined') return Promise.resolve(null);
+/**
+ * Fetches & caches an auth audio MP3 once at module level (never aborted on unmount)
+ * and keeps the reusable HTMLAudioElement instance untouched so navigation never aborts playback.
+ */
+function preloadAuthTrackBuffer(track: StreakSoundTrack): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
   getOrCreateTrackAudio(track);
-  const cached = getExisting();
-  if (cached) return Promise.resolve(cached);
+  if (authAudioBuffers.has(track.id)) return Promise.resolve(true);
 
   return (async () => {
     try {
@@ -417,48 +414,28 @@ function preloadAuthTrackBlob(
       verifiedTracks.add(track.id);
       if (!res.ok || ct.includes('text/html')) {
         missingTracks.add(track.id);
-        return null;
+        return false;
       }
       const rawBuf = await res.arrayBuffer();
       authAudioBuffers.set(track.id, rawBuf);
       void decodeAuthBufferIfReady(track.id);
-
-      const blob = new Blob([rawBuf], { type: ct || 'audio/mpeg' });
-      const url = URL.createObjectURL(blob);
-      setBlobUrl(url);
       missingTracks.delete(track.id);
-      const cachedEl = audioElements.get(track.id);
-      if (cachedEl && cachedEl.paused && cachedEl.dataset.authIntent !== 'unlock') {
-        cachedEl.src = url;
-      }
-      return url;
+      return true;
     } catch {
-      return null;
+      return false;
     }
   })();
 }
 
 export function preloadSignInSound(): void {
   if (typeof window === 'undefined') return;
-  if (!signInBlobPromise || missingTracks.has(SIGNIN_SOUND.id)) {
+  if (!signInBufferPromise || missingTracks.has(SIGNIN_SOUND.id)) {
     missingTracks.delete(SIGNIN_SOUND.id);
-    signInBlobPromise = preloadAuthTrackBlob(
-      SIGNIN_SOUND,
-      () => signInBlobUrl,
-      (u) => {
-        signInBlobUrl = u;
-      }
-    );
+    signInBufferPromise = preloadAuthTrackBuffer(SIGNIN_SOUND);
   }
-  if (!wrongPasswordBlobPromise || missingTracks.has(WRONG_PASSWORD_SOUND.id)) {
+  if (!wrongPasswordBufferPromise || missingTracks.has(WRONG_PASSWORD_SOUND.id)) {
     missingTracks.delete(WRONG_PASSWORD_SOUND.id);
-    wrongPasswordBlobPromise = preloadAuthTrackBlob(
-      WRONG_PASSWORD_SOUND,
-      () => wrongPasswordBlobUrl,
-      (u) => {
-        wrongPasswordBlobUrl = u;
-      }
-    );
+    wrongPasswordBufferPromise = preloadAuthTrackBuffer(WRONG_PASSWORD_SOUND);
   }
 }
 
@@ -580,8 +557,12 @@ export async function playTrack(
       return { played: false, track, reason: 'missing' };
     }
 
-    if (name === 'NotAllowedError') {
-      state = { ...state, status: 'blocked', playing: false };
+    if (name === 'NotAllowedError' || name === 'AbortError') {
+      state = {
+        ...state,
+        status: name === 'NotAllowedError' ? 'blocked' : state.status,
+        playing: false,
+      };
       notify();
       return { played: false, track, reason: 'blocked' };
     }
@@ -623,8 +604,7 @@ export async function playPraiseSound(
 
 async function playAuthTrack(
   track: StreakSoundTrack,
-  getBlobUrl: () => string | null,
-  blobPromise: Promise<string | null> | null,
+  preloadTask: Promise<boolean> | null,
   volume: number,
   getLastPlayed: () => number,
   setLastPlayed: (ts: number) => void
@@ -662,10 +642,9 @@ async function playAuthTrack(
     }
   }
 
-  // Wait briefly for in-flight blob/buffer fetch if needed
-  let resolvedBlobUrl = getBlobUrl();
-  if (!resolvedBlobUrl && blobPromise) {
-    resolvedBlobUrl = await blobPromise;
+  // Wait for module-level preload if still in flight (never tied to React component lifecycle)
+  if (!authAudioBuffers.has(track.id) && preloadTask) {
+    await preloadTask;
   }
 
   // Prefer unlocked Web Audio AudioContext buffer (immune to async HTMLAudioElement autoplay limits)
@@ -715,9 +694,6 @@ async function playAuthTrack(
   if (!el) {
     return { played: false, track, reason: 'error' };
   }
-  if (resolvedBlobUrl && el.src !== resolvedBlobUrl) {
-    el.src = resolvedBlobUrl;
-  }
   activeAudio = el;
 
   try {
@@ -739,8 +715,12 @@ async function playAuthTrack(
     return { played: true, track };
   } catch (err) {
     const name = err instanceof Error ? err.name : '';
-    if (name === 'NotAllowedError') {
-      state = { ...state, status: 'blocked', playing: false };
+    if (name === 'NotAllowedError' || name === 'AbortError') {
+      state = {
+        ...state,
+        status: name === 'NotAllowedError' ? 'blocked' : state.status,
+        playing: false,
+      };
       notify();
       return { played: false, track, reason: 'blocked' };
     }
@@ -757,7 +737,7 @@ async function playAuthTrack(
 }
 
 /**
- * Plays carryminati.mp3 on sign-in from the pre-buffered Blob / AudioBuffer.
+ * Plays carryminati.mp3 on sign-in from the module-level preloaded cache / AudioBuffer.
  */
 export async function playSignInSound(
   volume = 0.85
@@ -765,8 +745,7 @@ export async function playSignInSound(
   preloadSignInSound();
   return playAuthTrack(
     SIGNIN_SOUND,
-    () => signInBlobUrl,
-    signInBlobPromise,
+    signInBufferPromise,
     volume,
     () => lastSignInPlayedAt,
     (ts) => {
@@ -776,7 +755,7 @@ export async function playSignInSound(
 }
 
 /**
- * Plays nikal-lavde.mp3 when sign-in fails due to wrong password / invalid credentials.
+ * Plays nikal-lavde.mp3 when sign-in fails (wrong password, unknown user, or too many requests).
  */
 export async function playWrongPasswordSound(
   volume = 0.85
@@ -784,8 +763,7 @@ export async function playWrongPasswordSound(
   preloadSignInSound();
   return playAuthTrack(
     WRONG_PASSWORD_SOUND,
-    () => wrongPasswordBlobUrl,
-    wrongPasswordBlobPromise,
+    wrongPasswordBufferPromise,
     volume,
     () => lastWrongPasswordPlayedAt,
     (ts) => {
