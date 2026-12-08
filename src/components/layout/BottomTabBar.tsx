@@ -5,8 +5,10 @@ import {
   BarChart3,
   BookOpen,
   CalendarDays,
+  CheckCircle2,
   Code2,
   Compass,
+  Download,
   FolderKanban,
   Home,
   LogOut,
@@ -15,11 +17,13 @@ import {
   MoreHorizontal,
   Search,
   Settings,
+  Smartphone,
   Sparkles,
   Sun,
 } from 'lucide-react';
 import { BottomSheet } from '@/components/ui';
 import { useAuth } from '@/features/auth/useAuth';
+import { useInstallPrompt } from '@/hooks/usePwaInstall';
 import { usePrefersReducedMotion } from '@/hooks/useResponsive';
 import { updateUserSettings } from '@/lib/firestoreService';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
@@ -213,6 +217,8 @@ export function BottomTabBar() {
           </div>
 
           <div className="space-y-1.5 border-t border-black/5 pt-2 dark:border-white/10">
+            <MoreInstallAction onClose={() => setMoreOpen(false)} />
+
             <button
               type="button"
               onClick={handleToggleTheme}
@@ -315,5 +321,85 @@ export function BottomTabBar() {
         </div>
       </nav>
     </>
+  );
+}
+
+function MoreInstallAction({ onClose }: { onClose: () => void }) {
+  const { canInstall, isInstalled, isIOS, installing, promptInstall } = useInstallPrompt();
+  const [showGuide, setShowGuide] = useState(false);
+
+  if (isInstalled) {
+    return (
+      <div className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+        <span className="inline-flex min-w-0 items-center gap-3">
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">App Installed</span>
+        </span>
+        <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold">
+          Active
+        </span>
+      </div>
+    );
+  }
+
+  if (canInstall) {
+    return (
+      <button
+        type="button"
+        disabled={installing}
+        onClick={() => {
+          void promptInstall();
+          onClose();
+        }}
+        className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl bg-month-1-tint/70 px-3.5 py-2.5 text-sm font-semibold text-brand-red-deep hover:bg-month-1-tint disabled:opacity-60"
+      >
+        <span className="inline-flex min-w-0 items-center gap-3">
+          <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Install App</span>
+        </span>
+        <span className="shrink-0 rounded-full border border-brand-red/30 px-2.5 py-0.5 text-xs font-bold">
+          {installing ? 'Opening…' : 'Install'}
+        </span>
+      </button>
+    );
+  }
+
+  return (
+    <div className="rounded-xl">
+      <button
+        type="button"
+        aria-expanded={showGuide}
+        onClick={() => setShowGuide((prev) => !prev)}
+        className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-ink hover:bg-gray-100 dark:hover:bg-white/10"
+      >
+        <span className="inline-flex min-w-0 items-center gap-3">
+          <Smartphone className="h-4 w-4 shrink-0 text-brand-red" aria-hidden="true" />
+          <span>Install App</span>
+        </span>
+        <span className="shrink-0 rounded-full border border-poster-border px-2.5 py-0.5 text-xs font-bold text-ink-muted">
+          {showGuide ? 'Hide' : 'Guide'}
+        </span>
+      </button>
+      {showGuide && (
+        <div className="mx-3.5 mb-2 rounded-lg border border-poster-border/70 bg-surface-soft/80 p-2.5 text-xs leading-relaxed text-ink-muted dark:border-white/10 dark:bg-white/[0.04]">
+          {isIOS ? (
+            <p>
+              Tap Safari&apos;s <strong className="text-ink">Share → Add to Home Screen</strong>.
+            </p>
+          ) : (
+            <p>
+              Tap Chrome menu <strong className="text-ink">(⋮) → Install app / Add to Home screen</strong>.
+            </p>
+          )}
+          <NavLink
+            to="/settings"
+            onClick={onClose}
+            className="mt-1.5 inline-block font-semibold text-brand-red hover:underline"
+          >
+            Open Settings → Install App
+          </NavLink>
+        </div>
+      )}
+    </div>
   );
 }

@@ -693,19 +693,38 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
     expect(dsaModalBox?.height ?? 9999).toBeLessThanOrEqual(844);
     await page.locator('button[aria-label="Close modal"]').tap();
 
-    // Simulate InstallPwaBanner on mobile
+    // Simulate legacy poisoned localStorage flags + fresh beforeinstallprompt on mobile
+    await page.addInitScript(() => {
+      window.localStorage.setItem('ai-roadmap-pwa-dismissed-v1', 'true');
+      window.localStorage.setItem('ai-roadmap-pwa-banner-dismissed', 'true');
+      window.localStorage.setItem('installed', 'true');
+    });
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!);
+    const migratedKeys = await page.evaluate(() => ({
+      v1: window.localStorage.getItem('ai-roadmap-pwa-dismissed-v1'),
+      legacyBanner: window.localStorage.getItem('ai-roadmap-pwa-banner-dismissed'),
+      installed: window.localStorage.getItem('installed'),
+    }));
+    expect(migratedKeys.v1).toBeNull();
+    expect(migratedKeys.legacyBanner).toBeNull();
+    expect(migratedKeys.installed).toBeNull();
+
     await page.evaluate(() => {
-      window.localStorage.setItem('ai-roadmap-visit-count', '3');
-      window.localStorage.removeItem('ai-roadmap-pwa-banner-dismissed');
       const evt = new Event('beforeinstallprompt');
       Object.assign(evt, { prompt: async () => {}, userChoice: Promise.resolve({ outcome: 'dismissed' }) });
       window.dispatchEvent(evt);
     });
-    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!);
     const installBanner = page.locator('[aria-label="Install AI Roadmap app"]');
-    if (await installBanner.count()) {
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    }
+    await expect(installBanner).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await installBanner.getByRole('button', { name: 'Not now' }).click();
+    await expect(installBanner).toBeHidden();
+
+    // Verify always-available Install App card + Reset install prompt action on Settings
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'settings')!);
+    await expect(page.getByRole('heading', { name: 'Install App' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reset install prompt' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
     // 5. Dark mode contrast check at 390x844
     await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'settings')!, { dark: true });

@@ -12,6 +12,7 @@
     "check": "npm run lint && npm run typecheck && npm run build",
     "test:audio": "node --experimental-strip-types --test tests/authAudio.test.mjs",
     "test:import": "node --experimental-strip-types --test tests/importUserBackup.test.mjs",
+    "test:install": "node --experimental-strip-types --test tests/installPrompt.test.mjs",
     "test:metrics": "node --test tests/metricsProvider.test.mjs",
     "test:mobile": "playwright test tests/mobile-screenshots.spec.ts",
     "screenshots": "playwright test tests/mobile-screenshots.spec.ts",

@@ -2,9 +2,13 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { Link } from 'react-router-dom';
 import {
   Calendar,
+  CheckCircle2,
   Download,
   Eye,
+  HelpCircle,
   Moon,
+  MoreVertical,
+  RefreshCw,
   RotateCcw,
   Share,
   Smartphone,
@@ -14,7 +18,7 @@ import {
 import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
 import { Badge, Button, Card, Modal, Skeleton, useToast } from '@/components/ui';
 import { useAuth } from '@/features/auth/useAuth';
-import { usePwaInstall } from '@/hooks/usePwaInstall';
+import { useInstallPrompt } from '@/hooks/usePwaInstall';
 import {
   useLeetCode,
   useLogs,
@@ -83,12 +87,16 @@ export function SettingsPage() {
   const previewRevisionBanner = useRoadmapStore((s) => s.previewRevisionBanner);
   const setPreviewRevisionBanner = useRoadmapStore((s) => s.setPreviewRevisionBanner);
   const {
-    showSettingsInstallCard,
-    isIos,
-    canPromptInstall,
+    canInstall,
+    isInstalled,
+    isIOS,
+    isAndroid,
     installing,
+    neverShow,
+    dismissedUntil,
     promptInstall,
-  } = usePwaInstall();
+    resetInstallPrompt,
+  } = useInstallPrompt();
   const toast = useToast();
 
   const [dateDraft, setDateDraft] = useState<string | null>(null);
@@ -605,35 +613,58 @@ export function SettingsPage() {
         </Card>
       </div>
 
-      {/* Mobile-only Install App Card (hidden on desktop and when already installed in standalone mode) */}
-      {showSettingsInstallCard && (
-        <Card accent="red" radius="md" className="mt-6">
+      {/* Always-available Install App Card */}
+      <Card accent={isInstalled ? 'gold' : 'red'} radius="md" className="mt-6">
+        <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ribbon-red text-white shadow-sm">
-                <Smartphone className="h-5 w-5" aria-hidden="true" />
+            <div className="flex min-w-0 items-start gap-3">
+              <span
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm ${
+                  isInstalled ? 'bg-emerald-600' : 'bg-ribbon-red'
+                }`}
+              >
+                {isInstalled ? (
+                  <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Smartphone className="h-5 w-5" aria-hidden="true" />
+                )}
               </span>
-              <div className="min-w-0">
-                <h2 className="font-display text-base font-extrabold text-ink">
-                  Install App on Phone
-                </h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-                  {isIos ? (
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-display text-base font-extrabold text-ink">
+                    Install App
+                  </h2>
+                  {isInstalled ? (
+                    <Badge variant="success">App is installed</Badge>
+                  ) : canInstall ? (
+                    <Badge variant="info">Ready to install</Badge>
+                  ) : null}
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                  {isInstalled ? (
+                    'Running as an installed standalone app. Offline caching and Home Screen launch are active.'
+                  ) : canInstall ? (
+                    'Install AI Roadmap Tracker as a standalone app for instant launch, offline support, and streak reminders.'
+                  ) : isIOS ? (
                     <span className="inline-flex flex-wrap items-center gap-1">
-                      On iPhone Safari, tap{' '}
+                      On iPhone or iPad Safari, tap{' '}
                       <Share className="inline h-3.5 w-3.5 text-brand-red" aria-hidden="true" />{' '}
-                      <strong>Share → Add to Home Screen</strong> for full-screen launch and OS streak notifications.
+                      <strong>Share → Add to Home Screen</strong>.
                     </span>
-                  ) : canPromptInstall ? (
-                    'Add AI Roadmap Tracker to your Home Screen for full-screen launch and offline access.'
+                  ) : isAndroid ? (
+                    <span className="inline-flex flex-wrap items-center gap-1">
+                      Open Chrome menu{' '}
+                      <MoreVertical className="inline h-3.5 w-3.5 text-brand-red" aria-hidden="true" />{' '}
+                      <strong>(⋮) → Install app / Add to Home screen</strong>.
+                    </span>
                   ) : (
-                    'Open browser menu (⋮) → Add to Home screen / Install app to run full-screen like an installed app.'
+                    'Use Chrome or Edge (address bar Install icon or browser menu ⋮ → Install AI Roadmap Tracker) to install as a desktop app.'
                   )}
                 </p>
               </div>
             </div>
 
-            {canPromptInstall && (
+            {canInstall && !isInstalled && (
               <Button
                 variant="primary"
                 size="md"
@@ -646,8 +677,103 @@ export function SettingsPage() {
               </Button>
             )}
           </div>
-        </Card>
-      )}
+
+          {/* Fallback visual guide + explainer when browser hasn't fired beforeinstallprompt */}
+          {!isInstalled && !canInstall && (
+            <div className="space-y-2.5 rounded-xl border border-poster-border/70 bg-surface-soft/70 p-3 dark:border-white/10 dark:bg-white/[0.03]">
+              <div className="flex min-w-0 items-center gap-3">
+                <svg
+                  viewBox="0 0 64 44"
+                  className="h-11 w-16 shrink-0 text-ink"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x="1.5"
+                    y="1.5"
+                    width="61"
+                    height="41"
+                    rx="7"
+                    className="fill-white stroke-poster-border dark:fill-[#181d29] dark:stroke-white/20"
+                    strokeWidth="2"
+                  />
+                  <line x1="2" y1="13" x2="62" y2="13" className="stroke-poster-border dark:stroke-white/15" strokeWidth="1.5" />
+                  <rect x="8" y="5.5" width="32" height="4" rx="2" className="fill-ink/15" />
+                  {isIOS ? (
+                    <>
+                      <path
+                        d="M32 34V22M32 22L27 27M32 22L37 27"
+                        stroke="#d7263d"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <rect x="24" y="29" width="16" height="9" rx="2" stroke="#d7263d" strokeWidth="1.8" />
+                    </>
+                  ) : (
+                    <>
+                      <circle cx="53" cy="7.5" r="1.3" fill="#d7263d" />
+                      <circle cx="53" cy="10.8" r="1.3" fill="#d7263d" />
+                      <rect x="22" y="18" width="34" height="19" rx="4" className="fill-white stroke-[#d7263d]/40 dark:fill-[#111726]" strokeWidth="1.5" />
+                      <path d="M29 27.5H49" stroke="#d7263d" strokeWidth="2.2" strokeLinecap="round" />
+                      <path d="M29 32H42" className="stroke-ink/30" strokeWidth="2" strokeLinecap="round" />
+                    </>
+                  )}
+                </svg>
+                <div className="min-w-0 flex-1 text-xs leading-relaxed text-ink-muted">
+                  {isIOS ? (
+                    <span>
+                      Tap Safari&apos;s <strong className="text-ink">Share</strong> button, scroll down, and choose{' '}
+                      <strong className="text-ink">Add to Home Screen</strong>.
+                    </span>
+                  ) : (
+                    <span>
+                      Tap Chrome&apos;s <strong className="text-ink">⋮ menu</strong> at top-right and pick{' '}
+                      <strong className="text-ink">Install app</strong> or{' '}
+                      <strong className="text-ink">Add to Home screen</strong>.
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <details className="group text-xs text-ink-muted">
+                <summary className="inline-flex min-h-[36px] cursor-pointer list-none items-center gap-1.5 font-semibold text-ink hover:text-brand-red">
+                  <HelpCircle className="h-3.5 w-3.5 shrink-0 text-brand-red" aria-hidden="true" />
+                  <span>Why can&apos;t I see the install popup?</span>
+                </summary>
+                <p className="mt-1.5 leading-relaxed">
+                  After uninstalling or dismissing an install prompt, Chrome and Android temporarily suppress the automatic popup for a cooldown window, and incognito/private tabs or non-Chromium browsers do not emit it. Manual installation from the browser menu above still installs the full app immediately.
+                </p>
+              </details>
+            </div>
+          )}
+
+          {/* Reset install prompt action (always accessible to recover from dismissal or browser cooldown) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/5 pt-3 dark:border-white/10">
+            <span className="text-xs text-ink-muted">
+              {neverShow
+                ? 'Install banner is currently hidden ("Never show again").'
+                : dismissedUntil
+                  ? 'Install banner was snoozed for 3 days.'
+                  : 'Re-enable dismissed banners and re-check browser install eligibility.'}
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+              onClick={() => {
+                resetInstallPrompt();
+                toast.info('Install prompt state cleared — reloading page…');
+                window.location.reload();
+              }}
+              className="min-h-[40px]"
+            >
+              Reset install prompt
+            </Button>
+          </div>
+        </div>
+      </Card>
 
       {/* Streak Notifications Settings & Simulator */}
       <StreakNotificationSettingsCard />

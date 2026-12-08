@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react';
+import { detectCurrentInstalledState } from '@/lib/pwaInstallStore';
 
 /**
  * Pure check for whether the app is running inside an installed PWA standalone window.
+ * Never reads persistent storage: normal browser tabs always return false.
  */
 export function detectAppMode(): boolean {
-  if (typeof window === 'undefined') return false;
-  return (
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.matchMedia('(display-mode: fullscreen)').matches ||
-    (window.navigator as { standalone?: boolean }).standalone === true
-  );
+  return detectCurrentInstalledState();
 }
 
 /**

@@ -1,134 +1,95 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useAppMode } from './useAppMode';
-import { useIsMobile } from './useResponsive';
+import { useCallback, useState, useSyncExternalStore } from 'react';
+import { useAppMode } from '@/hooks/useAppMode';
+import {
+  clearInstallDismissals,
+  consumeDeferredInstallPrompt,
+  dismissInstallForever,
+  dismissInstallTemporarily,
+  getPwaInstallSnapshot,
+  subscribePwaInstallStore,
+} from '@/lib/pwaInstallStore';
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
-
-const VISITS_KEY = 'ai-roadmap-visit-count';
-const SESSION_FLAG = 'ai-roadmap-visit-counted';
-const DISMISSED_KEY = 'ai-roadmap-pwa-dismissed-v1';
-const MIN_VISITS_FOR_BANNER = 2;
-
-let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
-const promptListeners = new Set<(prompt: BeforeInstallPromptEvent | null) => void>();
-
-function notifyPromptListeners() {
-  for (const listener of promptListeners) {
-    listener(globalDeferredPrompt);
+function detectPlatform() {
+  if (typeof navigator === 'undefined') {
+    return { isIOS: false, isAndroid: false, isMobile: false };
   }
+  const ua = navigator.userAgent;
+  const isIOS =
+    /iPad|iPhone|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const isMobile =
+    isIOS ||
+    isAndroid ||
+    /Mobi|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
+    (typeof window !== 'undefined' &&
+      (window.matchMedia('(max-width: 767px)').matches || navigator.maxTouchPoints > 1));
+
+  return { isIOS, isAndroid, isMobile };
 }
 
-if (typeof window !== 'undefined') {
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    globalDeferredPrompt = e as BeforeInstallPromptEvent;
-    notifyPromptListeners();
-  });
-
-  window.addEventListener('appinstalled', () => {
-    globalDeferredPrompt = null;
-    notifyPromptListeners();
-  });
-}
-
-function getIsIosSafari(): boolean {
-  if (typeof navigator === 'undefined') return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent);
-}
-
-function readAndBumpVisits(): number {
-  if (typeof window === 'undefined') return 0;
-  try {
-    const current = Number(window.localStorage.getItem(VISITS_KEY) || '0');
-    if (!window.sessionStorage.getItem(SESSION_FLAG)) {
-      const next = current + 1;
-      window.localStorage.setItem(VISITS_KEY, String(next));
-      window.sessionStorage.setItem(SESSION_FLAG, '1');
-      return next;
-    }
-    return current;
-  } catch {
-    return 1;
-  }
-}
-
-export function usePwaInstall() {
+/**
+ * Exposes live PWA installability state, native prompt trigger, and reversible dismissal controls.
+ * Installed state is derived strictly from the active runtime context so uninstalling immediately restores browser eligibility.
+ */
+export function useInstallPrompt() {
   const isAppMode = useAppMode();
-  const isMobile = useIsMobile();
-  const isIos = getIsIosSafari();
-
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(
-    () => globalDeferredPrompt
-  );
-  const [visitCount] = useState<number>(() => readAndBumpVisits());
-  const [dismissed, setDismissed] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    try {
-      return window.localStorage.getItem(DISMISSED_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
   const [installing, setInstalling] = useState(false);
+  const [platform] = useState(() => detectPlatform());
+  const snapshot = useSyncExternalStore(subscribePwaInstallStore, getPwaInstallSnapshot);
 
-  useEffect(() => {
-    const listener = (next: BeforeInstallPromptEvent | null) => setDeferredPrompt(next);
-    promptListeners.add(listener);
-    return () => {
-      promptListeners.delete(listener);
-    };
-  }, []);
-
-  const dismissBanner = useCallback(() => {
-    setDismissed(true);
-    try {
-      window.localStorage.setItem(DISMISSED_KEY, 'true');
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
+  const isInstalled = isAppMode || snapshot.sessionInstalled;
+  const canInstall = snapshot.deferredPrompt !== null && !isInstalled;
 
   const promptInstall = useCallback(async () => {
-    if (!globalDeferredPrompt) return false;
+    if (!snapshot.deferredPrompt) return false;
     setInstalling(true);
     try {
-      await globalDeferredPrompt.prompt();
-      const choice = await globalDeferredPrompt.userChoice;
-      if (choice.outcome === 'accepted') {
-        globalDeferredPrompt = null;
-        notifyPromptListeners();
-        dismissBanner();
-        return true;
-      }
-      return false;
+      const outcome = await consumeDeferredInstallPrompt();
+      return outcome === 'accepted';
     } finally {
       setInstalling(false);
     }
-  }, [dismissBanner]);
+  }, [snapshot.deferredPrompt]);
 
-  const canPromptInstall = Boolean(deferredPrompt);
+  const dismiss = useCallback((days = 3) => {
+    dismissInstallTemporarily(days);
+  }, []);
+
+  const dismissForever = useCallback(() => {
+    dismissInstallForever();
+  }, []);
+
+  const resetInstallPrompt = useCallback(() => {
+    clearInstallDismissals();
+  }, []);
+
   const showMobileBanner =
-    isMobile &&
-    !isAppMode &&
-    !dismissed &&
-    visitCount >= MIN_VISITS_FOR_BANNER &&
-    (canPromptInstall || isIos);
-
-  const showSettingsInstallCard = isMobile && !isAppMode;
+    platform.isMobile &&
+    !isInstalled &&
+    !snapshot.isSuppressed &&
+    (canInstall || platform.isIOS);
 
   return {
+    canInstall,
+    canPromptInstall: canInstall,
+    isInstalled,
     isAppMode,
-    isMobile,
-    isIos,
-    canPromptInstall,
+    isIOS: platform.isIOS,
+    isIos: platform.isIOS,
+    isAndroid: platform.isAndroid,
+    isMobile: platform.isMobile,
     installing,
-    visitCount,
+    neverShow: snapshot.neverShow,
+    dismissedUntil: snapshot.dismissedUntil,
+    isSuppressed: snapshot.isSuppressed,
     showMobileBanner,
-    showSettingsInstallCard,
     promptInstall,
-    dismissBanner,
+    dismiss,
+    dismissBanner: dismiss,
+    dismissForever,
+    resetInstallPrompt,
   };
 }
+
+export const usePwaInstall = useInstallPrompt;

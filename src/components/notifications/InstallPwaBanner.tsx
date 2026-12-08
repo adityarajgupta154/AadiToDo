@@ -1,6 +1,6 @@
 import { Download, Share, Smartphone, X } from 'lucide-react';
 import { Button } from '@/components/ui';
-import { usePwaInstall } from '@/hooks/usePwaInstall';
+import { useInstallPrompt } from '@/hooks/usePwaInstall';
 
 interface InstallPwaBannerProps {
   floatingBottom?: boolean;
@@ -12,13 +12,14 @@ export function InstallPwaBanner({
   className = '',
 }: InstallPwaBannerProps) {
   const {
-    isIos,
-    canPromptInstall,
+    isIOS,
+    canInstall,
     installing,
     showMobileBanner,
     promptInstall,
-    dismissBanner,
-  } = usePwaInstall();
+    dismiss,
+    dismissForever,
+  } = useInstallPrompt();
 
   if (!showMobileBanner) {
     return null;
@@ -36,9 +37,9 @@ export function InstallPwaBanner({
     >
       <button
         type="button"
-        onClick={dismissBanner}
+        onClick={() => dismiss(3)}
         aria-label="Dismiss install banner"
-        className="absolute right-1.5 top-1.5 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-ink-muted hover:bg-black/5 hover:text-ink"
+        className="absolute right-1.5 top-1.5 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-ink-muted hover:bg-black/5 hover:text-ink dark:hover:bg-white/10"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -52,7 +53,7 @@ export function InstallPwaBanner({
             Install AI Roadmap App
           </p>
           <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-            {isIos && !canPromptInstall ? (
+            {isIOS && !canInstall ? (
               <span className="inline-flex flex-wrap items-center gap-1">
                 Tap <Share className="inline h-3.5 w-3.5 text-brand-red" aria-hidden="true" /> Share
                 → <strong>Add to Home Screen</strong> for full-screen &amp; push alerts.
@@ -64,20 +65,34 @@ export function InstallPwaBanner({
         </div>
       </div>
 
-      {canPromptInstall && (
-        <div className="mt-3">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {canInstall && (
           <Button
             size="md"
             variant="primary"
             loading={installing}
             leftIcon={<Download className="h-4 w-4" />}
             onClick={() => void promptInstall()}
-            className="min-h-[44px] w-full"
+            className="min-h-[44px] flex-1 basis-full sm:basis-auto"
           >
             Install App
           </Button>
-        </div>
-      )}
+        )}
+        <button
+          type="button"
+          onClick={() => dismiss(3)}
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-poster-border px-3 text-xs font-semibold text-ink hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
+        >
+          Not now
+        </button>
+        <button
+          type="button"
+          onClick={dismissForever}
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl px-2.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:text-ink hover:underline"
+        >
+          Never show again
+        </button>
+      </div>
     </div>
   );
 }
