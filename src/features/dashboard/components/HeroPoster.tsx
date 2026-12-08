@@ -1,7 +1,9 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { HeroQuote, TaglineMarks, TitleEyebrow } from '@/components/layout';
-import { Mascot } from '@/components/ui';
+import { Mascot, type MonthNumber } from '@/components/ui';
 import { HEADER_TEXTS } from '@/data/roadmap';
+import { useRoadmapMetrics, useWeeks } from '@/hooks/useRoadmapData';
+import { WaterfillLogo } from '@/motion';
 
 /**
  * Faint armoured hero watermark backdrop (scaled down behind mobile hero text so it never overlaps).
@@ -59,6 +61,15 @@ function HeroSilhouette() {
 
 export function HeroPoster() {
   const reduced = useReducedMotion();
+  const { overall, currentWeekIndex } = useRoadmapMetrics();
+  const { weeks } = useWeeks();
+  const currentWeek = weeks.find((w) => w.index === currentWeekIndex);
+  const currentMonth = (currentWeek?.month ?? 1) as MonthNumber;
+  const nextMilestone = Math.min(100, (Math.floor(overall.percent / 10) + 1) * 10);
+  const speechText =
+    overall.percent >= 100
+      ? '100% Complete! Overflow splash! 🎉'
+      : `${overall.percent}% overall · Next splash at ${nextMilestone}%`;
 
   return (
     <motion.section
@@ -85,9 +96,30 @@ export function HeroPoster() {
           {HEADER_TEXTS.tagline}
         </TaglineMarks>
 
-        <div className="mt-3 flex justify-center md:hidden">
+        <div className="mt-3 flex items-center justify-center gap-3 md:hidden">
+          <WaterfillLogo
+            progress={overall.percent / 100}
+            size={54}
+            shape="logo"
+            month={currentMonth}
+            interactive
+            speechText={speechText}
+            label={`Overall roadmap progress ${overall.percent}%. Tap for next milestone`}
+          />
           <Mascot mood="cheering" size="sm" speech="Chalo Hero! ⚡" />
         </div>
+      </div>
+
+      <div className="pointer-events-auto absolute bottom-2 left-3 z-20 hidden md:block">
+        <WaterfillLogo
+          progress={overall.percent / 100}
+          size={66}
+          shape="logo"
+          month={currentMonth}
+          interactive
+          speechText={speechText}
+          label={`Overall roadmap progress ${overall.percent}%. Tap for next milestone`}
+        />
       </div>
 
       <div className="pointer-events-none absolute bottom-2 right-3 hidden md:block">

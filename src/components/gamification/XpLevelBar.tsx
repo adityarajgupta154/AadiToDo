@@ -1,5 +1,6 @@
 import { Award, Shield, Sparkles, Zap } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import { OrbitText } from '@/motion';
 import type { XpStats } from '@/utils/gamification';
 import { useGamificationStats } from './useGamificationStats';
 
@@ -60,7 +61,16 @@ export function XpLevelBar({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <LevelEmblem level={xp.level} color={xp.badgeColor} />
+          <OrbitText
+            text={`LVL ${xp.level} • ${xp.levelName.toUpperCase()} • ${xp.totalXp} XP`}
+            radius={25}
+            speed={15}
+            fontSize={5.8}
+            colour={xp.badgeColor}
+            ariaLabel={`Level ${xp.level} ${xp.levelName} badge`}
+          >
+            <LevelEmblem level={xp.level} color={xp.badgeColor} />
+          </OrbitText>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="inline-flex items-center rounded-md border border-[#1F2430] bg-white px-1.5 py-0.5 font-comic text-[11px] tracking-wider text-brand-red-deep dark:border-amber-400/60 dark:bg-[#181d29] dark:text-amber-300">

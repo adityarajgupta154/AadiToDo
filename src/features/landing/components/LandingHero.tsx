@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -10,6 +11,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useIsMobile } from '@/hooks/useResponsive';
+import { OrbitText, WaterfillLogo, useScrollProgress } from '@/motion';
 
 const HERO_PILLS = [
   {
@@ -58,12 +60,15 @@ function DotMatrixDecor({ side }: { side: 'left' | 'right' }) {
 }
 
 export function LandingHero() {
+  const heroRef = useRef<HTMLElement | null>(null);
   const reduced = useReducedMotion();
   const isMobile = useIsMobile();
   const lightMode = isMobile || Boolean(reduced);
+  const heroScroll = useScrollProgress(heroRef);
 
   return (
     <section
+      ref={heroRef}
       id="home"
       data-push-section="hero"
       className="relative overflow-hidden pb-6 pt-3 sm:pb-8 sm:pt-5"
@@ -250,6 +255,35 @@ export function LandingHero() {
                 />
               </picture>
             </motion.div>
+
+            {/* Orbiting Motto + Scroll-driven Waterfill Logo badge */}
+            <div className="absolute -bottom-2 right-2 z-20 rounded-full border-2 border-[#1F2430]/15 bg-white/92 p-1 shadow-[0_8px_20px_rgba(31,36,48,0.12)] dark:border-amber-400/40 dark:bg-[#141a29]/92 sm:bottom-1 sm:right-4">
+              <OrbitText
+                text="LEARN • BUILD • INNOVATE • GET PLACED"
+                radius={isMobile ? 42 : 52}
+                speed={16}
+                fontSize={isMobile ? 7.5 : 8.5}
+                colour="#D7263D"
+                ariaLabel="Learn, Build, Innovate, Get Placed — hero mission progress"
+                secondaryRing={{
+                  text: '6 MONTHS • 24 WEEKS • AI',
+                  radius: isMobile ? 31 : 38,
+                  speed: 22,
+                  direction: 'ccw',
+                  fontSize: 6.5,
+                  colour: '#D97706',
+                }}
+              >
+                <WaterfillLogo
+                  progress={Math.max(0.22, Math.min(1, heroScroll * 1.45 + 0.22))}
+                  size={isMobile ? 34 : 42}
+                  shape="logo"
+                  month={1}
+                  enableTilt={false}
+                  label={`Hero scroll energy ${Math.round(Math.max(22, Math.min(100, heroScroll * 145 + 22)))}%`}
+                />
+              </OrbitText>
+            </div>
           </div>
         </div>
 

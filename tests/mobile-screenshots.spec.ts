@@ -559,7 +559,19 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
     await page.goto('/login', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('form', { timeout: 15_000 });
 
-    // 1. Dashboard: Month carousel snap + equal card heights + bottom bar non-overlap
+    // 1. Dashboard: Full-mode sticky Month deck (6 cards) + Lite-mode carousel snap & equal heights + bottom bar non-overlap
+    await page.evaluate(() => {
+      localStorage.setItem('ai-roadmap-animation-pref', 'full');
+      window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
+    });
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!);
+    const fullDeckCount = await page.locator('[data-month-deck-card]').count();
+    expect(fullDeckCount).toBe(6);
+
+    await page.evaluate(() => {
+      localStorage.setItem('ai-roadmap-animation-pref', 'lite');
+      window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
+    });
     await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!);
     const dashCheck = await page.evaluate(() => {
       const snapCards = Array.from(
@@ -585,6 +597,10 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
     expect(dashCheck.snapType).toContain('x');
     expect(dashCheck.heightSpread).toBeLessThanOrEqual(4);
     expect(dashCheck.mainPadBottom).toBeGreaterThanOrEqual(dashCheck.tabHeight);
+    await page.evaluate(() => {
+      localStorage.setItem('ai-roadmap-animation-pref', 'full');
+      window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
+    });
 
     // 2. DSA: table converted to cards on 390x844
     await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dsa')!);
@@ -870,5 +886,144 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
 
       await context.close();
     }
+  });
+
+  test('Task U3: Signature animations (PushStack, OrbitText, WaterfillLogo, PourScroll) on mobile 390x844 and desktop 1280x800 + degrade modes + FPS', async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    const measureFps = async (page: Page, scrollDistance = 420, ms = 650) =>
+      page.evaluate(
+        ({ dist, duration }) =>
+          new Promise<number>((resolve) => {
+            let frames = 0;
+            const start = performance.now();
+            const startY = window.scrollY;
+            const tick = (now: number) => {
+              frames += 1;
+              const elapsed = now - start;
+              const t = Math.min(1, elapsed / duration);
+              window.scrollTo({ top: startY + dist * t, behavior: 'instant' });
+              if (elapsed < duration) {
+                requestAnimationFrame(tick);
+              } else {
+                resolve(Math.round((frames * 1000) / Math.max(1, elapsed)));
+              }
+            };
+            requestAnimationFrame(tick);
+          }),
+        { dist: scrollDistance, duration: ms }
+      );
+
+    const viewports = [
+      { name: 'mobile-390x844', width: 390, height: 844, isMobile: true },
+      { name: 'desktop-1280x800', width: 1280, height: 800, isMobile: false },
+    ];
+
+    const fpsRecords: Array<{ viewport: string; surface: string; fps: number }> = [];
+
+    for (const vp of viewports) {
+      const context = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        isMobile: vp.isMobile,
+        hasTouch: vp.isMobile,
+        deviceScaleFactor: vp.isMobile ? 2 : 1,
+      });
+      const page = await context.newPage();
+
+      // 1) Landing page: Hero OrbitText + WaterfillLogo + Career Glass PourScroll + PushStack sections
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('h1', { timeout: 15_000 });
+      await page.evaluate(() => {
+        window.localStorage.setItem('ai-roadmap-animation-pref', 'full');
+        window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
+      });
+      await page.getByText('Fill Your Career Glass').waitFor({ timeout: 15_000 });
+      const landingOrbitCount = await page.locator('.u3-orbit-ring').count();
+      expect(landingOrbitCount).toBeGreaterThanOrEqual(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+        true
+      );
+      const landingFps = await measureFps(page, 600, 650);
+      fpsRecords.push({ viewport: vp.name, surface: 'Landing (PushStack+Orbit+Water+Pour)', fps: landingFps });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+        true
+      );
+
+      // Verify Off mode turns rings static immediately
+      await page.evaluate(() => {
+        window.localStorage.setItem('ai-roadmap-animation-pref', 'off');
+        window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
+      });
+      await page.waitForTimeout(100);
+      const offAttr = await page.evaluate(() => document.documentElement.getAttribute('data-fun-level'));
+      expect(offAttr).toBe('off');
+      const ringAnimInOff = await page
+        .locator('.u3-orbit-ring')
+        .first()
+        .evaluate((el) => getComputedStyle(el).animationName);
+      expect(ringAnimInOff).toBe('none');
+
+      // Restore Full for app routes
+      await page.evaluate(() => {
+        window.localStorage.setItem('ai-roadmap-animation-pref', 'full');
+        window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
+      });
+      await page.goto('/login', { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('form', { timeout: 15_000 });
+
+      // 2) Dashboard: Waterfill hero + OrbitText rings + Month PushStack & Section wipe + Daily Briefing step deck
+      await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!, {
+        showBriefing: true,
+      });
+      const briefingDialog = page.locator('[role="dialog"]').first();
+      await expect(briefingDialog).toBeVisible();
+      // Advance Daily Briefing steps (Goal -> Tasks -> DSA -> Streak) via Next button
+      await briefingDialog.getByRole('button', { name: 'Next' }).click();
+      await expect(briefingDialog.getByText(/What to Study Today/i)).toBeVisible();
+      await briefingDialog.getByRole('button', { name: 'Next' }).click();
+      await expect(briefingDialog.getByText(/DSA Goal Today/i)).toBeVisible();
+      await briefingDialog.getByRole('button', { name: 'Next' }).click();
+      await expect(briefingDialog.getByText(/Study Streak Status/i)).toBeVisible();
+      await briefingDialog.locator('button[aria-label="Close Daily Briefing"]').click();
+      await expect(briefingDialog).toHaveCount(0);
+
+      // Tap interactive Hero WaterfillLogo to open milestone speech bubble
+      await page.locator('button[aria-label*="Overall roadmap progress"]:visible').first().click();
+      await expect(page.locator('[role="status"]:has-text("overall")')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+        true
+      );
+      const dashFps = await measureFps(page, 650, 650);
+      fpsRecords.push({ viewport: vp.name, surface: 'Dashboard (Hero Water+Orbit+Month PushDeck)', fps: dashFps });
+
+      // 3) Roadmap: left-edge vertical tube PourScroll + zero overflow
+      await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'roadmap')!);
+      await expect(page.locator('aside[aria-label*="Roadmap scroll progress tube"]')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+        true
+      );
+      const roadmapFps = await measureFps(page, 500, 600);
+      fpsRecords.push({ viewport: vp.name, surface: 'Roadmap (Left-edge PourScroll Tube)', fps: roadmapFps });
+
+      // 4) Month & Week: shape="month" WaterfillLogo + Week mini-glass PourScroll + zero overflow
+      await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'month')!);
+      await expect(page.locator('[aria-label*="Month 1"][aria-label*="progress"]')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+        true
+      );
+
+      await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'week')!);
+      await expect(page.getByText(/W1 Cup/i)).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+        true
+      );
+      const weekFps = await measureFps(page, 300, 550);
+      fpsRecords.push({ viewport: vp.name, surface: 'Week (WaterfillLogo + Mini-Glass Pour)', fps: weekFps });
+
+      await context.close();
+    }
+
+    console.log('U3_FPS_REPORT', JSON.stringify(fpsRecords));
   });
 });

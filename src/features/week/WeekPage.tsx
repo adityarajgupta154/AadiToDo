@@ -16,7 +16,6 @@ import {
   EmptyState,
   Mascot,
   Modal,
-  MONTH_ICONS,
   MONTH_THEMES,
   ProgressBar,
   ProgressRing,
@@ -39,6 +38,7 @@ import {
   updateWeekMeta,
 } from '@/lib/firestoreService';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
+import { OrbitText, PourScroll, WaterfillLogo } from '@/motion';
 import type { RoadmapTaskDoc, TaskType, WeekStatus } from '@/types';
 import { getDeadlineCountdown } from '@/utils';
 import { WeekDsaPanel } from './WeekDsaPanel';
@@ -73,9 +73,9 @@ export function WeekPage() {
   const week = weeks.find((w) => w.id === weekId);
   const monthNum = (week?.month ?? Math.ceil(weekNum / 4)) as MonthNumber;
   const mt = MONTH_THEMES[monthNum];
-  const Icon = MONTH_ICONS[monthNum];
   const tasks = tasksByWeek[weekId] ?? [];
   const prog = weekProgress[weekId] ?? { done: 0, total: 0, percent: 0 };
+  const [pourPulseKey, setPourPulseKey] = useState(0);
   const status = weekStatus[weekId] ?? 'Upcoming';
   const pendingTaskIds = tasks.filter((t) => !t.done).map((t) => t.id);
   const allDone = tasks.length > 0 && pendingTaskIds.length === 0;
@@ -391,8 +391,14 @@ export function WeekPage() {
             <div className={`${mt.gradientClass} px-4 py-4 sm:px-6 sm:py-5 ${mt.headerTextClass}`}>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/25 backdrop-blur-sm sm:h-12 sm:w-12">
-                    <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
+                  <div className="flex shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1 shadow-sm">
+                    <WaterfillLogo
+                      progress={prog.percent / 100}
+                      month={monthNum}
+                      size={46}
+                      enableTilt={false}
+                      label={`Week ${week.index} progress ${prog.percent}%`}
+                    />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -449,19 +455,30 @@ export function WeekPage() {
           </Card>
           </div>
 
-          {/* Task Checklist + Inline Add Custom Task */}
+          {/* Task Checklist + Sticky Mini-Glass PourScroll */}
           <Card accent="red" radius="md">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-black/5 pb-3">
-              <div>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-black/5 pb-3">
+              <div className="min-w-0 flex-1">
                 <h2 className="font-display text-base font-extrabold text-ink">
                   Tasks Checklist ({prog.done}/{prog.total})
                 </h2>
                 <p className="text-xs text-ink-muted">
-                  Tick tasks as you complete them — expand Notes on any task to log study notes,
-                  time spent, and resource links.
+                  Tick tasks as you complete them — each tick pours liquid into your Week Cup.
                 </p>
               </div>
-              <Badge month={monthNum}>{prog.percent}% done</Badge>
+              <div className="flex items-center gap-2.5">
+                <div className="sticky top-[4.5rem] z-10">
+                  <PourScroll
+                    variant="mini-glass"
+                    progress={prog.total > 0 ? prog.done / prog.total : 0}
+                    colour={mt.accentHex}
+                    pourPulseKey={pourPulseKey}
+                    title={`W${week.index} Cup`}
+                    subtitle={`${prog.done}/${prog.total} ticked`}
+                  />
+                </div>
+                <Badge month={monthNum}>{prog.percent}% done</Badge>
+              </div>
             </div>
 
             {allDone && (
@@ -470,13 +487,28 @@ export function WeekPage() {
                 tinted
                 variant="sticker"
                 padding="sm"
-                className="flex flex-wrap items-center justify-between gap-3"
+                className="mb-4 flex flex-wrap items-center justify-between gap-3"
               >
-                <Mascot
-                  mood="celebrating"
-                  size="sm"
-                  speech="Week Warrior! Poora week crush kar diya 🏆"
-                />
+                <div className="flex items-center gap-3">
+                  <OrbitText
+                    text={`WEEK ${week.index} DONE • MISSION COMPLETE`}
+                    radius={40}
+                    speed={14}
+                    fontSize={6.5}
+                    colour={mt.accentHex}
+                    ariaLabel={`Week ${week.index} complete celebration`}
+                  >
+                    <Mascot mood="celebrating" size="sm" />
+                  </OrbitText>
+                  <div>
+                    <div className="font-display text-sm font-black text-ink">
+                      Week Warrior! Poora week crush kar diya 🏆
+                    </div>
+                    <p className="text-xs font-medium text-ink-muted">
+                      Every scheduled task for Week {week.index} is complete.
+                    </p>
+                  </div>
+                </div>
                 <Badge variant="success" sticker>
                   100% Week Complete
                 </Badge>
@@ -496,7 +528,10 @@ export function WeekPage() {
                     key={task.id}
                     task={task}
                     month={monthNum}
-                    onToggleDone={(id, next) => void toggleTask(id, next)}
+                    onToggleDone={(id, next) => {
+                      if (next) setPourPulseKey((k) => k + 1);
+                      void toggleTask(id, next);
+                    }}
                     onEditMeta={openEditTask}
                     onDelete={setDeleteTarget}
                   />

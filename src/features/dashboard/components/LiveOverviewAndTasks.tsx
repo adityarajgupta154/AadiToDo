@@ -14,7 +14,6 @@ import {
   PulseFlame,
   RevealSection,
   Skeleton,
-  StreakFlame3D,
   TaskTypeIllustration,
   useToast,
   type MonthNumber,
@@ -29,6 +28,8 @@ import {
   useToggleTask,
   useWeeks,
 } from '@/hooks/useRoadmapData';
+import { useGamificationStats } from '@/components/gamification/useGamificationStats';
+import { OrbitText, WaterfillLogo } from '@/motion';
 import type { TaskType, WeekStatus } from '@/types';
 import {
   formatDateKey,
@@ -63,9 +64,16 @@ export function LiveOverviewAndTasks() {
     weekProgress,
     weekStatus,
     dsaSolvedCount,
+    projectsByMonth,
     streaks,
     hoursSummary,
   } = useRoadmapMetrics();
+  const { xp } = useGamificationStats();
+  const totalProjectsDone = Object.values(projectsByMonth).reduce((s, p) => s + p.done, 0);
+  const totalProjectsCount = Math.max(
+    3,
+    Object.values(projectsByMonth).reduce((s, p) => s + p.total, 0)
+  );
   const toggleTask = useToggleTask();
   const saveLog = useSaveStudyLog();
   const { report: streakReport } = useStreakNotifications();
@@ -195,17 +203,26 @@ export function LiveOverviewAndTasks() {
         <div className="grid grid-cols-2 gap-2.5">
           <Link
             to="/roadmap"
-            className="flex min-h-[96px] items-center gap-3 rounded-xl border border-poster-border/70 bg-poster-pink/45 p-3 transition-colors hover:bg-month-1-tint/70 dark:border-white/10 dark:bg-white/5"
+            className="flex min-h-[118px] flex-col items-center justify-center gap-1.5 rounded-xl border border-poster-border/70 bg-poster-pink/45 p-2.5 text-center transition-colors hover:bg-month-1-tint/70 dark:border-white/10 dark:bg-white/5 sm:flex-row sm:gap-2.5 sm:p-3 sm:text-left"
           >
             {loading ? (
               <Skeleton variant="circle" className="h-14 w-14 shrink-0" />
             ) : (
-              <ProgressRing
-                value={overall.percent}
-                size={56}
-                strokeWidth={6}
-                sublabel={`${overall.done}/${overall.total}`}
-              />
+              <OrbitText
+                text={`STREAK ${streaks.currentStreak} • DSA ${dsaSolvedCount}/120 • PROJ ${totalProjectsDone}/${totalProjectsCount} • LVL ${xp.level}`}
+                radius={34}
+                speed={22}
+                fontSize={5.5}
+                colour="#D7263D"
+                ariaLabel={`Streak ${streaks.currentStreak} days, DSA ${dsaSolvedCount} of 120, Projects ${totalProjectsDone} of ${totalProjectsCount}, Level ${xp.level}`}
+              >
+                <ProgressRing
+                  value={overall.percent}
+                  size={48}
+                  strokeWidth={5}
+                  sublabel={`${overall.percent}%`}
+                />
+              </OrbitText>
             )}
             <div className="min-w-0">
               <div className="font-display text-xs font-extrabold text-ink">Roadmap</div>
@@ -217,9 +234,48 @@ export function LiveOverviewAndTasks() {
 
           <Link
             to="/log"
-            className="flex min-h-[96px] flex-col justify-center rounded-xl border-2 border-[#1F2430]/15 bg-month-1-tint/60 p-3 text-center transition-colors hover:bg-month-1-tint"
+            className={`flex min-h-[118px] flex-col justify-center rounded-xl border-2 p-2.5 text-center transition-colors ${
+              streakReport.status === 'at_risk' || streakReport.status === 'broken'
+                ? 'border-brand-red/50 bg-month-1-tint/80 hover:bg-month-1-tint dark:border-brand-red/50'
+                : 'border-[#1F2430]/15 bg-month-1-tint/60 hover:bg-month-1-tint'
+            }`}
           >
-            <div className="mx-auto flex items-center gap-1.5">
+            <div className="mx-auto flex items-center justify-center gap-1">
+              <OrbitText
+                text="KEEP THE STREAK ALIVE"
+                radius={28}
+                speed={Math.max(6, 20 - Math.min(13, streaks.currentStreak))}
+                fontSize={5.5}
+                colour={
+                  streakReport.status === 'at_risk' || streakReport.status === 'broken'
+                    ? '#DC2626'
+                    : '#D97706'
+                }
+                ariaLabel="Keep the streak alive"
+              >
+                <PulseFlame
+                  active={streaks.currentStreak > 0}
+                  streakLength={streaks.currentStreak}
+                >
+                  <WaterfillLogo
+                    shape="flame"
+                    progress={
+                      dailyTargetHours > 0
+                        ? Math.min(1, (existingTodayLog?.hoursStudied ?? 0) / dailyTargetHours)
+                        : 0
+                    }
+                    size={36}
+                    colour={
+                      streakReport.status === 'at_risk' || streakReport.status === 'broken'
+                        ? '#DC2626'
+                        : '#F97316'
+                    }
+                    accentColour="#FDE047"
+                    enableTilt={false}
+                    label={`Today study hours ${(existingTodayLog?.hoursStudied ?? 0).toFixed(1)} of ${dailyTargetHours}h target`}
+                  />
+                </PulseFlame>
+              </OrbitText>
               <Mascot
                 mood={
                   streakReport.status === 'safe'
@@ -228,21 +284,16 @@ export function LiveOverviewAndTasks() {
                       ? 'worried'
                       : 'happy'
                 }
-                size={30}
+                size={26}
                 animate={false}
               />
-              <PulseFlame
-                active={streaks.currentStreak > 0}
-                streakLength={streaks.currentStreak}
-              >
-                <StreakFlame3D size={28} active={streaks.currentStreak > 0} />
-              </PulseFlame>
             </div>
-            <div className="toy-stat-number mt-1 text-lg tabular-nums text-ink">
+            <div className="toy-stat-number mt-0.5 text-lg tabular-nums text-ink">
               <CountUp value={streaks.currentStreak} suffix="d" />
             </div>
             <div className="text-[11px] font-semibold text-ink-muted">
-              Streak · Best {streaks.longestStreak}d
+              {(existingTodayLog?.hoursStudied ?? 0).toFixed(1)}/{dailyTargetHours}h · Best{' '}
+              {streaks.longestStreak}d
             </div>
           </Link>
 

@@ -4,10 +4,14 @@ import { Activity, Gauge, Magnet, RotateCcw, Smartphone, Sparkles, Vibrate } fro
 import { AppShell, RibbonBanner } from '@/components/layout';
 import { Badge, Button, Card } from '@/components/ui';
 import {
+  OrbitText,
+  PourScroll,
+  PushStack,
   Reveal,
   ScrollScene,
   Stagger,
   StaggerItem,
+  WaterfillLogo,
   toggleFpsMeterOverlay,
   useAnimationLoop,
   useHaptics,
@@ -17,6 +21,7 @@ import {
   useScrollProgress,
   useTilt,
   type FunLevelPreference,
+  type WaterfillShape,
 } from '@/motion';
 
 function ParticleLoopDemo() {
@@ -99,6 +104,10 @@ export function MotionLabPage() {
   const { isSupported: hapticsSupported, vibrate } = useHaptics();
   const [replayKey, setReplayKey] = useState(0);
   const [sceneProgress, setSceneProgress] = useState(0);
+  const [waterPct, setWaterPct] = useState(64);
+  const [waterShape, setWaterShape] = useState<WaterfillShape>('logo');
+  const [stepIdx, setStepIdx] = useState(0);
+  const [pourPulse, setPourPulse] = useState(0);
 
   const progressTargetRef = useRef<HTMLDivElement | null>(null);
   const scrollProgress = useScrollProgress(progressTargetRef);
@@ -337,6 +346,127 @@ export function MotionLabPage() {
             </div>
           </Card>
         </div>
+
+        {/* 5. Task U3 Signature Animations Showcase */}
+        <Card accent="red" radius="md">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-extrabold text-ink">
+                Task U3 — Four Signature Animations
+              </h2>
+              <p className="text-xs text-ink-muted">
+                Live playground for PushStack, OrbitText, WaterfillLogo, and PourScroll across Full / Lite / Off.
+              </p>
+            </div>
+            <Badge variant="red">Signature Kit</Badge>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* WaterfillLogo + OrbitText Sandbox */}
+            <div className="rounded-2xl border border-poster-border/70 bg-poster-pink/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-sm font-extrabold text-ink">
+                  WaterfillLogo + OrbitText
+                </h3>
+                <div className="flex flex-wrap gap-1">
+                  {(['logo', 'flame', 'drop', 'month'] as WaterfillShape[]).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setWaterShape(s)}
+                      className={`rounded-lg border px-2 py-1 text-[11px] font-bold ${
+                        waterShape === s
+                          ? 'border-[#1F2430] bg-ribbon-red text-white'
+                          : 'border-poster-border bg-white text-ink-muted'
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="my-4 flex justify-center">
+                <OrbitText
+                  text="LEARN • BUILD • INNOVATE • GET PLACED"
+                  radius={58}
+                  speed={16}
+                  fontSize={8}
+                  colour="#D7263D"
+                  secondaryRing={{
+                    text: 'FULL • LITE • OFF MODES',
+                    radius: 44,
+                    speed: 22,
+                    direction: 'ccw',
+                    fontSize: 6.5,
+                    colour: '#D97706',
+                  }}
+                >
+                  <WaterfillLogo
+                    progress={waterPct / 100}
+                    shape={waterShape}
+                    month={2}
+                    monthGlyph="⚡"
+                    size={54}
+                    interactive
+                    speechText={`${waterPct}% filled!`}
+                  />
+                </OrbitText>
+              </div>
+
+              <label className="block text-xs font-bold text-ink">
+                Fill Level: <span className="tabular-nums">{waterPct}%</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={waterPct}
+                  onChange={(e) => setWaterPct(Number(e.target.value))}
+                  className="mt-1.5 w-full accent-brand-red"
+                />
+              </label>
+            </div>
+
+            {/* PushStack Step-Deck + PourScroll Mini-Glass */}
+            <div className="space-y-4 rounded-2xl border border-poster-border/70 bg-poster-pink/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-sm font-extrabold text-ink">
+                  PushStack Step-Deck &amp; PourScroll
+                </h3>
+                <Button
+                  size="sm"
+                  variant="gold"
+                  onClick={() => {
+                    setPourPulse((p) => p + 1);
+                    setWaterPct((prev) => (prev >= 100 ? 15 : Math.min(100, prev + 15)));
+                  }}
+                >
+                  Drop &amp; Pour (+15%)
+                </Button>
+              </div>
+
+              <PourScroll
+                variant="mini-glass"
+                progress={waterPct / 100}
+                pourPulseKey={pourPulse}
+                colour="#E53950"
+                title="Lab Pour Cup"
+                subtitle="Tap Drop & Pour to pulse liquid"
+              />
+
+              <PushStack
+                mode="step-deck"
+                activeIndex={stepIdx}
+                onChangeIndex={setStepIdx}
+                steps={[
+                  { id: 's1', label: 'Goal', content: <p className="text-xs font-bold text-ink">Step 1: Set daily target hours and push over previous cards.</p> },
+                  { id: 's2', label: 'Tasks', content: <p className="text-xs font-bold text-ink">Step 2: Tick scheduled tasks to pour into your progress cup.</p> },
+                  { id: 's3', label: 'Streak', content: <p className="text-xs font-bold text-ink">Step 3: Keep your flame streak alive every single day.</p> },
+                ]}
+              />
+            </div>
+          </div>
+        </Card>
       </div>
     </AppShell>
   );

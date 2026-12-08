@@ -1,6 +1,4 @@
 import type { ReactNode } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { useLocation } from 'react-router-dom';
 import { ToastContainer } from '@/components/ui';
 import { EmailVerificationBanner } from '@/components/notifications/EmailVerificationBanner';
 import { InstallPwaBanner } from '@/components/notifications/InstallPwaBanner';
@@ -10,6 +8,7 @@ import {
   useHasRoadmapMetricsProvider,
 } from '@/contexts/RoadmapMetricsContext';
 import { StreakProvider, useHasStreakProvider } from '@/contexts/StreakContext';
+import { PushStackRouteTransition } from '@/motion';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { BackToTopButton } from './BackToTopButton';
 import { BottomTabBar } from './BottomTabBar';
@@ -25,8 +24,6 @@ export interface AppShellProps {
 export function AppShell({ children, showFooterBanner = true }: AppShellProps) {
   const hasMetricsProvider = useHasRoadmapMetricsProvider();
   const hasStreakProvider = useHasStreakProvider();
-  const { pathname } = useLocation();
-  const reduced = useReducedMotion();
   const setShortcutsModalOpen = useRoadmapStore((s) => s.setShortcutsModalOpen);
 
   const shellContent = (
@@ -43,17 +40,11 @@ export function AppShell({ children, showFooterBanner = true }: AppShellProps) {
         id="main-content"
         className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-12 md:pt-6 lg:px-8"
       >
-        <motion.div
-          key={pathname}
-          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduced ? 0.08 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="flex-1"
-        >
+        <PushStackRouteTransition>
           <EmailVerificationBanner />
           <StreakAlertBanners />
           {children}
-        </motion.div>
+        </PushStackRouteTransition>
         {showFooterBanner && (
           <FooterBanner
             className="mt-auto pt-10"

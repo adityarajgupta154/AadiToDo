@@ -15,7 +15,6 @@ import {
   Card,
   Checkbox,
   EmptyState,
-  MONTH_ICONS,
   MONTH_THEMES,
   ProgressBar,
   ProgressRing,
@@ -24,6 +23,7 @@ import {
 } from '@/components/ui';
 import { SEED_MONTHS } from '@/data/roadmap';
 import { useRoadmapMetrics, useToggleTask, useWeeks } from '@/hooks/useRoadmapData';
+import { WaterfillLogo } from '@/motion';
 import type { TaskType, WeekStatus } from '@/types';
 import { formatShortDateRange } from '@/utils';
 
@@ -62,7 +62,6 @@ export function MonthPage() {
 
   const seedMonth = SEED_MONTHS.find((m) => m.month === monthNum) ?? SEED_MONTHS[0];
   const mt = MONTH_THEMES[monthNum];
-  const Icon = MONTH_ICONS[monthNum];
   const mProg = monthProgress[monthNum] ?? { done: 0, total: 24, percent: 0 };
   const monthWeeks = weeks.filter((w) => w.month === monthNum);
 
@@ -110,8 +109,16 @@ export function MonthPage() {
         <div className={`${mt.gradientClass} px-4 py-4 sm:px-7 sm:py-6 ${mt.headerTextClass}`}>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3 sm:gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/25 backdrop-blur-sm sm:h-14 sm:w-14">
-                <Icon className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
+              <div className="flex shrink-0 items-center justify-center rounded-2xl bg-white/90 p-1.5 shadow-sm">
+                <WaterfillLogo
+                  shape="month"
+                  month={monthNum}
+                  monthGlyph={seedMonth.emoji}
+                  progress={mProg.percent / 100}
+                  size={54}
+                  enableTilt={false}
+                  label={`${seedMonth.title} progress ${mProg.percent}%`}
+                />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">

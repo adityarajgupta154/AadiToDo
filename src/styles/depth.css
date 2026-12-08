@@ -295,9 +295,83 @@ html.dark .toy-speech-bubble::after {
   animation: mascotCapeFlutter 2.8s ease-in-out infinite;
 }
 
+@keyframes orbitSpinCw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitSpinCcw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes waterWaveDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-32px, 0, 0);
+  }
+}
+
+@keyframes waterWaveDriftReverse {
+  0% {
+    transform: translate3d(-32px, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes waterBubbleRise {
+  0% {
+    transform: translate3d(0, 14px, 0) scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(0, -44px, 0) scale(1.08);
+    opacity: 0;
+  }
+}
+
+@keyframes pourDropFall {
+  0% {
+    transform: translate3d(0, -20px, 0) scale(0.8);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(0, 42px, 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .toy-pressable:active:not(:disabled),
-  .mascot-cape {
+  .mascot-cape,
+  .u3-orbit-ring,
+  .u3-water-wave,
+  .u3-water-bubble,
+  .u3-pour-drop {
     animation: none !important;
     transform: none !important;
   }
@@ -307,6 +381,10 @@ html.dark .toy-speech-bubble::after {
 html.motion-paused .mascot-bob,
 html.motion-paused .mascot-blink,
 html.motion-paused .mascot-cape,
+html.motion-paused .u3-orbit-ring,
+html.motion-paused .u3-water-wave,
+html.motion-paused .u3-water-bubble,
+html.motion-paused .u3-pour-drop,
 html.motion-paused .skeleton-shimmer::after {
   animation-play-state: paused !important;
 }

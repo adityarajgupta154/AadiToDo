@@ -5,11 +5,16 @@ import { EmblemA } from '@/components/layout/EmblemA';
 import { InstallPwaBanner } from '@/components/notifications/InstallPwaBanner';
 import { Skeleton } from '@/components/ui';
 import { LandingHero } from '@/features/landing/components/LandingHero';
-import { bindScrollTriggerMediaRefresh, loadGsapMotion, useMotion } from '@/motion';
+import { PushStack, bindScrollTriggerMediaRefresh, loadGsapMotion, useMotion } from '@/motion';
 
 const PushRevealGoals = lazy(() =>
   import('@/features/landing/components/PushRevealGoals').then((m) => ({
     default: m.PushRevealGoals,
+  }))
+);
+const PourCareerGlassSection = lazy(() =>
+  import('@/features/landing/components/PourCareerGlassSection').then((m) => ({
+    default: m.PourCareerGlassSection,
   }))
 );
 const PinnedMonthsSection = lazy(() =>
@@ -645,15 +650,51 @@ export function LandingPage() {
       </header>
 
       <main className="relative z-20">
-        <LandingHero />
-        <Suspense fallback={<BelowFoldFallback />}>
-          <PushRevealGoals />
-          <PinnedMonthsSection activePillarIdx={activePillarIdx} />
-          <ScrollDemoSection demoStep={demoStep} onSelectStep={setDemoStep} />
-          <HorizontalRoadmapSection />
-          <LandingStatsAndFeatures />
-          <SectionsMountedNotifier onReady={handleSectionsReady} />
-        </Suspense>
+        <PushStack
+          mode="scroll-deck"
+          stickyTop={70}
+          liteFallback={
+            <>
+              <LandingHero />
+              <Suspense fallback={<BelowFoldFallback />}>
+                <PushRevealGoals />
+                <PourCareerGlassSection />
+                <PinnedMonthsSection activePillarIdx={activePillarIdx} />
+                <ScrollDemoSection demoStep={demoStep} onSelectStep={setDemoStep} />
+                <HorizontalRoadmapSection />
+                <LandingStatsAndFeatures />
+                <SectionsMountedNotifier onReady={handleSectionsReady} />
+              </Suspense>
+            </>
+          }
+        >
+          <div className="bg-gradient-to-b from-[#FDF5F7] to-white dark:from-[#0B1020] dark:to-[#0F162D]">
+            <LandingHero />
+          </div>
+          <div className="bg-white/98 dark:bg-[#0F162D]/98">
+            <Suspense fallback={<BelowFoldFallback />}>
+              <PushRevealGoals />
+            </Suspense>
+          </div>
+          <div className="bg-[#FDF5F7]/98 dark:bg-[#10172b]/98">
+            <Suspense fallback={<BelowFoldFallback />}>
+              <PourCareerGlassSection />
+              <PinnedMonthsSection activePillarIdx={activePillarIdx} />
+            </Suspense>
+          </div>
+          <div className="bg-white/98 dark:bg-[#0F162D]/98">
+            <Suspense fallback={<BelowFoldFallback />}>
+              <ScrollDemoSection demoStep={demoStep} onSelectStep={setDemoStep} />
+              <HorizontalRoadmapSection />
+            </Suspense>
+          </div>
+          <div className="bg-[#FFF6F8]/98 dark:bg-[#090D1A]/98">
+            <Suspense fallback={<BelowFoldFallback />}>
+              <LandingStatsAndFeatures />
+              <SectionsMountedNotifier onReady={handleSectionsReady} />
+            </Suspense>
+          </div>
+        </PushStack>
       </main>
 
       {/* Mobile dismissible Install App banner (hidden when sticky hero CTA is active or desktop/installed) */}

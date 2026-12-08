@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { SEED_MONTHS } from '@/data/roadmap';
 import { useRoadmapMetrics, useWeeks } from '@/hooks/useRoadmapData';
+import { PourScroll, type PourMarker } from '@/motion';
 import type { WeekStatus } from '@/types';
 
 type ViewMode = 'timeline' | 'grid';
@@ -96,8 +97,24 @@ export function RoadmapPage() {
       ? SEED_MONTHS
       : SEED_MONTHS.filter((m) => m.month === monthFilter);
 
+  const tubeMarkers: PourMarker[] = Array.from({ length: 24 }, (_, idx) => {
+    const wNum = idx + 1;
+    const wId = `w${wNum}`;
+    const mNum = Math.ceil(wNum / 4) as MonthNumber;
+    const status = weekStatus[wId] ?? 'Upcoming';
+    return {
+      id: wId,
+      label: `W${wNum}`,
+      colour: MONTH_THEMES[mNum].accentHex,
+      completed: status === 'Done',
+      active: wNum === currentWeekIndex,
+    };
+  });
+
   return (
     <AppShell>
+      <PourScroll variant="roadmap-tube" markers={tubeMarkers} />
+      <div className="min-w-0 pl-5 sm:pl-7">
       <Breadcrumbs items={[{ label: 'Roadmap' }]} />
       <div className="mb-6">
         <RibbonBanner title="6 Months · 24-Week Career Roadmap" />
@@ -459,6 +476,7 @@ export function RoadmapPage() {
           <span>Jump to W{currentWeekIndex}</span>
         </button>
       )}
+      </div>
     </AppShell>
   );
 }
