@@ -1,0 +1,119 @@
+import { lazy, Suspense } from 'react';
+import { MotionConfig } from 'framer-motion';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppSplashScreen } from '@/components/layout';
+import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
+import { PwaUpdateToast } from '@/components/notifications/PwaUpdateToast';
+import { AuthProvider } from '@/features/auth/AuthContext';
+import { LoginPage } from '@/features/auth/LoginPage';
+import { ProtectedRoute } from '@/features/auth/ProtectedRoute';
+import { useAuth } from '@/features/auth/useAuth';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { useAppMode, useAppModeClassSync } from '@/hooks/useAppMode';
+import { useKeyboardViewportSetup } from '@/hooks/useKeyboardViewport';
+
+const LandingPage = lazy(() =>
+  import('@/features/landing/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
+
+const RoadmapPage = lazy(() =>
+  import('@/features/roadmap/RoadmapPage').then((m) => ({ default: m.RoadmapPage }))
+);
+const MonthPage = lazy(() =>
+  import('@/features/roadmap/MonthPage').then((m) => ({ default: m.MonthPage }))
+);
+const WeekPage = lazy(() =>
+  import('@/features/week/WeekPage').then((m) => ({ default: m.WeekPage }))
+);
+const DsaPage = lazy(() =>
+  import('@/features/dsa/DsaPage').then((m) => ({ default: m.DsaPage }))
+);
+const PracticePage = lazy(() =>
+  import('@/features/practice/PracticePage').then((m) => ({ default: m.PracticePage }))
+);
+const ProjectsPage = lazy(() =>
+  import('@/features/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage }))
+);
+const LogPage = lazy(() =>
+  import('@/features/log/LogPage').then((m) => ({ default: m.LogPage }))
+);
+const AnalyticsPage = lazy(() =>
+  import('@/features/analytics/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
+);
+const ResourcesPage = lazy(() =>
+  import('@/features/resources/ResourcesPage').then((m) => ({ default: m.ResourcesPage }))
+);
+const SettingsPage = lazy(() =>
+  import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
+const StyleGuidePage = lazy(() =>
+  import('@/features/styleguide/StyleGuidePage').then((m) => ({ default: m.StyleGuidePage }))
+);
+const DebugPage = lazy(() =>
+  import('@/features/debug/DebugPage').then((m) => ({ default: m.DebugPage }))
+);
+const ResponsiveTestPage = lazy(() =>
+  import('@/features/dev/ResponsiveTestPage').then((m) => ({ default: m.ResponsiveTestPage }))
+);
+
+function HomeGate({ appEntry = false }: { appEntry?: boolean }) {
+  const { user, loading } = useAuth();
+  const isAppMode = useAppMode();
+  if (loading) return <AppSplashScreen />;
+  if (user) {
+    return (
+      <ProtectedRoute>
+        <DashboardPage />
+      </ProtectedRoute>
+    );
+  }
+  if (appEntry || isAppMode) {
+    return <Navigate to="/login" replace />;
+  }
+  return <LandingPage />;
+}
+
+export function App() {
+  useKeyboardViewportSetup();
+  useAppModeClassSync();
+
+  return (
+    <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <AuthProvider>
+            <Suspense fallback={<AppSplashScreen label="Loading view..." />}>
+              <Routes>
+                <Route path="/" element={<HomeGate />} />
+                <Route path="/app" element={<HomeGate appEntry />} />
+                <Route path="/dashboard" element={<HomeGate appEntry />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/styleguide" element={<StyleGuidePage />} />
+                <Route path="/debug" element={<DebugPage />} />
+                <Route path="/responsive-test" element={<ResponsiveTestPage />} />
+
+                <Route element={<ProtectedRoute />}>
+                  <Route path="/roadmap" element={<RoadmapPage />} />
+                  <Route path="/month/:n" element={<MonthPage />} />
+                  <Route path="/week/:n" element={<WeekPage />} />
+                  <Route path="/dsa" element={<DsaPage />} />
+                  <Route path="/practice" element={<PracticePage />} />
+                  <Route path="/projects" element={<ProjectsPage />} />
+                  <Route path="/log" element={<LogPage />} />
+                  <Route path="/analytics" element={<AnalyticsPage />} />
+                  <Route path="/resources" element={<ResourcesPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+                </Route>
+
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+            <PwaUpdateToast />
+          </AuthProvider>
+        </BrowserRouter>
+      </MotionConfig>
+    </ErrorBoundary>
+  );
+}
+
+export default App;

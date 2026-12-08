@@ -1,0 +1,192 @@
+import type { MonthNumber } from '@/components/ui/monthThemes';
+
+export type { MonthNumber };
+
+export type TaskType = 'study' | 'practice' | 'build' | 'revise';
+export type WeekStatus = 'Upcoming' | 'In Progress' | 'Done' | 'Late';
+export type Difficulty = 'Easy' | 'Medium' | 'Hard';
+export type DsaStatus = 'Solved' | 'Revisit' | 'Stuck';
+export type ProjectStatus = 'Not Started' | 'In Progress' | 'Done';
+export type ThemeMode = 'light' | 'dark';
+
+export interface SeedTask {
+  id: string;
+  weekId: string;
+  title: string;
+  type: TaskType;
+  estMinutes: number;
+  order: number;
+}
+
+export interface SeedWeek {
+  id: string;
+  index: number; // 1..24
+  month: MonthNumber;
+  title: string;
+  theme: string;
+  summary: string;
+  dsaTargetCount?: number;
+}
+
+export interface SeedMonth {
+  month: MonthNumber;
+  title: string;
+  weeksRange: string;
+  weekIds: string[];
+  theme: string;
+  colourName: string;
+  emoji: string;
+  targetText: string;
+  dsaTargetCumulative?: number;
+  projectTargetCount?: number;
+  highlights: Array<{ title: string; subtitle?: string }>;
+}
+
+export interface TimetableEntry {
+  day: string;
+  shortDay: string;
+  focus: string;
+  hours: number;
+}
+
+export interface SeedProject {
+  id: string;
+  order: number;
+  name: string;
+  description: string;
+  techUsed: string[];
+  month: MonthNumber;
+  defaultMilestones: string[];
+}
+
+export interface SeedResource {
+  id: string;
+  category: string;
+  title: string;
+  url: string;
+}
+
+export interface GoalStripItem {
+  id: 'goal' | 'direction' | 'stack' | 'vision';
+  label: string;
+  primary: string;
+  secondary?: string;
+}
+
+export interface HeaderTexts {
+  eyebrow: string;
+  titlePrefix: string;
+  titleRest: string;
+  tagline: string;
+  quote: string[];
+  ribbonTitle: string;
+  footerLine1: string;
+  footerLine2: string;
+}
+
+export type StreakSoundMode = 'shuffle_daily' | 'random' | 'fixed';
+
+export interface StreakNotificationSettings {
+  enabled: boolean;
+  playSound: boolean;
+  showReport: boolean;
+  warnAfterTime: string; // HH:mm 24h local time, e.g. "21:00"
+  volume: number; // 0..1
+  browserNotify: boolean;
+  soundMode?: StreakSoundMode;
+  selectedSoundId?: string;
+  snoozeDate?: string | null; // yyyy-MM-dd
+  snoozedUntil?: number | null; // epoch ms
+}
+
+// Firestore document schemas (PRD Section 9)
+export interface UserProfile {
+  displayName: string;
+  email: string;
+  startDate: string; // yyyy-MM-dd
+  dailyTargetHours: number;
+  createdAt: string;
+  theme: ThemeMode;
+  lastBriefingDate?: string; // yyyy-MM-dd
+  showDailyBriefing?: boolean;
+  notificationSettings?: StreakNotificationSettings;
+}
+
+export interface RoadmapWeekDoc {
+  id: string; // w1..w24
+  index: number;
+  month: MonthNumber;
+  title: string;
+  theme: string;
+  startDate: string;
+  endDate: string;
+  status: WeekStatus;
+  reflection: string;
+}
+
+export interface RoadmapTaskDoc {
+  id: string;
+  weekId: string;
+  title: string;
+  type: TaskType;
+  estMinutes: number;
+  order: number;
+  done: boolean;
+  completedAt: string | null;
+  notes: string;
+  timeSpentMin: number;
+  resourceLink: string;
+  plannedForDate?: string | null; // yyyy-MM-dd when pinned for today
+}
+
+export interface LeetCodeQuestionDoc {
+  id: string;
+  title: string;
+  link: string;
+  number?: number;
+  difficulty: Difficulty;
+  topicTags: string[];
+  status: DsaStatus;
+  attempts: number;
+  timeTakenMin: number;
+  approachNotes: string;
+  complexity: string;
+  weekId: string;
+  solvedAt: string; // yyyy-MM-dd
+  createdAt: string;
+}
+
+export interface ProjectMilestone {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
+export interface ProjectDoc {
+  id: string;
+  name: string;
+  description: string;
+  techUsed: string[];
+  githubLink: string;
+  liveLink: string;
+  status: ProjectStatus;
+  milestones: ProjectMilestone[];
+  month: MonthNumber;
+}
+
+export interface StudyLogDoc {
+  date: string; // yyyy-MM-dd
+  hoursStudied: number;
+  plannedHours?: number;
+  focusArea: string;
+  topicsDone: string[];
+  mood?: string;
+  note: string;
+}
+
+export interface ResourceDoc {
+  id: string;
+  category: string;
+  title: string;
+  url: string;
+}

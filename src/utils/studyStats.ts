@@ -1,0 +1,242 @@
+import { addDays, differenceInCalendarDays, subDays } from 'date-fns';
+import { WEEKLY_TIMETABLE } from '@/data/roadmap';
+import type {
+  LeetCodeQuestionDoc,
+  RoadmapTaskDoc,
+  RoadmapWeekDoc,
+  StudyLogDoc,
+  TimetableEntry,
+} from '@/types';
+import { formatDateKey, parseLocalDate } from './progress';
+
+export interface DayActivity {
+  date: string;
+  hoursStudied: number;
+  tasksCompleted: number;
+  dsaSolved: number;
+  active: boolean;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+export interface HeatmapCell {
+  date: string;
+  weekIndex: number;
+  dayIndex: number;
+  activity: DayActivity;
+}
+
+export function getTimetableForDate(dateOrKey: Date | string): TimetableEntry {
+  const date = typeof dateOrKey === 'string' ? parseLocalDate(dateOrKey) : dateOrKey;
+  const jsDay = date.getDay(); // 0=Sun..6=Sat
+  const idx = jsDay === 0 ? 6 : jsDay - 1;
+  return WEEKLY_TIMETABLE[idx];
+}
+
+export function getTaskCompletedDateKey(completedAt: string | null): string | null {
+  if (!completedAt) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(completedAt)) return completedAt;
+  const d = new Date(completedAt);
+  if (Number.isNaN(d.getTime())) return null;
+  return formatDateKey(d);
+}
+
+export function getCompletedTaskTitlesForDate(
+  tasks: RoadmapTaskDoc[],
+  dateKey: string
+): string[] {
+  return tasks
+    .filter((t) => t.done && getTaskCompletedDateKey(t.completedAt) === dateKey)
+    .map((t) => t.title);
+}
+
+function scoreToLevel(
+  hours: number,
+  tasksCount: number,
+  dsaCount: number
+): 0 | 1 | 2 | 3 | 4 {
+  const active = hours > 0 || tasksCount > 0 || dsaCount > 0;
+  if (!active) return 0;
+
+  const score = hours + tasksCount * 0.6 + dsaCount * 0.7;
+  if (score >= 4.5) return 4;
+  if (score >= 3) return 3;
+  if (score >= 1.5) return 2;
+  return 1;
+}
+
+export function buildActivityMap(
+  tasks: RoadmapTaskDoc[],
+  questions: LeetCodeQuestionDoc[],
+  logs: StudyLogDoc[]
+): Map<string, DayActivity> {
+  const hoursMap = new Map<string, number>();
+  const tasksMap = new Map<string, number>();
+  const dsaMap = new Map<string, number>();
+  const allDates = new Set<string>();
+
+  for (const log of logs) {
+    if (log.hoursStudied > 0) {
+      hoursMap.set(log.date, (hoursMap.get(log.date) ?? 0) + log.hoursStudied);
+      allDates.add(log.date);
+    }
+  }
+
+  for (const t of tasks) {
+    if (!t.done) continue;
+    const key = getTaskCompletedDateKey(t.completedAt);
+    if (key) {
+      tasksMap.set(key, (tasksMap.get(key) ?? 0) + 1);
+      allDates.add(key);
+    }
+  }
+
+  for (const q of questions) {
+    if (q.status === 'Solved' && q.solvedAt) {
+      dsaMap.set(q.solvedAt, (dsaMap.get(q.solvedAt) ?? 0) + 1);
+      allDates.add(q.solvedAt);
+    }
+  }
+
+  const result = new Map<string, DayActivity>();
+  for (const date of allDates) {
+    const hoursStudied = hoursMap.get(date) ?? 0;
+    const tasksCompleted = tasksMap.get(date) ?? 0;
+    const dsaSolved = dsaMap.get(date) ?? 0;
+    const level = scoreToLevel(hoursStudied, tasksCompleted, dsaSolved);
+    result.set(date, {
+      date,
+      hoursStudied,
+      tasksCompleted,
+      dsaSolved,
+      active: level > 0,
+      level,
+    });
+  }
+
+  return result;
+}
+
+export function computeStreaks(
+  activityMap: Map<string, DayActivity>,
+  today: Date = new Date()
+): { currentStreak: number; longestStreak: number; activeDaysCount: number } {
+  const activeDates = Array.from(activityMap.values())
+    .filter((d) => d.active)
+    .map((d) => d.date)
+    .sort();
+
+  const activeSet = new Set(activeDates);
+
+  // Longest streak
+  let longestStreak = 0;
+  let run = 0;
+  for (let i = 0; i < activeDates.length; i++) {
+    if (i === 0) {
+      run = 1;
+    } else {
+      const diff = differenceInCalendarDays(
+        parseLocalDate(activeDates[i]),
+        parseLocalDate(activeDates[i - 1])
+      );
+      run = diff === 1 ? run + 1 : 1;
+    }
+    if (run > longestStreak) longestStreak = run;
+  }
+
+  // Current streak (today if active, else yesterday if active so an unbroken streak holds until midnight)
+  const todayKey = formatDateKey(today);
+  const yesterdayKey = formatDateKey(subDays(today, 1));
+  let cursor: Date | null = null;
+  if (activeSet.has(todayKey)) {
+    cursor = today;
+  } else if (activeSet.has(yesterdayKey)) {
+    cursor = subDays(today, 1);
+  }
+
+  let currentStreak = 0;
+  while (cursor && activeSet.has(formatDateKey(cursor))) {
+    currentStreak += 1;
+    cursor = subDays(cursor, 1);
+  }
+
+  return {
+    currentStreak,
+    longestStreak,
+    activeDaysCount: activeDates.length,
+  };
+}
+
+export function build24WeekHeatmap(
+  userStartDate: string,
+  activityMap: Map<string, DayActivity>
+): HeatmapCell[][] {
+  const base = parseLocalDate(userStartDate);
+  const columns: HeatmapCell[][] = [];
+
+  for (let w = 0; w < 24; w++) {
+    const col: HeatmapCell[] = [];
+    for (let d = 0; d < 7; d++) {
+      const dateStr = formatDateKey(addDays(base, w * 7 + d));
+      const activity = activityMap.get(dateStr) ?? {
+        date: dateStr,
+        hoursStudied: 0,
+        tasksCompleted: 0,
+        dsaSolved: 0,
+        active: false,
+        level: 0,
+      };
+      col.push({
+        date: dateStr,
+        weekIndex: w + 1,
+        dayIndex: d + 1,
+        activity,
+      });
+    }
+    columns.push(col);
+  }
+
+  return columns;
+}
+
+export function computeWeeklyHoursSummary(
+  weeks: RoadmapWeekDoc[],
+  logs: StudyLogDoc[],
+  currentWeekIndex: number,
+  dailyTargetHours: number
+): {
+  totalHours: number;
+  currentWeekHours: number;
+  weeklyTargetHours: number;
+  weeklyPercent: number;
+  hoursByWeek: Array<{ weekId: string; index: number; hours: number; target: number }>;
+} {
+  const weeklyTargetHours = Math.round(dailyTargetHours * 7 * 10) / 10;
+  const totalHours = logs.reduce((sum, l) => sum + (l.hoursStudied || 0), 0);
+
+  const hoursByWeek = weeks.map((w) => {
+    const hrs = logs
+      .filter((l) => l.date >= w.startDate && l.date <= w.endDate)
+      .reduce((sum, l) => sum + (l.hoursStudied || 0), 0);
+    return {
+      weekId: w.id,
+      index: w.index,
+      hours: Math.round(hrs * 10) / 10,
+      target: weeklyTargetHours,
+    };
+  });
+
+  const currentEntry = hoursByWeek.find((w) => w.index === currentWeekIndex);
+  const currentWeekHours = currentEntry?.hours ?? 0;
+  const weeklyPercent =
+    weeklyTargetHours > 0
+      ? Math.min(100, Math.round((currentWeekHours / weeklyTargetHours) * 100))
+      : 0;
+
+  return {
+    totalHours: Math.round(totalHours * 10) / 10,
+    currentWeekHours,
+    weeklyTargetHours,
+    weeklyPercent,
+    hoursByWeek,
+  };
+}

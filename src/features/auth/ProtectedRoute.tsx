@@ -1,0 +1,76 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AppSplashScreen } from '@/components/layout';
+import { CommandPalette } from '@/components/layout/CommandPalette';
+import { NotificationPanel } from '@/components/notifications/NotificationPanel';
+import { DailyBriefing } from '@/features/briefing/DailyBriefing';
+import { PracticeFinderModal } from '@/features/practice/PracticeFinderModal';
+import { StreakNotificationWatcher } from '@/hooks/useStreakNotifications';
+import { useRoadmapSync } from '@/hooks/useRoadmapData';
+import { useRoadmapStore } from '@/store/useRoadmapStore';
+import { formatDateKey } from '@/utils/progress';
+import { useAuth } from './useAuth';
+
+export function ProtectedRoute({ children }: { children?: ReactNode }) {
+  const { user, profile, loading } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const roadmapLoading = useRoadmapStore((s) => s.loading);
+  const setBriefingOpen = useRoadmapStore((s) => s.setBriefingOpen);
+  const autoCheckedForUid = useRef<string | null>(null);
+
+  useRoadmapSync();
+
+  // Handle manifest app shortcut (/app?action=briefing)
+  useEffect(() => {
+    if (!user || roadmapLoading) return;
+    const params = new URLSearchParams(location.search);
+    if (params.get('action') === 'briefing') {
+      setBriefingOpen(true);
+      params.delete('action');
+      const nextSearch = params.toString();
+      navigate(
+        { pathname: location.pathname, search: nextSearch ? `?${nextSearch}` : '' },
+        { replace: true }
+      );
+    }
+  }, [location.pathname, location.search, navigate, roadmapLoading, setBriefingOpen, user]);
+
+  useEffect(() => {
+    if (!user || !profile || roadmapLoading) return;
+    if (autoCheckedForUid.current === user.uid) return;
+    autoCheckedForUid.current = user.uid;
+
+    const todayKey = formatDateKey(new Date());
+    const shouldShow =
+      profile.showDailyBriefing !== false && profile.lastBriefingDate !== todayKey;
+    if (shouldShow) {
+      setBriefingOpen(true);
+    }
+  }, [user, profile, roadmapLoading, setBriefingOpen]);
+
+  useEffect(() => {
+    if (!user) {
+      autoCheckedForUid.current = null;
+    }
+  }, [user]);
+
+  if (loading) {
+    return <AppSplashScreen label="Restoring session..." />;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return (
+    <>
+      {children ?? <Outlet />}
+      <DailyBriefing />
+      <PracticeFinderModal />
+      <CommandPalette />
+      <NotificationPanel />
+      <StreakNotificationWatcher />
+    </>
+  );
+}

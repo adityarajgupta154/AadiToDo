@@ -1,0 +1,389 @@
+import { useEffect, useRef, useState, type FormEvent, type TouchEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Clock, Code2, Compass, Flame, Share2 } from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  CountUp,
+  EmptyState,
+  MONTH_THEMES,
+  ProgressRing,
+  PulseFlame,
+  RevealSection,
+  Skeleton,
+  useToast,
+  type MonthNumber,
+} from '@/components/ui';
+import { shareProgressSummary } from '@/utils/share';
+import {
+  useLogs,
+  useRoadmapMetrics,
+  useSaveStudyLog,
+  useToggleTask,
+  useWeeks,
+} from '@/hooks/useRoadmapData';
+import type { TaskType, WeekStatus } from '@/types';
+import {
+  formatDateKey,
+  getCompletedTaskTitlesForDate,
+  getTimetableForDate,
+} from '@/utils';
+
+const TYPE_BADGE: Record<TaskType, 'info' | 'warning' | 'gold' | 'success'> = {
+  study: 'info',
+  practice: 'warning',
+  build: 'gold',
+  revise: 'success',
+};
+
+const STATUS_BADGE: Record<WeekStatus, 'success' | 'danger' | 'info' | 'default'> = {
+  Done: 'success',
+  Late: 'danger',
+  'In Progress': 'info',
+  Upcoming: 'default',
+};
+
+const QUICK_HOURS = [1, 2, 3.5, 4];
+
+export function LiveOverviewAndTasks() {
+  const { weeks, loading } = useWeeks();
+  const { logs } = useLogs();
+  const {
+    dailyTargetHours,
+    currentWeekIndex,
+    overall,
+    tasksByWeek,
+    weekProgress,
+    weekStatus,
+    dsaSolvedCount,
+    streaks,
+    hoursSummary,
+  } = useRoadmapMetrics();
+  const toggleTask = useToggleTask();
+  const saveLog = useSaveStudyLog();
+  const toast = useToast();
+
+  const todayKey = formatDateKey(new Date());
+  const todayPlan = getTimetableForDate(new Date());
+  const existingTodayLog = logs.find((l) => l.date === todayKey);
+
+  const [quickHours, setQuickHours] = useState(
+    String(existingTodayLog?.hoursStudied ?? dailyTargetHours)
+  );
+  const [quickNote, setQuickNote] = useState(existingTodayLog?.note ?? '');
+  const [savingToday, setSavingToday] = useState(false);
+  const taskTouchRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    setQuickHours(String(existingTodayLog?.hoursStudied ?? dailyTargetHours));
+    setQuickNote(existingTodayLog?.note ?? '');
+  }, [existingTodayLog?.hoursStudied, existingTodayLog?.note, dailyTargetHours]);
+
+  const currentWeek = weeks.find((w) => w.index === currentWeekIndex);
+  const currentWeekId = currentWeek?.id ?? `w${currentWeekIndex}`;
+  const currentMonth = (currentWeek?.month ?? 1) as MonthNumber;
+  const currentTasks = tasksByWeek[currentWeekId] ?? [];
+  const currentProg = weekProgress[currentWeekId] ?? { done: 0, total: 0, percent: 0 };
+  const currentStatus = weekStatus[currentWeekId] ?? 'Upcoming';
+
+  const handleQuickLogSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const parsed = Number(quickHours);
+    if (Number.isNaN(parsed) || parsed <= 0 || parsed > 24) {
+      toast.error('Enter hours between 0.5 and 24.');
+      return;
+    }
+
+    const allTasks = Object.values(tasksByWeek).flat();
+    const autoTopics = getCompletedTaskTitlesForDate(allTasks, todayKey);
+    const mergedTopics = Array.from(
+      new Set([...(existingTodayLog?.topicsDone ?? []), ...autoTopics])
+    );
+
+    setSavingToday(true);
+    try {
+      await saveLog({
+        date: todayKey,
+        hoursStudied: Math.round(parsed * 10) / 10,
+        focusArea: existingTodayLog?.focusArea || todayPlan.focus,
+        topicsDone: mergedTopics,
+        mood: existingTodayLog?.mood || '🙂 Good',
+        note: quickNote.trim(),
+      });
+    } finally {
+      setSavingToday(false);
+    }
+  };
+
+  const handleShareProgress = async () => {
+    const shareText = `AI Engineering Roadmap: ${overall.percent}% complete (${overall.done}/${overall.total} tasks), Week ${currentWeekIndex}/24, ${streaks.currentStreak}-day study streak, ${dsaSolvedCount} DSA solved.`;
+    const outcome = await shareProgressSummary({
+      title: 'My AI Roadmap Progress',
+      text: shareText,
+    });
+    if (outcome === 'copied') {
+      toast.success('Progress summary copied to clipboard!');
+    } else if (outcome === 'shared') {
+      toast.success('Progress shared!');
+    }
+  };
+
+  return (
+    <RevealSection>
+      <section
+        aria-label="Live progress, streak, and today's tasks"
+        className="mt-6 grid gap-5 lg:grid-cols-12"
+      >
+      {/* Left: Current Week + 2x2 Stats Grid + Log Today Quick Widget */}
+      <Card accent="red" radius="md" className="flex flex-col justify-between gap-4 lg:col-span-5">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="red">Week {currentWeekIndex} of 24</Badge>
+              <Badge variant={STATUS_BADGE[currentStatus]}>{currentStatus}</Badge>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleShareProgress()}
+              aria-label="Share roadmap progress"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-poster-border bg-white px-2.5 py-1 text-xs font-bold text-ink transition-colors hover:border-brand-red hover:text-brand-red active:scale-[0.97] dark:border-white/15 dark:bg-[#19202e] sm:min-h-[34px]"
+            >
+              <Share2 className="h-3.5 w-3.5 text-brand-red" aria-hidden="true" />
+              <span>Share</span>
+            </button>
+          </div>
+          <h3 className="mt-1.5 font-display text-base font-extrabold leading-snug text-ink sm:text-lg">
+            {currentWeek?.title ?? `Week ${currentWeekIndex}`}
+          </h3>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            {currentWeek
+              ? `${currentWeek.startDate} → ${currentWeek.endDate}`
+              : 'Loading schedule...'}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-4">
+            <Link
+              to={`/week/${currentWeekIndex}`}
+              className="inline-flex min-h-[36px] items-center gap-1 text-xs font-bold text-brand-red-deep hover:underline"
+            >
+              <span>Open Week {currentWeekIndex}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/practice"
+              className="inline-flex min-h-[36px] items-center gap-1 text-xs font-bold text-[#D97706] hover:underline"
+            >
+              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Practice Finder</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* 2x2 Tap-Friendly Stats Grid (Mobile -> Desktop) */}
+        <div className="grid grid-cols-2 gap-2.5">
+          <Link
+            to="/roadmap"
+            className="flex min-h-[96px] items-center gap-3 rounded-xl border border-poster-border/70 bg-poster-pink/45 p-3 transition-colors hover:bg-month-1-tint/70 dark:border-white/10 dark:bg-white/5"
+          >
+            {loading ? (
+              <Skeleton variant="circle" className="h-14 w-14 shrink-0" />
+            ) : (
+              <ProgressRing
+                value={overall.percent}
+                size={56}
+                strokeWidth={6}
+                sublabel={`${overall.done}/${overall.total}`}
+              />
+            )}
+            <div className="min-w-0">
+              <div className="font-display text-xs font-extrabold text-ink">Roadmap</div>
+              <div className="mt-0.5 text-[11px] font-semibold tabular-nums text-ink-muted">
+                {overall.done}/{overall.total} done
+              </div>
+            </div>
+          </Link>
+
+          <Link
+            to="/log"
+            className="flex min-h-[96px] flex-col justify-center rounded-xl border border-poster-border/60 bg-month-1-tint/60 p-3 text-center transition-colors hover:bg-month-1-tint"
+          >
+            <PulseFlame active={streaks.currentStreak > 0} className="mx-auto">
+              <Flame className="h-4 w-4 text-brand-red" aria-hidden="true" />
+            </PulseFlame>
+            <div className="mt-1 font-display text-lg font-extrabold tabular-nums text-ink">
+              <CountUp value={streaks.currentStreak} suffix="d" />
+            </div>
+            <div className="text-[11px] font-semibold text-ink-muted">
+              Streak · Best {streaks.longestStreak}d
+            </div>
+          </Link>
+
+          <Link
+            to="/dsa"
+            className="flex min-h-[96px] flex-col justify-center rounded-xl border border-[#F8DC88] bg-month-2-tint/70 p-3 text-center transition-colors hover:bg-month-2-tint"
+          >
+            <Code2 className="mx-auto h-4 w-4 text-[#D97706]" aria-hidden="true" />
+            <div className="mt-1 font-display text-lg font-extrabold tabular-nums text-ink">
+              <CountUp value={dsaSolvedCount} />
+            </div>
+            <div className="text-[11px] font-semibold text-ink-muted">DSA Solved</div>
+          </Link>
+
+          <Link
+            to="/log"
+            className="flex min-h-[96px] flex-col justify-center rounded-xl border border-[#B3D1FF] bg-month-3-tint/70 p-3 text-center transition-colors hover:bg-month-3-tint"
+          >
+            <Clock className="mx-auto h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+            <div className="mt-1 font-display text-lg font-extrabold tabular-nums text-ink">
+              <CountUp value={hoursSummary.totalHours} decimals={1} suffix="h" />
+            </div>
+            <div className="text-[11px] font-semibold text-ink-muted">
+              W{currentWeekIndex}: {hoursSummary.currentWeekHours}h
+            </div>
+          </Link>
+        </div>
+
+        {/* Quick "Log Today" Widget */}
+        <form
+          onSubmit={handleQuickLogSubmit}
+          className="rounded-xl border border-poster-border/70 bg-poster-pink/55 p-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-extrabold text-ink">
+              Log Today ({todayPlan.shortDay})
+            </span>
+            <Link to="/log" className="text-[11px] font-bold text-brand-red-deep hover:underline">
+              Heatmap &amp; Full Log →
+            </Link>
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {QUICK_HOURS.map((h) => (
+              <button
+                key={h}
+                type="button"
+                onClick={() => setQuickHours(String(h))}
+                className={`inline-flex min-h-[38px] items-center justify-center rounded-full px-3 py-1 text-xs font-bold transition-colors sm:min-h-[28px] sm:px-2.5 sm:py-0.5 sm:text-[11px] ${
+                  Number(quickHours) === h
+                    ? 'bg-brand-red text-white'
+                    : 'bg-white text-ink-muted hover:text-ink'
+                }`}
+              >
+                {h}h
+              </button>
+            ))}
+            <input
+              type="number"
+              step="0.5"
+              min={0.5}
+              max={24}
+              aria-label="Hours studied today"
+              value={quickHours}
+              onChange={(e) => setQuickHours(e.target.value)}
+              className="ml-auto w-16 rounded-lg border border-poster-border bg-white px-2 py-1 text-center text-xs font-bold tabular-nums text-ink focus:border-brand-red focus:outline-none"
+            />
+          </div>
+
+          <div className="mt-2 flex gap-2">
+            <input
+              type="text"
+              value={quickNote}
+              onChange={(e) => setQuickNote(e.target.value)}
+              placeholder={`Note (${todayPlan.focus})...`}
+              className="min-w-0 flex-1 rounded-xl border border-poster-border/80 bg-white px-2.5 py-1.5 text-xs text-ink focus:border-brand-red focus:outline-none"
+            />
+            <Button type="submit" variant="primary" size="sm" loading={savingToday}>
+              {existingTodayLog ? 'Update' : 'Log'}
+            </Button>
+          </div>
+        </form>
+      </Card>
+
+      {/* Right: Today's Tasks Checklist */}
+      <Card accent="red" radius="md" className="lg:col-span-7">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/5 pb-3">
+          <div>
+            <h3 className="font-display text-base font-extrabold text-ink">
+              Today&apos;s Tasks ({currentWeekId.toUpperCase()})
+            </h3>
+            <p className="text-xs text-ink-muted">
+              {todayPlan.shortDay} focus: <strong className="text-ink">{todayPlan.focus}</strong> ·{' '}
+              ~{todayPlan.hours} hrs target
+            </p>
+          </div>
+          <Badge month={currentMonth}>
+            {currentProg.done}/{currentProg.total} done
+          </Badge>
+        </div>
+
+        {loading ? (
+          <div className="mt-4 space-y-2.5">
+            <Skeleton variant="text" />
+            <Skeleton variant="text" />
+            <Skeleton variant="text" />
+          </div>
+        ) : currentTasks.length === 0 ? (
+          <div className="mt-4">
+            <EmptyState
+              illustration="roadmap"
+              title={`No tasks in Week ${currentWeekIndex}`}
+              description="Add tasks in the Week view or reset your starter schedule in Settings."
+              actionLabel={`Open Week ${currentWeekIndex}`}
+              actionTo={`/week/${currentWeekIndex}`}
+            />
+          </div>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {currentTasks.map((task) => {
+              const handleRowTouchStart = (e: TouchEvent<HTMLLIElement>) => {
+                const t = e.changedTouches[0];
+                taskTouchRef.current = { x: t.clientX, y: t.clientY };
+              };
+              const handleRowTouchEnd = (e: TouchEvent<HTMLLIElement>) => {
+                const start = taskTouchRef.current;
+                taskTouchRef.current = null;
+                if (!start || task.done) return;
+                const t = e.changedTouches[0];
+                const dx = t.clientX - start.x;
+                const dy = Math.abs(t.clientY - start.y);
+                if (dx > 64 && dx > dy * 1.5) {
+                  void toggleTask(task.id, true);
+                  toast.success(`Completed: ${task.title}`);
+                }
+              };
+
+              return (
+                <li
+                  key={task.id}
+                  onTouchStart={handleRowTouchStart}
+                  onTouchEnd={handleRowTouchEnd}
+                  className={`flex min-h-[52px] items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2.5 transition-[opacity,background-color,border-color] duration-200 ${
+                    task.done
+                      ? 'border-black/5 bg-gray-50/80 opacity-80'
+                      : `${MONTH_THEMES[currentMonth].tintClass} ${MONTH_THEMES[currentMonth].borderClass}`
+                  }`}
+                >
+                  <Checkbox
+                    month={currentMonth}
+                    checked={task.done}
+                    onChange={(checked) => void toggleTask(task.id, checked)}
+                    label={task.title}
+                    className="min-h-[40px] min-w-0 flex-1 items-center text-sm"
+                  />
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <Badge variant={TYPE_BADGE[task.type]}>{task.type}</Badge>
+                    <span className="hidden text-[11px] font-semibold tabular-nums text-ink-muted sm:inline">
+                      {task.estMinutes}m
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
+      </section>
+    </RevealSection>
+  );
+}

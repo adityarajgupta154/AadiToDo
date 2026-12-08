@@ -1,0 +1,513 @@
+import { useMemo, useState } from 'react';
+import { ChevronDown, ExternalLink, Github, Globe, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
+import {
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  EmptyState,
+  Modal,
+  ProgressBar,
+  ScrollRow,
+  Skeleton,
+  StaggerGrid,
+  StaggerItem,
+  useToast,
+} from '@/components/ui';
+import { SEED_MONTHS } from '@/data/roadmap';
+import { useAuth } from '@/features/auth/useAuth';
+import {
+  useProjects,
+  useRoadmapMetrics,
+  useToggleProjectMilestone,
+} from '@/hooks/useRoadmapData';
+import {
+  addProject,
+  deleteProject,
+  deriveProjectStatus,
+  updateProject,
+  updateProjectMilestones,
+  type ProjectInput,
+} from '@/lib/firestoreService';
+import type { MonthNumber, ProjectDoc, ProjectStatus } from '@/types';
+import { computeProjectProgress } from '@/utils/progress';
+import { ProjectFormModal } from './components/ProjectFormModal';
+
+const STATUS_BADGE: Record<ProjectStatus, 'default' | 'info' | 'success'> = {
+  'Not Started': 'default',
+  'In Progress': 'info',
+  Done: 'success',
+};
+
+const TARGET_MONTHS = SEED_MONTHS.filter((m) => (m.projectTargetCount ?? 0) > 0);
+
+export function ProjectsPage() {
+  const { user } = useAuth();
+  const { projects, loading } = useProjects();
+  const { projectsByMonth } = useRoadmapMetrics();
+  const toggleMilestone = useToggleProjectMilestone();
+  const toast = useToast();
+
+  const [statusFilter, setStatusFilter] = useState<'All' | ProjectStatus>('All');
+  const [formOpen, setFormOpen] = useState(false);
+  const [defaultMonth, setDefaultMonth] = useState<MonthNumber>(2);
+  const [editingProject, setEditingProject] = useState<ProjectDoc | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ProjectDoc | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [quickMilestoneDrafts, setQuickMilestoneDrafts] = useState<Record<string, string>>({});
+  const [expandedMilestones, setExpandedMilestones] = useState<Record<string, boolean>>({});
+
+  const filteredProjects = useMemo(() => {
+    if (statusFilter === 'All') return projects;
+    return projects.filter((p) => p.status === statusFilter);
+  }, [projects, statusFilter]);
+
+  const handleSaveProject = async (input: ProjectInput) => {
+    if (!user) return;
+    if (editingProject) {
+      await updateProject(user.uid, editingProject.id, input);
+      toast.success('Project updated.');
+    } else {
+      await addProject(user.uid, input);
+      toast.success('Project added!');
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!user || !deleteTarget) return;
+    setDeleting(true);
+    try {
+      await deleteProject(user.uid, deleteTarget.id);
+      toast.info(`Deleted "${deleteTarget.name}".`);
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete project.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleQuickAddMilestone = async (project: ProjectDoc) => {
+    if (!user) return;
+    const title = (quickMilestoneDrafts[project.id] ?? '').trim();
+    if (!title) return;
+    const nextMilestones = [
+      ...project.milestones,
+      { id: `ms-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, title, done: false },
+    ];
+    const nextStatus = deriveProjectStatus(nextMilestones, project.status);
+    try {
+      await updateProjectMilestones(user.uid, project.id, nextMilestones, nextStatus);
+      setQuickMilestoneDrafts((prev) => ({ ...prev, [project.id]: '' }));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to add milestone.');
+    }
+  };
+
+  return (
+    <AppShell>
+      <Breadcrumbs items={[{ label: 'Projects' }]} />
+      <div className="mb-6">
+        <RibbonBanner title="Key Projects & Portfolio Builds" />
+      </div>
+
+      {/* Header */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-xl font-extrabold text-ink">
+            Projects &amp; Month Targets
+          </h1>
+          <p className="text-xs text-ink-muted">
+            Ship real React, ML, RAG, and AI Agent apps — ticking milestones updates progress and
+            month completion automatically.
+          </p>
+        </div>
+
+        <Button
+          variant="primary"
+          leftIcon={<Plus className="h-4 w-4" />}
+          onClick={() => {
+            setEditingProject(null);
+            setDefaultMonth(2);
+            setFormOpen(true);
+          }}
+        >
+          Add Project
+        </Button>
+      </div>
+
+      {/* Month-wise Project Targets (ScrollRow mobile -> grid desktop) */}
+      <div className="sm:hidden">
+        <ScrollRow ariaLabel="Monthly project targets">
+          {TARGET_MONTHS.map((m) => {
+            const target = m.projectTargetCount ?? 1;
+            const counts = projectsByMonth[m.month] ?? { done: 0, total: 0 };
+            const pct = Math.min(100, Math.round((counts.done / target) * 100));
+            return (
+              <Card
+                key={m.month}
+                accent={`month${m.month}`}
+                tinted
+                radius="md"
+                padding="sm"
+                className="w-[72vw] max-w-[250px] shrink-0 snap-start"
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="font-display text-xs font-extrabold text-ink">
+                    {m.emoji} {m.title}
+                  </span>
+                  <Badge month={m.month}>
+                    {counts.done}/{target}
+                  </Badge>
+                </div>
+                <p className="mt-1 truncate text-[11px] font-medium text-ink-muted" title={m.targetText}>
+                  {m.targetText}
+                </p>
+                <ProgressBar
+                  value={pct}
+                  variant="month"
+                  month={m.month}
+                  size="sm"
+                  className="mt-2"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingProject(null);
+                    setDefaultMonth(m.month);
+                    setFormOpen(true);
+                  }}
+                  className="mt-2 inline-flex min-h-[36px] items-center text-xs font-bold text-brand-red-deep hover:underline"
+                >
+                  + Add M{m.month} build
+                </button>
+              </Card>
+            );
+          })}
+        </ScrollRow>
+      </div>
+
+      <div className="hidden gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-5">
+        {TARGET_MONTHS.map((m) => {
+          const target = m.projectTargetCount ?? 1;
+          const counts = projectsByMonth[m.month] ?? { done: 0, total: 0 };
+          const pct = Math.min(100, Math.round((counts.done / target) * 100));
+
+          return (
+            <Card key={m.month} accent={`month${m.month}`} tinted radius="md" padding="sm">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="font-display text-xs font-extrabold text-ink">
+                  {m.emoji} {m.title}
+                </span>
+                <Badge month={m.month}>
+                  {counts.done}/{target}
+                </Badge>
+              </div>
+              <p className="mt-1 truncate text-[11px] font-medium text-ink-muted" title={m.targetText}>
+                {m.targetText}
+              </p>
+              <ProgressBar
+                value={pct}
+                variant="month"
+                month={m.month}
+                size="sm"
+                className="mt-2"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingProject(null);
+                  setDefaultMonth(m.month);
+                  setFormOpen(true);
+                }}
+                className="mt-2 text-[10.5px] font-bold text-brand-red-deep hover:underline"
+              >
+                + Add M{m.month} build
+              </button>
+            </Card>
+          );
+        })}
+      </div>
+
+      {/* Status Filter Tabs */}
+      <div className="no-scrollbar mt-5 flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+        {(['All', 'Not Started', 'In Progress', 'Done'] as const).map((tab) => {
+          const active = statusFilter === tab;
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setStatusFilter(tab)}
+              className={`min-h-[40px] shrink-0 rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+                active
+                  ? 'bg-ribbon-red text-white shadow-sm'
+                  : 'border border-poster-border/60 bg-white text-ink-muted hover:text-ink'
+              }`}
+            >
+              {tab}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Project Cards */}
+      {loading ? (
+        <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <Skeleton variant="card" />
+          <Skeleton variant="card" />
+          <Skeleton variant="card" />
+        </div>
+      ) : filteredProjects.length === 0 ? (
+        <div className="mt-5">
+          <EmptyState
+            illustration="projects"
+            title="No projects in this view"
+            description="Track your React, Machine Learning, RAG, and AI Agent flagship builds here."
+            actionLabel="Add Project"
+            onAction={() => {
+              setEditingProject(null);
+              setDefaultMonth(2);
+              setFormOpen(true);
+            }}
+          />
+        </div>
+      ) : (
+        <StaggerGrid className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {filteredProjects.map((project, idx) => {
+            const prog = computeProjectProgress(project);
+            const msOpen = Boolean(expandedMilestones[project.id]);
+            return (
+              <StaggerItem key={project.id} className="h-full">
+              <Card
+                accent={`month${project.month}`}
+                hoverable
+                radius="md"
+                className="flex h-full flex-col justify-between gap-4"
+              >
+                <div>
+                  {/* Header with Numbered Gold Circle */}
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-gold font-display text-sm font-extrabold text-ink shadow-sm">
+                      {idx + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge month={project.month}>Month {project.month}</Badge>
+                        <Badge variant={STATUS_BADGE[project.status]}>{project.status}</Badge>
+                      </div>
+                      <h2 className="mt-1.5 font-display text-base font-extrabold leading-snug text-ink">
+                        {project.name}
+                      </h2>
+                    </div>
+                  </div>
+
+                  {project.description && (
+                    <p className="mt-2.5 text-xs leading-relaxed text-ink-muted">
+                      {project.description}
+                    </p>
+                  )}
+
+                  {/* Tech Stack */}
+                  {project.techUsed.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {project.techUsed.map((tech) => (
+                        <Badge key={tech} variant="default">
+                          {tech}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Stacked Links */}
+                  <div className="mt-3 grid grid-cols-1 gap-2 xs:grid-cols-2">
+                    {project.githubLink ? (
+                      <a
+                        href={project.githubLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-semibold text-ink hover:border-poster-border hover:bg-month-1-tint sm:min-h-[34px]"
+                      >
+                        <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>GitHub</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <span className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl border border-dashed border-gray-200 px-3 py-1.5 text-[11px] text-ink-muted sm:min-h-[34px]">
+                        <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                        No GitHub link
+                      </span>
+                    )}
+
+                    {project.liveLink ? (
+                      <a
+                        href={project.liveLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#B7E4BC] bg-month-5-tint px-3 py-1.5 text-xs font-semibold text-[#153620] hover:brightness-95 sm:min-h-[34px]"
+                      >
+                        <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Live Demo</span>
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <span className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-xl border border-dashed border-gray-200 px-3 py-1.5 text-[11px] text-ink-muted sm:min-h-[34px]">
+                        <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                        No live link
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Progress Bar */}
+                  <div className="mt-4">
+                    <ProgressBar
+                      value={prog.percent}
+                      variant="month"
+                      month={project.month}
+                      size="md"
+                      showLabel
+                      label={`Milestones (${prog.done}/${prog.total})`}
+                    />
+                  </div>
+
+                  {/* Milestones Checklist (Accordion on mobile < md) */}
+                  <div className="mt-3 rounded-xl border border-black/5 bg-poster-pink/35 p-3">
+                    <button
+                      type="button"
+                      aria-expanded={msOpen}
+                      onClick={() =>
+                        setExpandedMilestones((prev) => ({
+                          ...prev,
+                          [project.id]: !prev[project.id],
+                        }))
+                      }
+                      className="flex min-h-[40px] w-full items-center justify-between gap-2 text-left text-xs font-extrabold text-ink md:pointer-events-none md:min-h-0"
+                    >
+                      <span>
+                        Milestones ({prog.done}/{prog.total})
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 text-ink-muted transition-transform md:hidden ${
+                          msOpen ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <div className={`${msOpen ? 'mt-2.5 block' : 'hidden'} space-y-2 md:mt-2 md:block`}>
+                      {project.milestones.length === 0 ? (
+                        <p className="text-xs text-ink-muted">
+                          No milestones yet. Add one below!
+                        </p>
+                      ) : (
+                        project.milestones.map((ms) => (
+                          <Checkbox
+                            key={ms.id}
+                            size="lg"
+                            month={project.month}
+                            checked={ms.done}
+                            onChange={(checked) => void toggleMilestone(project, ms.id, checked)}
+                            label={ms.title}
+                            className="w-full text-sm"
+                          />
+                        ))
+                      )}
+
+                      {/* Quick Add Milestone */}
+                      <div className="flex gap-1.5 pt-1">
+                        <input
+                          type="text"
+                          aria-label={`Quick add milestone for ${project.name}`}
+                          value={quickMilestoneDrafts[project.id] ?? ''}
+                          onChange={(e) =>
+                            setQuickMilestoneDrafts((prev) => ({
+                              ...prev,
+                              [project.id]: e.target.value,
+                            }))
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              void handleQuickAddMilestone(project);
+                            }
+                          }}
+                          placeholder="+ Quick add milestone..."
+                          className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-poster-border/60 bg-white px-3 py-1.5 text-base text-ink focus:border-brand-red focus:outline-none sm:min-h-[34px] sm:text-xs"
+                        />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => void handleQuickAddMilestone(project)}
+                          className="min-h-[44px] sm:min-h-[34px]"
+                        >
+                          Add
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card Actions */}
+                <div className="flex items-center justify-end gap-2 border-t border-black/5 pt-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    leftIcon={<Pencil className="h-3.5 w-3.5" />}
+                    onClick={() => {
+                      setEditingProject(project);
+                      setFormOpen(true);
+                    }}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    leftIcon={<Trash2 className="h-3.5 w-3.5 text-brand-red-deep" />}
+                    onClick={() => setDeleteTarget(project)}
+                  >
+                    Delete
+                  </Button>
+                </div>
+                </Card>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
+      )}
+
+      <ProjectFormModal
+        open={formOpen}
+        onClose={() => {
+          setFormOpen(false);
+          setEditingProject(null);
+        }}
+        onSave={handleSaveProject}
+        initialProject={editingProject}
+        defaultMonth={defaultMonth}
+      />
+
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        size="sm"
+        title="Delete Project?"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeleteTarget(null)} disabled={deleting}>
+              Cancel
+            </Button>
+            <Button variant="primary" loading={deleting} onClick={handleDeleteConfirm}>
+              Delete
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-ink-muted">
+          Are you sure you want to delete{' '}
+          <strong className="text-ink">{deleteTarget?.name}</strong> and its milestones?
+        </p>
+      </Modal>
+    </AppShell>
+  );
+}

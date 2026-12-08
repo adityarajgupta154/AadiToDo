@@ -1,0 +1,60 @@
+{
+  "name": "AI Roadmap Tracker",
+  "short_name": "AI Roadmap",
+  "description": "Personal 24-week AI Engineering & Applied AI study, DSA, projects, and streak tracker.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFF5F5",
+  "theme_color": "#D7263D",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's Plan",
+      "short_name": "Today's Plan",
+      "description": "Open today's daily study briefing and checklist",
+      "url": "/app?action=briefing",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Add DSA Question",
+      "short_name": "Add DSA",
+      "description": "Log a solved or revisit LeetCode question",
+      "url": "/dsa?new=1",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Practice Finder",
+      "short_name": "Practice",
+      "description": "Browse curated LeetCode questions by topic",
+      "url": "/practice",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

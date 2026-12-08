@@ -1,0 +1,416 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Badge, Button, Card, Modal, useToast } from '@/components/ui';
+import { useAuth } from '@/features/auth/useAuth';
+import { useTasks, useWeeks } from '@/hooks/useRoadmapData';
+import {
+  addRoadmapTask,
+  deleteRoadmapTask,
+  reorderWeekTasks,
+  updateRoadmapTask,
+  updateWeekMeta,
+} from '@/lib/firestoreService';
+import type { RoadmapTaskDoc, TaskType } from '@/types';
+
+const INPUT_CLASS =
+  'w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-xs font-medium text-ink focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20';
+
+export function RoadmapCustomiser() {
+  const { user } = useAuth();
+  const { weeks } = useWeeks();
+  const { tasks } = useTasks();
+  const toast = useToast();
+
+  const [selectedWeekId, setSelectedWeekId] = useState('w1');
+  const selectedWeek = weeks.find((w) => w.id === selectedWeekId);
+
+  const [weekTitle, setWeekTitle] = useState('');
+  const [weekTheme, setWeekTheme] = useState('');
+  const [savingWeek, setSavingWeek] = useState(false);
+
+  // Add Task form
+  const [newTitle, setNewTitle] = useState('');
+  const [newType, setNewType] = useState<TaskType>('study');
+  const [newMinutes, setNewMinutes] = useState('60');
+  const [addingTask, setAddingTask] = useState(false);
+
+  // Edit / Delete Task modal
+  const [editingTask, setEditingTask] = useState<RoadmapTaskDoc | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editType, setEditType] = useState<TaskType>('study');
+  const [editMinutes, setEditMinutes] = useState('60');
+  const [editLink, setEditLink] = useState('');
+  const [savingTask, setSavingTask] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<RoadmapTaskDoc | null>(null);
+
+  useEffect(() => {
+    if (!selectedWeek) return;
+    setWeekTitle(selectedWeek.title);
+    setWeekTheme(selectedWeek.theme);
+  }, [selectedWeek]);
+
+  const weekTasks = useMemo(
+    () =>
+      tasks
+        .filter((t) => t.weekId === selectedWeekId)
+        .sort((a, b) => a.order - b.order),
+    [tasks, selectedWeekId]
+  );
+
+  const handleSaveWeek = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user || !selectedWeek || !weekTitle.trim()) return;
+    setSavingWeek(true);
+    try {
+      await updateWeekMeta(user.uid, selectedWeek.id, {
+        title: weekTitle.trim(),
+        theme: weekTheme.trim(),
+      });
+      toast.success(`Updated ${selectedWeek.id.toUpperCase()} details.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update week.');
+    } finally {
+      setSavingWeek(false);
+    }
+  };
+
+  const handleAddTask = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user || !newTitle.trim()) return;
+    const mins = Math.max(10, Number(newMinutes) || 60);
+    const nextOrder = weekTasks.length > 0 ? Math.max(...weekTasks.map((t) => t.order)) + 1 : 1;
+
+    setAddingTask(true);
+    try {
+      await addRoadmapTask(user.uid, {
+        weekId: selectedWeekId,
+        title: newTitle.trim(),
+        type: newType,
+        estMinutes: mins,
+        order: nextOrder,
+      });
+      setNewTitle('');
+      toast.success('Task added.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to add task.');
+    } finally {
+      setAddingTask(false);
+    }
+  };
+
+  const handleMoveTask = async (index: number, delta: -1 | 1) => {
+    if (!user) return;
+    const targetIdx = index + delta;
+    if (targetIdx < 0 || targetIdx >= weekTasks.length) return;
+    const reordered = [...weekTasks];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(targetIdx, 0, moved);
+
+    try {
+      await reorderWeekTasks(
+        user.uid,
+        reordered.map((t) => t.id)
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Reorder failed.');
+    }
+  };
+
+  const openEditTask = (t: RoadmapTaskDoc) => {
+    setEditingTask(t);
+    setEditTitle(t.title);
+    setEditType(t.type);
+    setEditMinutes(String(t.estMinutes));
+    setEditLink(t.resourceLink);
+  };
+
+  const handleSaveTask = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user || !editingTask || !editTitle.trim()) return;
+    setSavingTask(true);
+    try {
+      await updateRoadmapTask(user.uid, editingTask.id, {
+        title: editTitle.trim(),
+        type: editType,
+        estMinutes: Math.max(5, Number(editMinutes) || 60),
+        resourceLink: editLink.trim(),
+      });
+      toast.success('Task updated.');
+      setEditingTask(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update task.');
+    } finally {
+      setSavingTask(false);
+    }
+  };
+
+  const handleDeleteTask = async () => {
+    if (!user || !deleteTarget) return;
+    try {
+      await deleteRoadmapTask(user.uid, deleteTarget.id);
+      toast.info('Task deleted.');
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete task.');
+    }
+  };
+
+  return (
+    <Card accent="red" radius="md" className="mt-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/5 pb-3">
+        <div>
+          <h2 className="font-display text-base font-extrabold text-ink">
+            Customize Weeks &amp; Tasks
+          </h2>
+          <p className="text-xs text-ink-muted">
+            Rename weeks, add custom tasks, edit durations, or reorder tasks with arrows.
+          </p>
+        </div>
+
+        <select
+          aria-label="Select week to customize"
+          value={selectedWeekId}
+          onChange={(e) => setSelectedWeekId(e.target.value)}
+          className="w-full max-w-full rounded-xl border border-poster-border bg-white px-3 py-1.5 text-xs font-bold text-ink focus:border-brand-red focus:outline-none sm:w-auto"
+        >
+          {weeks.map((w) => (
+            <option key={w.id} value={w.id}>
+              W{w.index} — {w.title.replace(/^Week \d+:\s*/, '')}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Edit Week Metadata */}
+      {selectedWeek && (
+        <form onSubmit={handleSaveWeek} className="mt-4 grid gap-3 rounded-xl bg-poster-pink/45 p-3.5 sm:grid-cols-12">
+          <div className="sm:col-span-5">
+            <label htmlFor="cw-title" className="mb-1 block text-[11px] font-bold text-ink">
+              Week Title
+            </label>
+            <input
+              id="cw-title"
+              type="text"
+              value={weekTitle}
+              onChange={(e) => setWeekTitle(e.target.value)}
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div className="sm:col-span-5">
+            <label htmlFor="cw-theme" className="mb-1 block text-[11px] font-bold text-ink">
+              Week Theme
+            </label>
+            <input
+              id="cw-theme"
+              type="text"
+              value={weekTheme}
+              onChange={(e) => setWeekTheme(e.target.value)}
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div className="flex items-end sm:col-span-2">
+            <Button type="submit" size="sm" variant="outline" loading={savingWeek} className="w-full">
+              Save Week
+            </Button>
+          </div>
+        </form>
+      )}
+
+      {/* Week Tasks List with Reorder */}
+      <ul className="mt-4 space-y-2">
+        {weekTasks.map((t, idx) => (
+          <li
+            key={t.id}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/5 bg-white px-3 py-2 text-xs"
+          >
+            <div className="min-w-0 flex-1">
+              <span className="mr-1.5 font-mono text-[10px] text-ink-muted">#{idx + 1}</span>
+              <span className="font-semibold text-ink">{t.title}</span>
+              <span className="ml-2 inline-flex gap-1">
+                <Badge variant="default">{t.type}</Badge>
+                <Badge variant="info">{t.estMinutes}m</Badge>
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Move up"
+                disabled={idx === 0}
+                onClick={() => void handleMoveTask(idx, -1)}
+                className="rounded p-1 text-ink-muted hover:bg-gray-100 hover:text-ink disabled:opacity-30"
+              >
+                <ArrowUp className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Move down"
+                disabled={idx === weekTasks.length - 1}
+                onClick={() => void handleMoveTask(idx, 1)}
+                className="rounded p-1 text-ink-muted hover:bg-gray-100 hover:text-ink disabled:opacity-30"
+              >
+                <ArrowDown className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label={`Edit ${t.title}`}
+                onClick={() => openEditTask(t)}
+                className="rounded p-1 text-ink-muted hover:bg-gray-100 hover:text-ink"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label={`Delete ${t.title}`}
+                onClick={() => setDeleteTarget(t)}
+                className="rounded p-1 text-ink-muted hover:bg-month-1-tint hover:text-brand-red-deep"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {/* Add Task Form */}
+      <form onSubmit={handleAddTask} className="mt-4 flex flex-wrap gap-2 border-t border-black/5 pt-4">
+        <input
+          type="text"
+          aria-label="New task title"
+          value={newTitle}
+          onChange={(e) => setNewTitle(e.target.value)}
+          placeholder={`Add new task to ${selectedWeekId.toUpperCase()}...`}
+          className="w-full min-w-0 rounded-xl border border-poster-border bg-white px-3 py-1.5 text-xs text-ink focus:border-brand-red focus:outline-none sm:w-auto sm:min-w-[200px] sm:flex-1"
+        />
+        <select
+          aria-label="New task type"
+          value={newType}
+          onChange={(e) => setNewType(e.target.value as TaskType)}
+          className="rounded-xl border border-poster-border bg-white px-2.5 py-1.5 text-xs font-semibold text-ink"
+        >
+          <option value="study">study</option>
+          <option value="practice">practice</option>
+          <option value="build">build</option>
+          <option value="revise">revise</option>
+        </select>
+        <input
+          type="number"
+          min={5}
+          aria-label="Estimated minutes"
+          value={newMinutes}
+          onChange={(e) => setNewMinutes(e.target.value)}
+          className="w-20 rounded-xl border border-poster-border bg-white px-2.5 py-1.5 text-xs font-semibold tabular-nums text-ink"
+        />
+        <Button
+          type="submit"
+          size="sm"
+          variant="primary"
+          loading={addingTask}
+          leftIcon={<Plus className="h-3.5 w-3.5" />}
+        >
+          Add Task
+        </Button>
+      </form>
+
+      {/* Edit Task Modal */}
+      <Modal
+        open={Boolean(editingTask)}
+        onClose={() => setEditingTask(null)}
+        size="sm"
+        title="Edit Roadmap Task"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setEditingTask(null)} disabled={savingTask}>
+              Cancel
+            </Button>
+            <Button type="submit" form="edit-task-form" variant="primary" loading={savingTask}>
+              Save Task
+            </Button>
+          </>
+        }
+      >
+        <form id="edit-task-form" onSubmit={handleSaveTask} className="space-y-3">
+          <div>
+            <label htmlFor="et-title" className="mb-1 block text-xs font-bold text-ink">
+              Task Title *
+            </label>
+            <input
+              id="et-title"
+              type="text"
+              required
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="et-type" className="mb-1 block text-xs font-bold text-ink">
+                Type
+              </label>
+              <select
+                id="et-type"
+                value={editType}
+                onChange={(e) => setEditType(e.target.value as TaskType)}
+                className={INPUT_CLASS}
+              >
+                <option value="study">study</option>
+                <option value="practice">practice</option>
+                <option value="build">build</option>
+                <option value="revise">revise</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="et-min" className="mb-1 block text-xs font-bold text-ink">
+                Est. Minutes
+              </label>
+              <input
+                id="et-min"
+                type="number"
+                min={5}
+                value={editMinutes}
+                onChange={(e) => setEditMinutes(e.target.value)}
+                className={INPUT_CLASS}
+              />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="et-link" className="mb-1 block text-xs font-bold text-ink">
+              Resource Link (optional)
+            </label>
+            <input
+              id="et-link"
+              type="url"
+              value={editLink}
+              onChange={(e) => setEditLink(e.target.value)}
+              placeholder="https://..."
+              className={INPUT_CLASS}
+            />
+          </div>
+        </form>
+      </Modal>
+
+      {/* Delete Task Modal */}
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        size="sm"
+        title="Delete Task?"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeleteTarget(null)}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleDeleteTask}>
+              Delete
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-ink-muted">
+          Delete <strong className="text-ink">{deleteTarget?.title}</strong>?
+        </p>
+      </Modal>
+    </Card>
+  );
+}

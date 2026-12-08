@@ -1,0 +1,71 @@
+import { format } from 'date-fns';
+import type { User } from 'firebase/auth';
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { UserProfile } from '@/types';
+import {
+  DEFAULT_STREAK_NOTIFICATION_SETTINGS,
+  loadCachedNotificationSettings,
+  parseNotificationSettings,
+  saveCachedNotificationSettings,
+} from '@/utils/streakNotifications';
+
+export async function ensureUserDoc(user: User): Promise<UserProfile> {
+  const today = format(new Date(), 'yyyy-MM-dd');
+  const cachedNotif = loadCachedNotificationSettings();
+  const fallbackProfile: UserProfile = {
+    displayName: user.displayName ?? 'Aditya',
+    email: user.email ?? '',
+    startDate: today,
+    dailyTargetHours: 3.5,
+    theme: 'light',
+    createdAt: today,
+    showDailyBriefing: true,
+    notificationSettings: cachedNotif,
+  };
+
+  if (!db) return fallbackProfile;
+
+  const userRef = doc(db, 'users', user.uid);
+  const snap = await getDoc(userRef);
+
+  if (!snap.exists()) {
+    await setDoc(userRef, {
+      displayName: fallbackProfile.displayName,
+      email: fallbackProfile.email,
+      startDate: fallbackProfile.startDate,
+      dailyTargetHours: fallbackProfile.dailyTargetHours,
+      theme: fallbackProfile.theme,
+      showDailyBriefing: true,
+      notificationSettings: DEFAULT_STREAK_NOTIFICATION_SETTINGS,
+      createdAt: serverTimestamp(),
+    });
+    saveCachedNotificationSettings(DEFAULT_STREAK_NOTIFICATION_SETTINGS);
+    return {
+      ...fallbackProfile,
+      notificationSettings: { ...DEFAULT_STREAK_NOTIFICATION_SETTINGS },
+    };
+  }
+
+  const data = snap.data();
+  const parsedNotif = data.notificationSettings
+    ? parseNotificationSettings(data.notificationSettings)
+    : cachedNotif;
+  if (data.notificationSettings) {
+    saveCachedNotificationSettings(parsedNotif);
+  }
+
+  return {
+    displayName: typeof data.displayName === 'string' ? data.displayName : fallbackProfile.displayName,
+    email: typeof data.email === 'string' ? data.email : fallbackProfile.email,
+    startDate: typeof data.startDate === 'string' ? data.startDate : fallbackProfile.startDate,
+    dailyTargetHours:
+      typeof data.dailyTargetHours === 'number' ? data.dailyTargetHours : 3.5,
+    theme: data.theme === 'dark' ? 'dark' : 'light',
+    createdAt: typeof data.createdAt === 'string' ? data.createdAt : today,
+    lastBriefingDate:
+      typeof data.lastBriefingDate === 'string' ? data.lastBriefingDate : undefined,
+    showDailyBriefing: data.showDailyBriefing !== false,
+    notificationSettings: parsedNotif,
+  };
+}
