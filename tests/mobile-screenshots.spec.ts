@@ -131,6 +131,7 @@ async function mountAuthenticatedRoute(
       const Route = RouterMod.Route || RouterMod.default?.Route;
 
       const { AuthContext } = await import('/src/features/auth/useAuth.ts');
+      const { MotionProvider } = await import('/src/motion/MotionProvider.tsx');
       const { ProtectedRoute } = await import('/src/features/auth/ProtectedRoute.tsx');
       const { useRoadmapStore } = await import('/src/store/useRoadmapStore.ts');
       const { SEED_WEEKS, SEED_TASKS, KEY_PROJECTS, LEARNING_RESOURCES } = await import(
@@ -336,13 +337,16 @@ async function mountAuthenticatedRoute(
 
       w.__pwRoot.render(
         React.createElement(
-          AuthContext.Provider,
-          { value: authValue },
+          MotionProvider,
+          null,
           React.createElement(
-            MemoryRouter,
-            { key: routePath, initialEntries: [routePath] },
+            AuthContext.Provider,
+            { value: authValue },
             React.createElement(
-              Routes,
+              MemoryRouter,
+              { key: routePath, initialEntries: [routePath] },
+              React.createElement(
+                Routes,
               null,
               React.createElement(
                 Route,
@@ -355,6 +359,7 @@ async function mountAuthenticatedRoute(
             )
           )
         )
+      )
       );
 
       await new Promise((r) => setTimeout(r, 450));
@@ -720,10 +725,19 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
     await installBanner.getByRole('button', { name: 'Not now' }).click();
     await expect(installBanner).toBeHidden();
 
-    // Verify always-available Install App card + Reset install prompt action on Settings
+    // Verify always-available Install App card + Reset install prompt + Animation level switcher on Settings
     await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'settings')!);
     await expect(page.getByRole('heading', { name: 'Install App' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Reset install prompt' })).toBeVisible();
+    await expect(page.getByText('Lite saves battery on older phones')).toBeVisible();
+
+    await page.getByRole('button', { name: /Lite Saves battery/i }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-fun-level', 'lite');
+    await page.getByRole('button', { name: /Off Static instant UI/i }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-fun-level', 'off');
+    await expect(page.locator('html')).toHaveClass(/reduce-motion/);
+    await page.getByRole('button', { name: /Full All scenes/i }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-fun-level', 'full');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
     // 5. Dark mode contrast check at 390x844
@@ -840,10 +854,17 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
         fullPage: false,
       });
 
-      // Open Command Palette (via TopNav Search) or scroll slightly up to open BottomTabBar More sheet & confirm BackToTop hides
-      await page.evaluate(() => window.scrollBy(0, -15));
-      await page.waitForTimeout(150);
-      await page.locator('nav[aria-label="Mobile navigation"] button').last().tap();
+      // Scroll up cleanly to reveal BottomTabBar and wait for its slide transition to finish before tapping More
+      // Scroll up cleanly to reveal BottomTabBar and wait for its slide transition to finish before tapping More
+      await page.evaluate(() => {
+        window.scrollTo({ top: Math.max(0, window.scrollY - 140), behavior: 'instant' });
+      });
+      const mobileNav = page.locator('nav[aria-label="Mobile navigation"]');
+      await expect(mobileNav).not.toHaveAttribute('aria-hidden', 'true');
+      await expect
+        .poll(async () => (await mobileNav.boundingBox())?.y ?? 9999)
+        .toBeLessThan(vp.height - 40);
+      await mobileNav.locator('button').last().tap();
       await page.waitForTimeout(250);
       await expect(page.locator('button[aria-label="Back to top"]')).toHaveCount(0);
 

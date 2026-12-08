@@ -1,5 +1,4 @@
-import { lazy, Suspense } from 'react';
-import { MotionConfig } from 'framer-motion';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppSplashScreen } from '@/components/layout/AppSplashScreen';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
@@ -8,7 +7,7 @@ import { AuthProvider } from '@/features/auth/AuthContext';
 import { useAuth } from '@/features/auth/useAuth';
 import { useAppMode, useAppModeClassSync } from '@/hooks/useAppMode';
 import { useKeyboardViewportSetup } from '@/hooks/useKeyboardViewport';
-import { usePrefersReducedMotion } from '@/hooks/useResponsive';
+import { MotionProvider, useMotion } from '@/motion';
 
 const LandingPage = lazy(() =>
   import('@/features/landing/LandingPage').then((m) => ({ default: m.LandingPage }))
@@ -71,6 +70,39 @@ const ResponsiveTestPage = import.meta.env.DEV
       }))
     )
   : null;
+const MotionLabPage = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/features/dev/MotionLabPage').then((m) => ({
+        default: m.MotionLabPage,
+      }))
+    )
+  : null;
+const DevFpsMeterOverlay = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/motion/FpsMeterOverlay').then((m) => ({
+        default: m.FpsMeterOverlay,
+      }))
+    )
+  : null;
+
+function MotionProfileSync() {
+  const { user, profile } = useAuth();
+  const { setPreference } = useMotion();
+  const syncedUidRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!user) {
+      syncedUidRef.current = null;
+      return;
+    }
+    if (profile?.animationLevel && syncedUidRef.current !== `${user.uid}:${profile.animationLevel}`) {
+      syncedUidRef.current = `${user.uid}:${profile.animationLevel}`;
+      setPreference(profile.animationLevel);
+    }
+  }, [profile?.animationLevel, setPreference, user]);
+
+  return null;
+}
 
 function HomeGate({ appEntry = false }: { appEntry?: boolean }) {
   const { user, loading } = useAuth();
@@ -92,13 +124,13 @@ function HomeGate({ appEntry = false }: { appEntry?: boolean }) {
 export function App() {
   useKeyboardViewportSetup();
   useAppModeClassSync();
-  const reduced = usePrefersReducedMotion();
 
   return (
     <ErrorBoundary>
-      <MotionConfig reducedMotion={reduced ? 'always' : 'user'}>
+      <MotionProvider>
         <BrowserRouter>
           <AuthProvider>
+            <MotionProfileSync />
             <Suspense fallback={<AppSplashScreen label="Loading view..." />}>
               <Routes>
                 <Route path="/" element={<HomeGate />} />
@@ -113,6 +145,9 @@ export function App() {
                 )}
                 {import.meta.env.DEV && ResponsiveTestPage && (
                   <Route path="/responsive-test" element={<ResponsiveTestPage />} />
+                )}
+                {import.meta.env.DEV && MotionLabPage && (
+                  <Route path="/motion-lab" element={<MotionLabPage />} />
                 )}
 
                 <Route element={<ProtectedRoute />}>
@@ -132,9 +167,14 @@ export function App() {
               </Routes>
             </Suspense>
             <PwaUpdateToast />
+            {import.meta.env.DEV && DevFpsMeterOverlay && (
+              <Suspense fallback={null}>
+                <DevFpsMeterOverlay />
+              </Suspense>
+            )}
           </AuthProvider>
         </BrowserRouter>
-      </MotionConfig>
+      </MotionProvider>
     </ErrorBoundary>
   );
 }

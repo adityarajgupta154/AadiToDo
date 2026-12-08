@@ -596,6 +596,7 @@ export async function updateUserSettings(
       | 'theme'
       | 'lastBriefingDate'
       | 'showDailyBriefing'
+      | 'animationLevel'
       | 'notificationSettings'
     >
   >

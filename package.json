@@ -14,6 +14,7 @@
     "test:import": "node --experimental-strip-types --test tests/importUserBackup.test.mjs",
     "test:install": "node --experimental-strip-types --test tests/installPrompt.test.mjs",
     "test:metrics": "node --test tests/metricsProvider.test.mjs",
+    "test:motion": "node --test tests/motionEngine.test.mjs",
     "test:mobile": "playwright test tests/mobile-screenshots.spec.ts",
     "screenshots": "playwright test tests/mobile-screenshots.spec.ts",
     "validate:problems": "node scripts/validateProblems.mjs",

@@ -8,6 +8,7 @@ export type Difficulty = 'Easy' | 'Medium' | 'Hard';
 export type DsaStatus = 'Solved' | 'Revisit' | 'Stuck';
 export type ProjectStatus = 'Not Started' | 'In Progress' | 'Done';
 export type ThemeMode = 'light' | 'dark';
+export type AnimationPreference = 'auto' | 'full' | 'lite' | 'off';
 
 export interface SeedTask {
   id: string;
@@ -109,6 +110,7 @@ export interface UserProfile {
   theme: ThemeMode;
   lastBriefingDate?: string; // yyyy-MM-dd
   showDailyBriefing?: boolean;
+  animationLevel?: AnimationPreference;
   notificationSettings?: StreakNotificationSettings;
 }
 

@@ -302,3 +302,17 @@ html.dark .toy-speech-bubble::after {
     transform: none !important;
   }
 }
+
+/* Pause all looping keyframes when browser tab is hidden or Fun Level is Off */
+html.motion-paused .mascot-bob,
+html.motion-paused .mascot-blink,
+html.motion-paused .mascot-cape,
+html.motion-paused .skeleton-shimmer::after {
+  animation-play-state: paused !important;
+}
+
+/* Lite mode disables costly blur effects while preserving clean crisp transitions */
+html.motion-lite [class*='backdrop-blur'],
+html.motion-lite [class*='blur-'] {
+  backdrop-filter: none !important;
+}

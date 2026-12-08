@@ -88,6 +88,7 @@ service cloud.firestore {
           'createdAt',
           'lastBriefingDate',
           'showDailyBriefing',
+          'animationLevel',
           'notificationSettings'
         ])
         && d.keys().hasAll(['displayName', 'email', 'startDate', 'dailyTargetHours', 'theme'])
@@ -99,6 +100,7 @@ service cloud.firestore {
         && (!('createdAt' in d) || d.createdAt is timestamp || isStr(d.createdAt, 64))
         && (!('lastBriefingDate' in d) || isStr(d.lastBriefingDate, 32))
         && (!('showDailyBriefing' in d) || d.showDailyBriefing is bool)
+        && (!('animationLevel' in d) || d.animationLevel in ['auto', 'full', 'lite', 'off'])
         && (!('notificationSettings' in d) || isValidNotificationSettings(d.notificationSettings));
     }
 
@@ -356,6 +358,13 @@ service cloud.firestore {
       match /meta/{metaId} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && isStr(metaId, 64) && isValidMeta(request.resource.data);
+      }
+
+      match /settings/{settingId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && isStr(settingId, 64)
+          && request.resource.data.keys().size() <= 16;
       }
     }
 

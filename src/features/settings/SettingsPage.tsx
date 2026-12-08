@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Calendar,
   CheckCircle2,
@@ -12,6 +13,7 @@ import {
   RotateCcw,
   Share,
   Smartphone,
+  Sparkles,
   Sun,
   Upload,
 } from 'lucide-react';
@@ -54,10 +56,7 @@ import {
   setHapticsEnabled,
   triggerHaptic,
 } from '@/utils/haptics';
-import {
-  getReduceAnimationsPreference,
-  setReduceAnimationsPreference,
-} from '@/utils/motion';
+import { SPRINGS, useMotion, type FunLevelPreference } from '@/motion';
 import { RoadmapCustomiser } from './components/RoadmapCustomiser';
 import { StreakNotificationSettingsCard } from './components/StreakNotificationSettingsCard';
 
@@ -118,9 +117,24 @@ export function SettingsPage() {
   const [preparingImport, setPreparingImport] = useState(false);
   const [importing, setImporting] = useState(false);
   const [hapticsOn, setHapticsOn] = useState<boolean>(() => getHapticsEnabled());
-  const [reduceAnimations, setReduceAnimations] = useState<boolean>(() =>
-    getReduceAnimationsPreference()
-  );
+  const {
+    preference: funPreference,
+    level: activeFunLevel,
+    autoDetectedLevel,
+    fpsEstimate,
+    setPreference: setFunPreference,
+  } = useMotion();
+  const [previewPulseKey, setPreviewPulseKey] = useState(0);
+
+  const handleSelectFunLevel = (next: FunLevelPreference) => {
+    setFunPreference(next);
+    setPreviewPulseKey((k) => k + 1);
+    if (user) {
+      void updateUserSettings(user.uid, { animationLevel: next }).catch(() => {});
+    }
+    const label = next === 'auto' ? `Auto (${autoDetectedLevel})` : next.toUpperCase();
+    toast.info(`Animation level: ${label}`);
+  };
 
   const currentTheme: ThemeMode = profile?.theme === 'dark' ? 'dark' : 'light';
   const autoBriefingEnabled = profile?.showDailyBriefing !== false;
@@ -468,25 +482,101 @@ export function SettingsPage() {
             </Button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-poster-pink/45 px-4 py-3">
-            <div>
-              <div className="text-xs font-bold text-ink">Reduce Animations</div>
-              <div className="text-[11px] text-ink-muted">
-                Overrides motion across the app to show crisp static states immediately.
+          <div className="space-y-3 rounded-2xl border-2 border-[#1F2430]/12 bg-poster-pink/45 p-4 dark:border-navy-border dark:bg-white/[0.03]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-ink sm:text-xs">Animation level</div>
+                <div className="mt-1 flex items-center gap-2">
+                  <Badge variant={activeFunLevel === 'full' ? 'red' : activeFunLevel === 'lite' ? 'gold' : 'default'}>
+                    Active: {activeFunLevel}
+                    {fpsEstimate ? ` · ~${fpsEstimate} FPS` : ''}
+                  </Badge>
+                </div>
+                <p className="mt-1 text-xs text-ink-muted sm:text-[11px]">
+                  Lite saves battery on older phones. Auto selects {autoDetectedLevel} for this device.
+                </p>
               </div>
+
+              {/* Live preview pill demonstrating active animation physics immediately */}
+              <motion.div
+                key={`${activeFunLevel}-${previewPulseKey}`}
+                initial={
+                  activeFunLevel === 'off'
+                    ? false
+                    : activeFunLevel === 'lite'
+                      ? { opacity: 0.7, scale: 0.97 }
+                      : { opacity: 0.6, scale: 0.85, y: 4 }
+                }
+                animate={
+                  activeFunLevel === 'off'
+                    ? { opacity: 1, scale: 1, y: 0 }
+                    : activeFunLevel === 'full'
+                      ? { opacity: 1, scale: 1, y: 0 }
+                      : { opacity: 1, scale: 1, y: 0 }
+                }
+                transition={
+                  activeFunLevel === 'off'
+                    ? { duration: 0 }
+                    : activeFunLevel === 'lite'
+                      ? { duration: 0.16 }
+                      : SPRINGS.bouncy
+                }
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-[#1F2430] bg-white px-3 py-1 text-xs font-extrabold text-ink shadow-sticker-sm dark:border-amber-400/60 dark:bg-navy-elevated"
+              >
+                <Sparkles
+                  className={`h-3.5 w-3.5 ${
+                    activeFunLevel === 'full'
+                      ? 'text-brand-red'
+                      : activeFunLevel === 'lite'
+                        ? 'text-brand-gold'
+                        : 'text-ink-muted'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>
+                  {activeFunLevel === 'full'
+                    ? 'Full Spring'
+                    : activeFunLevel === 'lite'
+                      ? 'Lite Ease'
+                      : 'Static UI'}
+                </span>
+              </motion.div>
             </div>
-            <Button
-              variant={reduceAnimations ? 'gold' : 'outline'}
-              size="sm"
-              onClick={() => {
-                const next = !reduceAnimations;
-                setReduceAnimationsPreference(next);
-                setReduceAnimations(next);
-                toast.info(next ? 'Animations reduced.' : 'Full animations enabled.');
-              }}
-            >
-              {reduceAnimations ? 'Reduced On' : 'Full Motion'}
-            </Button>
+
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {(
+                [
+                  { id: 'auto', title: `Auto (${autoDetectedLevel})`, hint: 'Smart default' },
+                  { id: 'full', title: 'Full', hint: 'All scenes & FX' },
+                  { id: 'lite', title: 'Lite', hint: 'Saves battery' },
+                  { id: 'off', title: 'Off', hint: 'Static instant UI' },
+                ] as const
+              ).map((opt) => {
+                const selected = funPreference === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => handleSelectFunLevel(opt.id)}
+                    className={`flex min-h-[46px] flex-col items-start justify-center rounded-xl border-2 px-3 py-2 text-left transition-colors ${
+                      selected
+                        ? 'toy-pressable toy-pressable-red border-[#1F2430] bg-ribbon-red text-white dark:border-amber-400/75'
+                        : 'border-[#1F2430]/15 bg-white text-ink hover:bg-month-1-tint dark:border-navy-border dark:bg-navy-card'
+                    }`}
+                  >
+                    <span className="text-xs font-extrabold leading-tight">{opt.title}</span>
+                    <span
+                      className={`text-[10px] font-semibold ${
+                        selected ? 'text-white/85' : 'text-ink-muted'
+                      }`}
+                    >
+                      {opt.hint}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-poster-pink/45 px-4 py-3">

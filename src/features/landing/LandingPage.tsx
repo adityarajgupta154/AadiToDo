@@ -5,7 +5,7 @@ import { EmblemA } from '@/components/layout/EmblemA';
 import { InstallPwaBanner } from '@/components/notifications/InstallPwaBanner';
 import { Skeleton } from '@/components/ui';
 import { LandingHero } from '@/features/landing/components/LandingHero';
-import { isEffectiveReducedMotion } from '@/utils/motion';
+import { bindScrollTriggerMediaRefresh, loadGsapMotion, useMotion } from '@/motion';
 
 const PushRevealGoals = lazy(() =>
   import('@/features/landing/components/PushRevealGoals').then((m) => ({
@@ -60,6 +60,7 @@ export function LandingPage() {
   const [activeNav, setActiveNav] = useState<'home' | 'roadmap' | 'demo' | 'features'>('home');
   const [belowFoldReady, setBelowFoldReady] = useState(false);
   const [showStickyCta, setShowStickyCta] = useState(false);
+  const { level: funLevel } = useMotion();
   const [isDark, setIsDark] = useState<boolean>(() =>
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   );
@@ -140,7 +141,7 @@ export function LandingPage() {
       });
     };
 
-    if (isEffectiveReducedMotion()) {
+    if (funLevel === 'off') {
       populateCountersStatically();
       return;
     }
@@ -150,25 +151,14 @@ export function LandingPage() {
     let cleanupRefresh: (() => void) | undefined;
 
     void (async () => {
-      const [{ default: gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([
-        import('gsap'),
-        import('gsap/ScrollTrigger'),
-        import('lenis'),
-      ]);
+      const { gsap, ScrollTrigger, Lenis } = await loadGsapMotion({
+        withLenis: funLevel === 'full',
+      });
       if (cancelled) return;
 
-      gsap.registerPlugin(ScrollTrigger);
-      ScrollTrigger.config({ ignoreMobileResize: true });
-
-      const refreshSafe = () => {
+      cleanupRefresh = bindScrollTriggerMediaRefresh(root, () => {
         if (!cancelled) ScrollTrigger.refresh();
-      };
-      void document.fonts?.ready?.then(refreshSafe).catch(() => {});
-      const pendingImages = Array.from(root.querySelectorAll('img')).filter((img) => !img.complete);
-      pendingImages.forEach((img) => img.addEventListener('load', refreshSafe, { once: true }));
-      cleanupRefresh = () => {
-        pendingImages.forEach((img) => img.removeEventListener('load', refreshSafe));
-      };
+      });
 
       const mm = gsap.matchMedia();
       revertMm = () => mm.revert();
@@ -307,19 +297,24 @@ export function LandingPage() {
     };
 
     const setupDesktopShared = (enableColumnPin: boolean) => {
-      const lenis = new Lenis({
-        duration: 1.05,
-        smoothWheel: true,
-        wheelMultiplier: 0.95,
-      });
-      lenisRef.current = lenis;
-      lenis.on('scroll', ScrollTrigger.update);
+      let lenis: InstanceType<NonNullable<typeof Lenis>> | null = null;
+      let onTick: ((time: number) => void) | null = null;
 
-      const onTick = (time: number) => {
-        lenis.raf(time * 1000);
-      };
-      gsap.ticker.add(onTick);
-      gsap.ticker.lagSmoothing(0);
+      if (funLevel === 'full' && Lenis) {
+        lenis = new Lenis({
+          duration: 1.05,
+          smoothWheel: true,
+          wheelMultiplier: 0.95,
+        });
+        lenisRef.current = lenis;
+        lenis.on('scroll', ScrollTrigger.update);
+
+        onTick = (time: number) => {
+          lenis?.raf(time * 1000);
+        };
+        gsap.ticker.add(onTick);
+        gsap.ticker.lagSmoothing(0);
+      }
 
       setupProgressBar();
 
@@ -350,7 +345,7 @@ export function LandingPage() {
 
       const heroSection = root.querySelector<HTMLElement>('[data-push-section="hero"]');
       let removeMouseListeners: (() => void) | undefined;
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      if (funLevel === 'full' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         const glowEl = cursorGlowRef.current;
         const glowX = glowEl ? gsap.quickTo(glowEl, 'x', { duration: 0.35, ease: 'power3.out' }) : null;
         const glowY = glowEl ? gsap.quickTo(glowEl, 'y', { duration: 0.35, ease: 'power3.out' }) : null;
@@ -422,8 +417,8 @@ export function LandingPage() {
           trigger: demoPin,
           start: 'top 72px',
           end: '+=780',
-          pin: true,
-          anticipatePin: 1,
+          pin: funLevel === 'full',
+          anticipatePin: funLevel === 'full' ? 1 : 0,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const step = Math.min(3, Math.floor(self.progress * 3.99));
@@ -435,7 +430,7 @@ export function LandingPage() {
       const horizPin = root.querySelector<HTMLElement>('[data-horizontal-pin]');
       const horizTrack = root.querySelector<HTMLElement>('[data-horizontal-track]');
       const horizLine = root.querySelector<HTMLElement>('[data-horizontal-line]');
-      if (horizPin && horizTrack) {
+      if (horizPin && horizTrack && funLevel === 'full') {
         const getScrollWidth = () =>
           Math.max(0, horizTrack.scrollWidth - horizPin.clientWidth + 48);
 
@@ -477,14 +472,14 @@ export function LandingPage() {
 
       return () => {
         removeMouseListeners?.();
-        gsap.ticker.remove(onTick);
-        lenis.destroy();
+        if (onTick) gsap.ticker.remove(onTick);
+        lenis?.destroy();
         lenisRef.current = null;
       };
     };
 
     mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () =>
-      setupDesktopShared(true)
+      setupDesktopShared(funLevel === 'full')
     );
 
     mm.add('(min-width: 768px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)', () =>
@@ -552,7 +547,7 @@ export function LandingPage() {
       cleanupRefresh?.();
       revertMm?.();
     };
-  }, [belowFoldReady]);
+  }, [belowFoldReady, funLevel]);
 
   return (
     <div

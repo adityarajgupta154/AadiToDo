@@ -1,7 +1,14 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { animate, motion } from 'framer-motion';
-import { useIsMobile, usePrefersReducedMotion } from '@/hooks/useResponsive';
-import { ANIMATION_DURATIONS, ANIMATION_EASINGS, MOTION_VARIANTS } from '@/utils/motion';
+import { useIsMobile } from '@/hooks/useResponsive';
+import {
+  DURATIONS,
+  Reveal as MotionReveal,
+  Stagger as MotionStagger,
+  StaggerItem as MotionStaggerItem,
+  useInView,
+  useMotion,
+} from '@/motion';
 
 export function Reveal({
   children,
@@ -12,27 +19,10 @@ export function Reveal({
   className?: string;
   delay?: number;
 }) {
-  const reduced = usePrefersReducedMotion();
-  const isMobile = useIsMobile();
-
-  if (reduced) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: isMobile ? 6 : 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{
-        duration: isMobile ? ANIMATION_DURATIONS.fast : ANIMATION_DURATIONS.slow,
-        delay: isMobile ? 0 : delay,
-        ease: ANIMATION_EASINGS.easeOut,
-      }}
-      className={className}
-    >
+    <MotionReveal delay={delay} className={className}>
       {children}
-    </motion.div>
+    </MotionReveal>
   );
 }
 
@@ -47,27 +37,17 @@ export function StaggerGrid({
   className?: string;
   stagger?: number;
 }) {
-  const reduced = usePrefersReducedMotion();
   const isMobile = useIsMobile();
+  const { isOff } = useMotion();
 
-  if (reduced || isMobile) {
+  if (isOff || isMobile) {
     return <div className={className}>{children}</div>;
   }
 
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={{
-        hidden: {},
-        visible: {
-          transition: { staggerChildren: stagger },
-        },
-      }}
-      className={className}
-    >
+    <MotionStagger delayStep={stagger} className={className}>
       {children}
-    </motion.div>
+    </MotionStagger>
   );
 }
 
@@ -78,18 +58,14 @@ export function StaggerItem({
   children: ReactNode;
   className?: string;
 }) {
-  const reduced = usePrefersReducedMotion();
   const isMobile = useIsMobile();
+  const { isOff } = useMotion();
 
-  if (reduced || isMobile) {
+  if (isOff || isMobile) {
     return <div className={className}>{children}</div>;
   }
 
-  return (
-    <motion.div variants={MOTION_VARIANTS.staggerItem} className={className}>
-      {children}
-    </motion.div>
-  );
+  return <MotionStaggerItem className={className}>{children}</MotionStaggerItem>;
 }
 
 export function CountUp({
@@ -97,7 +73,7 @@ export function CountUp({
   decimals = 0,
   prefix = '',
   suffix = '',
-  duration = ANIMATION_DURATIONS.countUp,
+  duration = DURATIONS.countUp,
   className = '',
 }: {
   value: number;
@@ -107,7 +83,8 @@ export function CountUp({
   duration?: number;
   className?: string;
 }) {
-  const reduced = usePrefersReducedMotion();
+  const { level, isLite } = useMotion();
+  const reduced = level === 'off';
   const ref = useRef<HTMLSpanElement>(null);
   const prevRef = useRef(reduced ? value : 0);
 
@@ -126,7 +103,7 @@ export function CountUp({
 
     const from = prevRef.current;
     const controls = animate(from, value, {
-      duration,
+      duration: isLite ? Math.min(0.28, duration * 0.5) : duration,
       ease: 'easeOut',
       onUpdate: (latest) => {
         el.textContent = format(latest);
@@ -137,7 +114,7 @@ export function CountUp({
     });
 
     return () => controls.stop();
-  }, [value, decimals, prefix, suffix, duration, reduced]);
+  }, [value, decimals, prefix, suffix, duration, reduced, isLite]);
 
   return (
     <span ref={ref} className={`tabular-nums ${className}`}>
@@ -159,13 +136,16 @@ export function PulseFlame({
   children: ReactNode;
   className?: string;
 }) {
-  const reduced = usePrefersReducedMotion();
+  const { level, isTabHidden } = useMotion();
   const isMobile = useIsMobile();
+  const wrapRef = useRef<HTMLSpanElement | null>(null);
+  const { isInView } = useInView(wrapRef);
   const baseScale = active ? Math.min(1.26, 1 + Math.max(0, streakLength - 1) * 0.03) : 1;
 
-  if (reduced || !active) {
+  if (level === 'off' || !active || isTabHidden || !isInView) {
     return (
       <span
+        ref={wrapRef}
         style={{ transform: `scale(${baseScale})` }}
         className={`inline-flex ${className}`}
       >
@@ -174,15 +154,16 @@ export function PulseFlame({
     );
   }
 
-  const pulsePeak = isMobile ? baseScale * 1.08 : baseScale * 1.15;
+  const pulsePeak = isMobile || level === 'lite' ? baseScale * 1.07 : baseScale * 1.15;
 
   return (
     <motion.span
+      ref={wrapRef}
       animate={{
         scale: [baseScale, pulsePeak, baseScale * 0.96, baseScale],
         opacity: [0.88, 1, 0.92, 0.88],
       }}
-      transition={{ duration: 1.7, repeat: Infinity, ease: 'easeInOut' }}
+      transition={{ duration: level === 'lite' ? 2.2 : 1.7, repeat: Infinity, ease: 'easeInOut' }}
       className={`inline-flex ${className}`}
     >
       {children}

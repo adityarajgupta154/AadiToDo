@@ -58,6 +58,9 @@ export const MOTION_VARIANTS: Record<string, Variants> = {
 export function getReduceAnimationsPreference(): boolean {
   if (typeof window === 'undefined') return false;
   try {
+    const pref = window.localStorage.getItem('ai-roadmap-animation-pref');
+    if (pref === 'off') return true;
+    if (pref === 'full' || pref === 'lite') return false;
     return window.localStorage.getItem(REDUCE_ANIMATIONS_KEY) === 'true';
   } catch {
     return false;
@@ -68,6 +71,7 @@ export function setReduceAnimationsPreference(enabled: boolean): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(REDUCE_ANIMATIONS_KEY, enabled ? 'true' : 'false');
+    window.localStorage.setItem('ai-roadmap-animation-pref', enabled ? 'off' : 'full');
   } catch {
     // Ignore storage errors
   }
