@@ -13,6 +13,7 @@ import {
   TouchTarget,
   useToast,
 } from '@/components/ui';
+import { EMPTY_STATE_COPY } from '@/data/copy';
 import { useAuth } from '@/features/auth/useAuth';
 import {
   useLogs,
@@ -455,8 +456,8 @@ export function LogPage() {
           <div className="mt-4">
             <EmptyState
               illustration="logs"
-              title="No daily logs yet"
-              description="Save your first study session above to ignite your streak and light up your 24-week heatmap."
+              title={EMPTY_STATE_COPY.logs.title}
+              description={EMPTY_STATE_COPY.logs.description}
             />
           </div>
         ) : (

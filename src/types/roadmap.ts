@@ -190,3 +190,10 @@ export interface ResourceDoc {
   title: string;
   url: string;
 }
+
+export interface EarnedBadgeDoc {
+  id: string;
+  badgeId: string;
+  title: string;
+  unlockedAt: string;
+}

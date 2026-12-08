@@ -85,7 +85,7 @@ export function Checkbox({
           transition={{ duration: 0.24, ease: 'easeOut' }}
           style={{
             backgroundColor: checked ? accentColor : '#FFFFFF',
-            borderColor: checked ? accentColor : `${accentColor}66`,
+            borderColor: checked ? '#1F2430' : `${accentColor}AA`,
           }}
           className={`relative flex items-center justify-center rounded-full border-2 shadow-sm transition-colors duration-150 ${
             isLarge ? 'h-7 w-7' : 'h-5 w-5'

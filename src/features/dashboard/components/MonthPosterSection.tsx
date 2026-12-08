@@ -5,8 +5,8 @@ import { RibbonBanner } from '@/components/layout';
 import {
   Card,
   CountUp,
-  MONTH_ICONS,
   MONTH_THEMES,
+  MonthStickerIllustration,
   ProgressBar,
   RevealSection,
   TiltCard,
@@ -77,7 +77,6 @@ export function MonthPosterSection({
         >
           {SEED_MONTHS.map((m, idx) => {
             const mt = MONTH_THEMES[m.month];
-            const Icon = MONTH_ICONS[m.month];
             const prog = monthProgress[m.month] ?? { done: 0, total: 24, percent: 0 };
 
             return (
@@ -101,9 +100,7 @@ export function MonthPosterSection({
                         className={`${mt.gradientClass} flex min-h-[96px] shrink-0 flex-col justify-between px-3 py-2.5 ${mt.headerTextClass}`}
                       >
                         <div className="flex items-center gap-2">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/25 backdrop-blur-sm">
-                            <Icon className="h-4 w-4" aria-hidden="true" />
-                          </div>
+                          <MonthStickerIllustration month={m.month} size={34} />
                           <div className="min-w-0">
                             <div className="flex items-center gap-1 font-display text-sm font-extrabold leading-tight">
                               <span>{m.title}</span>

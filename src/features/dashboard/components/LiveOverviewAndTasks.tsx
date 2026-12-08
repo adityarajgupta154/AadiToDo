@@ -8,14 +8,18 @@ import {
   Checkbox,
   CountUp,
   EmptyState,
+  Mascot,
   MONTH_THEMES,
   ProgressRing,
   PulseFlame,
   RevealSection,
   Skeleton,
+  TaskTypeIllustration,
   useToast,
   type MonthNumber,
 } from '@/components/ui';
+import { ERROR_COPY } from '@/data/copy';
+import { useStreakNotifications } from '@/hooks/useStreakNotifications';
 import { shareProgressSummary } from '@/utils/share';
 import {
   useLogs,
@@ -63,6 +67,7 @@ export function LiveOverviewAndTasks() {
   } = useRoadmapMetrics();
   const toggleTask = useToggleTask();
   const saveLog = useSaveStudyLog();
+  const { report: streakReport } = useStreakNotifications();
   const toast = useToast();
 
   const todayKey = formatDateKey(new Date());
@@ -94,7 +99,7 @@ export function LiveOverviewAndTasks() {
     e.preventDefault();
     const parsed = Number(quickHours);
     if (Number.isNaN(parsed) || parsed <= 0 || parsed > 24) {
-      toast.error('Enter hours between 0.5 and 24.');
+      toast.error(ERROR_COPY.invalidHours);
       return;
     }
 
@@ -208,11 +213,24 @@ export function LiveOverviewAndTasks() {
 
           <Link
             to="/log"
-            className="flex min-h-[96px] flex-col justify-center rounded-xl border border-poster-border/60 bg-month-1-tint/60 p-3 text-center transition-colors hover:bg-month-1-tint"
+            className="flex min-h-[96px] flex-col justify-center rounded-xl border-2 border-[#1F2430]/15 bg-month-1-tint/60 p-3 text-center transition-colors hover:bg-month-1-tint"
           >
-            <PulseFlame active={streaks.currentStreak > 0} className="mx-auto">
-              <Flame className="h-4 w-4 text-brand-red" aria-hidden="true" />
-            </PulseFlame>
+            <div className="mx-auto flex items-center gap-1.5">
+              <Mascot
+                mood={
+                  streakReport.status === 'safe'
+                    ? 'celebrating'
+                    : streakReport.status === 'at_risk' || streakReport.status === 'broken'
+                      ? 'worried'
+                      : 'happy'
+                }
+                size={30}
+                animate={false}
+              />
+              <PulseFlame active={streaks.currentStreak > 0}>
+                <Flame className="h-4 w-4 text-brand-red" aria-hidden="true" />
+              </PulseFlame>
+            </div>
             <div className="mt-1 font-display text-lg font-extrabold tabular-nums text-ink">
               <CountUp value={streaks.currentStreak} suffix="d" />
             </div>
@@ -374,6 +392,7 @@ export function LiveOverviewAndTasks() {
                     className="min-h-[40px] min-w-0 flex-1 items-center text-sm"
                   />
                   <div className="flex shrink-0 items-center gap-1.5">
+                    <TaskTypeIllustration type={task.type} size={22} />
                     <Badge variant={TYPE_BADGE[task.type]}>{task.type}</Badge>
                     <span className="hidden text-[11px] font-semibold tabular-nums text-ink-muted sm:inline">
                       {task.estMinutes}m

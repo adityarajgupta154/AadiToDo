@@ -20,6 +20,7 @@ import {
   BottomSheet,
   Button,
   Card,
+  DifficultyIllustration,
   EmptyState,
   Modal,
   ProgressBar,
@@ -30,6 +31,7 @@ import {
   useToast,
   type ResponsiveColumn,
 } from '@/components/ui';
+import { EMPTY_STATE_COPY } from '@/data/copy';
 import { WEEK_DSA_TOPICS } from '@/data/dailyBriefing';
 import { SEED_MONTHS, SEED_WEEKS } from '@/data/roadmap';
 import { useAuth } from '@/features/auth/useAuth';
@@ -348,7 +350,12 @@ export function DsaPage() {
       {
         key: 'difficulty',
         header: 'Diff',
-        cell: (q) => <Badge variant={DIFFICULTY_BADGE[q.difficulty]}>{q.difficulty}</Badge>,
+        cell: (q) => (
+          <Badge variant={DIFFICULTY_BADGE[q.difficulty]}>
+            <DifficultyIllustration difficulty={q.difficulty} size={16} />
+            {q.difficulty}
+          </Badge>
+        ),
       },
       {
         key: 'tags',
@@ -591,7 +598,10 @@ export function DsaPage() {
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <Badge variant={DSA_STATUS_BADGE[q.status]}>{q.status}</Badge>
-                        <Badge variant={DIFFICULTY_BADGE[q.difficulty]}>{q.difficulty}</Badge>
+                        <Badge variant={DIFFICULTY_BADGE[q.difficulty]}>
+                          <DifficultyIllustration difficulty={q.difficulty} size={15} />
+                          {q.difficulty}
+                        </Badge>
                       </div>
                       <div className="mt-1.5 font-bold text-ink">
                         {q.number ? `#${q.number} ` : ''}
@@ -853,13 +863,13 @@ export function DsaPage() {
                     illustration="dsa"
                     title={
                       questions.length === 0
-                        ? 'No DSA questions logged yet'
-                        : 'No questions match your current filters'
+                        ? EMPTY_STATE_COPY.dsa.title
+                        : EMPTY_STATE_COPY.search.title
                     }
                     description={
                       questions.length === 0
-                        ? 'Tap + to log your first LeetCode problem and hit Month 1 targets.'
-                        : 'Try adjusting your search or clearing active filters.'
+                        ? EMPTY_STATE_COPY.dsa.description
+                        : EMPTY_STATE_COPY.search.description
                     }
                     actionLabel={questions.length === 0 ? 'Log First Question' : 'Clear Filters'}
                     onAction={() => {
@@ -913,7 +923,10 @@ export function DsaPage() {
                         </div>
 
                         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                          <Badge variant={DIFFICULTY_BADGE[q.difficulty]}>{q.difficulty}</Badge>
+                          <Badge variant={DIFFICULTY_BADGE[q.difficulty]}>
+                            <DifficultyIllustration difficulty={q.difficulty} size={15} />
+                            {q.difficulty}
+                          </Badge>
                           <Badge variant={DSA_STATUS_BADGE[q.status]}>{q.status}</Badge>
                           {q.topicTags.slice(0, 3).map((tag) => (
                             <Badge key={tag} variant="default">

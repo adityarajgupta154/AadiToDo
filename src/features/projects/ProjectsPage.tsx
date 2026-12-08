@@ -9,12 +9,14 @@ import {
   EmptyState,
   Modal,
   ProgressBar,
+  ProjectStickerIllustration,
   ScrollRow,
   Skeleton,
   StaggerGrid,
   StaggerItem,
   useToast,
 } from '@/components/ui';
+import { EMPTY_STATE_COPY } from '@/data/copy';
 import { SEED_MONTHS } from '@/data/roadmap';
 import { useAuth } from '@/features/auth/useAuth';
 import {
@@ -266,8 +268,8 @@ export function ProjectsPage() {
         <div className="mt-5">
           <EmptyState
             illustration="projects"
-            title="No projects in this view"
-            description="Track your React, Machine Learning, RAG, and AI Agent flagship builds here."
+            title={EMPTY_STATE_COPY.projects.title}
+            description={EMPTY_STATE_COPY.projects.description}
             actionLabel="Add Project"
             onAction={() => {
               setEditingProject(null);
@@ -290,11 +292,14 @@ export function ProjectsPage() {
                 className="flex h-full flex-col justify-between gap-4"
               >
                 <div>
-                  {/* Header with Numbered Gold Circle */}
+                  {/* Header with Custom Project Sticker */}
                   <div className="flex items-start gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-gold font-display text-sm font-extrabold text-ink shadow-sm">
-                      {idx + 1}
-                    </span>
+                    <div className="relative shrink-0">
+                      <ProjectStickerIllustration size={38} />
+                      <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-[#1F2430] bg-brand-gold font-display text-[10px] font-black text-ink">
+                        {idx + 1}
+                      </span>
+                    </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Badge month={project.month}>Month {project.month}</Badge>

@@ -1,15 +1,15 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { BarChart3 } from 'lucide-react';
-import { Button, Card, RevealSection, Skeleton } from '@/components/ui';
+import { Button, Card, Mascot, RevealSection, Skeleton } from '@/components/ui';
 
 export const CHART_TOOLTIP_STYLE: CSSProperties = {
   backgroundColor: '#FFFFFF',
-  border: '1px solid #F2B8C0',
-  borderRadius: '12px',
-  boxShadow: '0 6px 20px rgba(0, 0, 0, 0.08)',
+  border: '2px solid #1F2430',
+  borderRadius: '14px',
+  boxShadow: '3px 3px 0 #1F2430',
   fontSize: '12px',
+  fontWeight: 600,
   color: '#1F2430',
 };
 
@@ -62,11 +62,9 @@ export function ChartCard({
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduced ? 0.08 : 0.25 }}
-          className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-poster-border bg-poster-pink/40 px-4 py-10 text-center"
+          className="flex flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-poster-border bg-poster-pink/40 px-4 py-8 text-center"
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-month-1-tint shadow-sm">
-            <BarChart3 className="h-6 w-6 text-brand-red" aria-hidden="true" />
-          </div>
+          <Mascot mood="thinking" size="md" />
           <p className="mt-3 font-display text-sm font-bold text-ink">{emptyTitle}</p>
           <p className="mt-1 max-w-xs text-xs text-ink-muted">{emptyMessage}</p>
           {emptyActionLabel && emptyActionTo && (

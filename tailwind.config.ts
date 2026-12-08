@@ -40,6 +40,7 @@ const config: Config = {
           pink: '#FFF5F5',
           border: '#F2B8C0',
         },
+        'comic-ink': '#1F2430',
         month: {
           1: {
             from: '#E53950',
@@ -84,17 +85,21 @@ const config: Config = {
         'month-6': 'linear-gradient(135deg, #7DD3E8 0%, #22B8CF 100%)',
       },
       fontFamily: {
-        display: ['Montserrat', 'sans-serif'],
+        display: ['"Baloo 2"', 'Montserrat', 'sans-serif'],
+        comic: ['Bangers', 'Caveat', 'cursive'],
         script: ['Caveat', 'cursive'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         'poster-sm': '16px',
-        poster: '20px',
-        'poster-lg': '24px',
+        poster: '22px',
+        'poster-lg': '28px',
       },
       boxShadow: {
         poster: '0 6px 20px rgba(0, 0, 0, 0.08)',
+        sticker: '4px 4px 0 #1F2430',
+        'sticker-sm': '2px 2px 0 #1F2430',
+        'sticker-gold': '3px 3px 0 #F5B301',
       },
     },
   },

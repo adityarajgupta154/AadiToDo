@@ -15,7 +15,7 @@ export function Skeleton({ className = '', variant = 'rect' }: SkeletonProps) {
   if (variant === 'card') {
     return (
       <div
-        className="rounded-poster border border-poster-border/50 bg-white p-5 shadow-poster"
+        className="rounded-poster border-2 border-[#1F2430]/15 bg-white p-5 shadow-poster dark:border-white/15"
         aria-hidden="true"
       >
         <div className="flex items-center justify-between gap-3">

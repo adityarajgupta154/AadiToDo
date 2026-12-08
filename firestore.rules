@@ -273,6 +273,14 @@ service cloud.firestore {
         && isStr(d.url, 2000);
     }
 
+    function isValidBadge(d) {
+      return d.keys().hasOnly(['badgeId', 'title', 'unlockedAt'])
+        && d.keys().hasAll(['badgeId', 'title', 'unlockedAt'])
+        && isStr(d.badgeId, 64)
+        && isStr(d.title, 120)
+        && isStr(d.unlockedAt, 64);
+    }
+
     function isValidMeta(d) {
       return d.keys().hasOnly([
           'status',
@@ -338,6 +346,11 @@ service cloud.firestore {
       match /resources/{resourceId} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && isStr(resourceId, 128) && isValidResource(request.resource.data);
+      }
+
+      match /badges/{badgeId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(badgeId, 64) && isValidBadge(request.resource.data);
       }
 
       match /meta/{metaId} {

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type {
+  EarnedBadgeDoc,
   LeetCodeQuestionDoc,
   ProjectDoc,
   ResourceDoc,
@@ -16,6 +17,9 @@ interface RoadmapState {
   projects: ProjectDoc[];
   logs: StudyLogDoc[];
   resources: ResourceDoc[];
+  badges: EarnedBadgeDoc[];
+  badgesReady: boolean;
+  recentlyUnlockedBadgeIds: string[];
   loading: boolean;
   seeding: boolean;
   error: string | null;
@@ -41,6 +45,8 @@ interface RoadmapState {
   setProjects: (projects: ProjectDoc[]) => void;
   setLogs: (logs: StudyLogDoc[]) => void;
   setResources: (resources: ResourceDoc[]) => void;
+  setBadges: (badges: EarnedBadgeDoc[]) => void;
+  markRecentlyUnlockedBadges: (ids: string[]) => void;
   setLoading: (loading: boolean) => void;
   setSeeding: (seeding: boolean) => void;
   setError: (error: string | null) => void;
@@ -69,6 +75,9 @@ const INITIAL_STATE = {
   projects: [] as ProjectDoc[],
   logs: [] as StudyLogDoc[],
   resources: [] as ResourceDoc[],
+  badges: [] as EarnedBadgeDoc[],
+  badgesReady: false,
+  recentlyUnlockedBadgeIds: [] as string[],
   loading: true,
   seeding: false,
   error: null as string | null,
@@ -97,6 +106,11 @@ export const useRoadmapStore = create<RoadmapState>((set) => ({
   setProjects: (projects) => set({ projects }),
   setLogs: (logs) => set({ logs }),
   setResources: (resources) => set({ resources }),
+  setBadges: (badges) => set({ badges, badgesReady: true }),
+  markRecentlyUnlockedBadges: (ids) =>
+    set((s) => ({
+      recentlyUnlockedBadgeIds: Array.from(new Set([...s.recentlyUnlockedBadgeIds, ...ids])),
+    })),
   setLoading: (loading) => set({ loading }),
   setSeeding: (seeding) => set({ seeding }),
   setError: (error) => set({ error }),

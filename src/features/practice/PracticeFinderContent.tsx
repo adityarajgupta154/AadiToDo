@@ -13,7 +13,7 @@ import {
   Sparkles,
   Wand2,
 } from 'lucide-react';
-import { Badge, Button, Card, ScrollRow, Skeleton, useToast } from '@/components/ui';
+import { Badge, Button, Card, DifficultyIllustration, ScrollRow, Skeleton, useToast } from '@/components/ui';
 import { WEEK_DSA_TOPICS } from '@/data/dailyBriefing';
 import {
   getLeetCodeTopicFallbackUrl,
@@ -355,7 +355,10 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
                   <Lock className="h-3.5 w-3.5" aria-label="Premium problem" />
                 </span>
               )}
-              <Badge variant={DIFFICULTY_BADGE[problem.difficulty]}>{problem.difficulty}</Badge>
+              <Badge variant={DIFFICULTY_BADGE[problem.difficulty]}>
+                <DifficultyIllustration difficulty={problem.difficulty} size={14} />
+                {problem.difficulty}
+              </Badge>
             </div>
           </div>
 
@@ -694,7 +697,10 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
                 >
                   <div className="flex items-center justify-between gap-2 border-b border-black/5 pb-2.5">
                     <div className="flex items-center gap-2">
-                      <Badge variant={DIFFICULTY_BADGE[diff]}>{diff}</Badge>
+                      <Badge variant={DIFFICULTY_BADGE[diff]}>
+                        <DifficultyIllustration difficulty={diff} size={15} />
+                        {diff}
+                      </Badge>
                       <span className="text-xs font-bold tabular-nums text-ink-muted">
                         {list.length} problems
                       </span>

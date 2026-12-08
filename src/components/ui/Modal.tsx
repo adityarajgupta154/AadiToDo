@@ -89,7 +89,7 @@ export function Modal({
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 24 }}
             transition={{ duration: reduced ? 0.08 : 0.2, ease: 'easeOut' }}
             style={{ maxHeight: 'min(90dvh, calc(var(--vv-height, 100dvh) - 1rem))' }}
-            className={`relative z-10 flex max-h-[90vh] w-full ${SIZE_CLASSES[size]} flex-col overflow-hidden rounded-t-poster-lg border border-poster-border bg-white shadow-poster dark:border-white/10 dark:bg-[#151a26] md:rounded-poster`}
+            className={`relative z-10 flex max-h-[90vh] w-full ${SIZE_CLASSES[size]} flex-col overflow-hidden rounded-t-poster-lg border-2 border-[#1F2430] bg-white shadow-sticker dark:border-amber-400/45 dark:bg-[#151a26] md:rounded-poster`}
           >
             {/* Mobile bottom-sheet handle */}
             <div className="flex shrink-0 justify-center pt-2 md:hidden" aria-hidden="true">

@@ -6,13 +6,25 @@ export function PosterBackground() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-poster-bg"
       aria-hidden="true"
     >
-      {/* Top-left soft red diagonal streaks */}
+      {/* Top halftone comic corner strip (kept light so foreground typography maintains high contrast) */}
+      <div
+        className="comic-halftone-red absolute inset-x-0 top-0 h-56 opacity-45"
+        style={{
+          maskImage: 'linear-gradient(180deg, rgba(0,0,0,0.85) 0%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(180deg, rgba(0,0,0,0.85) 0%, transparent 100%)',
+        }}
+      />
+
+      {/* Top-left soft red diagonal streaks + floating comic shapes */}
       <div className="absolute -left-24 -top-12 h-64 w-80 -rotate-[28deg] bg-gradient-to-r from-brand-red/15 via-brand-red/5 to-transparent blur-[1px]" />
       <div className="absolute -left-16 top-16 h-10 w-64 -rotate-[28deg] bg-gradient-to-r from-brand-red/20 to-transparent" />
+      <div className="absolute left-6 top-28 hidden h-5 w-5 rotate-12 rounded-md border-2 border-brand-gold/30 sm:block" />
+      <div className="absolute left-16 top-44 hidden h-3 w-3 rounded-full bg-brand-red/20 md:block" />
 
-      {/* Top-right soft red diagonal streaks + subtle geometric hero visor silhouette */}
+      {/* Top-right soft red diagonal streaks + comic accents */}
       <div className="absolute -right-20 -top-10 h-72 w-96 rotate-[24deg] bg-gradient-to-l from-brand-red/15 via-brand-red/5 to-transparent" />
       <div className="absolute right-0 top-24 h-8 w-72 -rotate-[24deg] bg-gradient-to-l from-brand-red/18 to-transparent" />
+      <div className="comic-halftone absolute right-10 top-12 hidden h-28 w-28 rounded-full opacity-35 md:block" />
 
       <svg
         viewBox="0 0 260 280"

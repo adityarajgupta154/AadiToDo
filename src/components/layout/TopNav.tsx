@@ -20,6 +20,7 @@ import {
   Sun,
   WifiOff,
 } from 'lucide-react';
+import { XpLevelBar } from '@/components/gamification/XpLevelBar';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { useAuth } from '@/features/auth/useAuth';
 import { useAppMode } from '@/hooks/useAppMode';
@@ -96,10 +97,10 @@ export function TopNav() {
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b pt-safe-top transition-[background-color,box-shadow,border-color] duration-200 ${
+      className={`sticky top-0 z-40 border-b-2 pt-safe-top transition-[background-color,box-shadow,border-color] duration-200 ${
         scrolled
-          ? 'border-poster-border bg-white/95 shadow-sm backdrop-blur-lg dark:border-white/10 dark:bg-[#151a26]/95'
-          : 'border-poster-border/70 bg-white/90 backdrop-blur-md dark:border-white/10 dark:bg-[#151a26]/90'
+          ? 'border-[#1F2430]/20 bg-white/95 shadow-sm backdrop-blur-lg dark:border-red-400/25 dark:bg-[#111726]/95'
+          : 'border-[#1F2430]/12 bg-white/90 backdrop-blur-md dark:border-red-400/20 dark:bg-[#111726]/90'
       }`}
     >
       {/* Mobile Top Bar (< md, compact app bar in standalone app mode, 56px -> 48px on scroll otherwise) */}
@@ -210,7 +211,7 @@ export function TopNav() {
                           ? { duration: 0 }
                           : { type: 'spring', stiffness: 420, damping: 32 }
                       }
-                      className="absolute inset-0 rounded-xl bg-ribbon-red shadow-sm"
+                      className="absolute inset-0 rounded-xl border-2 border-[#1F2430] bg-ribbon-red shadow-sticker-sm dark:border-amber-400/70"
                       aria-hidden="true"
                     />
                   )}
@@ -223,6 +224,7 @@ export function TopNav() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5">
+          {user && <XpLevelBar variant="pill" className="hidden xl:inline-flex" />}
           {focusStartedAt && (
             <button
               type="button"

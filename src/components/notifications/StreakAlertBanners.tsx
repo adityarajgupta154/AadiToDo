@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, BellRing, Gift, Volume2, VolumeX, X } from 'lucide-react';
-import { Badge, Button, TouchTarget } from '@/components/ui';
+import { Volume2, VolumeX, X } from 'lucide-react';
+import { Badge, Button, Mascot, TouchTarget } from '@/components/ui';
 import { usePrefersReducedMotion } from '@/hooks/useResponsive';
 import { useStreakNotifications } from '@/hooks/useStreakNotifications';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
@@ -141,12 +141,12 @@ export function StreakAlertBanners() {
             </TouchTarget>
 
             <div className="flex min-w-0 flex-1 items-start gap-3 pr-10 sm:pr-0">
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ribbon-red text-white shadow-sm">
-                <Gift className="h-4 w-4" aria-hidden="true" />
-              </span>
+              <Mascot mood="worried" size="sm" />
               <div className="min-w-0 flex-1 [overflow-wrap:break-word]">
                 <h2 className="font-display text-base font-extrabold leading-snug text-ink">
-                  <span className="sm:hidden">Streak tut gaya? Voice suno 🔊</span>
+                  <span className="sm:hidden">
+                    Streak tut gaya? <span className="whitespace-nowrap">Voice suno 🔊</span>
+                  </span>
                   <span className="hidden sm:inline">
                     {firstName} ji, agar aapka streak tut gaya ho — aapke liye yahan pe special
                     kuch hai!
@@ -195,17 +195,7 @@ export function StreakAlertBanners() {
             </TouchTarget>
 
             <div className="flex min-w-0 items-start gap-3 pr-10">
-              <span
-                className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white ${
-                  isBroken ? 'bg-[#D97706]' : 'bg-ribbon-red'
-                }`}
-              >
-                {isBroken ? (
-                  <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-                ) : (
-                  <BellRing className="h-5 w-5" aria-hidden="true" />
-                )}
-              </span>
+              <Mascot mood="worried" size="sm" />
 
               <div className="min-w-0 flex-1 [overflow-wrap:break-word]">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -217,9 +207,16 @@ export function StreakAlertBanners() {
 
                 <p className="mt-1.5 font-display text-base font-extrabold leading-snug text-ink">
                   <span className="sm:hidden">
-                    {isBroken
-                      ? 'Streak tut gaya! Voice suno 🔊'
-                      : `${report.currentStreak}d streak at risk! Voice suno 🔊`}
+                    {isBroken ? (
+                      <>
+                        Streak tut gaya! <span className="whitespace-nowrap">Voice suno 🔊</span>
+                      </>
+                    ) : (
+                      <>
+                        {report.currentStreak}d streak at risk!{' '}
+                        <span className="whitespace-nowrap">Voice suno 🔊</span>
+                      </>
+                    )}
                   </span>
                   <span className="hidden sm:inline">
                     {isBroken

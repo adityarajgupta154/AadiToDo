@@ -15,8 +15,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { EmblemA } from '@/components/layout/EmblemA';
-import { Badge, Button, Checkbox, useToast, type MonthNumber } from '@/components/ui';
+import { Badge, Button, Checkbox, Mascot, useToast, type MonthNumber } from '@/components/ui';
+import { HERO_GREETINGS } from '@/data/copy';
 import { useDailyPlan } from '@/hooks/useDailyPlan';
 import { useToggleTask } from '@/hooks/useRoadmapData';
 import { playPraiseSound } from '@/lib/audio';
@@ -241,7 +241,9 @@ export function DailyBriefing() {
 
               <div className="flex items-start justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex items-start gap-3">
-                  <EmblemA size={36} variant="on-red" className="mt-0.5 shrink-0" />
+                  <div className="shrink-0 rounded-2xl border-2 border-[#1F2430] bg-white p-1 shadow-sticker-sm">
+                    <Mascot mood="cheering" size="sm" />
+                  </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider">
@@ -253,10 +255,13 @@ export function DailyBriefing() {
                     </div>
                     <h2
                       id="briefing-heading"
-                      className="mt-1 font-display text-lg font-extrabold italic leading-snug sm:text-xl"
+                      className="mt-1 font-display text-lg font-extrabold leading-snug sm:text-xl"
                     >
                       {plan.greeting}
                     </h2>
+                    <p className="mt-0.5 text-xs font-semibold text-white/90">
+                      {HERO_GREETINGS.briefingSub}
+                    </p>
                   </div>
                 </div>
 

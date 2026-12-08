@@ -16,6 +16,7 @@ import {
   Button,
   Checkbox,
   MONTH_THEMES,
+  TaskTypeIllustration,
   TouchTarget,
   useToast,
   type MonthNumber,
@@ -221,6 +222,7 @@ export function WeekTaskRow({
 
         <div className="flex flex-wrap items-center justify-between gap-2 pl-10 sm:shrink-0 sm:justify-end sm:pl-0">
           <div className="flex flex-wrap items-center gap-1.5">
+            <TaskTypeIllustration type={task.type} size={22} />
             <Badge variant={TYPE_BADGE[task.type]}>{task.type}</Badge>
             <Badge variant="default">{task.estMinutes}m</Badge>
 

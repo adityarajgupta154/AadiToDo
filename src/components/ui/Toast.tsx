@@ -85,7 +85,7 @@ export function ToastContainer({ hasBottomBar = false }: { hasBottomBar?: boolea
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
               transition={{ duration: reduced ? 0.1 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className={`pointer-events-auto flex items-center gap-2.5 rounded-poster-sm border py-2 pl-3.5 pr-1.5 text-sm font-medium shadow-poster ${wrap}`}
+              className={`pointer-events-auto flex items-center gap-2.5 rounded-2xl border-2 border-[#1F2430] py-2 pl-3.5 pr-1.5 text-sm font-bold shadow-sticker-sm ${wrap}`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="min-w-0 flex-1 [overflow-wrap:break-word]">{t.message}</span>

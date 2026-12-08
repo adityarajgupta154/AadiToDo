@@ -21,6 +21,9 @@ const ProtectedRoute = lazy(() =>
 const DashboardPage = lazy(() =>
   import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage }))
 );
+const NotFoundPage = lazy(() =>
+  import('@/features/notfound/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 
 const RoadmapPage = lazy(() =>
   import('@/features/roadmap/RoadmapPage').then((m) => ({ default: m.RoadmapPage }))
@@ -123,7 +126,7 @@ export function App() {
                   <Route path="/settings" element={<SettingsPage />} />
                 </Route>
 
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
             <PwaUpdateToast />

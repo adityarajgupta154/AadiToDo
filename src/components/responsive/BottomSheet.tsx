@@ -108,7 +108,7 @@ export function BottomSheet({
             }
             transition={{ duration: reduced ? 0.08 : 0.22, ease: 'easeOut' }}
             style={{ maxHeight: 'min(92dvh, calc(var(--vv-height, 100dvh) - 0.75rem))' }}
-            className={`max-h-dvh-sheet relative z-10 flex w-full flex-col overflow-hidden rounded-t-poster-lg border border-poster-border bg-white shadow-poster dark:border-white/10 dark:bg-[#151a26] md:rounded-poster ${SIZE_CLASSES[desktopSize]}`}
+            className={`max-h-dvh-sheet relative z-10 flex w-full flex-col overflow-hidden rounded-t-poster-lg border-2 border-[#1F2430] bg-white shadow-sticker dark:border-amber-400/45 dark:bg-[#151a26] md:rounded-poster ${SIZE_CLASSES[desktopSize]}`}
           >
             {/* Mobile Drag Indicator */}
             <div className="flex justify-center pt-2.5 md:hidden" aria-hidden="true">

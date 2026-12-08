@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useToast } from '@/components/ui/Toast';
+import { TOAST_COPY } from '@/data/copy';
 import { useAuth } from '@/features/auth/useAuth';
 import { playPraiseSound } from '@/lib/audio';
 import {
@@ -8,6 +9,7 @@ import {
   markWeekComplete,
   saveStudyLog,
   seedUserRoadmapIfEmpty,
+  subscribeBadges,
   subscribeLeetCode,
   subscribeLogs,
   subscribeProjects,
@@ -128,6 +130,11 @@ export function useRoadmapSync() {
         (items) => !cancelled && useRoadmapStore.getState().setResources(items),
         handleErr
       ),
+      subscribeBadges(
+        uid,
+        (items) => !cancelled && useRoadmapStore.getState().setBadges(items),
+        handleErr
+      ),
     ];
 
     activeRoadmapListenerCount += unsubs.length;
@@ -192,6 +199,16 @@ export function useLogs() {
   );
 }
 
+export function useBadges() {
+  return useRoadmapStore(
+    useShallow((s) => ({
+      badges: s.badges,
+      badgesReady: s.badgesReady,
+      recentlyUnlockedBadgeIds: s.recentlyUnlockedBadgeIds,
+    }))
+  );
+}
+
 export function useResources() {
   return useRoadmapStore(
     useShallow((s) => ({
@@ -220,7 +237,7 @@ export function useSaveStudyLog() {
 
       try {
         await saveStudyLog(user.uid, log);
-        toast.success(`Study log saved for ${log.date}!`);
+        toast.success(TOAST_COPY.logSaved);
       } catch (err) {
         useRoadmapStore.getState().setLogs(prevLogs);
         toast.error(err instanceof Error ? err.message : 'Failed to save study log.');
@@ -312,20 +329,20 @@ export function useToggleTask() {
             void playPraiseSound(notif.volume);
           }
           if (!monthCompleted && !weekCompleted) {
-            toast.success('Shabas beta! Notification task complete!');
+            toast.success(TOAST_COPY.taskDone);
           }
         }
 
         if (monthCompleted && targetMonth) {
           triggerMonthConfetti();
           triggerHaptic('milestone');
-          toast.success(`Month ${targetMonth} 100% complete! Incredible milestone!`);
+          toast.success(`Month ${targetMonth} 100% complete! Shabash hero! 🏆`);
           const notif = loadCachedNotificationSettings();
           if (notif.playSound) void playPraiseSound(notif.volume);
         } else if (weekCompleted) {
           triggerWeekConfetti();
           triggerHaptic('milestone');
-          toast.success(`${targetTask.weekId.toUpperCase()} 100% complete!`);
+          toast.success(TOAST_COPY.weekComplete);
           const notif = loadCachedNotificationSettings();
           if (notif.playSound) void playPraiseSound(notif.volume);
         } else {

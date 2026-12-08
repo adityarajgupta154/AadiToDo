@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppSplashScreen } from '@/components/layout/AppSplashScreen';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 import { NotificationPanel } from '@/components/notifications/NotificationPanel';
+import { BadgeSyncWatcher } from '@/components/gamification/BadgeSyncWatcher';
 import { RoadmapMetricsProvider } from '@/contexts/RoadmapMetricsContext';
 import { StreakProvider } from '@/contexts/StreakContext';
 import { DailyBriefing } from '@/features/briefing/DailyBriefing';
@@ -71,6 +72,7 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
         <CommandPalette />
         <NotificationPanel />
         <StreakNotificationWatcher />
+        <BadgeSyncWatcher />
       </StreakProvider>
     </RoadmapMetricsProvider>
   );

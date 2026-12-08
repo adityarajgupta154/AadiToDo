@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { HeroQuote, TaglineMarks, TitleEyebrow } from '@/components/layout';
+import { Mascot } from '@/components/ui';
 import { HEADER_TEXTS } from '@/data/roadmap';
 
 /**
@@ -83,6 +84,14 @@ export function HeroPoster() {
         <TaglineMarks className="mt-2 max-w-[260px] sm:max-w-none">
           {HEADER_TEXTS.tagline}
         </TaglineMarks>
+
+        <div className="mt-3 flex justify-center md:hidden">
+          <Mascot mood="cheering" size="sm" speech="Chalo Hero! ⚡" />
+        </div>
+      </div>
+
+      <div className="pointer-events-none absolute bottom-2 right-3 hidden md:block">
+        <Mascot mood="cheering" size="md" />
       </div>
     </motion.section>
   );

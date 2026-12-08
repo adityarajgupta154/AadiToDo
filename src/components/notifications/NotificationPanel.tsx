@@ -2,10 +2,8 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  AlertCircle,
   ArrowRight,
   BellOff,
-  CheckCircle2,
   Clock,
   Code2,
   Flame,
@@ -15,7 +13,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { Badge, Button, Checkbox, ProgressBar, PulseFlame, type MonthNumber } from '@/components/ui';
+import { Badge, Button, Checkbox, Mascot, ProgressBar, PulseFlame, type MonthNumber } from '@/components/ui';
 import { useToggleTask } from '@/hooks/useRoadmapData';
 import { useStreakNotifications } from '@/hooks/useStreakNotifications';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
@@ -25,29 +23,21 @@ const STATUS_STYLE = {
     badgeVariant: 'success' as const,
     badgeLabel: 'Safe',
     boxClass: 'border-[#B7E4BC] bg-month-5-tint',
-    iconClass: 'bg-[#34A853] text-white',
-    Icon: CheckCircle2,
   },
   at_risk: {
     badgeVariant: 'danger' as const,
     badgeLabel: 'At Risk',
     boxClass: 'border-poster-border bg-month-1-tint',
-    iconClass: 'bg-ribbon-red text-white',
-    Icon: Flame,
   },
   broken: {
     badgeVariant: 'warning' as const,
     badgeLabel: 'Broken',
     boxClass: 'border-[#F8DC88] bg-month-2-tint/80',
-    iconClass: 'bg-[#D97706] text-white',
-    Icon: AlertCircle,
   },
   none: {
     badgeVariant: 'default' as const,
     badgeLabel: 'No Streak Yet',
     boxClass: 'border-black/10 bg-poster-pink/45',
-    iconClass: 'bg-gray-500 text-white',
-    Icon: Flame,
   },
 };
 
@@ -100,7 +90,6 @@ export function NotificationPanel() {
   if (!user) return null;
 
   const ui = STATUS_STYLE[report.status];
-  const StatusIcon = ui.Icon;
   const firstName = (displayName || 'Builder').split(' ')[0];
   const monthNum = Math.min(6, Math.max(1, Math.ceil(report.currentWeekIndex / 4))) as MonthNumber;
   const dsaPct =
@@ -193,13 +182,18 @@ export function NotificationPanel() {
               )}
 
               {/* Hinglish Status Alert Box */}
-              <div className={`rounded-poster-sm border p-3.5 ${ui.boxClass}`}>
+              <div className={`rounded-poster-sm border-2 p-3.5 ${ui.boxClass}`}>
                 <div className="flex items-start gap-2.5">
-                  <span
-                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${ui.iconClass}`}
-                  >
-                    <StatusIcon className="h-4 w-4" aria-hidden="true" />
-                  </span>
+                  <Mascot
+                    mood={
+                      report.status === 'safe'
+                        ? 'celebrating'
+                        : report.status === 'at_risk' || report.status === 'broken'
+                          ? 'worried'
+                          : 'happy'
+                    }
+                    size="sm"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-extrabold text-ink">
                       {report.status === 'broken'

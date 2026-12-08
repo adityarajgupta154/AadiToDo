@@ -1,5 +1,7 @@
 import { Sparkles } from 'lucide-react';
 import { AppShell } from '@/components/layout';
+import { AchievementsSection } from '@/components/gamification/AchievementsSection';
+import { XpLevelBar } from '@/components/gamification/XpLevelBar';
 import { SundayRevisionBanner } from '@/components/layout/SundayRevisionBanner';
 import { useDailyPlan } from '@/hooks/useDailyPlan';
 import { useRoadmapMetrics } from '@/hooks/useRoadmapData';
@@ -50,6 +52,7 @@ export function DashboardPage() {
     <AppShell>
       <StickyTodayPlanBar />
       <HeroPoster />
+      <XpLevelBar className="mt-4" />
       <GoalStrip />
       <MonthPosterSection
         monthProgress={monthProgress}
@@ -58,6 +61,7 @@ export function DashboardPage() {
       />
       <SundayRevisionBanner />
       <LiveOverviewAndTasks />
+      <AchievementsSection />
       <PosterBottomGrid />
     </AppShell>
   );

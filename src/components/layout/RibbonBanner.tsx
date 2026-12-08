@@ -11,7 +11,7 @@ export function RibbonBanner({
 }: RibbonBannerProps) {
   return (
     <div className={`flex justify-center px-1 ${className}`}>
-      <div className="relative inline-flex max-w-full items-center gap-2 rounded-2xl bg-ribbon-red px-4 py-2 text-white shadow-poster sm:gap-2.5 sm:rounded-full sm:px-7 sm:py-2.5">
+      <div className="comic-sticker relative inline-flex max-w-full items-center gap-2 rounded-2xl bg-ribbon-red px-4 py-2 text-white sm:gap-2.5 sm:rounded-full sm:px-7 sm:py-2.5">
         <span
           className="pointer-events-none absolute -left-1.5 top-1/2 h-3.5 w-2.5 -translate-y-1/2 -skew-x-12 rounded-l-sm bg-brand-red-deep sm:-left-2 sm:h-5 sm:w-4"
           aria-hidden="true"

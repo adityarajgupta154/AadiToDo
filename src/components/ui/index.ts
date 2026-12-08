@@ -3,7 +3,14 @@ export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from '.
 export { Card, TiltCard, type CardAccent, type CardProps, type CardRadius } from './Card';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { EmptyState, type EmptyIllustration, type EmptyStateProps } from './EmptyState';
+export { Mascot, type MascotMood, type MascotProps, type MascotSize } from './Mascot';
 export { Modal, type ModalProps } from './Modal';
+export {
+  DifficultyIllustration,
+  MonthStickerIllustration,
+  ProjectStickerIllustration,
+  TaskTypeIllustration,
+} from './ThemeIllustrations';
 export { MONTH_ICONS, MONTH_THEMES, type MonthNumber, type MonthTheme } from './monthThemes';
 export {
   CountUp,

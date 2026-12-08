@@ -41,6 +41,7 @@ async function requireDb(): Promise<Firestore> {
   return firestore;
 }
 import type {
+  EarnedBadgeDoc,
   LeetCodeQuestionDoc,
   ProjectDoc,
   ResourceDoc,
@@ -882,5 +883,42 @@ export function subscribeResources(
     onData,
     onError,
     (a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title)
+  );
+}
+
+export async function saveEarnedBadges(
+  uid: string,
+  badges: Array<{ badgeId: string; title: string; unlockedAt: string }>
+): Promise<void> {
+  if (badges.length === 0) return;
+  const firestore = await requireDb();
+  const ops: BatchOp[] = badges.map((badge) => (batch) => {
+    const ref = doc(firestore, 'users', uid, 'badges', badge.badgeId);
+    batch.set(ref, {
+      badgeId: badge.badgeId,
+      title: badge.title,
+      unlockedAt: badge.unlockedAt,
+    });
+  });
+  await commitInChunks(firestore, ops);
+}
+
+export function subscribeBadges(
+  uid: string,
+  onData: (items: EarnedBadgeDoc[]) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  return subscribeSubcollection<EarnedBadgeDoc>(
+    uid,
+    'badges',
+    (id, d) => ({
+      id,
+      badgeId: String(d.badgeId ?? id),
+      title: String(d.title ?? ''),
+      unlockedAt: toIsoOrNull(d.unlockedAt) ?? new Date().toISOString(),
+    }),
+    onData,
+    onError,
+    (a, b) => b.unlockedAt.localeCompare(a.unlockedAt)
   );
 }

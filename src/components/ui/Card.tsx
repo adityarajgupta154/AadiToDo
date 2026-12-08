@@ -9,6 +9,7 @@ export type CardAccent = 'none' | 'red' | 'gold' | `month${MonthNumber}`;
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   radius?: CardRadius;
   accent?: CardAccent;
+  variant?: 'default' | 'sticker';
   tinted?: boolean;
   hoverable?: boolean;
   padding?: 'none' | 'sm' | 'md' | 'lg';
@@ -42,22 +43,23 @@ const GLOW_COLORS: Record<CardAccent, string> = {
 
 function getSurfaceClasses(accent: CardAccent, tinted: boolean): string {
   if (accent === 'red') {
-    return `${tinted ? 'bg-month-1-tint' : 'bg-white'} border border-poster-border`;
+    return `${tinted ? 'bg-month-1-tint' : 'bg-white'} border-2 border-[#1F2430]/20 dark:border-red-400/30`;
   }
   if (accent === 'gold') {
-    return `${tinted ? 'bg-month-2-tint' : 'bg-white'} border border-[#F8DC88]`;
+    return `${tinted ? 'bg-month-2-tint' : 'bg-white'} border-2 border-[#1F2430]/20 dark:border-amber-400/35`;
   }
   if (accent.startsWith('month')) {
     const monthNum = Number(accent.replace('month', '')) as MonthNumber;
     const theme = MONTH_THEMES[monthNum];
-    return `${tinted ? theme.tintClass : 'bg-white'} border ${theme.borderClass}`;
+    return `${tinted ? theme.tintClass : 'bg-white'} border-2 ${theme.borderClass}`;
   }
-  return 'bg-white border border-black/[0.06]';
+  return 'bg-white border-2 border-[#1F2430]/12 dark:border-white/15';
 }
 
 export function Card({
   radius = 'md',
   accent = 'none',
+  variant = 'default',
   tinted = false,
   hoverable = false,
   padding = 'md',
@@ -74,7 +76,9 @@ export function Card({
   return (
     <div
       style={glowStyle}
-      className={`${RADIUS_CLASSES[radius]} ${getSurfaceClasses(accent, tinted)} ${PADDING_CLASSES[padding]} shadow-poster ${
+      className={`${RADIUS_CLASSES[radius]} ${getSurfaceClasses(accent, tinted)} ${PADDING_CLASSES[padding]} ${
+        variant === 'sticker' ? 'comic-sticker' : 'shadow-poster'
+      } ${
         hoverable ? 'card-hoverable transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1' : ''
       } ${className}`}
       {...props}

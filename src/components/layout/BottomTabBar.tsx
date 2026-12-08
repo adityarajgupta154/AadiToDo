@@ -251,7 +251,7 @@ export function BottomTabBar() {
       <nav
         aria-label="Mobile navigation"
         aria-hidden={hideBar || undefined}
-        className={`fixed inset-x-0 bottom-0 z-40 border-t border-poster-border/75 bg-white/95 pb-safe-bottom backdrop-blur-md transition-transform duration-200 dark:border-white/10 dark:bg-[#151a26]/95 md:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#1F2430]/20 bg-white/95 pb-safe-bottom backdrop-blur-md transition-transform duration-200 dark:border-red-400/25 dark:bg-[#111726]/95 md:hidden ${
           hideBar ? 'pointer-events-none translate-y-full' : 'translate-y-0'
         }`}
       >

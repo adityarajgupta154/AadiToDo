@@ -23,14 +23,24 @@ import {
   Button,
   Card,
   Checkbox,
+  DifficultyIllustration,
+  Mascot,
   Modal,
   MONTH_THEMES,
+  MonthStickerIllustration,
   ProgressBar,
   ProgressRing,
+  ProjectStickerIllustration,
   Skeleton,
+  TaskTypeIllustration,
   useToast,
+  type MascotMood,
   type MonthNumber,
 } from '@/components/ui';
+import { AchievementsSection } from '@/components/gamification/AchievementsSection';
+import { XpLevelBar } from '@/components/gamification/XpLevelBar';
+import { TOAST_COPY } from '@/data/copy';
+import { buildDemoXpStats } from '@/utils/gamification';
 
 const MONTH_PREVIEWS: Array<{
   month: MonthNumber;
@@ -95,6 +105,15 @@ const TIMETABLE_PREVIEW = [
   { day: 'Tue', focus: 'DSA + Python', hours: '~3.5 hrs', pct: 88 },
   { day: 'Wed', focus: 'React + Projects', hours: '~3.5 hrs', pct: 88 },
   { day: 'Sun', focus: 'Revision + Mock Test', hours: '~3 hrs', pct: 75 },
+];
+
+const MASCOT_MOODS: Array<{ mood: MascotMood; label: string; speech: string }> = [
+  { mood: 'happy', label: 'Happy', speech: 'Chalo code karte hain!' },
+  { mood: 'cheering', label: 'Cheering', speech: 'Shabash! Ekdum hero!' },
+  { mood: 'celebrating', label: 'Celebrating', speech: 'Week Warrior 🏆' },
+  { mood: 'thinking', label: 'Thinking', speech: 'Hmm... logic check!' },
+  { mood: 'worried', label: 'Worried', speech: 'Streak bachao!' },
+  { mood: 'sleepy', label: 'Sleepy', speech: 'Arre bhai, kuch nahi!' },
 ];
 
 export function StyleGuidePage() {
@@ -354,13 +373,97 @@ export function StyleGuidePage() {
               16px (sm)
             </Card>
             <Card radius="md" padding="sm" accent="month3" tinted>
-              20px (md)
+              22px (md)
             </Card>
-            <Card radius="lg" padding="sm" accent="month5" tinted>
-              24px (lg)
+            <Card radius="lg" padding="sm" accent="month5" variant="sticker" tinted>
+              28px (sticker)
             </Card>
           </div>
         </Card>
+      </div>
+
+      {/* Comic-Book Hero Mascot, Illustrations, XP Bar & Sticker Achievements */}
+      <div className="mt-6 space-y-6">
+        <XpLevelBar demoXpStats={buildDemoXpStats(32, 34, 7)} />
+
+        <Card accent="red" radius="lg" variant="sticker" className="comic-halftone">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-lg font-extrabold text-ink">
+                AI Buddy Mascot (&ldquo;Byte&rdquo;) — 6 Expressions
+              </h3>
+              <p className="text-xs text-ink-muted">
+                Friendly hero robot with red cape, idle blink/bob animations, and comic speech bubbles.
+              </p>
+            </div>
+            <Badge variant="red" sticker>
+              Original SVG
+            </Badge>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {MASCOT_MOODS.map((item) => (
+              <div
+                key={item.mood}
+                className="flex flex-col items-center justify-between gap-2 rounded-2xl border-2 border-[#1F2430]/15 bg-white/95 p-3 text-center dark:border-white/15 dark:bg-[#151a26]"
+              >
+                <Mascot mood={item.mood} size="md" speech={item.speech} speechPlacement="top" />
+                <Badge variant="default" sticker>
+                  {item.label}
+                </Badge>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        <Card accent="gold" radius="md">
+          <h3 className="font-display text-base font-extrabold text-ink">
+            Custom Comic SVG Illustrations (Task Types, Difficulty, Months &amp; Projects)
+          </h3>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="space-y-2 rounded-2xl border-2 border-[#1F2430]/15 bg-poster-pink/40 p-3.5">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">
+                Task Types &amp; DSA Difficulty
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {(['study', 'practice', 'build', 'revise'] as const).map((t) => (
+                  <Badge key={t} variant="default" sticker>
+                    <TaskTypeIllustration type={t} size={18} />
+                    {t}
+                  </Badge>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {(['Easy', 'Medium', 'Hard'] as const).map((d) => (
+                  <Badge
+                    key={d}
+                    variant={d === 'Easy' ? 'success' : d === 'Medium' ? 'warning' : 'danger'}
+                    sticker
+                  >
+                    <DifficultyIllustration difficulty={d} size={18} />
+                    {d}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2 rounded-2xl border-2 border-[#1F2430]/15 bg-month-2-tint/50 p-3.5">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">
+                Month &amp; Project Stickers
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {([1, 2, 3, 4, 5, 6] as MonthNumber[]).map((m) => (
+                  <MonthStickerIllustration key={m} month={m} size={36} />
+                ))}
+                <ProjectStickerIllustration size={36} />
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        <AchievementsSection
+          demoUnlockedIds={['first-tick', 'momentum-10', 'week-warrior', 'dsa-30', 'streak-7']}
+        />
       </div>
 
       {/* Modal, Toasts & Skeletons */}
@@ -378,7 +481,7 @@ export function StyleGuidePage() {
             </Button>
             <Button
               variant="gold"
-              onClick={() => toast.success('Week 1 task completed & synced!')}
+              onClick={() => toast.success(TOAST_COPY.taskDone)}
             >
               Success Toast
             </Button>

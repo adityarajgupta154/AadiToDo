@@ -14,6 +14,7 @@ import {
   Button,
   Card,
   EmptyState,
+  Mascot,
   Modal,
   MONTH_ICONS,
   MONTH_THEMES,
@@ -23,6 +24,7 @@ import {
   useToast,
   type MonthNumber,
 } from '@/components/ui';
+import { EMPTY_STATE_COPY } from '@/data/copy';
 import { useAuth } from '@/features/auth/useAuth';
 import {
   useMarkWeekComplete,
@@ -462,13 +464,31 @@ export function WeekPage() {
               <Badge month={monthNum}>{prog.percent}% done</Badge>
             </div>
 
+            {allDone && (
+              <Card
+                accent="gold"
+                tinted
+                variant="sticker"
+                padding="sm"
+                className="flex flex-wrap items-center justify-between gap-3"
+              >
+                <Mascot
+                  mood="celebrating"
+                  size="sm"
+                  speech="Week Warrior! Poora week crush kar diya 🏆"
+                />
+                <Badge variant="success" sticker>
+                  100% Week Complete
+                </Badge>
+              </Card>
+            )}
+
             {tasks.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-poster-border bg-poster-pink/40 px-4 py-8 text-center">
-                <p className="text-sm font-bold text-ink">No tasks in this week yet</p>
-                <p className="mt-1 text-xs text-ink-muted">
-                  Use the form below to add your first task for Week {weekNum}.
-                </p>
-              </div>
+              <EmptyState
+                illustration="roadmap"
+                title={EMPTY_STATE_COPY.weekTasks.title}
+                description={EMPTY_STATE_COPY.weekTasks.description}
+              />
             ) : (
               <ul className="space-y-2.5">
                 {tasks.map((task) => (
