@@ -17,9 +17,16 @@ dist-ssr/
 .DS_Store
 Thumbs.db
 
-# Logs
+# Logs & generated reports
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+firebase-debug.log*
+firestore-debug.log*
 *.tsbuildinfo
 scripts/validation-report.json
+
+# Signing keys & native service configs (kept out of version control)
+*.jks
+*.keystore
+google-services*.json

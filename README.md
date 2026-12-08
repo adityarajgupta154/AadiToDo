@@ -11,14 +11,14 @@ A personal 6-month (24-week) career roadmap tracker for **AI Engineering & Appli
 - **Analytics (`/analytics`):** Recharts dashboards for weekly hours vs target, DSA solved trend, difficulty donut, weak topic tags, and month-wise completion.
 - **Resources & Customisation (`/resources`, `/settings`):** Grouped learning links + custom link CRUD, task/week editing & reordering, roadmap reset, Start Date recalculation, Dark/Light mode toggle, and JSON export/import backup.
 - **Offline-Ready & Installable PWA:** Multi-tab Firestore local persistence plus `manifest.webmanifest` and service worker (`sw.js`) for phone & desktop installation.
-- *(Note: `/roadmap`, `/month/:n`, and the task-checklist section of `/week/:n` currently display placeholders + live per-week DSA logs pending Task 7.)*
+- **24-Week Roadmap & Weekly Workspace (`/roadmap`, `/month/:n`, `/week/:n`):** Full 6-month / 24-week mission timeline, month summaries, task checklists, reflection notes, custom tasks, and per-week DSA tracking.
 
 ---
 
 ## Tech Stack
 
 - **Frontend:** React 18, Vite 6, TypeScript (strict), Tailwind CSS v3, Framer Motion, Lucide React
-- **Routing & State:** React Router v6, Zustand
+- **Routing & State:** React Router v7, Zustand
 - **Backend & Sync:** Firebase Auth (single-owner Email/Password), Cloud Firestore (multi-tab offline cache), Firebase Hosting
 - **Charts & Dates:** Recharts, `date-fns`
 
@@ -68,27 +68,9 @@ VITE_FIREBASE_APP_ID=
 
 ---
 
-## Deployment Guide
+## Deployment Guide (Firebase Hosting)
 
-### Option A: Deploy to Vercel (Recommended)
-
-`vercel.json` is pre-configured with Vite build settings, SPA route rewrites (so refreshing `/dsa`, `/projects`, etc. works cleanly), and PWA cache headers.
-
-1. Push your repo to **GitHub** (`.env` is gitignored and will not be committed).
-2. Open [Vercel](https://vercel.com/) → **Add New → Project** → import your GitHub repo (`Framework Preset: Vite`).
-3. Under **Environment Variables**, add all 6 Firebase keys from your local `.env`:
-   - `VITE_FIREBASE_API_KEY`
-   - `VITE_FIREBASE_AUTH_DOMAIN`
-   - `VITE_FIREBASE_PROJECT_ID`
-   - `VITE_FIREBASE_STORAGE_BUCKET`
-   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
-   - `VITE_FIREBASE_APP_ID`
-4. Click **Deploy**.
-5. Copy your live Vercel URL (e.g. `https://your-app.vercel.app`), open **Firebase Console → Authentication → Settings → Authorized domains**, and add `your-app.vercel.app`.
-
-### Option B: Deploy to Firebase Hosting
-
-This repo already includes `firebase.json`, `.firebaserc` (`aaditodo`), `firestore.rules`, and `firestore.indexes.json` (including the composite `leetcode` index by `weekId` + `solvedAt`).
+This repo is configured for **Firebase Hosting** (`firebase.json`, `.firebaserc` -> `aaditodo`), `firestore.rules`, and `firestore.indexes.json`.
 
 1. **Install Firebase CLI (if not installed):**
    ```bash
