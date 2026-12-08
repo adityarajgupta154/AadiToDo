@@ -6,6 +6,7 @@ import {
 import { FirebaseError } from 'firebase/app';
 import {
   onAuthStateChanged,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
@@ -52,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(isFirebaseConfigured);
   const [signingIn, setSigningIn] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(false);
 
   useEffect(() => {
     const cachedTheme = window.localStorage.getItem('ai-roadmap-theme');
@@ -75,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       unsubscribeProfile = undefined;
 
       setUser(nextUser);
+      setEmailVerified(Boolean(nextUser?.emailVerified));
       if (nextUser) {
         try {
           const initialDoc = await ensureUserDoc(nextUser);
@@ -192,6 +195,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const resendVerificationEmail = async (): Promise<boolean> => {
+    if (!auth?.currentUser || !isFirebaseConfigured) {
+      toast.error('No signed-in account found.');
+      return false;
+    }
+    try {
+      await sendEmailVerification(auth.currentUser);
+      toast.success('Verification link sent! Check your inbox.');
+      return true;
+    } catch (err) {
+      toast.error(formatAuthError(err));
+      return false;
+    }
+  };
+
+  const refreshEmailVerification = async (): Promise<boolean> => {
+    if (!auth?.currentUser) return false;
+    try {
+      await auth.currentUser.reload();
+      const verified = Boolean(auth.currentUser.emailVerified);
+      setEmailVerified(verified);
+      if (verified) {
+        toast.success('Email verified! You can now enable strict verification rules.');
+      } else {
+        toast.info('Email is not verified yet. Open the link sent to your inbox first.');
+      }
+      return verified;
+    } catch (err) {
+      toast.error(formatAuthError(err));
+      return false;
+    }
+  };
+
   const logout = async () => {
     if (!auth) return;
     try {
@@ -211,8 +247,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         signingIn,
         isConfigured: isFirebaseConfigured,
+        emailVerified,
         signInWithEmail,
         resetPassword,
+        resendVerificationEmail,
+        refreshEmailVerification,
         logout,
       }}
     >

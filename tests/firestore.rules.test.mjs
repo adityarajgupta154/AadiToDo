@@ -1,0 +1,237 @@
+import fs from 'node:fs';
+import { after, before, beforeEach, describe, it } from 'node:test';
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+
+const OWNER_UID = 'owner-uid-1';
+const OWNER_EMAIL = 'adityarajguptacahs@gmail.com';
+const OTHER_UID = 'other-uid-2';
+const OTHER_EMAIL = 'intruder@example.com';
+
+const [emulatorHost = '127.0.0.1', emulatorPortStr = '8080'] = (
+  process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8080'
+).split(':');
+
+let testEnv;
+
+before(async () => {
+  testEnv = await initializeTestEnvironment({
+    projectId: 'aaditodo-rules-test',
+    firestore: {
+      rules: fs.readFileSync('firestore.rules', 'utf8'),
+      host: emulatorHost,
+      port: Number(emulatorPortStr),
+    },
+  });
+});
+
+beforeEach(async () => {
+  await testEnv.clearFirestore();
+});
+
+after(async () => {
+  await testEnv?.cleanup();
+});
+
+function ownerDb() {
+  return testEnv.authenticatedContext(OWNER_UID, { email: OWNER_EMAIL }).firestore();
+}
+
+function unauthDb() {
+  return testEnv.unauthenticatedContext().firestore();
+}
+
+function nonOwnerDb(uid = OTHER_UID, email = OTHER_EMAIL) {
+  return testEnv.authenticatedContext(uid, { email }).firestore();
+}
+
+const VALID_USER = {
+  displayName: 'Builder',
+  email: OWNER_EMAIL,
+  startDate: '2026-01-01',
+  dailyTargetHours: 3.5,
+  theme: 'light',
+  showDailyBriefing: true,
+};
+
+const VALID_WEEK = {
+  index: 1,
+  month: 1,
+  title: 'Python & Fast Foundations',
+  theme: 'Core Python',
+  startDate: '2026-01-01',
+  endDate: '2026-01-07',
+  status: 'In Progress',
+  reflection: '',
+};
+
+const VALID_TASK = {
+  weekId: 'w1',
+  title: 'Finish FastAPI tutorial',
+  type: 'study',
+  estMinutes: 60,
+  order: 1,
+  done: false,
+  completedAt: null,
+  notes: '',
+  timeSpentMin: 0,
+  resourceLink: 'https://fastapi.tiangolo.com/',
+};
+
+const VALID_LEETCODE = {
+  title: 'Two Sum',
+  link: 'https://leetcode.com/problems/two-sum/',
+  number: 1,
+  difficulty: 'Easy',
+  topicTags: ['Array', 'Hash Table'],
+  status: 'Solved',
+  attempts: 1,
+  timeTakenMin: 15,
+  approachNotes: 'Use a hash map for O(n) lookup.',
+  complexity: 'O(n) time / O(n) space',
+  weekId: 'w1',
+  solvedAt: '2026-01-02',
+};
+
+const VALID_PROJECT = {
+  name: 'RAG Assistant',
+  description: 'Document Q&A app',
+  techUsed: ['Python', 'FastAPI'],
+  githubLink: 'https://github.com/example/rag',
+  liveLink: '',
+  status: 'Not Started',
+  milestones: [{ id: 'm1', title: 'Set up ingestion', done: false }],
+  month: 3,
+};
+
+const VALID_LOG = {
+  hoursStudied: 3.5,
+  plannedHours: 4,
+  focusArea: 'Python + DSA',
+  topicsDone: ['Arrays'],
+  mood: 'Focused',
+  note: 'Completed 2 problems cleanly.',
+};
+
+const VALID_RESOURCE = {
+  category: 'AI',
+  title: 'FastAPI Docs',
+  url: 'https://fastapi.tiangolo.com/',
+};
+
+const VALID_META = {
+  status: 'in_progress',
+  totalDocs: 10,
+  writtenDocs: 4,
+  deletedDocs: 0,
+  backupVersion: 1,
+  exportedAt: '2026-01-02T00:00:00.000Z',
+  startedAt: '2026-01-02T00:00:00.000Z',
+  updatedAt: '2026-01-02T00:00:00.000Z',
+  errorMessage: null,
+};
+
+describe('firestore.rules security & schema checks', () => {
+  it('allows the owner to read and write their own user doc and every app subcollection', async () => {
+    const db = ownerDb();
+
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID), { ...VALID_USER, createdAt: serverTimestamp() }));
+    await assertSucceeds(getDoc(doc(db, 'users', OWNER_UID)));
+    await assertSucceeds(updateDoc(doc(db, 'users', OWNER_UID), { dailyTargetHours: 4 }));
+
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'weeks', 'w1'), VALID_WEEK));
+    await assertSucceeds(updateDoc(doc(db, 'users', OWNER_UID, 'weeks', 'w1'), { status: 'Done' }));
+
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'tasks', 't1'), VALID_TASK));
+    await assertSucceeds(updateDoc(doc(db, 'users', OWNER_UID, 'tasks', 't1'), { done: true, completedAt: serverTimestamp() }));
+
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'leetcode', 'q1'), { ...VALID_LEETCODE, createdAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'users', OWNER_UID, 'leetcode', 'q1'), { status: 'Revisit' }));
+
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'projects', 'p1'), VALID_PROJECT));
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'logs', '2026-01-02'), VALID_LOG));
+    // Partial plannedHours merge write on a fresh day doc must also succeed
+    await assertSucceeds(
+      setDoc(
+        doc(db, 'users', OWNER_UID, 'logs', '2026-01-03'),
+        { plannedHours: 3.5, focusArea: 'Systems' },
+        { merge: true }
+      )
+    );
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'resources', 'r1'), VALID_RESOURCE));
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'meta', 'import'), VALID_META));
+    await assertSucceeds(deleteDoc(doc(db, 'users', OWNER_UID, 'tasks', 't1')));
+  });
+
+  it('denies unauthenticated users from reading or writing', async () => {
+    const db = unauthDb();
+    await assertFails(getDoc(doc(db, 'users', OWNER_UID)));
+    await assertFails(setDoc(doc(db, 'users', OWNER_UID), VALID_USER));
+    await assertFails(setDoc(doc(db, 'users', OWNER_UID, 'tasks', 't1'), VALID_TASK));
+  });
+
+  it('denies authenticated non-owner users even on their own uid', async () => {
+    const db = nonOwnerDb();
+    await assertFails(setDoc(doc(db, 'users', OTHER_UID), VALID_USER));
+    await assertFails(getDoc(doc(db, 'users', OWNER_UID)));
+    await assertFails(setDoc(doc(db, 'users', OWNER_UID, 'tasks', 't1'), VALID_TASK));
+  });
+
+  it('denies the owner writing to a different uid path or unknown subcollection', async () => {
+    const db = ownerDb();
+    await assertFails(setDoc(doc(db, 'users', OTHER_UID), VALID_USER));
+    await assertFails(setDoc(doc(db, 'users', OTHER_UID, 'tasks', 't1'), VALID_TASK));
+    await assertFails(setDoc(doc(db, 'users', OWNER_UID, 'secrets', 's1'), { token: 'abc' }));
+    await assertFails(setDoc(doc(db, 'admin', 'settings'), { allowAll: true }));
+  });
+
+  it('rejects oversized or malformed payloads', async () => {
+    const db = ownerDb();
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'projects', 'bad1'), {
+        ...VALID_PROJECT,
+        description: 'x'.repeat(5001),
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'tasks', 'bad2'), {
+        ...VALID_TASK,
+        notes: 'n'.repeat(20001),
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'leetcode', 'bad3'), {
+        ...VALID_LEETCODE,
+        topicTags: Array.from({ length: 201 }, (_, i) => `tag-${i}`),
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'leetcode', 'bad4'), {
+        ...VALID_LEETCODE,
+        difficulty: 'Impossible',
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'weeks', 'bad5'), {
+        ...VALID_WEEK,
+        index: 99,
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'logs', '2026-01-05'), {
+        ...VALID_LOG,
+        hoursStudied: 40,
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'resources', 'bad6'), {
+        ...VALID_RESOURCE,
+        injectedField: 'surprise',
+      })
+    );
+  });
+});

@@ -2,16 +2,353 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid} {
-      allow read, write: if request.auth != null
-        && request.auth.uid == uid
-        && request.auth.token.email == 'adityarajguptacahs@gmail.com';
+    // =========================================================================
+    // IMPORTANT — EDIT OWNER EMAIL BEFORE DEPLOYING:
+    // Replace the email string below with the single Firebase Auth owner email
+    // allowed to read and write this database.
+    // =========================================================================
+    function ownerEmail() {
+      return 'adityarajguptacahs@gmail.com';
+    }
 
-      match /{document=**} {
-        allow read, write: if request.auth != null
-          && request.auth.uid == uid
-          && request.auth.token.email == 'adityarajguptacahs@gmail.com';
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerifiedIfEnabled() {
+      // =======================================================================
+      // IMPORTANT — ENABLE AFTER VERIFYING YOUR EMAIL IN THE APP:
+      // 1. Sign in to the app and click "Resend verification" / verify your
+      //    email using the in-app banner.
+      // 2. Replace `return true;` below with:
+      //    return request.auth.token.email_verified == true;
+      // 3. Re-deploy rules: firebase deploy --only firestore:rules
+      // =======================================================================
+      return true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn()
+        && request.auth.uid == uid
+        && request.auth.token.email == ownerEmail()
+        && isEmailVerifiedIfEnabled();
+    }
+
+    // Primitive & bounded validation helpers
+    function isStr(v, maxLen) {
+      return v is string && v.size() <= maxLen;
+    }
+
+    function isOptStr(d, key, maxLen) {
+      return !(key in d) || d[key] == null || isStr(d[key], maxLen);
+    }
+
+    function isOptList(d, key, maxItems) {
+      return !(key in d) || (d[key] is list && d[key].size() <= maxItems);
+    }
+
+    function isTimestampOrStrOrNull(v) {
+      return v == null || v is timestamp || isStr(v, 64);
+    }
+
+    function isValidNotificationSettings(m) {
+      return m is map
+        && m.size() <= 16
+        && m.keys().hasOnly([
+          'enabled',
+          'playSound',
+          'showReport',
+          'warnAfterTime',
+          'volume',
+          'browserNotify',
+          'soundMode',
+          'selectedSoundId',
+          'snoozeDate',
+          'snoozedUntil'
+        ])
+        && (!('enabled' in m) || m.enabled is bool)
+        && (!('playSound' in m) || m.playSound is bool)
+        && (!('showReport' in m) || m.showReport is bool)
+        && (!('warnAfterTime' in m) || isStr(m.warnAfterTime, 16))
+        && (!('volume' in m) || (m.volume is number && m.volume >= 0 && m.volume <= 1))
+        && (!('browserNotify' in m) || m.browserNotify is bool)
+        && (!('soundMode' in m) || m.soundMode in ['shuffle_daily', 'random', 'fixed'])
+        && isOptStr(m, 'selectedSoundId', 128)
+        && isOptStr(m, 'snoozeDate', 32)
+        && (!('snoozedUntil' in m) || m.snoozedUntil == null || m.snoozedUntil is number);
+    }
+
+    function isValidUserDoc(d) {
+      return d.keys().hasOnly([
+          'displayName',
+          'email',
+          'startDate',
+          'dailyTargetHours',
+          'theme',
+          'createdAt',
+          'lastBriefingDate',
+          'showDailyBriefing',
+          'notificationSettings'
+        ])
+        && d.keys().hasAll(['displayName', 'email', 'startDate', 'dailyTargetHours', 'theme'])
+        && isStr(d.displayName, 200)
+        && isStr(d.email, 320)
+        && isStr(d.startDate, 32)
+        && (d.dailyTargetHours is number && d.dailyTargetHours >= 0 && d.dailyTargetHours <= 24)
+        && d.theme in ['light', 'dark']
+        && (!('createdAt' in d) || d.createdAt is timestamp || isStr(d.createdAt, 64))
+        && (!('lastBriefingDate' in d) || isStr(d.lastBriefingDate, 32))
+        && (!('showDailyBriefing' in d) || d.showDailyBriefing is bool)
+        && (!('notificationSettings' in d) || isValidNotificationSettings(d.notificationSettings));
+    }
+
+    function isValidWeek(d) {
+      return d.keys().hasOnly([
+          'index',
+          'month',
+          'title',
+          'theme',
+          'startDate',
+          'endDate',
+          'status',
+          'reflection'
+        ])
+        && d.keys().hasAll([
+          'index',
+          'month',
+          'title',
+          'theme',
+          'startDate',
+          'endDate',
+          'status',
+          'reflection'
+        ])
+        && (d.index is int && d.index >= 1 && d.index <= 24)
+        && (d.month is int && d.month >= 1 && d.month <= 6)
+        && isStr(d.title, 500)
+        && isStr(d.theme, 500)
+        && isStr(d.startDate, 32)
+        && isStr(d.endDate, 32)
+        && d.status in ['Upcoming', 'In Progress', 'Done', 'Late']
+        && isStr(d.reflection, 20000);
+    }
+
+    function isValidTask(d) {
+      return d.keys().hasOnly([
+          'weekId',
+          'title',
+          'type',
+          'estMinutes',
+          'order',
+          'done',
+          'completedAt',
+          'notes',
+          'timeSpentMin',
+          'resourceLink',
+          'plannedForDate'
+        ])
+        && d.keys().hasAll([
+          'weekId',
+          'title',
+          'type',
+          'estMinutes',
+          'order',
+          'done',
+          'notes',
+          'timeSpentMin',
+          'resourceLink'
+        ])
+        && isStr(d.weekId, 64)
+        && isStr(d.title, 500)
+        && d.type in ['study', 'practice', 'build', 'revise']
+        && (d.estMinutes is number && d.estMinutes >= 0 && d.estMinutes <= 10000)
+        && (d.order is number && d.order >= 0 && d.order <= 10000)
+        && d.done is bool
+        && (!('completedAt' in d) || isTimestampOrStrOrNull(d.completedAt))
+        && isStr(d.notes, 20000)
+        && (d.timeSpentMin is number && d.timeSpentMin >= 0 && d.timeSpentMin <= 100000)
+        && isStr(d.resourceLink, 2000)
+        && isOptStr(d, 'plannedForDate', 32);
+    }
+
+    function isValidLeetCode(d) {
+      return d.keys().hasOnly([
+          'title',
+          'link',
+          'number',
+          'difficulty',
+          'topicTags',
+          'status',
+          'attempts',
+          'timeTakenMin',
+          'approachNotes',
+          'complexity',
+          'weekId',
+          'solvedAt',
+          'createdAt'
+        ])
+        && d.keys().hasAll([
+          'title',
+          'link',
+          'difficulty',
+          'topicTags',
+          'status',
+          'attempts',
+          'timeTakenMin',
+          'approachNotes',
+          'complexity',
+          'weekId',
+          'solvedAt'
+        ])
+        && isStr(d.title, 500)
+        && isStr(d.link, 2000)
+        && (!('number' in d) || d.number == null || (d.number is number && d.number >= 0 && d.number <= 1000000))
+        && d.difficulty in ['Easy', 'Medium', 'Hard']
+        && (d.topicTags is list && d.topicTags.size() <= 200)
+        && d.status in ['Solved', 'Revisit', 'Stuck']
+        && (d.attempts is number && d.attempts >= 0 && d.attempts <= 10000)
+        && (d.timeTakenMin is number && d.timeTakenMin >= 0 && d.timeTakenMin <= 10000)
+        && isStr(d.approachNotes, 20000)
+        && isStr(d.complexity, 500)
+        && isStr(d.weekId, 64)
+        && isStr(d.solvedAt, 32)
+        && (!('createdAt' in d) || isTimestampOrStrOrNull(d.createdAt));
+    }
+
+    function isValidProject(d) {
+      return d.keys().hasOnly([
+          'name',
+          'description',
+          'techUsed',
+          'githubLink',
+          'liveLink',
+          'status',
+          'milestones',
+          'month'
+        ])
+        && d.keys().hasAll([
+          'name',
+          'description',
+          'techUsed',
+          'githubLink',
+          'liveLink',
+          'status',
+          'milestones',
+          'month'
+        ])
+        && isStr(d.name, 500)
+        && isStr(d.description, 5000)
+        && (d.techUsed is list && d.techUsed.size() <= 200)
+        && isStr(d.githubLink, 2000)
+        && isStr(d.liveLink, 2000)
+        && d.status in ['Not Started', 'In Progress', 'Done']
+        && (d.milestones is list && d.milestones.size() <= 200)
+        && (d.month is int && d.month >= 1 && d.month <= 6);
+    }
+
+    function isValidLog(d) {
+      return d.keys().hasOnly([
+          'hoursStudied',
+          'plannedHours',
+          'focusArea',
+          'topicsDone',
+          'mood',
+          'note'
+        ])
+        && d.keys().hasAll(['focusArea'])
+        && ('hoursStudied' in d || 'plannedHours' in d)
+        && isStr(d.focusArea, 500)
+        && (!('hoursStudied' in d) || (d.hoursStudied is number && d.hoursStudied >= 0 && d.hoursStudied <= 24))
+        && (!('plannedHours' in d) || d.plannedHours == null || (d.plannedHours is number && d.plannedHours >= 0 && d.plannedHours <= 24))
+        && isOptList(d, 'topicsDone', 200)
+        && isOptStr(d, 'mood', 200)
+        && isOptStr(d, 'note', 20000);
+    }
+
+    function isValidResource(d) {
+      return d.keys().hasOnly(['category', 'title', 'url'])
+        && d.keys().hasAll(['category', 'title', 'url'])
+        && isStr(d.category, 500)
+        && isStr(d.title, 500)
+        && isStr(d.url, 2000);
+    }
+
+    function isValidMeta(d) {
+      return d.keys().hasOnly([
+          'status',
+          'totalDocs',
+          'writtenDocs',
+          'deletedDocs',
+          'backupVersion',
+          'exportedAt',
+          'startedAt',
+          'updatedAt',
+          'errorMessage'
+        ])
+        && d.keys().hasAll([
+          'status',
+          'totalDocs',
+          'writtenDocs',
+          'deletedDocs',
+          'backupVersion',
+          'exportedAt',
+          'startedAt',
+          'updatedAt'
+        ])
+        && d.status in ['in_progress', 'completed', 'failed']
+        && (d.totalDocs is int && d.totalDocs >= 0 && d.totalDocs <= 20000)
+        && (d.writtenDocs is int && d.writtenDocs >= 0 && d.writtenDocs <= 20000)
+        && (d.deletedDocs is int && d.deletedDocs >= 0 && d.deletedDocs <= 20000)
+        && (d.backupVersion is int && d.backupVersion >= 1 && d.backupVersion <= 100)
+        && isStr(d.exportedAt, 64)
+        && isTimestampOrStrOrNull(d.startedAt)
+        && isTimestampOrStrOrNull(d.updatedAt)
+        && isOptStr(d, 'errorMessage', 2000);
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidUserDoc(request.resource.data);
+
+      match /weeks/{weekId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(weekId, 64) && isValidWeek(request.resource.data);
       }
+
+      match /tasks/{taskId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(taskId, 128) && isValidTask(request.resource.data);
+      }
+
+      match /leetcode/{questionId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(questionId, 128) && isValidLeetCode(request.resource.data);
+      }
+
+      match /projects/{projectId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(projectId, 128) && isValidProject(request.resource.data);
+      }
+
+      match /logs/{dateKey} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(dateKey, 32) && isValidLog(request.resource.data);
+      }
+
+      match /resources/{resourceId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(resourceId, 128) && isValidResource(request.resource.data);
+      }
+
+      match /meta/{metaId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(metaId, 64) && isValidMeta(request.resource.data);
+      }
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

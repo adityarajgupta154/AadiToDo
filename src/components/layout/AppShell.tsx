@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { ToastContainer } from '@/components/ui';
+import { EmailVerificationBanner } from '@/components/notifications/EmailVerificationBanner';
 import { InstallPwaBanner } from '@/components/notifications/InstallPwaBanner';
 import { StreakAlertBanners } from '@/components/notifications/StreakAlertBanners';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
@@ -42,6 +43,7 @@ export function AppShell({ children, showFooterBanner = true }: AppShellProps) {
           transition={{ duration: reduced ? 0.08 : 0.22, ease: [0.22, 1, 0.36, 1] }}
           className="flex-1"
         >
+          <EmailVerificationBanner />
           <StreakAlertBanners />
           {children}
         </motion.div>
