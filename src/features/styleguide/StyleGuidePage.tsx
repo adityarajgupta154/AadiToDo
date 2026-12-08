@@ -20,10 +20,13 @@ import {
 } from '@/components/layout';
 import {
   Badge,
+  Bell3D,
+  BottomSheet,
   Button,
   Card,
   Checkbox,
   DifficultyIllustration,
+  EmptyState,
   Mascot,
   Modal,
   MONTH_THEMES,
@@ -32,7 +35,10 @@ import {
   ProgressRing,
   ProjectStickerIllustration,
   Skeleton,
+  StreakFlame3D,
+  Switch,
   TaskTypeIllustration,
+  Trophy3D,
   useToast,
   type MascotMood,
   type MonthNumber,
@@ -111,6 +117,7 @@ const MASCOT_MOODS: Array<{ mood: MascotMood; label: string; speech: string }> =
   { mood: 'happy', label: 'Happy', speech: 'Chalo code karte hain!' },
   { mood: 'cheering', label: 'Cheering', speech: 'Shabash! Ekdum hero!' },
   { mood: 'celebrating', label: 'Celebrating', speech: 'Week Warrior 🏆' },
+  { mood: 'focused', label: 'Focused', speech: 'Deep work ON! ⚡' },
   { mood: 'thinking', label: 'Thinking', speech: 'Hmm... logic check!' },
   { mood: 'worried', label: 'Worried', speech: 'Streak bachao!' },
   { mood: 'sleepy', label: 'Sleepy', speech: 'Arre bhai, kuch nahi!' },
@@ -119,6 +126,8 @@ const MASCOT_MOODS: Array<{ mood: MascotMood; label: string; speech: string }> =
 export function StyleGuidePage() {
   const toast = useToast();
   const [modalOpen, setModalOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [switchChecked, setSwitchChecked] = useState(true);
   const [checkedTasks, setCheckedTasks] = useState<Record<string, boolean>>({
     '1-0': true,
     '2-0': true,
@@ -401,7 +410,7 @@ export function StyleGuidePage() {
             </Badge>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
             {MASCOT_MOODS.map((item) => (
               <div
                 key={item.mood}
@@ -449,13 +458,16 @@ export function StyleGuidePage() {
 
             <div className="space-y-2 rounded-2xl border-2 border-[#1F2430]/15 bg-month-2-tint/50 p-3.5">
               <div className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">
-                Month &amp; Project Stickers
+                Month, Project &amp; Hero 3D Tiles
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {([1, 2, 3, 4, 5, 6] as MonthNumber[]).map((m) => (
                   <MonthStickerIllustration key={m} month={m} size={36} />
                 ))}
                 <ProjectStickerIllustration size={36} />
+                <StreakFlame3D size={36} active />
+                <Trophy3D size={36} />
+                <Bell3D size={32} urgent />
               </div>
             </div>
           </div>
@@ -466,11 +478,91 @@ export function StyleGuidePage() {
         />
       </div>
 
-      {/* Modal, Toasts & Skeletons */}
+      {/* Task U1: Elevation 0..5, 3D Controls, Typography & Empty State */}
+      <div className="mt-6 space-y-6">
+        <Card accent="gold" radius="md">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-base font-extrabold text-ink">
+                3D Toy Depth System (Elevation 0–5, Typography &amp; Form Controls)
+              </h3>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Tokens in tailwind.config.ts + src/styles/depth.css (light + neon-navy dark mode).
+              </p>
+            </div>
+            <span className="toy-stat-number-stroked text-3xl tabular-nums">144+ XP</span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {(['shadow-elev-0', 'shadow-elev-1', 'shadow-elev-2', 'shadow-elev-3', 'shadow-elev-4', 'shadow-elev-5'] as const).map(
+              (shadowCls, idx) => (
+                <div
+                  key={shadowCls}
+                  className={`flex h-16 flex-col items-center justify-center rounded-2xl border-2 border-[#1F2430]/25 bg-white text-center dark:border-navy-border dark:bg-navy-elevated ${shadowCls}`}
+                >
+                  <span className="font-display text-sm font-extrabold text-ink">Elev {idx}</span>
+                  <span className="text-[10px] font-semibold text-ink-muted">{shadowCls}</span>
+                </div>
+              )
+            )}
+          </div>
+
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-extrabold uppercase tracking-wider text-ink-muted">
+                Inset 3D Input
+              </label>
+              <input
+                type="text"
+                defaultValue="Binary Search on Answer"
+                className="toy-input w-full rounded-xl border-[#1F2430]/25 bg-white px-3 py-2 text-sm font-semibold text-ink dark:border-navy-border dark:bg-navy-base"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-extrabold uppercase tracking-wider text-ink-muted">
+                Inset 3D Select
+              </label>
+              <select
+                defaultValue="Month 2"
+                className="toy-input w-full rounded-xl border-[#1F2430]/25 bg-white px-3 py-2 text-sm font-semibold text-ink dark:border-navy-border dark:bg-navy-base"
+              >
+                <option>Month 1 · Foundation</option>
+                <option>Month 2</option>
+                <option>Month 5 · RAG &amp; LLMs</option>
+              </select>
+            </div>
+
+            <div className="flex items-center justify-between rounded-2xl border-2 border-[#1F2430]/15 bg-poster-pink/50 px-4 py-3 dark:border-navy-border dark:bg-navy-elevated">
+              <div>
+                <div className="text-xs font-extrabold text-ink">Chunky 3D Switch</div>
+                <div className="text-[11px] font-semibold text-ink-muted">
+                  {switchChecked ? 'Active ON' : 'Muted OFF'}
+                </div>
+              </div>
+              <Switch
+                checked={switchChecked}
+                onChange={setSwitchChecked}
+                label="Chunky 3D Switch"
+              />
+            </div>
+          </div>
+        </Card>
+
+        <EmptyState
+          illustration="search"
+          title="No Matching Hero Missions"
+          description="Try clearing your topic filter or ask Byte to suggest a fresh DSA warm-up!"
+          actionLabel="Reset Filters"
+          onAction={() => toast.info('Empty state action clicked!')}
+        />
+      </div>
+
+      {/* Modal, BottomSheet, Toasts & Skeletons */}
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card accent="red" radius="md">
           <h3 className="font-display text-base font-extrabold text-ink">
-            Modal &amp; Toast Triggers
+            Modal, BottomSheet &amp; Speech-Bubble Toasts
           </h3>
           <p className="mt-1 text-xs text-ink-muted">
             Click below to test overlay modal accessibility (Escape / backdrop) and live toast queue.
@@ -478,6 +570,9 @@ export function StyleGuidePage() {
           <div className="mt-4 flex flex-wrap gap-2.5">
             <Button variant="primary" onClick={() => setModalOpen(true)}>
               Open Sample Modal
+            </Button>
+            <Button variant="outline" onClick={() => setSheetOpen(true)}>
+              Open Bottom Sheet
             </Button>
             <Button
               variant="gold"
@@ -541,6 +636,17 @@ export function StyleGuidePage() {
           Modals lock background scroll, close on <kbd className="rounded bg-gray-100 px-1.5 py-0.5 text-xs">Esc</kbd> or backdrop click, and share the rounded crimson poster styling.
         </p>
       </Modal>
+
+      <BottomSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        title="Sticker Bottom Sheet"
+        description="Mobile drag-to-close sheet with 3D comic outline & glossy header."
+      >
+        <p className="text-sm text-ink-muted">
+          Everything inside sheets stays scroll-contained (`overscroll-sheet`) and adapts smoothly from bottom sheet on phones to centered dialog on desktop.
+        </p>
+      </BottomSheet>
     </AppShell>
   );
 }

@@ -68,6 +68,7 @@ export function BottomTabBar() {
   const setBriefingOpen = useRoadmapStore((s) => s.setBriefingOpen);
   const setCommandPaletteOpen = useRoadmapStore((s) => s.setCommandPaletteOpen);
 
+  const isHomeRoute = pathname === '/' || pathname === '/app' || pathname === '/dashboard';
   const isMoreActive = MORE_LINKS.some((l) => pathname.startsWith(l.to));
   const isDark = profile?.theme === 'dark';
 
@@ -268,30 +269,34 @@ export function BottomTabBar() {
               to={to}
               end={end}
               onClick={() => setMoreOpen(false)}
-              className={({ isActive }) =>
-                `relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[11px] font-semibold transition-[color,transform,opacity] active:scale-[0.95] active:opacity-85 ${
-                  isActive ? 'text-brand-red' : 'text-ink-muted hover:text-ink'
-                }`
-              }
+              className={({ isActive }) => {
+                const active = isActive || (to === '/' && isHomeRoute);
+                return `relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[11px] font-bold transition-[color,transform,opacity] active:scale-[0.95] active:opacity-85 ${
+                  active ? '-translate-y-0.5 text-white' : 'text-ink-muted hover:text-ink'
+                }`;
+              }}
             >
-              {({ isActive }) => (
-                <>
-                  {isActive && !moreOpen && (
-                    <motion.span
-                      layoutId="bottom-tab-pill"
-                      transition={
-                        reduced
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 420, damping: 32 }
-                      }
-                      className="absolute inset-x-2 top-0.5 h-1 rounded-full bg-brand-red"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                  <span className="landscape:hidden sm:inline">{label}</span>
-                </>
-              )}
+              {({ isActive }) => {
+                const active = isActive || (to === '/' && isHomeRoute);
+                return (
+                  <>
+                    {active && !moreOpen && (
+                      <motion.span
+                        layoutId="bottom-tab-pill"
+                        transition={
+                          reduced
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 420, damping: 32 }
+                        }
+                        className="absolute inset-x-1 inset-y-1 rounded-xl border-2 border-[#1F2430] bg-ribbon-red shadow-[inset_0_1.5px_0_rgba(255,255,255,0.42),0_3px_0_#8E0D22] dark:border-amber-400/75 dark:shadow-[inset_0_1.5px_0_rgba(255,255,255,0.22),0_3px_0_#070b16]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon className="relative z-10 h-5 w-5" aria-hidden="true" />
+                    <span className="relative z-10 landscape:hidden sm:inline">{label}</span>
+                  </>
+                );
+              }}
             </NavLink>
           ))}
 
@@ -299,8 +304,8 @@ export function BottomTabBar() {
             type="button"
             onClick={() => setMoreOpen((v) => !v)}
             aria-expanded={moreOpen}
-            className={`relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[11px] font-semibold transition-[color,transform,opacity] active:scale-[0.95] active:opacity-85 ${
-              moreOpen || isMoreActive ? 'text-brand-red' : 'text-ink-muted hover:text-ink'
+            className={`relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[11px] font-bold transition-[color,transform,opacity] active:scale-[0.95] active:opacity-85 ${
+              moreOpen || isMoreActive ? '-translate-y-0.5 text-white' : 'text-ink-muted hover:text-ink'
             }`}
           >
             {(moreOpen || isMoreActive) && (
@@ -311,12 +316,12 @@ export function BottomTabBar() {
                     ? { duration: 0 }
                     : { type: 'spring', stiffness: 420, damping: 32 }
                 }
-                className="absolute inset-x-2 top-0.5 h-1 rounded-full bg-brand-red"
+                className="absolute inset-x-1 inset-y-1 rounded-xl border-2 border-[#1F2430] bg-ribbon-red shadow-[inset_0_1.5px_0_rgba(255,255,255,0.42),0_3px_0_#8E0D22] dark:border-amber-400/75 dark:shadow-[inset_0_1.5px_0_rgba(255,255,255,0.22),0_3px_0_#070b16]"
                 aria-hidden="true"
               />
             )}
-            <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
-            <span className="landscape:hidden sm:inline">More</span>
+            <MoreHorizontal className="relative z-10 h-5 w-5" aria-hidden="true" />
+            <span className="relative z-10 landscape:hidden sm:inline">More</span>
           </button>
         </div>
       </nav>

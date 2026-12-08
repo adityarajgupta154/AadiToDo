@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent, type TouchEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, Code2, Compass, Flame, Share2 } from 'lucide-react';
+import { ArrowRight, Clock, Code2, Compass, Share2 } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -14,6 +14,7 @@ import {
   PulseFlame,
   RevealSection,
   Skeleton,
+  StreakFlame3D,
   TaskTypeIllustration,
   useToast,
   type MonthNumber,
@@ -234,10 +235,10 @@ export function LiveOverviewAndTasks() {
                 active={streaks.currentStreak > 0}
                 streakLength={streaks.currentStreak}
               >
-                <Flame className="h-4 w-4 text-brand-red" aria-hidden="true" />
+                <StreakFlame3D size={28} active={streaks.currentStreak > 0} />
               </PulseFlame>
             </div>
-            <div className="mt-1 font-display text-lg font-extrabold tabular-nums text-ink">
+            <div className="toy-stat-number mt-1 text-lg tabular-nums text-ink">
               <CountUp value={streaks.currentStreak} suffix="d" />
             </div>
             <div className="text-[11px] font-semibold text-ink-muted">
@@ -247,10 +248,10 @@ export function LiveOverviewAndTasks() {
 
           <Link
             to="/dsa"
-            className="flex min-h-[96px] flex-col justify-center rounded-xl border border-[#F8DC88] bg-month-2-tint/70 p-3 text-center transition-colors hover:bg-month-2-tint"
+            className="toy-card flex min-h-[96px] flex-col justify-center rounded-xl border-[#1F2430]/20 bg-month-2-tint/75 p-3 text-center transition-colors hover:bg-month-2-tint dark:border-amber-400/35"
           >
             <Code2 className="mx-auto h-4 w-4 text-[#D97706]" aria-hidden="true" />
-            <div className="mt-1 font-display text-lg font-extrabold tabular-nums text-ink">
+            <div className="toy-stat-number mt-1 text-lg tabular-nums text-ink">
               <CountUp value={dsaSolvedCount} />
             </div>
             <div className="text-[11px] font-semibold text-ink-muted">DSA Solved</div>
@@ -258,10 +259,10 @@ export function LiveOverviewAndTasks() {
 
           <Link
             to="/log"
-            className="flex min-h-[96px] flex-col justify-center rounded-xl border border-[#B3D1FF] bg-month-3-tint/70 p-3 text-center transition-colors hover:bg-month-3-tint"
+            className="toy-card flex min-h-[96px] flex-col justify-center rounded-xl border-[#1F2430]/20 bg-month-3-tint/75 p-3 text-center transition-colors hover:bg-month-3-tint dark:border-blue-400/35"
           >
             <Clock className="mx-auto h-4 w-4 text-[#2563EB]" aria-hidden="true" />
-            <div className="mt-1 font-display text-lg font-extrabold tabular-nums text-ink">
+            <div className="toy-stat-number mt-1 text-lg tabular-nums text-ink">
               <CountUp value={hoursSummary.totalHours} decimals={1} suffix="h" />
             </div>
             <div className="text-[11px] font-semibold text-ink-muted">

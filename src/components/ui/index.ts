@@ -6,10 +6,13 @@ export { EmptyState, type EmptyIllustration, type EmptyStateProps } from './Empt
 export { Mascot, type MascotMood, type MascotProps, type MascotSize } from './Mascot';
 export { Modal, type ModalProps } from './Modal';
 export {
+  Bell3D,
   DifficultyIllustration,
   MonthStickerIllustration,
   ProjectStickerIllustration,
+  StreakFlame3D,
   TaskTypeIllustration,
+  Trophy3D,
 } from './ThemeIllustrations';
 export { MONTH_ICONS, MONTH_THEMES, type MonthNumber, type MonthTheme } from './monthThemes';
 export {
@@ -23,6 +26,7 @@ export {
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { ProgressRing, type ProgressRingProps } from './ProgressRing';
 export { Skeleton, type SkeletonProps } from './Skeleton';
+export { Switch, type SwitchProps } from './Switch';
 export { ToastContainer, useToast, useToastStore, type ToastItem, type ToastType } from './Toast';
 export {
   BottomSheet,

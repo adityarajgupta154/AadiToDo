@@ -45,7 +45,7 @@ export function Badge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold leading-tight ${colorClasses} ${
+      className={`toy-chip inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold leading-tight ${colorClasses} ${
         sticker ? 'comic-sticker-sm' : ''
       } ${className}`}
       {...props}

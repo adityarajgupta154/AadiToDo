@@ -40,7 +40,7 @@ export function GoalStrip() {
             return (
               <div
                 key={item.id}
-                className="flex w-[76vw] max-w-[270px] shrink-0 snap-start items-center gap-3 rounded-poster-sm border border-poster-border/75 bg-white/95 px-3.5 py-3 shadow-sm dark:border-white/10 dark:bg-[#151a26]/95"
+                className="toy-card flex w-[76vw] max-w-[270px] shrink-0 snap-start items-center gap-3 rounded-poster-sm border-[#1F2430]/20 bg-white/95 px-3.5 py-3 dark:border-navy-border dark:bg-[#151a26]/95"
               >
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${wrapClass}`}
@@ -62,7 +62,7 @@ export function GoalStrip() {
         </div>
 
         {/* Tablet (2x2 on sm-md) & Desktop (4 cols on lg+) */}
-        <div className="hidden rounded-poster border border-poster-border/75 bg-white/95 shadow-poster dark:border-white/10 dark:bg-[#151a26]/95 sm:block">
+        <div className="toy-card hidden rounded-poster border-[#1F2430]/20 bg-white/95 dark:border-navy-border dark:bg-[#151a26]/95 sm:block">
           <div className="grid sm:grid-cols-2 sm:divide-y sm:divide-black/5 lg:grid-cols-4 lg:divide-x lg:divide-y-0 lg:divide-black/10 dark:divide-white/10">
             {GOAL_STRIP.map((item) => {
               const { Icon, wrapClass, iconClass } = ICON_CONFIG[item.id];

@@ -9,7 +9,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { Badge, Button, Card } from '@/components/ui';
+import { Badge, Button, Card, Switch } from '@/components/ui';
 import { useAppMode } from '@/hooks/useAppMode';
 import { useStreakNotifications } from '@/hooks/useStreakNotifications';
 import type { StreakSoundMode } from '@/types';
@@ -30,31 +30,15 @@ function ToggleRow({
   onToggle: (next: boolean) => void;
 }) {
   return (
-    <div className="flex min-h-[52px] items-center justify-between gap-3 rounded-xl bg-poster-pink/45 px-4 py-3">
+    <div className="flex min-h-[52px] items-center justify-between gap-3 rounded-xl border-2 border-[#1F2430]/12 bg-poster-pink/45 px-4 py-3 dark:border-navy-border dark:bg-white/[0.03]">
       <div className="min-w-0 flex-1">
         <label htmlFor={id} className="block cursor-pointer text-sm font-bold text-ink sm:text-xs">
           {label}
         </label>
         <p className="text-xs text-ink-muted sm:text-[11px]">{description}</p>
       </div>
-      <div className="inline-flex min-h-[44px] min-w-[48px] shrink-0 items-center justify-end">
-        <button
-          id={id}
-          type="button"
-          role="switch"
-          aria-checked={checked}
-          disabled={disabled}
-          onClick={() => onToggle(!checked)}
-          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors after:absolute after:-inset-y-3 after:inset-x-0 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red disabled:cursor-not-allowed disabled:opacity-50 ${
-            checked ? 'bg-brand-red' : 'bg-gray-300 dark:bg-white/20'
-          }`}
-        >
-          <span
-            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${
-              checked ? 'translate-x-5' : 'translate-x-0.5'
-            }`}
-          />
-        </button>
+      <div className="inline-flex min-h-[44px] shrink-0 items-center justify-end">
+        <Switch id={id} checked={checked} disabled={disabled} onChange={onToggle} label={label} />
       </div>
     </div>
   );

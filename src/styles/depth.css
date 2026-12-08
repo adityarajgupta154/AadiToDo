@@ -1,0 +1,304 @@
+/* ==========================================================================
+   Task U1 — Chunky 3D Toy + Comic Hero Depth & Elevation Tokens
+   ========================================================================== */
+
+:root {
+  --toy-outline: #1f2430;
+  --toy-outline-soft: rgba(31, 36, 48, 0.22);
+  --toy-highlight-top: inset 0 2px 0 rgba(255, 255, 255, 0.85);
+  --toy-highlight-strong: inset 0 2.5px 0 rgba(255, 255, 255, 0.52);
+  --toy-highlight-subtle: inset 0 1.5px 0 rgba(255, 255, 255, 0.65);
+
+  /* Inset groove for text inputs, tracks & recessed trays */
+  --toy-inset: inset 0 2.5px 0 rgba(31, 36, 48, 0.08), inset 0 1px 4px rgba(31, 36, 48, 0.07);
+
+  /* Elevation scale 0..5 (3D lip + crisp ambient depth) */
+  --elev-0: none;
+  --elev-1: var(--toy-highlight-subtle), 0 2px 0 rgba(31, 36, 48, 0.14), 0 4px 10px rgba(31, 36, 48, 0.05);
+  --elev-2: var(--toy-highlight-top), 0 4px 0 rgba(31, 36, 48, 0.16), 0 8px 18px rgba(31, 36, 48, 0.08);
+  --elev-3: var(--toy-highlight-top), 0 5px 0 rgba(31, 36, 48, 0.22), 0 12px 24px rgba(31, 36, 48, 0.11);
+  --elev-4: var(--toy-highlight-top), 0 6px 0 #1f2430, 0 16px 32px rgba(31, 36, 48, 0.16);
+  --elev-5: var(--toy-highlight-top), 0 8px 0 #1f2430, 0 22px 42px rgba(31, 36, 48, 0.22);
+
+  /* Per-month outer glow accents */
+  --glow-month-1: rgba(215, 38, 61, 0.28);
+  --glow-month-2: rgba(245, 158, 11, 0.30);
+  --glow-month-3: rgba(59, 130, 246, 0.28);
+  --glow-month-4: rgba(124, 58, 237, 0.28);
+  --glow-month-5: rgba(52, 168, 83, 0.28);
+  --glow-month-6: rgba(34, 184, 207, 0.30);
+
+  /* Keycap button bottom edge depth tokens */
+  --press-lip-red: #8e0d22;
+  --press-lip-gold: #b57700;
+  --press-lip-outline: #cbd5e1;
+}
+
+/* Neon-Navy Dark Mode tokens */
+html.dark {
+  --toy-outline: #384977;
+  --toy-outline-soft: rgba(148, 163, 184, 0.24);
+  --toy-highlight-top: inset 0 1.5px 0 rgba(255, 255, 255, 0.13);
+  --toy-highlight-strong: inset 0 2px 0 rgba(255, 255, 255, 0.24);
+  --toy-highlight-subtle: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --toy-inset: inset 0 3px 0 rgba(4, 7, 17, 0.65), inset 0 1px 5px rgba(4, 7, 17, 0.5);
+
+  --elev-1: var(--toy-highlight-subtle), 0 2px 0 #070b16, 0 4px 12px rgba(0, 0, 0, 0.32);
+  --elev-2: var(--toy-highlight-top), 0 4px 0 #070b16, 0 8px 20px rgba(0, 0, 0, 0.42);
+  --elev-3: var(--toy-highlight-top), 0 5px 0 #070b16, 0 12px 26px rgba(0, 0, 0, 0.48);
+  --elev-4: var(--toy-highlight-top), 0 6px 0 #070b16, 0 16px 34px rgba(0, 0, 0, 0.56);
+  --elev-5: var(--toy-highlight-top), 0 8px 0 #050811, 0 22px 44px rgba(0, 0, 0, 0.65);
+
+  --glow-month-1: rgba(229, 57, 80, 0.38);
+  --glow-month-2: rgba(250, 204, 21, 0.34);
+  --glow-month-3: rgba(96, 165, 250, 0.36);
+  --glow-month-4: rgba(167, 139, 250, 0.36);
+  --glow-month-5: rgba(74, 222, 128, 0.34);
+  --glow-month-6: rgba(34, 211, 238, 0.36);
+
+  --press-lip-red: #690818;
+  --press-lip-gold: #8c5900;
+  --press-lip-outline: #070b16;
+}
+
+/* Lighten shadows on small mobile screens to keep scrolling smooth */
+@media (max-width: 767px) {
+  :root {
+    --elev-2: var(--toy-highlight-top), 0 3px 0 rgba(31, 36, 48, 0.15);
+    --elev-3: var(--toy-highlight-top), 0 4px 0 rgba(31, 36, 48, 0.2);
+    --elev-4: var(--toy-highlight-top), 0 5px 0 #1f2430;
+    --elev-5: var(--toy-highlight-top), 0 6px 0 #1f2430;
+  }
+
+  html.dark {
+    --elev-2: var(--toy-highlight-top), 0 3px 0 #070b16;
+    --elev-3: var(--toy-highlight-top), 0 4px 0 #070b16;
+    --elev-4: var(--toy-highlight-top), 0 5px 0 #070b16;
+    --elev-5: var(--toy-highlight-top), 0 6px 0 #050811;
+  }
+}
+
+/* ==========================================================================
+   3D Pressable Key Utility Classes
+   Resting state: 0 6px 0 darker lip + glossy top highlight + crisp outline
+   Active press: translates Y(+4px) leaving 0 2px 0 lip
+   ========================================================================== */
+
+.toy-pressable {
+  --toy-lip-color: #1f2430;
+  border-width: 2.5px;
+  border-style: solid;
+  border-color: #1f2430;
+  box-shadow: var(--toy-highlight-strong), 0 6px 0 var(--toy-lip-color);
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 110ms cubic-bezier(0.22, 1, 0.36, 1), filter 130ms ease;
+}
+
+.toy-pressable-red {
+  --toy-lip-color: var(--press-lip-red);
+}
+
+.toy-pressable-gold {
+  --toy-lip-color: var(--press-lip-gold);
+}
+
+.toy-pressable-outline {
+  --toy-lip-color: var(--press-lip-outline);
+}
+
+@media (hover: hover) {
+  .toy-pressable:hover:not(:disabled):not([aria-disabled='true']) {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+    box-shadow: var(--toy-highlight-strong), 0 7px 0 var(--toy-lip-color);
+  }
+}
+
+.toy-pressable:active:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(4px) !important;
+  box-shadow: var(--toy-highlight-subtle), 0 2px 0 var(--toy-lip-color) !important;
+}
+
+html.dark .toy-pressable {
+  border-color: rgba(245, 179, 1, 0.65);
+}
+
+html.dark .toy-pressable-red {
+  border-color: rgba(255, 143, 163, 0.55);
+}
+
+html.dark .toy-pressable-outline {
+  border-color: #384977;
+}
+
+/* Chunky 3D Card & Sticker Surface */
+.toy-card {
+  position: relative;
+  border-width: 2.5px;
+  box-shadow: var(--elev-2);
+}
+
+.toy-card-sticker {
+  position: relative;
+  border-width: 2.5px;
+  border-color: #1f2430;
+  box-shadow: var(--elev-4);
+}
+
+html.dark .toy-card-sticker {
+  border-color: rgba(245, 179, 1, 0.62);
+}
+
+/* Glossy top shine strip helper for cards & banners */
+.toy-gloss-top {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.16) 14%,
+    transparent 34%
+  );
+}
+
+html.dark .toy-gloss-top {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.02) 14%,
+    transparent 34%
+  );
+}
+
+/* Sticker Chip */
+.toy-chip {
+  border-width: 2px;
+  border-style: solid;
+  box-shadow: var(--toy-highlight-subtle), 0 2.5px 0 rgba(31, 36, 48, 0.25);
+}
+
+html.dark .toy-chip {
+  box-shadow: var(--toy-highlight-subtle), 0 2.5px 0 #070b16;
+}
+
+/* Inset 3D Form Controls */
+.toy-input {
+  border-width: 2px !important;
+  box-shadow: var(--toy-inset);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.toy-input:focus {
+  box-shadow: var(--toy-inset), 0 0 0 3px rgba(215, 38, 61, 0.22);
+}
+
+html.dark .toy-input:focus {
+  box-shadow: var(--toy-inset), 0 0 0 3px rgba(245, 179, 1, 0.28);
+}
+
+/* Bevelled 3D Candy-Tube Progress Track & Fill */
+.toy-progress-track {
+  border: 2px solid #1f2430;
+  box-shadow: var(--toy-inset);
+}
+
+html.dark .toy-progress-track {
+  border-color: #384977;
+}
+
+.toy-progress-tube {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16);
+}
+
+.toy-progress-tube::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 2px;
+  height: 36%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.12) 100%);
+  pointer-events: none;
+}
+
+/* Playful Hero Number Style (Stroked & 3D drop shadow) */
+.toy-stat-number {
+  font-family: 'Baloo 2', Fredoka, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2.5px 0 rgba(31, 36, 48, 0.22);
+}
+
+html.dark .toy-stat-number {
+  text-shadow: 0 3px 0 #050811;
+}
+
+.toy-stat-number-stroked {
+  font-family: 'Baloo 2', Fredoka, sans-serif;
+  font-weight: 800;
+  color: #f5b301;
+  -webkit-text-stroke: 1.5px #1f2430;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #1f2430;
+}
+
+html.dark .toy-stat-number-stroked {
+  color: #ffd859;
+  -webkit-text-stroke: 1.5px #070b16;
+  text-shadow: 0 3px 0 #070b16;
+}
+
+/* Comic Toast Speech Bubble with bottom-left/bottom-center speech tail */
+.toy-speech-bubble {
+  position: relative;
+  border: 2.5px solid #1f2430;
+  box-shadow: var(--toy-highlight-top), 0 4px 0 #1f2430, 0 10px 20px rgba(31, 36, 48, 0.14);
+}
+
+.toy-speech-bubble::after {
+  content: '';
+  position: absolute;
+  left: 20px;
+  bottom: -8px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border-right: 2.5px solid #1f2430;
+  border-bottom: 2.5px solid #1f2430;
+  transform: rotate(45deg);
+}
+
+html.dark .toy-speech-bubble {
+  border-color: rgba(245, 179, 1, 0.72);
+  box-shadow: var(--toy-highlight-top), 0 4px 0 #070b16;
+}
+
+html.dark .toy-speech-bubble::after {
+  border-right-color: rgba(245, 179, 1, 0.72);
+  border-bottom-color: rgba(245, 179, 1, 0.72);
+}
+
+/* Animated Hero Cape Flutter */
+@keyframes mascotCapeFlutter {
+  0%,
+  100% {
+    transform: skewX(0deg) scaleY(1);
+  }
+  50% {
+    transform: skewX(-2.5deg) scaleY(1.03);
+  }
+}
+
+.mascot-cape {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: mascotCapeFlutter 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toy-pressable:active:not(:disabled),
+  .mascot-cape {
+    animation: none !important;
+    transform: none !important;
+  }
+}

@@ -10,7 +10,7 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
-import { Badge, Card, RevealSection } from '@/components/ui';
+import { Badge, Card, RevealSection, Trophy3D } from '@/components/ui';
 import {
   BADGE_CATALOG,
   type AchievementDefinition,
@@ -137,6 +137,7 @@ export function AchievementsSection({ demoUnlockedIds }: AchievementsSectionProp
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="flex flex-wrap items-center gap-2">
+                <Trophy3D size={30} />
                 <h2 className="font-display text-lg font-extrabold text-ink sm:text-xl">
                   Sticker Achievements
                 </h2>

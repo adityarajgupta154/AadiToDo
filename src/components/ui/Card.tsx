@@ -30,30 +30,30 @@ const PADDING_CLASSES: Record<'none' | 'sm' | 'md' | 'lg', string> = {
 };
 
 const GLOW_COLORS: Record<CardAccent, string> = {
-  none: 'rgba(31, 36, 48, 0.14)',
-  red: 'rgba(215, 38, 61, 0.24)',
-  gold: 'rgba(245, 179, 1, 0.30)',
-  month1: 'rgba(215, 38, 61, 0.26)',
-  month2: 'rgba(245, 158, 11, 0.28)',
-  month3: 'rgba(59, 130, 246, 0.26)',
-  month4: 'rgba(124, 58, 237, 0.26)',
-  month5: 'rgba(52, 168, 83, 0.26)',
-  month6: 'rgba(34, 184, 207, 0.28)',
+  none: 'rgba(31, 36, 48, 0.16)',
+  red: 'var(--glow-month-1)',
+  gold: 'var(--glow-month-2)',
+  month1: 'var(--glow-month-1)',
+  month2: 'var(--glow-month-2)',
+  month3: 'var(--glow-month-3)',
+  month4: 'var(--glow-month-4)',
+  month5: 'var(--glow-month-5)',
+  month6: 'var(--glow-month-6)',
 };
 
 function getSurfaceClasses(accent: CardAccent, tinted: boolean): string {
   if (accent === 'red') {
-    return `${tinted ? 'bg-month-1-tint' : 'bg-white'} border-2 border-[#1F2430]/20 dark:border-red-400/30`;
+    return `${tinted ? 'bg-month-1-tint' : 'bg-white dark:bg-navy-card'} border-[#1F2430]/25 dark:border-red-400/40`;
   }
   if (accent === 'gold') {
-    return `${tinted ? 'bg-month-2-tint' : 'bg-white'} border-2 border-[#1F2430]/20 dark:border-amber-400/35`;
+    return `${tinted ? 'bg-month-2-tint' : 'bg-white dark:bg-navy-card'} border-[#1F2430]/25 dark:border-amber-400/45`;
   }
   if (accent.startsWith('month')) {
     const monthNum = Number(accent.replace('month', '')) as MonthNumber;
     const theme = MONTH_THEMES[monthNum];
-    return `${tinted ? theme.tintClass : 'bg-white'} border-2 ${theme.borderClass}`;
+    return `${tinted ? theme.tintClass : 'bg-white dark:bg-navy-card'} ${theme.borderClass}`;
   }
-  return 'bg-white border-2 border-[#1F2430]/12 dark:border-white/15';
+  return 'bg-white dark:bg-navy-card border-[#1F2430]/18 dark:border-navy-border';
 }
 
 export function Card({
@@ -76,10 +76,10 @@ export function Card({
   return (
     <div
       style={glowStyle}
-      className={`${RADIUS_CLASSES[radius]} ${getSurfaceClasses(accent, tinted)} ${PADDING_CLASSES[padding]} ${
-        variant === 'sticker' ? 'comic-sticker' : 'shadow-poster'
+      className={`toy-gloss-top ${RADIUS_CLASSES[radius]} ${getSurfaceClasses(accent, tinted)} ${PADDING_CLASSES[padding]} ${
+        variant === 'sticker' ? 'toy-card-sticker' : 'toy-card'
       } ${
-        hoverable ? 'card-hoverable transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1' : ''
+        hoverable ? 'card-hoverable transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-1' : ''
       } ${className}`}
       {...props}
     >

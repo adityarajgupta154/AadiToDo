@@ -159,7 +159,7 @@ export function LandingHero() {
             >
               <Link
                 to="/login"
-                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#D7263D] to-[#EF2346] px-6 py-3 text-base font-bold text-white shadow-[0_10px_24px_rgba(215,38,61,0.35)] transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(215,38,61,0.42)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 sm:w-auto sm:text-sm"
+                className="toy-pressable toy-pressable-red inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-ribbon-red px-6 py-3 text-base font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 sm:w-auto sm:text-sm"
               >
                 <Rocket className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Get Started</span>
@@ -168,7 +168,7 @@ export function LandingHero() {
 
               <a
                 href="#demo"
-                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl border border-poster-border/80 bg-white px-5 py-3 text-base font-bold text-ink shadow-[0_6px_18px_rgba(15,23,42,0.06)] transition-transform duration-200 hover:-translate-y-0.5 hover:border-brand-red/40 dark:border-white/15 dark:bg-[#19202e] dark:text-gray-100 sm:w-auto sm:text-sm"
+                className="toy-pressable toy-pressable-outline inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-white px-5 py-3 text-base font-bold text-ink hover:bg-month-1-tint dark:bg-[#19202e] dark:text-gray-100 sm:w-auto sm:text-sm"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-md border border-ink/25 dark:border-white/25">
                   <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
@@ -263,8 +263,8 @@ export function LandingHero() {
           </svg>
         </div>
 
-        {/* FULL-WIDTH 4-COLUMN HORIZONTAL STAT STRIP (solid surface on mobile to avoid heavy backdrop blur) */}
-        <div className="relative z-20 mt-4 rounded-2xl border border-poster-border/60 bg-white px-2 py-3 shadow-[0_10px_28px_rgba(215,38,61,0.08)] dark:border-white/10 dark:bg-[#151a26] sm:-mt-2 sm:rounded-3xl sm:px-6 sm:py-4 md:bg-white/95 md:backdrop-blur-md dark:md:bg-[#151a26]/95">
+        {/* FULL-WIDTH 4-COLUMN HORIZONTAL STAT STRIP (chunky 3D comic card, lighter on mobile) */}
+        <div className="toy-card-sticker toy-gloss-top relative z-20 mt-4 rounded-2xl bg-white px-2 py-3 dark:bg-[#151a26] sm:-mt-2 sm:rounded-3xl sm:px-6 sm:py-4">
           <div className="grid grid-cols-1 divide-y divide-poster-border/40 dark:divide-white/10 xs:grid-cols-2 xs:divide-y-0 lg:grid-cols-4 lg:divide-x">
             {HERO_PILLS.map(({ Icon, iconBg, iconColor, title, subtitle }) => (
               <div

@@ -108,15 +108,15 @@ export function BottomSheet({
             }
             transition={{ duration: reduced ? 0.08 : 0.22, ease: 'easeOut' }}
             style={{ maxHeight: 'min(92dvh, calc(var(--vv-height, 100dvh) - 0.75rem))' }}
-            className={`max-h-dvh-sheet relative z-10 flex w-full flex-col overflow-hidden rounded-t-poster-lg border-2 border-[#1F2430] bg-white shadow-sticker dark:border-amber-400/45 dark:bg-[#151a26] md:rounded-poster ${SIZE_CLASSES[desktopSize]}`}
+            className={`max-h-dvh-sheet toy-card-sticker relative z-10 flex w-full flex-col overflow-hidden rounded-t-poster-lg bg-white dark:bg-[#151a26] md:rounded-poster ${SIZE_CLASSES[desktopSize]}`}
           >
             {/* Mobile Drag Indicator */}
             <div className="flex justify-center pt-2.5 md:hidden" aria-hidden="true">
-              <span className="h-1.5 w-10 rounded-full bg-gray-300 dark:bg-white/25" />
+              <span className="h-1.5 w-10 rounded-full bg-ink/20 dark:bg-white/25" />
             </div>
 
             {/* Header */}
-            <div className="flex items-start justify-between gap-3 border-b border-black/5 bg-poster-pink/70 px-5 py-3.5 dark:border-white/10 dark:bg-white/5 sm:px-6">
+            <div className="toy-gloss-top flex items-start justify-between gap-3 border-b-2 border-[#1F2430]/15 bg-poster-pink/80 px-5 py-3.5 dark:border-white/10 dark:bg-white/5 sm:px-6">
               <div className="min-w-0">
                 <h2 id={headingId} className="font-display text-base font-bold text-ink sm:text-lg">
                   {title}

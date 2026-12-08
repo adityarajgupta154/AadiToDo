@@ -21,7 +21,7 @@ function StickyTodayPlanBar() {
       <button
         type="button"
         onClick={() => setBriefingOpen(true)}
-        className="flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-2xl border border-[#F8DC88] bg-white/95 px-3.5 py-2 text-left shadow-sm backdrop-blur-md transition-colors hover:bg-month-2-tint/60 dark:border-amber-500/30 dark:bg-[#151a26]/95"
+        className="toy-card flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-2xl border-[#1F2430]/25 bg-white/95 px-3.5 py-2 text-left transition-colors hover:bg-month-2-tint/60 dark:border-amber-500/40 dark:bg-[#141B30]/95"
       >
         <span className="flex min-w-0 items-center gap-2">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-month-2 text-ink">

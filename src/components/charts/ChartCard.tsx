@@ -5,11 +5,11 @@ import { Button, Card, Mascot, RevealSection, Skeleton } from '@/components/ui';
 
 export const CHART_TOOLTIP_STYLE: CSSProperties = {
   backgroundColor: '#FFFFFF',
-  border: '2px solid #1F2430',
-  borderRadius: '14px',
-  boxShadow: '3px 3px 0 #1F2430',
+  border: '2.5px solid #1F2430',
+  borderRadius: '16px',
+  boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,0.8), 0 4px 0 #1F2430',
   fontSize: '12px',
-  fontWeight: 600,
+  fontWeight: 700,
   color: '#1F2430',
 };
 

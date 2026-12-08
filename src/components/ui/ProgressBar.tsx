@@ -33,14 +33,14 @@ export function ProgressBar({
         ? { background: 'linear-gradient(90deg, #D7263D 0%, #F5B301 100%)' }
         : { backgroundColor: MONTH_THEMES[month].accentHex };
 
-  const heightClass = size === 'sm' ? 'h-2' : 'h-2.5';
+  const heightClass = size === 'sm' ? 'h-2.5' : 'h-3.5';
 
   return (
     <div className={`w-full ${className}`}>
       {(showLabel || label) && (
         <div className="mb-1 flex items-center justify-between text-xs font-medium text-ink-muted">
           <span>{label}</span>
-          {showLabel && <span className="tabular-nums font-semibold text-ink">{pct}%</span>}
+          {showLabel && <span className="toy-stat-number tabular-nums text-ink">{pct}%</span>}
         </div>
       )}
       <div
@@ -49,10 +49,10 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={label ?? 'Progress'}
-        className={`w-full overflow-hidden rounded-full border-[1.5px] border-[#1F2430]/20 bg-gray-200/85 dark:border-white/15 dark:bg-white/10 ${heightClass}`}
+        className={`toy-progress-track w-full overflow-hidden rounded-full bg-gray-200/85 dark:bg-white/10 ${heightClass}`}
       >
         <motion.div
-          className="h-full w-full origin-left rounded-full"
+          className="toy-progress-tube h-full w-full origin-left rounded-full"
           initial={reduced ? { scaleX: pct / 100 } : { scaleX: 0 }}
           animate={{ scaleX: pct / 100 }}
           transition={reduced ? { duration: 0 } : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }}

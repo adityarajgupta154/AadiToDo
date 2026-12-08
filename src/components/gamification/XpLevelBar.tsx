@@ -91,10 +91,10 @@ export function XpLevelBar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={`Level ${xp.level} ${xp.levelName} progress`}
-        className="mt-2.5 h-3 w-full overflow-hidden rounded-full border-2 border-[#1F2430] bg-white dark:border-amber-400/50 dark:bg-[#111726]"
+        className="toy-progress-track mt-2.5 h-3.5 w-full overflow-hidden rounded-full bg-white dark:bg-[#111726]"
       >
         <div
-          className="h-full rounded-full transition-[width] duration-500 ease-out"
+          className="toy-progress-tube h-full rounded-full transition-[width] duration-500 ease-out"
           style={{
             width: `${xp.progressPercent}%`,
             background: `linear-gradient(90deg, ${xp.badgeColor}, #F5B301)`,

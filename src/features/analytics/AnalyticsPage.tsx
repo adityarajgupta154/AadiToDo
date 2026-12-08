@@ -80,6 +80,12 @@ export function AnalyticsPage() {
             data={weeklyHoursData}
             margin={{ top: 10, right: 10, left: isMobile ? 4 : -10, bottom: 4 }}
           >
+            <defs>
+              <linearGradient id="toyBarRed" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FF536A" />
+                <stop offset="100%" stopColor="#B3122A" />
+              </linearGradient>
+            </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#F3E5E7" />
             <XAxis
               dataKey="week"
@@ -103,8 +109,10 @@ export function AnalyticsPage() {
             <Bar
               dataKey="hours"
               name="Hours Studied"
-              fill="#D7263D"
-              radius={[8, 8, 0, 0]}
+              fill="url(#toyBarRed)"
+              stroke="#1F2430"
+              strokeWidth={1.6}
+              radius={[10, 10, 4, 4]}
               maxBarSize={38}
             />
           </BarChart>
@@ -265,13 +273,15 @@ export function AnalyticsPage() {
             />
             <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
             <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-            <Bar dataKey="revisit" name="Revisit" stackId="weak" fill="#F5B301" />
+            <Bar dataKey="revisit" name="Revisit" stackId="weak" fill="#F5B301" stroke="#1F2430" strokeWidth={1.4} />
             <Bar
               dataKey="stuck"
               name="Stuck"
               stackId="weak"
               fill="#D7263D"
-              radius={[0, 6, 6, 0]}
+              stroke="#1F2430"
+              strokeWidth={1.4}
+              radius={[0, 8, 8, 0]}
             />
           </BarChart>
         </ResponsiveContainer>
@@ -322,7 +332,14 @@ export function AnalyticsPage() {
               ]}
             />
             <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-            <Bar dataKey="percent" name="Completion %" radius={[10, 10, 0, 0]} maxBarSize={56}>
+            <Bar
+              dataKey="percent"
+              name="Completion %"
+              radius={[12, 12, 4, 4]}
+              stroke="#1F2430"
+              strokeWidth={1.8}
+              maxBarSize={56}
+            >
               {monthCompletionData.map((entry) => (
                 <Cell key={entry.month} fill={entry.color} />
               ))}

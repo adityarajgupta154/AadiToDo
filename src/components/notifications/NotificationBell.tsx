@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Bell } from 'lucide-react';
+import { Bell3D } from '@/components/ui/ThemeIllustrations';
 import { useStreakActions, useStreakState } from '@/contexts/StreakContext';
 
 export function NotificationBell({ className = '' }: { className?: string }) {
@@ -38,10 +38,7 @@ export function NotificationBell({ className = '' }: { className?: string }) {
         }
         className="inline-flex"
       >
-        <Bell
-          className={`h-5 w-5 md:h-4 md:w-4 ${isUrgent ? 'text-brand-red' : ''}`}
-          aria-hidden="true"
-        />
+        <Bell3D size={22} urgent={isUrgent} />
       </motion.span>
 
       {isUrgent && (

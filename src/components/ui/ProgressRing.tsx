@@ -75,14 +75,14 @@ export function ProgressRing({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span
-          className={`font-display font-extrabold tabular-nums leading-none text-ink ${
+          className={`toy-stat-number font-display font-extrabold tabular-nums leading-none text-ink ${
             size <= 80 ? 'text-sm' : 'text-lg'
           }`}
         >
           {label ?? <CountUp value={pct} suffix="%" />}
         </span>
         {sublabel && (
-          <span className="mt-0.5 text-[10px] font-medium text-ink-muted">{sublabel}</span>
+          <span className="mt-0.5 text-[10px] font-bold text-ink-muted">{sublabel}</span>
         )}
       </div>
     </div>

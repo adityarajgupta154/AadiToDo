@@ -89,14 +89,14 @@ export function Modal({
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 24 }}
             transition={{ duration: reduced ? 0.08 : 0.2, ease: 'easeOut' }}
             style={{ maxHeight: 'min(90dvh, calc(var(--vv-height, 100dvh) - 1rem))' }}
-            className={`relative z-10 flex max-h-[90vh] w-full ${SIZE_CLASSES[size]} flex-col overflow-hidden rounded-t-poster-lg border-2 border-[#1F2430] bg-white shadow-sticker dark:border-amber-400/45 dark:bg-[#151a26] md:rounded-poster`}
+            className={`toy-card-sticker relative z-10 flex max-h-[90vh] w-full ${SIZE_CLASSES[size]} flex-col overflow-hidden rounded-t-poster-lg bg-white dark:bg-[#151a26] md:rounded-poster`}
           >
             {/* Mobile bottom-sheet handle */}
             <div className="flex shrink-0 justify-center pt-2 md:hidden" aria-hidden="true">
-              <span className="h-1 w-10 rounded-full bg-gray-300 dark:bg-white/25" />
+              <span className="h-1.5 w-10 rounded-full bg-ink/20 dark:bg-white/25" />
             </div>
 
-            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-black/5 bg-poster-pink/70 px-5 py-3.5 dark:border-white/10 dark:bg-white/5 sm:px-6 sm:py-4">
+            <div className="toy-gloss-top flex shrink-0 items-start justify-between gap-3 border-b-2 border-[#1F2430]/15 bg-poster-pink/80 px-5 py-3.5 dark:border-white/10 dark:bg-white/5 sm:px-6 sm:py-4">
               <div className="min-w-0">
                 <h2 id={titleId} className="font-display text-base font-bold text-ink sm:text-lg">
                   {title}

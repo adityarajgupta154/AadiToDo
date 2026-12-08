@@ -20,13 +20,13 @@ interface RippleItem {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-ribbon-red text-white border-2 border-[#1F2430] shadow-sticker-sm comic-press hover:brightness-110 dark:border-amber-400/70 focus-visible:ring-brand-red/60',
+    'bg-ribbon-red text-white toy-pressable toy-pressable-red focus-visible:ring-brand-red/60',
   gold:
-    'bg-month-2 text-ink font-bold border-2 border-[#1F2430] shadow-sticker-sm comic-press hover:brightness-105 dark:border-amber-300 focus-visible:ring-brand-gold/60',
+    'bg-month-2 text-ink font-bold toy-pressable toy-pressable-gold focus-visible:ring-brand-gold/60',
   outline:
-    'border-2 border-[#1F2430] bg-white text-ink shadow-sticker-sm comic-press hover:bg-month-1-tint dark:border-amber-400/60 dark:bg-[#1a2234] dark:text-gray-100 focus-visible:ring-brand-red/45',
+    'bg-white text-ink toy-pressable toy-pressable-outline hover:bg-month-1-tint dark:bg-[#1B2440] dark:text-gray-100 focus-visible:ring-brand-red/45',
   ghost:
-    'bg-transparent text-ink hover:bg-black/5 active:scale-[0.97] active:opacity-85 dark:hover:bg-white/10 focus-visible:ring-brand-red/35',
+    'bg-transparent text-ink hover:bg-black/5 active:translate-y-0.5 active:opacity-85 dark:hover:bg-white/10 focus-visible:ring-brand-red/35',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

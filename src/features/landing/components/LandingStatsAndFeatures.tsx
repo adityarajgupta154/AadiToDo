@@ -105,7 +105,7 @@ export function LandingStatsAndFeatures() {
               padding="sm"
               className={`text-center ${idx === 4 ? 'hidden sm:block' : ''}`}
             >
-              <div className="font-display text-3xl font-black italic tabular-nums text-brand-red sm:text-4xl">
+              <div className="toy-stat-number-stroked text-3xl italic tabular-nums sm:text-4xl">
                 <span data-count-target={s.target} data-count-suffix={s.suffix}>
                   {s.target}
                   {s.suffix}

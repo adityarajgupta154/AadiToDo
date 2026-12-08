@@ -558,7 +558,7 @@ export function LandingPage() {
     <div
       ref={rootRef}
       onClick={handleRootClick}
-      className="min-h-dvh-fallback relative bg-gradient-to-b from-[#FDF5F7] via-[#FFFFFF] to-[#FFF6F8] text-ink dark:from-[#120F17] dark:via-[#0E1118] dark:to-[#120F17]"
+      className="min-h-dvh-fallback relative bg-gradient-to-b from-[#FDF5F7] via-[#FFFFFF] to-[#FFF6F8] text-ink dark:from-[#0B1020] dark:via-[#0F162D] dark:to-[#090D1A]"
       style={{ overflowX: 'clip' }}
     >
       {/* Top scroll progress indicator */}
@@ -586,7 +586,7 @@ export function LandingPage() {
 
       {/* Floating Pill Navbar */}
       <header className="sticky top-2 z-40 mx-auto max-w-6xl px-3 pt-safe-top xs:px-4 sm:top-3 sm:px-6">
-        <div className="flex h-14 items-center justify-between gap-2 rounded-2xl border border-poster-border/70 bg-white px-3 shadow-[0_10px_30px_rgba(215,38,61,0.07)] dark:border-white/10 dark:bg-[#151a26] sm:h-16 sm:gap-3 sm:px-5 md:bg-white/95 md:backdrop-blur-md dark:md:bg-[#151a26]/95">
+        <div className="toy-card-sticker toy-gloss-top flex min-h-[62px] items-center justify-between gap-2 rounded-2xl bg-white px-3 py-1.5 dark:bg-[#141B30] sm:min-h-[70px] sm:gap-3 sm:px-5 sm:py-2 md:bg-white/95 dark:md:bg-[#141B30]/95">
           <Link to="/" className="group flex min-h-[44px] min-w-0 flex-1 items-center gap-2 focus-visible:outline-none xs:gap-2.5 md:flex-none">
             <EmblemA size={32} variant="on-light" className="shrink-0 sm:h-[34px] sm:w-[34px]" />
             <div className="min-w-0">
@@ -614,9 +614,9 @@ export function LandingPage() {
                 <a
                   key={id}
                   href={href}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 transition-all ${
                     isActive
-                      ? 'bg-[#FFF0F3] font-bold text-[#D7263D] dark:bg-brand-red/20 dark:text-[#FF8FA3]'
+                      ? 'toy-chip border-[#1F2430] bg-ribbon-red font-bold text-white dark:border-amber-400/75'
                       : 'text-ink-muted hover:bg-poster-pink/60 hover:text-brand-red dark:hover:bg-white/5'
                   }`}
                 >
@@ -632,14 +632,14 @@ export function LandingPage() {
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-poster-border/80 bg-white text-ink shadow-sm transition-colors hover:bg-month-1-tint dark:border-white/15 dark:bg-[#19202e] dark:text-gray-100"
+              className="toy-pressable toy-pressable-outline flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl bg-white text-ink hover:bg-month-1-tint dark:bg-[#1B2440] dark:text-gray-100"
             >
               {isDark ? <Sun className="h-4 w-4 text-brand-gold" /> : <Moon className="h-4 w-4" />}
             </button>
 
             <Link
               to="/login"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#D7263D] to-[#EB2144] px-3 text-xs font-bold text-white shadow-[0_6px_16px_rgba(215,38,61,0.3)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 sm:px-4"
+              className="toy-pressable toy-pressable-red inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-ribbon-red px-3 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 sm:px-4"
             >
               <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Sign In</span>
@@ -668,10 +668,10 @@ export function LandingPage() {
 
       {/* Mobile sticky bottom CTA bar appearing only after hero scrolls past */}
       {showStickyCta && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-poster-border/80 bg-white/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.1)] dark:border-white/10 dark:bg-[#151a26]/95 md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#1F2430]/20 bg-white/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] dark:border-navy-border dark:bg-[#141B30]/95 md:hidden">
           <Link
             to="/login"
-            className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#D7263D] to-[#EF2346] px-5 text-base font-bold text-white shadow-[0_8px_20px_rgba(215,38,61,0.3)] active:scale-[0.99]"
+            className="toy-pressable toy-pressable-red inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-ribbon-red px-5 text-base font-bold text-white"
           >
             <span>Get Started</span>
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />

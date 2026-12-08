@@ -91,7 +91,7 @@ export function ToastContainer({ hasBottomBar = false }: { hasBottomBar?: boolea
                   ? { duration: 0.08 }
                   : SPRING_CONFIGS.bouncy
               }
-              className={`pointer-events-auto flex items-center gap-2.5 rounded-2xl border-2 border-[#1F2430] py-2 pl-3.5 pr-1.5 text-sm font-bold shadow-sticker-sm ${wrap}`}
+              className={`toy-speech-bubble pointer-events-auto flex items-center gap-2.5 rounded-2xl py-2 pl-3.5 pr-1.5 text-sm font-bold ${wrap}`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="min-w-0 flex-1 [overflow-wrap:break-word]">{t.message}</span>

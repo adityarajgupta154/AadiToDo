@@ -16,15 +16,31 @@ export function PosterBackground() {
       />
 
       {/* Top-left soft red diagonal streaks + floating comic shapes */}
-      <div className="absolute -left-24 -top-12 h-64 w-80 -rotate-[28deg] bg-gradient-to-r from-brand-red/15 via-brand-red/5 to-transparent blur-[1px]" />
+      <div className="absolute -left-24 -top-12 h-64 w-80 -rotate-[28deg] bg-gradient-to-r from-brand-red/15 via-brand-red/5 to-transparent" />
       <div className="absolute -left-16 top-16 h-10 w-64 -rotate-[28deg] bg-gradient-to-r from-brand-red/20 to-transparent" />
-      <div className="absolute left-6 top-28 hidden h-5 w-5 rotate-12 rounded-md border-2 border-brand-gold/30 sm:block" />
-      <div className="absolute left-16 top-44 hidden h-3 w-3 rounded-full bg-brand-red/20 md:block" />
+      <div className="absolute left-6 top-28 hidden h-5 w-5 rotate-12 rounded-md border-2 border-brand-gold/40 bg-brand-gold/10 sm:block" />
+      <div className="absolute left-16 top-44 hidden h-3 w-3 rounded-full bg-brand-red/25 md:block" />
+
+      {/* Comic starburst decor (left & mid-right) */}
+      <svg
+        viewBox="0 0 64 64"
+        className="absolute left-8 top-64 hidden h-12 w-12 text-brand-gold opacity-25 lg:block"
+        fill="none"
+      >
+        <path
+          d="M32 4 L38 22 L58 20 L42 33 L50 52 L32 41 L14 52 L22 33 L6 20 L26 22 Z"
+          fill="currentColor"
+          stroke="#1F2430"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+      </svg>
 
       {/* Top-right soft red diagonal streaks + comic accents */}
       <div className="absolute -right-20 -top-10 h-72 w-96 rotate-[24deg] bg-gradient-to-l from-brand-red/15 via-brand-red/5 to-transparent" />
       <div className="absolute right-0 top-24 h-8 w-72 -rotate-[24deg] bg-gradient-to-l from-brand-red/18 to-transparent" />
       <div className="comic-halftone absolute right-10 top-12 hidden h-28 w-28 rounded-full opacity-35 md:block" />
+      <div className="comic-halftone absolute bottom-20 left-8 hidden h-24 w-24 rounded-full opacity-25 lg:block" />
 
       <svg
         viewBox="0 0 260 280"

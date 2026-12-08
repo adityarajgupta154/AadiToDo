@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   BarChart3,
@@ -53,6 +53,8 @@ function formatElapsed(ms: number): string {
 
 export function TopNav() {
   const reduced = useReducedMotion();
+  const { pathname } = useLocation();
+  const isHomeRoute = pathname === '/' || pathname === '/app' || pathname === '/dashboard';
   const isAppMode = useAppMode();
   const isMobile = useIsMobile();
   const { connected } = useNetworkStatus();
@@ -185,7 +187,7 @@ export function TopNav() {
           </div>
         </Link>
 
-        <nav aria-label="Primary navigation" className="flex items-center gap-1 lg:gap-1">
+        <nav aria-label="Primary navigation" className="flex min-w-0 items-center gap-0.5 xl:gap-1">
           {PRIMARY_LINKS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -193,38 +195,42 @@ export function TopNav() {
               end={end}
               title={label}
               aria-label={label}
-              className={({ isActive }) =>
-                `relative inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/60 lg:min-w-0 lg:px-2.5 ${
-                  isActive
+              className={({ isActive }) => {
+                const active = isActive || (to === '/' && isHomeRoute);
+                return `relative inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/60 lg:min-w-0 lg:px-2 xl:px-2.5 ${
+                  active
                     ? 'text-white'
                     : 'text-ink-muted hover:bg-month-1-tint hover:text-brand-red-deep'
-                }`
-              }
+                }`;
+              }}
             >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.span
-                      layoutId="top-nav-active-pill"
-                      transition={
-                        reduced
-                          ? { duration: 0 }
-                          : { type: 'spring', stiffness: 420, damping: 32 }
-                      }
-                      className="absolute inset-0 rounded-xl border-2 border-[#1F2430] bg-ribbon-red shadow-sticker-sm dark:border-amber-400/70"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Icon className="relative z-10 h-4 w-4 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
-                  <span className="relative z-10 hidden lg:inline">{label}</span>
-                </>
-              )}
+              {({ isActive }) => {
+                const active = isActive || (to === '/' && isHomeRoute);
+                return (
+                  <>
+                    {active && (
+                      <motion.span
+                        layoutId="top-nav-active-pill"
+                        transition={
+                          reduced
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 420, damping: 32 }
+                        }
+                        className="absolute inset-0 rounded-xl border-2 border-[#1F2430] bg-ribbon-red shadow-[inset_0_2px_0_rgba(255,255,255,0.42),0_4px_0_#8E0D22] dark:border-amber-400/75 dark:shadow-[inset_0_1.5px_0_rgba(255,255,255,0.22),0_4px_0_#070b16]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon className="relative z-10 h-4 w-4 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
+                    <span className="relative z-10 hidden lg:inline">{label}</span>
+                  </>
+                );
+              }}
             </NavLink>
           ))}
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          {user && <XpLevelBar variant="pill" className="hidden xl:inline-flex" />}
+          {user && <XpLevelBar variant="pill" className="hidden 2xl:inline-flex" />}
           {focusStartedAt && (
             <button
               type="button"
@@ -246,7 +252,7 @@ export function TopNav() {
               className="inline-flex items-center gap-1.5 rounded-xl border border-poster-border/80 bg-poster-pink/55 px-2 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:border-brand-red/50 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/60"
             >
               <Search className="h-3.5 w-3.5 text-brand-red" aria-hidden="true" />
-              <kbd className="hidden font-sans text-[10px] font-bold xl:inline">Ctrl+K</kbd>
+              <kbd className="hidden font-sans text-[10px] font-bold 2xl:inline">Ctrl+K</kbd>
             </button>
           )}
 
@@ -259,8 +265,8 @@ export function TopNav() {
               className="inline-flex items-center gap-1 rounded-xl border border-[#F8DC88] bg-month-2-tint px-2.5 py-1.5 text-xs font-bold text-ink transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
-              <span className="hidden xl:inline">Today&apos;s Plan</span>
-              <span className="xl:hidden">Plan</span>
+              <span className="hidden 2xl:inline">Today&apos;s Plan</span>
+              <span className="2xl:hidden">Plan</span>
             </button>
           )}
 
@@ -311,7 +317,7 @@ export function TopNav() {
               className="inline-flex items-center gap-1.5 rounded-xl border border-poster-border bg-month-1-tint px-2.5 py-1.5 text-xs font-semibold text-brand-red-deep transition-colors hover:bg-brand-red hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden lg:inline">Logout</span>
+              <span className="hidden xl:inline">Logout</span>
             </button>
           ) : (
             <Link

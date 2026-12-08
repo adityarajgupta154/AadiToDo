@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import { initPwaInstallListeners } from '@/lib/pwaInstallStore';
 import App from './App';
+import '@/styles/depth.css';
 import '@/styles/index.css';
 
 initPwaInstallListeners();

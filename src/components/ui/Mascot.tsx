@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react';
+import { useEffect, useId, useRef, useState, type HTMLAttributes } from 'react';
 
 export type MascotMood =
   | 'happy'
@@ -6,7 +6,8 @@ export type MascotMood =
   | 'sleepy'
   | 'worried'
   | 'celebrating'
-  | 'thinking';
+  | 'thinking'
+  | 'focused';
 
 export type MascotSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
 
@@ -24,12 +25,13 @@ export interface MascotProps extends HTMLAttributes<HTMLDivElement> {
   speech?: string;
   speechPlacement?: 'top' | 'right';
   animate?: boolean;
+  trackPointer?: boolean;
 }
 
 /**
  * "Byte" — original friendly AI hero robot buddy with a fluttering red cape.
- * Supports 6 expressions, subtle idle blink/bob animations (respects prefers-reduced-motion),
- * and an optional comic speech-bubble callout.
+ * Layered 3D SVG structure (`cape`, `arms`, `body`, `head`, `eyes`, `mouth`),
+ * 7 moods including `focused`, idle blink/bob/cape flutter, and optional cursor/touch eye tracking.
  */
 export function Mascot({
   mood = 'happy',
@@ -37,12 +39,58 @@ export function Mascot({
   speech,
   speechPlacement = 'right',
   animate = true,
+  trackPointer = true,
   className = '',
   ...props
 }: MascotProps) {
+  const uid = useId();
   const px = typeof size === 'number' ? size : SIZE_MAP[size];
   const isAnimated = animate && mood !== 'sleepy';
   const showSparkles = mood === 'celebrating' || mood === 'cheering';
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [gaze, setGaze] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (!trackPointer || !isAnimated) return;
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (document.documentElement.classList.contains('reduce-motion')) return;
+
+    let rafId = 0;
+    const updateGaze = (clientX: number, clientY: number) => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const el = svgRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height * 0.38;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const maxShift = 2.4;
+        const strength = Math.min(1, dist / 180) * maxShift;
+        setGaze({
+          x: Number(((dx / dist) * strength).toFixed(2)),
+          y: Number(((dy / dist) * strength * 0.75).toFixed(2)),
+        });
+      });
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      updateGaze(e.clientX, e.clientY);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [isAnimated, mood, trackPointer]);
+
+  const effectiveGaze = isAnimated && trackPointer ? gaze : { x: 0, y: 0 };
 
   return (
     <div
@@ -62,6 +110,7 @@ export function Mascot({
       )}
 
       <svg
+        ref={svgRef}
         width={px}
         height={px}
         viewBox="0 0 120 120"
@@ -71,142 +120,199 @@ export function Mascot({
         aria-label={`AI Buddy mascot (${mood})`}
         className={`shrink-0 select-none ${isAnimated ? 'mascot-bob' : ''}`}
       >
+        <defs>
+          <linearGradient id={`${uid}-body`} x1="30" y1="20" x2="90" y2="95" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="62%" stopColor="#FFF7ED" />
+            <stop offset="100%" stopColor="#E2E8F0" />
+          </linearGradient>
+          <linearGradient id={`${uid}-cape`} x1="20" y1="62" x2="96" y2="104" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#EF3D56" />
+            <stop offset="60%" stopColor="#D7263D" />
+            <stop offset="100%" stopColor="#990E23" />
+          </linearGradient>
+          <linearGradient id={`${uid}-visor`} x1="35" y1="30" x2="85" y2="60" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#2A3347" />
+            <stop offset="100%" stopColor="#141926" />
+          </linearGradient>
+        </defs>
+
         {/* Ground shadow */}
-        <ellipse cx="60" cy="110" rx="28" ry="5" fill="#1F2430" opacity="0.16" />
+        <g data-layer="shadow">
+          <ellipse cx="60" cy="111" rx="29" ry="5" fill="#1F2430" opacity="0.18" />
+        </g>
 
         {/* Red Hero Cape behind torso */}
-        <path
-          d={
-            mood === 'cheering' || mood === 'celebrating'
-              ? 'M32 62 C16 74, 14 95, 22 104 L46 95 L74 95 L98 104 C106 95, 104 74, 88 62 Z'
-              : 'M34 64 C22 76, 20 94, 28 102 L48 94 L72 94 L92 102 C100 94, 98 76, 86 64 Z'
-          }
-          fill="#D7263D"
-          stroke="#1F2430"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        {/* Cape inner highlight */}
-        <path d="M35 72 L29 94" stroke="#FF7A8B" strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
-        <path d="M85 72 L91 94" stroke="#B3122A" strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
+        <g data-layer="cape" className={isAnimated ? 'mascot-cape' : ''}>
+          <path
+            d={
+              mood === 'cheering' || mood === 'celebrating'
+                ? 'M32 62 C16 74, 14 95, 22 104 L46 95 L74 95 L98 104 C106 95, 104 74, 88 62 Z'
+                : 'M34 64 C22 76, 20 94, 28 102 L48 94 L72 94 L92 102 C100 94, 98 76, 86 64 Z'
+            }
+            fill={`url(#${uid}-cape)`}
+            stroke="#1F2430"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <path d="M35 72 L29 94" stroke="#FF8FA3" strokeWidth="2.5" strokeLinecap="round" opacity="0.72" />
+          <path d="M85 72 L91 94" stroke="#8F0D22" strokeWidth="2.5" strokeLinecap="round" opacity="0.75" />
+        </g>
 
-        {/* Left & Right Arms (raised when cheering/celebrating) */}
-        {mood === 'cheering' || mood === 'celebrating' ? (
-          <>
-            <path
-              d="M34 72 C24 62, 22 50, 26 42"
-              stroke="#1F2430"
-              strokeWidth="6.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M34 72 C24 62, 22 50, 26 42"
-              stroke="#E2E8F0"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-            <circle cx="26" cy="40" r="6" fill="#F5B301" stroke="#1F2430" strokeWidth="2.5" />
+        {/* Left & Right Arms */}
+        <g data-layer="arms">
+          {mood === 'cheering' || mood === 'celebrating' ? (
+            <>
+              <path
+                d="M34 72 C24 62, 22 50, 26 42"
+                stroke="#1F2430"
+                strokeWidth="6.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M34 72 C24 62, 22 50, 26 42"
+                stroke="#E2E8F0"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <circle cx="26" cy="40" r="6" fill="#F5B301" stroke="#1F2430" strokeWidth="2.5" />
 
-            <path
-              d="M86 72 C96 62, 98 50, 94 42"
-              stroke="#1F2430"
-              strokeWidth="6.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M86 72 C96 62, 98 50, 94 42"
-              stroke="#E2E8F0"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-            <circle cx="94" cy="40" r="6" fill="#F5B301" stroke="#1F2430" strokeWidth="2.5" />
-          </>
-        ) : (
-          <>
-            <path
-              d="M34 73 C25 77, 24 85, 29 89"
-              stroke="#1F2430"
-              strokeWidth="6"
-              strokeLinecap="round"
-            />
-            <circle cx="29" cy="89" r="5" fill="#F5B301" stroke="#1F2430" strokeWidth="2.5" />
+              <path
+                d="M86 72 C96 62, 98 50, 94 42"
+                stroke="#1F2430"
+                strokeWidth="6.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M86 72 C96 62, 98 50, 94 42"
+                stroke="#E2E8F0"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <circle cx="94" cy="40" r="6" fill="#F5B301" stroke="#1F2430" strokeWidth="2.5" />
+            </>
+          ) : (
+            <>
+              <path
+                d="M34 73 C25 77, 24 85, 29 89"
+                stroke="#1F2430"
+                strokeWidth="6"
+                strokeLinecap="round"
+              />
+              <circle cx="29" cy="89" r="5" fill="#F5B301" stroke="#1F2430" strokeWidth="2.5" />
 
-            {mood === 'thinking' ? (
-              <>
-                <path
-                  d="M85 73 C95 66, 92 55, 80 54"
-                  stroke="#1F2430"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                />
-                <circle cx="79" cy="54" r="5" fill="#F5B301" stroke="#1F2430" strokeWidth="2.5" />
-              </>
-            ) : (
-              <>
-                <path
-                  d="M86 73 C95 77, 96 85, 91 89"
-                  stroke="#1F2430"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                />
-                <circle cx="91" cy="89" r="5" fill="#F5B301" stroke="#1F2430" strokeWidth="2.5" />
-              </>
-            )}
-          </>
-        )}
+              {mood === 'thinking' ? (
+                <>
+                  <path
+                    d="M85 73 C95 66, 92 55, 80 54"
+                    stroke="#1F2430"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="79" cy="54" r="5" fill="#F5B301" stroke="#1F2430" strokeWidth="2.5" />
+                </>
+              ) : mood === 'focused' ? (
+                <>
+                  <path
+                    d="M86 72 C97 70, 98 60, 91 55"
+                    stroke="#1F2430"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="91" cy="54" r="5.5" fill="#F5B301" stroke="#1F2430" strokeWidth="2.5" />
+                </>
+              ) : (
+                <>
+                  <path
+                    d="M86 73 C95 77, 96 85, 91 89"
+                    stroke="#1F2430"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="91" cy="89" r="5" fill="#F5B301" stroke="#1F2430" strokeWidth="2.5" />
+                </>
+              )}
+            </>
+          )}
+        </g>
 
-        {/* Little Hero Boots */}
-        <rect x="43" y="92" width="12" height="12" rx="5" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
-        <rect x="65" y="92" width="12" height="12" rx="5" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
+        {/* Torso + Boots */}
+        <g data-layer="body">
+          <rect x="43" y="92" width="12" height="12" rx="5" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
+          <rect x="65" y="92" width="12" height="12" rx="5" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
 
-        {/* Torso */}
-        <rect x="37" y="65" width="46" height="30" rx="12" fill="#FFFDF5" stroke="#1F2430" strokeWidth="3" />
-        {/* Chest Golden Core Starburst Badge */}
-        <circle cx="60" cy="80" r="9.5" fill="#F5B301" stroke="#1F2430" strokeWidth="2.3" />
-        <path
-          d="M60 74 L62 78.5 L66 80 L62 81.5 L60 86 L58 81.5 L54 80 L58 78.5 Z"
-          fill="#FFFFFF"
-          stroke="#1F2430"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
+          <rect
+            x="37"
+            y="65"
+            width="46"
+            height="30"
+            rx="12"
+            fill={`url(#${uid}-body)`}
+            stroke="#1F2430"
+            strokeWidth="3"
+          />
+          <path d="M43 69 H62" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" opacity="0.9" />
 
-        {/* Antenna */}
-        <line x1="60" y1="22" x2="60" y2="11" stroke="#1F2430" strokeWidth="3" strokeLinecap="round" />
-        <circle
-          cx="60"
-          cy="10"
-          r="5"
-          fill={mood === 'worried' ? '#EF4444' : '#F5B301'}
-          stroke="#1F2430"
-          strokeWidth="2.5"
-        />
+          {/* Chest Golden Core Starburst Badge */}
+          <circle cx="60" cy="80" r="9.5" fill="#F5B301" stroke="#1F2430" strokeWidth="2.3" />
+          <path
+            d="M60 74 L62 78.5 L66 80 L62 81.5 L60 86 L58 81.5 L54 80 L58 78.5 Z"
+            fill="#FFFFFF"
+            stroke="#1F2430"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+        </g>
 
-        {/* Ear Pods */}
-        <rect x="22" y="37" width="8" height="16" rx="4" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
-        <rect x="90" y="37" width="8" height="16" rx="4" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
+        {/* Head, Antenna, Ears & Visor */}
+        <g data-layer="head">
+          <line x1="60" y1="22" x2="60" y2="11" stroke="#1F2430" strokeWidth="3" strokeLinecap="round" />
+          <circle
+            cx="60"
+            cy="10"
+            r="5"
+            fill={mood === 'worried' ? '#EF4444' : mood === 'focused' ? '#38BDF8' : '#F5B301'}
+            stroke="#1F2430"
+            strokeWidth="2.5"
+          />
 
-        {/* Rounded Robot Head */}
-        <rect x="28" y="21" width="64" height="46" rx="19" fill="#FFFDF5" stroke="#1F2430" strokeWidth="3" />
-        {/* Forehead comic red trim */}
-        <path d="M46 21 H74" stroke="#D7263D" strokeWidth="4" strokeLinecap="round" />
+          <rect x="22" y="37" width="8" height="16" rx="4" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
+          <rect x="90" y="37" width="8" height="16" rx="4" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
 
-        {/* Dark Navy Visor Screen */}
-        <rect x="35" y="30" width="50" height="30" rx="12" fill="#1F2430" />
+          <rect
+            x="28"
+            y="21"
+            width="64"
+            height="46"
+            rx="19"
+            fill={`url(#${uid}-body)`}
+            stroke="#1F2430"
+            strokeWidth="3"
+          />
+          {/* Glossy helmet highlight (top-left light source) */}
+          <path d="M35 28 C41 24.5, 48 24, 54 24" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+          <path d="M46 21 H74" stroke="#D7263D" strokeWidth="4" strokeLinecap="round" />
 
-        {/* Cheek Blush */}
-        <circle cx="40" cy="52" r="2.7" fill="#FF7A8B" opacity={mood === 'worried' ? '0.4' : '0.85'} />
-        <circle cx="80" cy="52" r="2.7" fill="#FF7A8B" opacity={mood === 'worried' ? '0.4' : '0.85'} />
+          <rect x="35" y="30" width="50" height="30" rx="12" fill={`url(#${uid}-visor)`} />
+          {/* Visor glass glare */}
+          <path d="M39 34.5 L49 32.5" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" opacity="0.32" />
 
-        {/* Expressions inside visor */}
-        <g className={isAnimated && mood !== 'worried' ? 'mascot-blink' : ''}>
+          <circle cx="40" cy="52" r="2.7" fill="#FF7A8B" opacity={mood === 'worried' ? '0.4' : '0.85'} />
+          <circle cx="80" cy="52" r="2.7" fill="#FF7A8B" opacity={mood === 'worried' ? '0.4' : '0.85'} />
+        </g>
+
+        {/* Eyes Layer (tracks pointer gently when idle/focused/happy/thinking) */}
+        <g
+          data-layer="eyes"
+          transform={`translate(${effectiveGaze.x}, ${effectiveGaze.y})`}
+          className={isAnimated && mood !== 'worried' ? 'mascot-blink' : ''}
+        >
           {mood === 'happy' && (
             <>
-              <circle cx="48" cy="43" r="4.5" fill="#7DD3E8" />
-              <circle cx="49.5" cy="41.5" r="1.5" fill="#FFFFFF" />
-              <circle cx="72" cy="43" r="4.5" fill="#7DD3E8" />
-              <circle cx="73.5" cy="41.5" r="1.5" fill="#FFFFFF" />
-              <path d="M53 50 Q60 55 67 50" stroke="#F5B301" strokeWidth="2.6" strokeLinecap="round" />
+              <circle cx="48" cy="43" r="4.6" fill="#7DD3E8" />
+              <circle cx="49.5" cy="41.5" r="1.6" fill="#FFFFFF" />
+              <circle cx="72" cy="43" r="4.6" fill="#7DD3E8" />
+              <circle cx="73.5" cy="41.5" r="1.6" fill="#FFFFFF" />
             </>
           )}
 
@@ -214,13 +320,17 @@ export function Mascot({
             <>
               <path d="M43 44 Q48 37 53 44" stroke="#7DD3E8" strokeWidth="3.2" strokeLinecap="round" />
               <path d="M67 44 Q72 37 77 44" stroke="#7DD3E8" strokeWidth="3.2" strokeLinecap="round" />
-              <path
-                d="M52 49 Q60 56 68 49 Z"
-                fill="#F5B301"
-                stroke="#F5B301"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
+            </>
+          )}
+
+          {mood === 'focused' && (
+            <>
+              <path d="M42 37 L53 40" stroke="#F5B301" strokeWidth="2.8" strokeLinecap="round" />
+              <path d="M78 37 L67 40" stroke="#F5B301" strokeWidth="2.8" strokeLinecap="round" />
+              <rect x="44" y="41" width="9" height="4.8" rx="2.4" fill="#38BDF8" />
+              <circle cx="50" cy="42.5" r="1.3" fill="#FFFFFF" />
+              <rect x="67" y="41" width="9" height="4.8" rx="2.4" fill="#38BDF8" />
+              <circle cx="73" cy="42.5" r="1.3" fill="#FFFFFF" />
             </>
           )}
 
@@ -228,7 +338,6 @@ export function Mascot({
             <>
               <path d="M43 44 Q48 47 53 44" stroke="#7DD3E8" strokeWidth="2.8" strokeLinecap="round" />
               <path d="M67 44 Q72 47 77 44" stroke="#7DD3E8" strokeWidth="2.8" strokeLinecap="round" />
-              <circle cx="60" cy="52" r="2.3" fill="#F5B301" />
             </>
           )}
 
@@ -238,21 +347,45 @@ export function Mascot({
               <path d="M77 37 L67 40" stroke="#F5B301" strokeWidth="2.5" strokeLinecap="round" />
               <circle cx="48" cy="45" r="3.6" fill="#FF8FA3" />
               <circle cx="72" cy="45" r="3.6" fill="#FF8FA3" />
-              <path d="M54 53 Q60 49 66 53" stroke="#F5B301" strokeWidth="2.5" strokeLinecap="round" />
             </>
           )}
 
           {mood === 'thinking' && (
             <>
-              <circle cx="48" cy="44" r="4" fill="#7DD3E8" />
-              <circle cx="49.5" cy="42.5" r="1.4" fill="#FFFFFF" />
+              <circle cx="48" cy="44" r="4.2" fill="#7DD3E8" />
+              <circle cx="49.5" cy="42.5" r="1.5" fill="#FFFFFF" />
               <path d="M67 43 L76 42" stroke="#7DD3E8" strokeWidth="3" strokeLinecap="round" />
-              <path d="M55 51 H65" stroke="#F5B301" strokeWidth="2.6" strokeLinecap="round" />
             </>
           )}
         </g>
 
-        {/* Mood accessories outside visor */}
+        {/* Mouth Layer */}
+        <g data-layer="mouth">
+          {mood === 'happy' && (
+            <path d="M53 50 Q60 55 67 50" stroke="#F5B301" strokeWidth="2.6" strokeLinecap="round" />
+          )}
+          {(mood === 'cheering' || mood === 'celebrating') && (
+            <path
+              d="M52 49 Q60 56 68 49 Z"
+              fill="#F5B301"
+              stroke="#F5B301"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+          )}
+          {mood === 'focused' && (
+            <path d="M54 51 Q60 53.5 67 50" stroke="#F5B301" strokeWidth="2.6" strokeLinecap="round" />
+          )}
+          {mood === 'sleepy' && <circle cx="60" cy="52" r="2.3" fill="#F5B301" />}
+          {mood === 'worried' && (
+            <path d="M54 53 Q60 49 66 53" stroke="#F5B301" strokeWidth="2.5" strokeLinecap="round" />
+          )}
+          {mood === 'thinking' && (
+            <path d="M55 51 H65" stroke="#F5B301" strokeWidth="2.6" strokeLinecap="round" />
+          )}
+        </g>
+
+        {/* Mood accessories */}
         {mood === 'sleepy' && (
           <g fill="#7C3AED" stroke="#1F2430" strokeWidth="1.2" fontWeight="900" fontSize="11">
             <text x="90" y="25">z</text>
@@ -263,17 +396,20 @@ export function Mascot({
         {mood === 'thinking' && (
           <g>
             <circle cx="97" cy="20" r="10" fill="#FFFFFF" stroke="#1F2430" strokeWidth="2.2" />
-            <text
-              x="97"
-              y="24"
-              textAnchor="middle"
-              fill="#D7263D"
-              fontSize="13"
-              fontWeight="900"
-            >
+            <text x="97" y="24" textAnchor="middle" fill="#D7263D" fontSize="13" fontWeight="900">
               ?
             </text>
           </g>
+        )}
+
+        {mood === 'focused' && (
+          <path
+            d="M101 13 L95 23 H101 L99 32 L108 20 H102 Z"
+            fill="#F5B301"
+            stroke="#1F2430"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
         )}
 
         {mood === 'worried' && (
