@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 import type { User } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { getFirestoreDb } from '@/lib/firebaseDb';
 import type { UserProfile } from '@/types';
 import {
   DEFAULT_STREAK_NOTIFICATION_SETTINGS,
@@ -24,6 +24,7 @@ export async function ensureUserDoc(user: User): Promise<UserProfile> {
     notificationSettings: cachedNotif,
   };
 
+  const db = await getFirestoreDb();
   if (!db) return fallbackProfile;
 
   const userRef = doc(db, 'users', user.uid);

@@ -3,19 +3,12 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { FirebaseError } from 'firebase/app';
-import {
-  onAuthStateChanged,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signOut,
-  type User,
-} from 'firebase/auth';
-import { doc, onSnapshot } from 'firebase/firestore';
+import { useLocation } from 'react-router-dom';
+import type { User } from 'firebase/auth';
 import { useToast } from '@/components/ui';
+import { detectAppMode } from '@/hooks/useAppMode';
 import { playSignInSound, playWrongPasswordSound } from '@/lib/audio';
-import { auth, db, isFirebaseConfigured } from '@/lib/firebase';
+import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase';
 import type { UserProfile } from '@/types';
 import {
   loadCachedNotificationSettings,
@@ -28,22 +21,63 @@ import {
   resolveAuthSoundConfig,
   shouldPlayWrongPasswordSound,
 } from './authErrors';
-import { ensureUserDoc } from './userService';
+
+const AUTH_SESSION_HINT_KEY = 'ai-roadmap-has-auth';
+
+function hasAuthSessionHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(AUTH_SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setAuthSessionHint(active: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (active) window.localStorage.setItem(AUTH_SESSION_HINT_KEY, '1');
+    else window.localStorage.removeItem(AUTH_SESSION_HINT_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function getFirebaseErrorCode(err: unknown): string | null {
+  if (typeof err === 'object' && err !== null && 'code' in err) {
+    const code = (err as { code?: unknown }).code;
+    return typeof code === 'string' ? code : null;
+  }
+  return null;
+}
 
 function formatAuthError(err: unknown): string {
-  if (err instanceof FirebaseError) {
-    return formatFirebaseAuthErrorCode(err.code, err.message);
+  const code = getFirebaseErrorCode(err);
+  if (code) {
+    return formatFirebaseAuthErrorCode(code, err instanceof Error ? err.message : undefined);
   }
   return err instanceof Error ? err.message : 'Authentication failed.';
 }
 
+function shouldDeferAuthInit(pathname: string): boolean {
+  return (
+    pathname === '/' &&
+    !detectAppMode() &&
+    !hasAuthSessionHint()
+  );
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
+  const { pathname } = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(isFirebaseConfigured);
+  const [loading, setLoading] = useState<boolean>(() =>
+    isFirebaseConfigured && !shouldDeferAuthInit(typeof window !== 'undefined' ? window.location.pathname : '/')
+  );
   const [signingIn, setSigningIn] = useState(false);
   const [emailVerified, setEmailVerified] = useState(false);
+  const [authInitialized, setAuthInitialized] = useState(false);
 
   useEffect(() => {
     const cachedTheme = window.localStorage.getItem('ai-roadmap-theme');
@@ -55,84 +89,125 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [profile?.theme]);
 
   useEffect(() => {
-    if (!auth || !isFirebaseConfigured) {
+    if (!isFirebaseConfigured) {
       setLoading(false);
       return;
     }
 
+    if (!authInitialized && shouldDeferAuthInit(pathname)) {
+      setLoading(false);
+      return;
+    }
+
+    let disposed = false;
+    let unsubscribeAuth: (() => void) | undefined;
     let unsubscribeProfile: (() => void) | undefined;
 
-    const unsubscribeAuth = onAuthStateChanged(auth, async (nextUser) => {
-      unsubscribeProfile?.();
-      unsubscribeProfile = undefined;
+    if (!authInitialized) {
+      setLoading(true);
+    }
 
-      setUser(nextUser);
-      setEmailVerified(Boolean(nextUser?.emailVerified));
-      if (nextUser) {
-        try {
-          const initialDoc = await ensureUserDoc(nextUser);
-          setProfile(initialDoc);
-          if (db) {
-            unsubscribeProfile = onSnapshot(doc(db, 'users', nextUser.uid), (snap) => {
-              if (!snap.exists()) return;
-              const data = snap.data();
-              const parsedNotif = data.notificationSettings
-                ? parseNotificationSettings(data.notificationSettings)
-                : undefined;
-              if (parsedNotif) {
-                saveCachedNotificationSettings(parsedNotif);
-              }
-              setProfile((prev) => ({
-                displayName:
-                  typeof data.displayName === 'string'
-                    ? data.displayName
-                    : prev?.displayName ?? initialDoc.displayName,
-                email:
-                  typeof data.email === 'string' ? data.email : prev?.email ?? initialDoc.email,
-                startDate:
-                  typeof data.startDate === 'string'
-                    ? data.startDate
-                    : prev?.startDate ?? initialDoc.startDate,
-                dailyTargetHours:
-                  typeof data.dailyTargetHours === 'number'
-                    ? data.dailyTargetHours
-                    : prev?.dailyTargetHours ?? 3.5,
-                theme: data.theme === 'dark' ? 'dark' : 'light',
-                createdAt: prev?.createdAt ?? initialDoc.createdAt,
-                lastBriefingDate:
-                  typeof data.lastBriefingDate === 'string'
-                    ? data.lastBriefingDate
-                    : undefined,
-                showDailyBriefing: data.showDailyBriefing !== false,
-                notificationSettings:
-                  parsedNotif ?? prev?.notificationSettings ?? initialDoc.notificationSettings,
-              }));
-            });
-          }
-        } catch (err) {
-          if (err instanceof FirebaseError && err.code === 'permission-denied') {
-            await signOut(auth!);
-            setUser(null);
-            setProfile(null);
-            toast.error('This app is private.');
-          } else {
-            toast.error(formatAuthError(err));
-          }
-        }
-      } else {
-        setProfile(null);
+    void (async () => {
+      const [auth, { onAuthStateChanged, signOut }] = await Promise.all([
+        getFirebaseAuth(),
+        import('firebase/auth'),
+      ]);
+      if (disposed || !auth) {
+        if (!disposed) setLoading(false);
+        return;
       }
-      setLoading(false);
-    });
+      setAuthInitialized(true);
+
+      unsubscribeAuth = onAuthStateChanged(auth, async (nextUser) => {
+        unsubscribeProfile?.();
+        unsubscribeProfile = undefined;
+
+        setUser(nextUser);
+        setEmailVerified(Boolean(nextUser?.emailVerified));
+        setAuthSessionHint(Boolean(nextUser));
+
+        if (nextUser) {
+          try {
+            // Load Firestore SDK & profile service only after authentication succeeds
+            const [{ doc, onSnapshot }, { getFirestoreDb }, { ensureUserDoc }] = await Promise.all([
+              import('firebase/firestore'),
+              import('@/lib/firebaseDb'),
+              import('./userService'),
+            ]);
+            if (disposed) return;
+
+            const initialDoc = await ensureUserDoc(nextUser);
+            if (disposed) return;
+            setProfile(initialDoc);
+
+            const db = await getFirestoreDb();
+            if (db && !disposed) {
+              unsubscribeProfile = onSnapshot(doc(db, 'users', nextUser.uid), (snap) => {
+                if (!snap.exists()) return;
+                const data = snap.data();
+                const parsedNotif = data.notificationSettings
+                  ? parseNotificationSettings(data.notificationSettings)
+                  : undefined;
+                if (parsedNotif) {
+                  saveCachedNotificationSettings(parsedNotif);
+                }
+                setProfile((prev) => ({
+                  displayName:
+                    typeof data.displayName === 'string'
+                      ? data.displayName
+                      : prev?.displayName ?? initialDoc.displayName,
+                  email:
+                    typeof data.email === 'string' ? data.email : prev?.email ?? initialDoc.email,
+                  startDate:
+                    typeof data.startDate === 'string'
+                      ? data.startDate
+                      : prev?.startDate ?? initialDoc.startDate,
+                  dailyTargetHours:
+                    typeof data.dailyTargetHours === 'number'
+                      ? data.dailyTargetHours
+                      : prev?.dailyTargetHours ?? 3.5,
+                  theme: data.theme === 'dark' ? 'dark' : 'light',
+                  createdAt: prev?.createdAt ?? initialDoc.createdAt,
+                  lastBriefingDate:
+                    typeof data.lastBriefingDate === 'string'
+                      ? data.lastBriefingDate
+                      : undefined,
+                  showDailyBriefing: data.showDailyBriefing !== false,
+                  notificationSettings:
+                    parsedNotif ?? prev?.notificationSettings ?? initialDoc.notificationSettings,
+                }));
+              });
+            }
+          } catch (err) {
+            if (getFirebaseErrorCode(err) === 'permission-denied') {
+              await signOut(auth);
+              setUser(null);
+              setProfile(null);
+              setAuthSessionHint(false);
+              toast.error('This app is private.');
+            } else {
+              toast.error(formatAuthError(err));
+            }
+          }
+        } else {
+          setProfile(null);
+        }
+        if (!disposed) {
+          setLoading(false);
+        }
+      });
+    })();
 
     return () => {
+      disposed = true;
       unsubscribeProfile?.();
-      unsubscribeAuth();
+      unsubscribeAuth?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pathname, authInitialized]);
 
   const signInWithEmail = async (email: string, password: string) => {
+    const auth = await getFirebaseAuth();
     if (!auth || !isFirebaseConfigured) {
       toast.error('Sign-in service is not configured yet.');
       return;
@@ -148,17 +223,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setSigningIn(true);
     try {
+      const { signInWithEmailAndPassword } = await import('firebase/auth');
       await signInWithEmailAndPassword(auth, cleanEmail, password);
+      setAuthSessionHint(true);
       if (soundCfg.enabled) {
         void playSignInSound(soundCfg.volume);
       }
       toast.success('Signed in! Welcome back.');
     } catch (err) {
-      if (
-        err instanceof FirebaseError &&
-        shouldPlayWrongPasswordSound(err.code) &&
-        soundCfg.enabled
-      ) {
+      const code = getFirebaseErrorCode(err);
+      if (shouldPlayWrongPasswordSound(code) && soundCfg.enabled) {
         void playWrongPasswordSound(soundCfg.volume);
       }
       toast.error(formatAuthError(err));
@@ -168,6 +242,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const resetPassword = async (email: string): Promise<boolean> => {
+    const auth = await getFirebaseAuth();
     if (!auth || !isFirebaseConfigured) {
       toast.error('Password reset service is not configured yet.');
       return false;
@@ -178,6 +253,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return false;
     }
     try {
+      const { sendPasswordResetEmail } = await import('firebase/auth');
       await sendPasswordResetEmail(auth, cleanEmail);
       toast.success('Password reset link sent! Check your inbox.');
       return true;
@@ -188,11 +264,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const resendVerificationEmail = async (): Promise<boolean> => {
+    const auth = await getFirebaseAuth();
     if (!auth?.currentUser || !isFirebaseConfigured) {
       toast.error('No signed-in account found.');
       return false;
     }
     try {
+      const { sendEmailVerification } = await import('firebase/auth');
       await sendEmailVerification(auth.currentUser);
       toast.success('Verification link sent! Check your inbox.');
       return true;
@@ -203,6 +281,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const refreshEmailVerification = async (): Promise<boolean> => {
+    const auth = await getFirebaseAuth();
     if (!auth?.currentUser) return false;
     try {
       await auth.currentUser.reload();
@@ -221,10 +300,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
+    const auth = await getFirebaseAuth();
     if (!auth) return;
     try {
+      const { signOut } = await import('firebase/auth');
       await signOut(auth);
       setProfile(null);
+      setAuthSessionHint(false);
       toast.info('Signed out.');
     } catch (err) {
       toast.error(formatAuthError(err));

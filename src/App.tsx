@@ -1,19 +1,25 @@
 import { lazy, Suspense } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AppSplashScreen } from '@/components/layout';
+import { AppSplashScreen } from '@/components/layout/AppSplashScreen';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
 import { PwaUpdateToast } from '@/components/notifications/PwaUpdateToast';
 import { AuthProvider } from '@/features/auth/AuthContext';
-import { LoginPage } from '@/features/auth/LoginPage';
-import { ProtectedRoute } from '@/features/auth/ProtectedRoute';
 import { useAuth } from '@/features/auth/useAuth';
-import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { useAppMode, useAppModeClassSync } from '@/hooks/useAppMode';
 import { useKeyboardViewportSetup } from '@/hooks/useKeyboardViewport';
 
 const LandingPage = lazy(() =>
   import('@/features/landing/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
+const LoginPage = lazy(() =>
+  import('@/features/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+const ProtectedRoute = lazy(() =>
+  import('@/features/auth/ProtectedRoute').then((m) => ({ default: m.ProtectedRoute }))
+);
+const DashboardPage = lazy(() =>
+  import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage }))
 );
 
 const RoadmapPage = lazy(() =>

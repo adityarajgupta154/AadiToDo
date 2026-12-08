@@ -33,7 +33,13 @@ import {
   type RoadmapBackupPayload,
   type SafeImportOptions,
 } from '@/lib/backupImport';
-import { db } from '@/lib/firebase';
+import { getFirestoreDb } from '@/lib/firebaseDb';
+
+async function requireDb(): Promise<Firestore> {
+  const firestore = await getFirestoreDb();
+  if (!firestore) throw new Error('Firestore is not initialized.');
+  return firestore;
+}
 import type {
   LeetCodeQuestionDoc,
   ProjectDoc,
@@ -84,12 +90,12 @@ export async function seedUserRoadmapIfEmpty(
   uid: string,
   userStartDate: string
 ): Promise<boolean> {
-  if (!db) return false;
   const existingPromise = inFlightSeeds.get(uid);
   if (existingPromise) return existingPromise;
 
   const task = (async () => {
-    const firestore = db!;
+    const firestore = await getFirestoreDb();
+    if (!firestore) return false;
     const [weeksEmpty, projectsEmpty, resourcesEmpty] = await Promise.all([
       isCollectionEmpty(firestore, uid, 'weeks'),
       isCollectionEmpty(firestore, uid, 'projects'),
@@ -190,8 +196,7 @@ export async function updateUserStartDate(
   newStartDate: string,
   weeks: RoadmapWeekDoc[]
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
-  const firestore = db;
+  const firestore = await requireDb();
 
   const userRef = doc(firestore, 'users', uid);
   await updateDoc(userRef, { startDate: newStartDate });
@@ -215,7 +220,7 @@ export async function toggleTaskDone(
   taskId: string,
   done: boolean
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const taskRef = doc(db, 'users', uid, 'tasks', taskId);
   await updateDoc(taskRef, {
     done,
@@ -246,7 +251,7 @@ export async function addLeetCodeQuestion(
   uid: string,
   input: LeetCodeInput
 ): Promise<string> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const colRef = collection(db, 'users', uid, 'leetcode');
   const docRef = await addDoc(colRef, {
     ...toLeetCodePayload(input),
@@ -260,7 +265,7 @@ export async function updateLeetCodeQuestion(
   questionId: string,
   input: LeetCodeInput
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'leetcode', questionId);
   await updateDoc(docRef, toLeetCodePayload(input));
 }
@@ -269,7 +274,7 @@ export async function deleteLeetCodeQuestion(
   uid: string,
   questionId: string
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'leetcode', questionId);
   await deleteDoc(docRef);
 }
@@ -279,7 +284,7 @@ export async function bulkUpdateLeetCodeStatus(
   questionIds: string[],
   status: LeetCodeQuestionDoc['status']
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   if (questionIds.length === 0) return;
   const firestore = db;
   const ops: BatchOp[] = questionIds.map((id) => {
@@ -303,7 +308,7 @@ export function deriveProjectStatus(
 }
 
 export async function addProject(uid: string, input: ProjectInput): Promise<string> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const colRef = collection(db, 'users', uid, 'projects');
   const docRef = await addDoc(colRef, {
     name: input.name.trim(),
@@ -323,7 +328,7 @@ export async function updateProject(
   projectId: string,
   input: ProjectInput
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'projects', projectId);
   await updateDoc(docRef, {
     name: input.name.trim(),
@@ -338,7 +343,7 @@ export async function updateProject(
 }
 
 export async function deleteProject(uid: string, projectId: string): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'projects', projectId);
   await deleteDoc(docRef);
 }
@@ -349,13 +354,13 @@ export async function updateProjectMilestones(
   milestones: ProjectDoc['milestones'],
   status: ProjectDoc['status']
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'projects', projectId);
   await updateDoc(docRef, { milestones, status });
 }
 
 export async function saveStudyLog(uid: string, log: StudyLogDoc): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'logs', log.date);
   await setDoc(
     docRef,
@@ -377,7 +382,7 @@ export async function savePlannedHours(
   plannedHours: number,
   defaultFocusArea: string
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'logs', dateKey);
   await setDoc(
     docRef,
@@ -394,13 +399,13 @@ export async function toggleTaskPlannedForDate(
   taskId: string,
   plannedForDate: string | null
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const taskRef = doc(db, 'users', uid, 'tasks', taskId);
   await updateDoc(taskRef, { plannedForDate });
 }
 
 export async function deleteStudyLog(uid: string, dateKey: string): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'logs', dateKey);
   await deleteDoc(docRef);
 }
@@ -408,7 +413,7 @@ export async function deleteStudyLog(uid: string, dateKey: string): Promise<void
 export type ResourceInput = Omit<ResourceDoc, 'id'>;
 
 export async function addResource(uid: string, input: ResourceInput): Promise<string> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const colRef = collection(db, 'users', uid, 'resources');
   const docRef = await addDoc(colRef, {
     category: input.category.trim(),
@@ -423,7 +428,7 @@ export async function updateResource(
   resourceId: string,
   input: ResourceInput
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'resources', resourceId);
   await updateDoc(docRef, {
     category: input.category.trim(),
@@ -433,7 +438,7 @@ export async function updateResource(
 }
 
 export async function deleteResource(uid: string, resourceId: string): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'resources', resourceId);
   await deleteDoc(docRef);
 }
@@ -448,7 +453,7 @@ export type NewTaskInput = {
 };
 
 export async function addRoadmapTask(uid: string, input: NewTaskInput): Promise<string> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const colRef = collection(db, 'users', uid, 'tasks');
   const docRef = await addDoc(colRef, {
     weekId: input.weekId,
@@ -475,19 +480,19 @@ export async function updateRoadmapTask(
     >
   >
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'tasks', taskId);
   await updateDoc(docRef, patch);
 }
 
 export async function deleteRoadmapTask(uid: string, taskId: string): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'tasks', taskId);
   await deleteDoc(docRef);
 }
 
 export async function reorderWeekTasks(uid: string, orderedTaskIds: string[]): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   if (orderedTaskIds.length === 0) return;
   const firestore = db;
   const ops: BatchOp[] = orderedTaskIds.map((taskId, idx) => {
@@ -502,7 +507,7 @@ export async function updateWeekMeta(
   weekId: string,
   patch: Partial<Pick<RoadmapWeekDoc, 'title' | 'theme' | 'reflection' | 'status'>>
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'weeks', weekId);
   await updateDoc(docRef, patch);
 }
@@ -512,8 +517,7 @@ export async function markWeekComplete(
   weekId: string,
   pendingTaskIds: string[]
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
-  const firestore = db;
+  const firestore = await requireDb();
   const ops: BatchOp[] = pendingTaskIds.map((taskId) => {
     const taskRef = doc(firestore, 'users', uid, 'tasks', taskId);
     return (batch) =>
@@ -533,8 +537,7 @@ export async function resetRoadmapToDefault(
   uid: string,
   userStartDate: string
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
-  const firestore = db;
+  const firestore = await requireDb();
 
   const [existingWeeks, existingTasks] = await Promise.all([
     getDocs(collection(firestore, 'users', uid, 'weeks')),
@@ -596,7 +599,7 @@ export async function updateUserSettings(
     >
   >
 ): Promise<void> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const userRef = doc(db, 'users', uid);
   await updateDoc(userRef, patch);
 }
@@ -650,8 +653,9 @@ function createFirestoreImportAdapter(firestore: Firestore, uid: string): Import
 }
 
 export async function getPendingImportJournal(uid: string): Promise<ImportJournalRecord | null> {
-  if (!db) return null;
-  const adapter = createFirestoreImportAdapter(db, uid);
+  const firestore = await getFirestoreDb();
+  if (!firestore) return null;
+  const adapter = createFirestoreImportAdapter(firestore, uid);
   return adapter.readJournal();
 }
 
@@ -659,7 +663,7 @@ export async function previewUserBackupImport(
   uid: string,
   rawBackup: unknown
 ): Promise<{ backup: RoadmapBackupPayload; plan: BackupImportPlan }> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const backup = validateRoadmapBackup(rawBackup);
   const adapter = createFirestoreImportAdapter(db, uid);
   const existingIds = await adapter.listExistingIds();
@@ -674,7 +678,7 @@ export async function importUserBackup(
   rawBackup: unknown,
   options: SafeImportOptions = {}
 ): Promise<BackupImportPlan> {
-  if (!db) throw new Error('Firestore is not initialized.');
+  const db = await requireDb();
   const adapter = createFirestoreImportAdapter(db, uid);
   return runSafeBackupImport(adapter, rawBackup, options);
 }
@@ -687,21 +691,37 @@ function subscribeSubcollection<T>(
   onError: (err: Error) => void,
   sortFn?: (a: T, b: T) => number
 ): Unsubscribe {
-  if (!db) {
-    onData([]);
-    return () => {};
-  }
+  let active = true;
+  let unsubscribe = () => {};
 
-  const colRef = collection(db, 'users', uid, subcollection);
-  return onSnapshot(
-    colRef,
-    (snapshot) => {
-      const items = snapshot.docs.map((d) => mapDoc(d.id, d.data()));
-      if (sortFn) items.sort(sortFn);
-      onData(items);
-    },
-    (err) => onError(err)
-  );
+  void getFirestoreDb()
+    .then((firestore) => {
+      if (!active) return;
+      if (!firestore) {
+        onData([]);
+        return;
+      }
+      const colRef = collection(firestore, 'users', uid, subcollection);
+      unsubscribe = onSnapshot(
+        colRef,
+        (snapshot) => {
+          const items = snapshot.docs.map((d) => mapDoc(d.id, d.data()));
+          if (sortFn) items.sort(sortFn);
+          onData(items);
+        },
+        (err) => onError(err)
+      );
+    })
+    .catch((err: unknown) => {
+      if (active) {
+        onError(err instanceof Error ? err : new Error('Failed to initialize Firestore.'));
+      }
+    });
+
+  return () => {
+    active = false;
+    unsubscribe();
+  };
 }
 
 export function subscribeWeeks(

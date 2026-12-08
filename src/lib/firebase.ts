@@ -1,12 +1,5 @@
-import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import { browserLocalPersistence, getAuth, setPersistence, type Auth } from 'firebase/auth';
-import {
-  getFirestore,
-  initializeFirestore,
-  persistentLocalCache,
-  persistentMultipleTabManager,
-  type Firestore,
-} from 'firebase/firestore';
+import type { FirebaseApp } from 'firebase/app';
+import type { Auth } from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? '',
@@ -24,25 +17,32 @@ export const isFirebaseConfigured = Boolean(
     firebaseConfig.appId
 );
 
-let app: FirebaseApp | null = null;
-let auth: Auth | null = null;
-let db: Firestore | null = null;
+let appPromise: Promise<FirebaseApp | null> | null = null;
+let authPromise: Promise<Auth | null> | null = null;
 
-if (isFirebaseConfigured) {
-  app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  void setPersistence(auth, browserLocalPersistence).catch(() => {
-    // Fallback gracefully if storage restrictions exist
-  });
-  try {
-    db = initializeFirestore(app, {
-      localCache: persistentLocalCache({
-        tabManager: persistentMultipleTabManager(),
-      }),
-    });
-  } catch {
-    db = getFirestore(app);
+export async function getFirebaseApp(): Promise<FirebaseApp | null> {
+  if (!isFirebaseConfigured) return null;
+  if (!appPromise) {
+    appPromise = import('firebase/app').then(({ getApp, getApps, initializeApp }) =>
+      getApps().length ? getApp() : initializeApp(firebaseConfig)
+    );
   }
+  return appPromise;
 }
 
-export { app, auth, db };
+export async function getFirebaseAuth(): Promise<Auth | null> {
+  if (!isFirebaseConfigured) return null;
+  if (!authPromise) {
+    authPromise = (async () => {
+      const app = await getFirebaseApp();
+      if (!app) return null;
+      const { browserLocalPersistence, getAuth, setPersistence } = await import('firebase/auth');
+      const authInstance = getAuth(app);
+      await setPersistence(authInstance, browserLocalPersistence).catch(() => {
+        // Fallback gracefully if storage restrictions exist
+      });
+      return authInstance;
+    })();
+  }
+  return authPromise;
+}

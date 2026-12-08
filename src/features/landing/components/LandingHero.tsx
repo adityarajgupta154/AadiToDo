@@ -233,12 +233,17 @@ export function LandingHero() {
               className="relative z-10 flex w-full justify-center"
             >
               <picture className="flex w-full justify-center">
-                <source srcSet="/images/hero-developer-3d.webp" type="image/webp" />
+                <source
+                  srcSet="/images/hero-developer-3d-640.webp 640w, /images/hero-developer-3d.webp 960w"
+                  sizes="(max-width: 640px) 360px, 580px"
+                  type="image/webp"
+                />
                 <img
-                  src="/images/hero-developer-3d.png"
+                  src="/images/hero-developer-3d.webp"
                   alt="3D illustration of a developer sitting on AI, DSA, and Full Stack Dev books with 6-Month Plan and Track Progress widgets"
                   width={960}
                   height={540}
+                  fetchPriority="high"
                   className="aspect-[16/9] h-auto w-full max-w-[320px] object-contain xs:max-w-[360px] sm:max-w-[500px] md:drop-shadow-[0_18px_36px_rgba(31,36,48,0.12)] lg:max-w-[580px]"
                   loading="eager"
                   decoding="async"

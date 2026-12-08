@@ -18,13 +18,13 @@ import {
   Sun,
   Volume2,
 } from 'lucide-react';
+import { AppSplashScreen } from '@/components/layout/AppSplashScreen';
+import { FooterBanner } from '@/components/layout/FooterBanner';
 import {
-  AppSplashScreen,
-  FooterBanner,
   PosterBackground,
   TaglineMarks,
   TitleEyebrow,
-} from '@/components/layout';
+} from '@/components/layout/HeaderDecorators';
 import { EmblemA } from '@/components/layout/EmblemA';
 import { Badge, Button, Card, ToastContainer } from '@/components/ui';
 import { HEADER_TEXTS } from '@/data/roadmap';

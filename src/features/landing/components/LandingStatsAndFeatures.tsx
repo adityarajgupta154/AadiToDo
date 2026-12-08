@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
 import {
   ArrowRight,
   BarChart3,
@@ -11,7 +10,7 @@ import {
   FolderKanban,
   CalendarDays,
 } from 'lucide-react';
-import { FooterBanner } from '@/components/layout';
+import { FooterBanner } from '@/components/layout/FooterBanner';
 import { Button, Card } from '@/components/ui';
 import { useIsMobile } from '@/hooks/useResponsive';
 
@@ -82,18 +81,15 @@ export function LandingStatsAndFeatures() {
     const rect = el.getBoundingClientRect();
     const relX = e.clientX - (rect.left + rect.width / 2);
     const relY = e.clientY - (rect.top + rect.height / 2);
-    gsap.to(el, {
-      x: relX * 0.22,
-      y: relY * 0.22,
-      duration: 0.25,
-      ease: 'power2.out',
-    });
+    el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+    el.style.transform = `translate3d(${relX * 0.22}px, ${relY * 0.22}px, 0)`;
   };
 
   const handleMagneticLeave = () => {
     const el = magneticRef.current;
     if (!el) return;
-    gsap.to(el, { x: 0, y: 0, duration: 0.35, ease: 'power3.out' });
+    el.style.transition = 'transform 350ms cubic-bezier(0.22, 1, 0.36, 1)';
+    el.style.transform = 'translate3d(0, 0, 0)';
   };
 
   return (

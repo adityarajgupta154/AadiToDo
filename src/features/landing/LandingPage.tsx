@@ -1,8 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import { ArrowRight, Calendar, Home, Moon, Play, Star, Sun, User } from 'lucide-react';
 import { EmblemA } from '@/components/layout/EmblemA';
 import { InstallPwaBanner } from '@/components/notifications/InstallPwaBanner';
@@ -35,9 +32,6 @@ const LandingStatsAndFeatures = lazy(() =>
   }))
 );
 
-gsap.registerPlugin(ScrollTrigger);
-ScrollTrigger.config({ ignoreMobileResize: true });
-
 function SectionsMountedNotifier({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     onReady();
@@ -58,7 +52,7 @@ export function LandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const cursorGlowRef = useRef<HTMLDivElement>(null);
-  const lenisRef = useRef<Lenis | null>(null);
+  const lenisRef = useRef<import('lenis').default | null>(null);
 
   const [activePillarIdx, setActivePillarIdx] = useState(0);
   const [demoStep, setDemoStep] = useState(0);
@@ -131,36 +125,57 @@ export function LandingPage() {
     return () => observer.disconnect();
   }, []);
 
-  // Refresh ScrollTrigger once fonts & hero/section images settle
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    let active = true;
-    const refreshSafe = () => {
-      if (active) ScrollTrigger.refresh();
-    };
-
-    document.fonts?.ready?.then(refreshSafe).catch(() => {});
-
-    const pendingImages = Array.from(root.querySelectorAll('img')).filter((img) => !img.complete);
-    pendingImages.forEach((img) => img.addEventListener('load', refreshSafe, { once: true }));
-
-    return () => {
-      active = false;
-      pendingImages.forEach((img) => img.removeEventListener('load', refreshSafe));
-    };
-  }, [belowFoldReady]);
-
+  // Load GSAP/ScrollTrigger/Lenis asynchronously after first paint (skipping completely for reduced-motion)
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
-    const mm = gsap.matchMedia();
+    const populateCountersStatically = () => {
+      const counters = root.querySelectorAll<HTMLElement>('[data-count-target]');
+      counters.forEach((el) => {
+        const target = el.dataset.countTarget || '0';
+        const suffix = el.dataset.countSuffix || '';
+        el.textContent = `${target}${suffix}`;
+      });
+    };
 
-    const animateWithTempWillChange = (
-      targets: HTMLElement | HTMLElement[],
-      vars: gsap.TweenVars
-    ) => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      populateCountersStatically();
+      return;
+    }
+
+    let cancelled = false;
+    let revertMm: (() => void) | undefined;
+    let cleanupRefresh: (() => void) | undefined;
+
+    void (async () => {
+      const [{ default: gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([
+        import('gsap'),
+        import('gsap/ScrollTrigger'),
+        import('lenis'),
+      ]);
+      if (cancelled) return;
+
+      gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.config({ ignoreMobileResize: true });
+
+      const refreshSafe = () => {
+        if (!cancelled) ScrollTrigger.refresh();
+      };
+      void document.fonts?.ready?.then(refreshSafe).catch(() => {});
+      const pendingImages = Array.from(root.querySelectorAll('img')).filter((img) => !img.complete);
+      pendingImages.forEach((img) => img.addEventListener('load', refreshSafe, { once: true }));
+      cleanupRefresh = () => {
+        pendingImages.forEach((img) => img.removeEventListener('load', refreshSafe));
+      };
+
+      const mm = gsap.matchMedia();
+      revertMm = () => mm.revert();
+
+      const animateWithTempWillChange = (
+        targets: HTMLElement | HTMLElement[],
+        vars: Parameters<typeof gsap.from>[1]
+      ) => {
       const nodes = Array.isArray(targets) ? targets : [targets];
       if (nodes.length === 0) return;
       gsap.from(nodes, {
@@ -527,16 +542,14 @@ export function LandingPage() {
 
     // Reduced motion: static readable layout, immediate final counter values
     mm.add('(prefers-reduced-motion: reduce)', () => {
-      const counters = gsap.utils.toArray<HTMLElement>('[data-count-target]', root);
-      counters.forEach((el) => {
-        const target = el.dataset.countTarget || '0';
-        const suffix = el.dataset.countSuffix || '';
-        el.textContent = `${target}${suffix}`;
-      });
+      populateCountersStatically();
     });
+    })();
 
     return () => {
-      mm.revert();
+      cancelled = true;
+      cleanupRefresh?.();
+      revertMm?.();
     };
   }, [belowFoldReady]);
 

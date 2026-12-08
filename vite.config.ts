@@ -38,15 +38,61 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       manifest: false,
-      includeAssets: ['icon.svg', 'offline.html', 'sw-notifications.js', 'icons/*.png', 'images/*', 'sounds/*.mp3'],
+      includeAssets: [
+        'icon.svg',
+        'offline.html',
+        'sw-notifications.js',
+        'icons/icon-192.png',
+        'icons/icon-512.png',
+        'icons/icon-maskable-512.png',
+        'sounds/cidabhi.mp3',
+        'sounds/nikal-lavde.mp3',
+      ],
       workbox: {
         importScripts: ['/sw-notifications.js'],
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,webmanifest,mp3}'],
-        globIgnores: ['splash/**'],
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,avif,webmanifest,mp3}'],
+        globIgnores: [
+          'splash/**',
+          'images/**',
+          'sounds/ayye-materch-d.mp3',
+          'sounds/carryminati.mp3',
+          'sounds/cid-jhonny-sinc.mp3',
+          'sounds/lodu-lalit-mirzapur-2-trim.mp3',
+          'sounds/nikal-jao-mere-lo-e-ke-samne-se_y19lYpE.mp3',
+          'sounds/shabas-beta.mp3',
+          'assets/LandingPage-*.js',
+          'assets/LandingStatsAndFeatures-*.js',
+          'assets/PinnedMonthsSection-*.js',
+          'assets/PushRevealGoals-*.js',
+          'assets/ScrollDemoSection-*.js',
+          'assets/HorizontalRoadmapSection-*.js',
+          'assets/gsap-*.js',
+          'assets/charts-*.js',
+          'assets/firebase-core-*.js',
+          'assets/firebase-firestore-*.js',
+        ],
+        maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/__/, /^\/api/, /^\/offline\.html$/],
         runtimeCaching: [
+          {
+            urlPattern: /\/assets\/.*\.js$/i,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'lazy-chunks-cache',
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
+          {
+            urlPattern: /\/sounds\/.*\.mp3$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'static-audio-cache',
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 16, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'StaleWhileRevalidate',
@@ -99,14 +145,51 @@ export default defineConfig({
     },
   },
   build: {
+    modulePreload: {
+      resolveDependencies: (_filename, deps) =>
+        deps.filter(
+          (dep) =>
+            !dep.includes('firebase-firestore') &&
+            !dep.includes('firebase-auth') &&
+            !dep.includes('charts') &&
+            !dep.includes('gsap')
+        ),
+    },
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'firebase-auth': ['firebase/app', 'firebase/auth'],
-          'firebase-firestore': ['firebase/firestore'],
-          charts: ['recharts'],
-          motion: ['framer-motion'],
+        hoistTransitiveImports: false,
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('node_modules/tslib') || id.includes('node_modules\\tslib')) {
+              return 'react-vendor';
+            }
+            if (id.includes('@firebase/firestore') || id.includes('firebase/firestore')) {
+              return 'firebase-firestore';
+            }
+            if (id.includes('@firebase/auth') || id.includes('firebase/auth')) {
+              return 'firebase-auth';
+            }
+            if (id.includes('@firebase/') || id.includes('firebase/app')) {
+              return 'firebase-core';
+            }
+            if (id.includes('recharts') || id.includes('d3-') || id.includes('victory-vendor')) {
+              return 'charts';
+            }
+            if (id.includes('framer-motion')) {
+              return 'motion';
+            }
+            if (id.includes('gsap') || id.includes('lenis')) {
+              return 'gsap';
+            }
+            if (
+              id.includes('react-dom') ||
+              id.includes('/react/') ||
+              id.includes('\\react\\') ||
+              id.includes('react-router')
+            ) {
+              return 'react-vendor';
+            }
+          }
         },
       },
     },
