@@ -3,7 +3,9 @@ import { useToast } from '@/components/ui/Toast';
 import { TOAST_COPY } from '@/data/copy';
 import { useAuth } from '@/features/auth/useAuth';
 import { saveEarnedBadges } from '@/lib/firestoreService';
+import { useGamificationFeedbackStore } from '@/store/useGamificationFeedbackStore';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
+import { triggerFireworksCelebration } from '@/utils/confetti';
 import { evaluateMissingBadges } from '@/utils/gamification';
 import { useGamificationStats } from './useGamificationStats';
 
@@ -46,6 +48,15 @@ export function BadgeSyncWatcher() {
       .then(() => {
         if (!isInitialPass) {
           markRecentlyUnlocked(missing.map((b) => b.id));
+          triggerFireworksCelebration();
+          useGamificationFeedbackStore
+            .getState()
+            .showCelebration(
+              missing.length === 1
+                ? `Badge Unlocked: ${missing[0].title}!`
+                : `${missing.length} New Badges Unlocked!`,
+              missing[0].subtitle
+            );
           toast.success(
             missing.length === 1
               ? TOAST_COPY.badgeUnlocked(missing[0].title)

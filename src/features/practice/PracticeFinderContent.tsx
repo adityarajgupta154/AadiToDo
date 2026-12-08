@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   CheckCircle2,
   Compass,
@@ -30,6 +30,8 @@ import {
 } from '@/features/dsa/components/DsaFormModal';
 import { DIFFICULTY_BADGE } from '@/features/dsa/dsaConstants';
 import { useLeetCode, useRoadmapMetrics } from '@/hooks/useRoadmapData';
+import { usePrefersReducedMotion } from '@/hooks/useResponsive';
+import { MOTION_VARIANTS, SPRING_CONFIGS } from '@/utils/motion';
 import {
   addLeetCodeQuestion,
   updateLeetCodeQuestion,
@@ -68,7 +70,7 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
   const { questions, loading } = useLeetCode();
   const { currentWeekIndex } = useRoadmapMetrics();
   const toast = useToast();
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
 
   const defaultTopic = useMemo(() => {
     if (initialTopic) {
@@ -95,6 +97,11 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
     Easy: null,
     Medium: null,
     Hard: null,
+  });
+  const [shuffleSpins, setShuffleSpins] = useState<Record<ProblemDifficulty, number>>({
+    Easy: 0,
+    Medium: 0,
+    Hard: 0,
   });
   const [recommendedPath, setRecommendedPath] = useState(false);
   const [pickedItem, setPickedItem] = useState<{ problem: CuratedProblem; reason: string } | null>(
@@ -366,10 +373,17 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
           <div className="mt-1.5 flex flex-wrap gap-1">
             {isNextRecommended && <Badge variant="gold">Next Recommended</Badge>}
             {isSolved && (
-              <Badge variant="success">
-                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                <span>Already solved</span>
-              </Badge>
+              <motion.span
+                variants={reduced ? undefined : MOTION_VARIANTS.stampSlam}
+                initial={reduced ? false : 'hidden'}
+                animate="visible"
+                className="inline-flex"
+              >
+                <Badge variant="success">
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  <span>Already solved</span>
+                </Badge>
+              </motion.span>
             )}
             {isRevisit && (
               <Badge variant="warning">
@@ -668,13 +682,23 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
                   role="tab"
                   aria-selected={active}
                   onClick={() => setMobileTab(diff)}
-                  className={`min-h-[44px] flex-1 rounded-xl px-2 py-2 text-xs font-extrabold transition-colors ${
+                  className={`relative min-h-[44px] flex-1 rounded-xl px-2 py-2 text-xs font-extrabold transition-colors ${
                     active
-                      ? 'bg-ribbon-red text-white shadow-sm'
+                      ? 'text-brand-red-deep'
                       : 'text-ink-muted hover:bg-poster-pink/50 hover:text-ink'
                   }`}
                 >
-                  {diff} ({displayBuckets[diff].length})
+                  <span>
+                    {diff} ({displayBuckets[diff].length})
+                  </span>
+                  {active && (
+                    <motion.span
+                      layoutId="practice-diff-underline"
+                      transition={reduced ? { duration: 0 } : SPRING_CONFIGS.snappy}
+                      className="absolute inset-x-3 bottom-1 h-1 rounded-full bg-brand-red"
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -708,14 +732,23 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
                     <Button
                       size="md"
                       variant="ghost"
-                      leftIcon={<Shuffle className="h-4 w-4" />}
+                      leftIcon={
+                        <motion.span
+                          animate={reduced ? undefined : { rotate: shuffleSpins[diff] * 360 }}
+                          transition={{ duration: 0.35, ease: 'easeOut' }}
+                          className="inline-flex"
+                        >
+                          <Shuffle className="h-4 w-4" />
+                        </motion.span>
+                      }
                       disabled={list.length <= 1}
-                      onClick={() =>
+                      onClick={() => {
+                        setShuffleSpins((prev) => ({ ...prev, [diff]: prev[diff] + 1 }));
                         setShuffledOrder((prev) => ({
                           ...prev,
                           [diff]: shuffleArray(rawBuckets[diff]),
-                        }))
-                      }
+                        }));
+                      }}
                       className="min-h-[44px] sm:min-h-[36px]"
                     >
                       Shuffle

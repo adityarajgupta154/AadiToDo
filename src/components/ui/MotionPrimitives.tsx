@@ -1,8 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { animate, motion, useReducedMotion } from 'framer-motion';
-import { useIsMobile } from '@/hooks/useResponsive';
+import { animate, motion } from 'framer-motion';
+import { useIsMobile, usePrefersReducedMotion } from '@/hooks/useResponsive';
+import { ANIMATION_DURATIONS, ANIMATION_EASINGS, MOTION_VARIANTS } from '@/utils/motion';
 
-export function RevealSection({
+export function Reveal({
   children,
   className = '',
   delay = 0,
@@ -11,25 +12,31 @@ export function RevealSection({
   className?: string;
   delay?: number;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const isMobile = useIsMobile();
 
-  if (reduced || isMobile) {
+  if (reduced) {
     return <div className={className}>{children}</div>;
   }
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: isMobile ? 6 : 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.36, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{
+        duration: isMobile ? ANIMATION_DURATIONS.fast : ANIMATION_DURATIONS.slow,
+        delay: isMobile ? 0 : delay,
+        ease: ANIMATION_EASINGS.easeOut,
+      }}
       className={className}
     >
       {children}
     </motion.div>
   );
 }
+
+export const RevealSection = Reveal;
 
 export function StaggerGrid({
   children,
@@ -40,7 +47,7 @@ export function StaggerGrid({
   className?: string;
   stagger?: number;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const isMobile = useIsMobile();
 
   if (reduced || isMobile) {
@@ -71,7 +78,7 @@ export function StaggerItem({
   children: ReactNode;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const isMobile = useIsMobile();
 
   if (reduced || isMobile) {
@@ -79,17 +86,7 @@ export function StaggerItem({
   }
 
   return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 10 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-        },
-      }}
-      className={className}
-    >
+    <motion.div variants={MOTION_VARIANTS.staggerItem} className={className}>
       {children}
     </motion.div>
   );
@@ -100,7 +97,7 @@ export function CountUp({
   decimals = 0,
   prefix = '',
   suffix = '',
-  duration = 0.65,
+  duration = ANIMATION_DURATIONS.countUp,
   className = '',
 }: {
   value: number;
@@ -110,7 +107,7 @@ export function CountUp({
   duration?: number;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
   const prevRef = useRef(reduced ? value : 0);
 
@@ -153,24 +150,39 @@ export function CountUp({
 
 export function PulseFlame({
   active,
+  streakLength = 1,
   children,
   className = '',
 }: {
   active: boolean;
+  streakLength?: number;
   children: ReactNode;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const isMobile = useIsMobile();
+  const baseScale = active ? Math.min(1.26, 1 + Math.max(0, streakLength - 1) * 0.03) : 1;
 
-  if (reduced || isMobile || !active) {
-    return <span className={`inline-flex ${className}`}>{children}</span>;
+  if (reduced || !active) {
+    return (
+      <span
+        style={{ transform: `scale(${baseScale})` }}
+        className={`inline-flex ${className}`}
+      >
+        {children}
+      </span>
+    );
   }
+
+  const pulsePeak = isMobile ? baseScale * 1.08 : baseScale * 1.15;
 
   return (
     <motion.span
-      animate={{ scale: [1, 1.15, 1], opacity: [0.9, 1, 0.9] }}
-      transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+      animate={{
+        scale: [baseScale, pulsePeak, baseScale * 0.96, baseScale],
+        opacity: [0.88, 1, 0.92, 0.88],
+      }}
+      transition={{ duration: 1.7, repeat: Infinity, ease: 'easeInOut' }}
       className={`inline-flex ${className}`}
     >
       {children}

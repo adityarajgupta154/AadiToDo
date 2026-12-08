@@ -4,6 +4,7 @@ import { AppSplashScreen } from '@/components/layout/AppSplashScreen';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 import { NotificationPanel } from '@/components/notifications/NotificationPanel';
 import { BadgeSyncWatcher } from '@/components/gamification/BadgeSyncWatcher';
+import { GamificationEffectsLayer } from '@/components/gamification/GamificationEffectsLayer';
 import { RoadmapMetricsProvider } from '@/contexts/RoadmapMetricsContext';
 import { StreakProvider } from '@/contexts/StreakContext';
 import { DailyBriefing } from '@/features/briefing/DailyBriefing';
@@ -73,6 +74,7 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
         <NotificationPanel />
         <StreakNotificationWatcher />
         <BadgeSyncWatcher />
+        <GamificationEffectsLayer />
       </StreakProvider>
     </RoadmapMetricsProvider>
   );

@@ -100,7 +100,11 @@ export function MonthPosterSection({
                         className={`${mt.gradientClass} flex min-h-[96px] shrink-0 flex-col justify-between px-3 py-2.5 ${mt.headerTextClass}`}
                       >
                         <div className="flex items-center gap-2">
-                          <MonthStickerIllustration month={m.month} size={34} />
+                          <MonthStickerIllustration
+                            month={m.month}
+                            size={34}
+                            className="transition-transform duration-200 md:group-hover:-translate-y-1 md:group-hover:scale-105"
+                          />
                           <div className="min-w-0">
                             <div className="flex items-center gap-1 font-display text-sm font-extrabold leading-tight">
                               <span>{m.title}</span>

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Badge, Button, Checkbox, Mascot, useToast, type MonthNumber } from '@/components/ui';
 import { HERO_GREETINGS } from '@/data/copy';
+import { usePrefersReducedMotion } from '@/hooks/useResponsive';
 import { useDailyPlan } from '@/hooks/useDailyPlan';
 import { useToggleTask } from '@/hooks/useRoadmapData';
 import { playPraiseSound } from '@/lib/audio';
@@ -66,6 +67,28 @@ function CountUpValue({
       {suffix}
     </span>
   );
+}
+
+function TypewriterGreeting({ text, active }: { text: string; active: boolean }) {
+  const reduced = usePrefersReducedMotion();
+  const [count, setCount] = useState(reduced ? text.length : 0);
+
+  useEffect(() => {
+    if (!active || reduced) return;
+    let i = 0;
+    const resetId = window.setTimeout(() => setCount(0), 0);
+    const id = window.setInterval(() => {
+      i += 2;
+      setCount(Math.min(text.length, i));
+      if (i >= text.length) window.clearInterval(id);
+    }, 22);
+    return () => {
+      window.clearTimeout(resetId);
+      window.clearInterval(id);
+    };
+  }, [active, reduced, text]);
+
+  return <>{reduced ? text : text.slice(0, count)}</>;
 }
 
 export function DailyBriefing() {
@@ -241,9 +264,19 @@ export function DailyBriefing() {
 
               <div className="flex items-start justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex items-start gap-3">
-                  <div className="shrink-0 rounded-2xl border-2 border-[#1F2430] bg-white p-1 shadow-sticker-sm">
-                    <Mascot mood="cheering" size="sm" />
-                  </div>
+                  <motion.div
+                    animate={
+                      reduced
+                        ? undefined
+                        : { rotate: [0, -7, 8, -5, 4, 0], y: [0, -2, 0] }
+                    }
+                    transition={
+                      reduced ? undefined : { duration: 1.2, repeat: Infinity, repeatDelay: 2.5 }
+                    }
+                    className="shrink-0 rounded-2xl border-2 border-[#1F2430] bg-white p-1 shadow-sticker-sm"
+                  >
+                    <Mascot mood="cheering" size="sm" animate={false} />
+                  </motion.div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider">
@@ -257,7 +290,7 @@ export function DailyBriefing() {
                       id="briefing-heading"
                       className="mt-1 font-display text-lg font-extrabold leading-snug sm:text-xl"
                     >
-                      {plan.greeting}
+                      <TypewriterGreeting text={plan.greeting} active={open} />
                     </h2>
                     <p className="mt-0.5 text-xs font-semibold text-white/90">
                       {HERO_GREETINGS.briefingSub}

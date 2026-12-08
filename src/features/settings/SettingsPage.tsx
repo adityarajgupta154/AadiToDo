@@ -49,6 +49,10 @@ import {
   setHapticsEnabled,
   triggerHaptic,
 } from '@/utils/haptics';
+import {
+  getReduceAnimationsPreference,
+  setReduceAnimationsPreference,
+} from '@/utils/motion';
 import { RoadmapCustomiser } from './components/RoadmapCustomiser';
 import { StreakNotificationSettingsCard } from './components/StreakNotificationSettingsCard';
 
@@ -105,6 +109,9 @@ export function SettingsPage() {
   const [preparingImport, setPreparingImport] = useState(false);
   const [importing, setImporting] = useState(false);
   const [hapticsOn, setHapticsOn] = useState<boolean>(() => getHapticsEnabled());
+  const [reduceAnimations, setReduceAnimations] = useState<boolean>(() =>
+    getReduceAnimationsPreference()
+  );
 
   const currentTheme: ThemeMode = profile?.theme === 'dark' ? 'dark' : 'light';
   const autoBriefingEnabled = profile?.showDailyBriefing !== false;
@@ -449,6 +456,27 @@ export function SettingsPage() {
               onClick={() => void handleToggleTheme()}
             >
               Switch to {currentTheme === 'dark' ? 'Light' : 'Dark'}
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-poster-pink/45 px-4 py-3">
+            <div>
+              <div className="text-xs font-bold text-ink">Reduce Animations</div>
+              <div className="text-[11px] text-ink-muted">
+                Overrides motion across the app to show crisp static states immediately.
+              </div>
+            </div>
+            <Button
+              variant={reduceAnimations ? 'gold' : 'outline'}
+              size="sm"
+              onClick={() => {
+                const next = !reduceAnimations;
+                setReduceAnimationsPreference(next);
+                setReduceAnimations(next);
+                toast.info(next ? 'Animations reduced.' : 'Full animations enabled.');
+              }}
+            >
+              {reduceAnimations ? 'Reduced On' : 'Full Motion'}
             </Button>
           </div>
 

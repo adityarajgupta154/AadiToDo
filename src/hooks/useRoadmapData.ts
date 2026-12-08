@@ -20,10 +20,15 @@ import {
   updateProjectMilestones,
   updateRoadmapTask,
 } from '@/lib/firestoreService';
+import { useGamificationFeedbackStore } from '@/store/useGamificationFeedbackStore';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import type { ProjectDoc, RoadmapTaskDoc, StudyLogDoc } from '@/types';
 import { triggerHaptic } from '@/utils/haptics';
-import { triggerMonthConfetti, triggerWeekConfetti } from '@/utils';
+import {
+  triggerFireworksCelebration,
+  triggerMonthConfetti,
+  triggerWeekConfetti,
+} from '@/utils';
 import { loadCachedNotificationSettings } from '@/utils/streakNotifications';
 
 export { useRoadmapMetrics } from '@/contexts/RoadmapMetricsContext';
@@ -237,6 +242,11 @@ export function useSaveStudyLog() {
 
       try {
         await saveStudyLog(user.uid, log);
+        if (!exists) {
+          useGamificationFeedbackStore.getState().pushXpBurst(15, 'Streak Extended! 🔥');
+        } else {
+          useGamificationFeedbackStore.getState().pushXpBurst(10, 'XP');
+        }
         toast.success(TOAST_COPY.logSaved);
       } catch (err) {
         useRoadmapStore.getState().setLogs(prevLogs);
@@ -300,6 +310,7 @@ export function useToggleTask() {
       store.setTasks(updatedTasks);
 
       if (nextDone && targetTask) {
+        useGamificationFeedbackStore.getState().pushXpBurst(25, 'XP');
         const weekTasks = updatedTasks.filter((t) => t.weekId === targetTask.weekId);
         const weekCompleted = weekTasks.length > 0 && weekTasks.every((t) => t.done);
         const targetWeek = store.weeks.find((w) => w.id === targetTask.weekId);
@@ -334,7 +345,13 @@ export function useToggleTask() {
         }
 
         if (monthCompleted && targetMonth) {
-          triggerMonthConfetti();
+          triggerFireworksCelebration();
+          useGamificationFeedbackStore
+            .getState()
+            .showCelebration(
+              `Month ${targetMonth} 100% Complete!`,
+              'Ekdum hero move — next month ready hai! 🏆'
+            );
           triggerHaptic('milestone');
           toast.success(`Month ${targetMonth} 100% complete! Shabash hero! 🏆`);
           const notif = loadCachedNotificationSettings();

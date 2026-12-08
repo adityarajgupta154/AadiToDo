@@ -86,6 +86,7 @@ export function LiveOverviewAndTasks() {
     setQuickNote(existingTodayLog?.note ?? '');
   }
   const [savingToday, setSavingToday] = useState(false);
+  const [shakeQuickLog, setShakeQuickLog] = useState(false);
   const taskTouchRef = useRef<{ x: number; y: number } | null>(null);
 
   const currentWeek = weeks.find((w) => w.index === currentWeekIndex);
@@ -99,6 +100,8 @@ export function LiveOverviewAndTasks() {
     e.preventDefault();
     const parsed = Number(quickHours);
     if (Number.isNaN(parsed) || parsed <= 0 || parsed > 24) {
+      setShakeQuickLog(true);
+      window.setTimeout(() => setShakeQuickLog(false), 400);
       toast.error(ERROR_COPY.invalidHours);
       return;
     }
@@ -227,7 +230,10 @@ export function LiveOverviewAndTasks() {
                 size={30}
                 animate={false}
               />
-              <PulseFlame active={streaks.currentStreak > 0}>
+              <PulseFlame
+                active={streaks.currentStreak > 0}
+                streakLength={streaks.currentStreak}
+              >
                 <Flame className="h-4 w-4 text-brand-red" aria-hidden="true" />
               </PulseFlame>
             </div>
@@ -267,7 +273,9 @@ export function LiveOverviewAndTasks() {
         {/* Quick "Log Today" Widget */}
         <form
           onSubmit={handleQuickLogSubmit}
-          className="rounded-xl border border-poster-border/70 bg-poster-pink/55 p-3"
+          className={`rounded-xl border border-poster-border/70 bg-poster-pink/55 p-3 ${
+            shakeQuickLog ? 'animate-shake' : ''
+          }`}
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-ink">

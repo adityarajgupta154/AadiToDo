@@ -141,7 +141,19 @@ export function StreakAlertBanners() {
             </TouchTarget>
 
             <div className="flex min-w-0 flex-1 items-start gap-3 pr-10 sm:pr-0">
-              <Mascot mood="worried" size="sm" />
+              <motion.div
+                animate={
+                  reduced
+                    ? undefined
+                    : { x: [0, -2, 2, -1.5, 1.5, 0], rotate: [0, -3, 3, -2, 2, 0] }
+                }
+                transition={
+                  reduced ? undefined : { duration: 0.75, repeat: Infinity, repeatDelay: 3.5 }
+                }
+                className="shrink-0"
+              >
+                <Mascot mood="worried" size="sm" animate={false} />
+              </motion.div>
               <div className="min-w-0 flex-1 [overflow-wrap:break-word]">
                 <h2 className="font-display text-base font-extrabold leading-snug text-ink">
                   <span className="sm:hidden">
@@ -195,7 +207,19 @@ export function StreakAlertBanners() {
             </TouchTarget>
 
             <div className="flex min-w-0 items-start gap-3 pr-10">
-              <Mascot mood="worried" size="sm" />
+              <motion.div
+                animate={
+                  reduced
+                    ? undefined
+                    : { x: [0, -2, 2, -1.5, 1.5, 0], rotate: [0, -3, 3, -2, 2, 0] }
+                }
+                transition={
+                  reduced ? undefined : { duration: 0.75, repeat: Infinity, repeatDelay: 3.5 }
+                }
+                className="shrink-0"
+              >
+                <Mascot mood="worried" size="sm" animate={false} />
+              </motion.div>
 
               <div className="min-w-0 flex-1 [overflow-wrap:break-word]">
                 <div className="flex flex-wrap items-center gap-1.5">

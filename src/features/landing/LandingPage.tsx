@@ -5,6 +5,7 @@ import { EmblemA } from '@/components/layout/EmblemA';
 import { InstallPwaBanner } from '@/components/notifications/InstallPwaBanner';
 import { Skeleton } from '@/components/ui';
 import { LandingHero } from '@/features/landing/components/LandingHero';
+import { isEffectiveReducedMotion } from '@/utils/motion';
 
 const PushRevealGoals = lazy(() =>
   import('@/features/landing/components/PushRevealGoals').then((m) => ({
@@ -139,7 +140,7 @@ export function LandingPage() {
       });
     };
 
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (isEffectiveReducedMotion()) {
       populateCountersStatically();
       return;
     }

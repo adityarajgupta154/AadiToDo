@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react';
+import {
+  getReduceAnimationsPreference,
+  MOTION_CHANGE_EVENT,
+} from '@/utils/motion';
 
 export type BreakpointName = 'base' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
@@ -84,21 +88,31 @@ export function useViewportHeight(): number {
 }
 
 /**
- * Tracks OS/browser prefers-reduced-motion setting reactively.
+ * Tracks OS/browser prefers-reduced-motion setting AND the user's "Reduce animations" toggle reactively.
  */
 export function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState<boolean>(() =>
-    typeof window === 'undefined'
-      ? false
-      : window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
+  const [reduced, setReduced] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const osReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const userReduced = getReduceAnimationsPreference();
+    document.documentElement.classList.toggle('reduce-motion', userReduced);
+    return osReduced || userReduced;
+  });
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduced(mq.matches);
+    const update = () => {
+      const userReduced = getReduceAnimationsPreference();
+      document.documentElement.classList.toggle('reduce-motion', userReduced);
+      setReduced(mq.matches || userReduced);
+    };
     update();
     mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    window.addEventListener(MOTION_CHANGE_EVENT, update);
+    return () => {
+      mq.removeEventListener('change', update);
+      window.removeEventListener(MOTION_CHANGE_EVENT, update);
+    };
   }, []);
 
   return reduced;

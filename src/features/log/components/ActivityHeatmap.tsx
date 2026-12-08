@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Card } from '@/components/ui';
+import { usePrefersReducedMotion } from '@/hooks/useResponsive';
 import { build24WeekHeatmap, type DayActivity, type HeatmapCell } from '@/utils';
 
 interface ActivityHeatmapProps {
@@ -23,6 +24,7 @@ export function ActivityHeatmap({
   selectedDate,
   onSelectDate,
 }: ActivityHeatmapProps) {
+  const reduced = usePrefersReducedMotion();
   const columns = useMemo(
     () => build24WeekHeatmap(startDate, activityMap),
     [startDate, activityMap]
@@ -71,7 +73,7 @@ export function ActivityHeatmap({
               <span className="text-center text-[9px] font-bold tabular-nums text-ink-muted">
                 {wIdx % 2 === 0 ? `W${wIdx + 1}` : ''}
               </span>
-              {weekCol.map((cell) => {
+              {weekCol.map((cell, dIdx) => {
                 const isSelected = selectedDate === cell.date;
                 return (
                   <button
@@ -83,11 +85,16 @@ export function ActivityHeatmap({
                       setHovered(cell);
                       onSelectDate?.(cell.date);
                     }}
+                    style={
+                      reduced
+                        ? undefined
+                        : { animationDelay: `${Math.min(480, (wIdx * 7 + dIdx) * 3)}ms` }
+                    }
                     title={`${cell.date} (W${cell.weekIndex}): ${cell.activity.hoursStudied}h, ${cell.activity.tasksCompleted} tasks, ${cell.activity.dsaSolved} DSA`}
                     aria-label={`${cell.date}, Week ${cell.weekIndex}, ${cell.activity.hoursStudied} hours`}
                     className={`h-5 w-5 rounded-[4px] border transition-transform hover:scale-115 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red sm:h-3.5 sm:w-3.5 sm:rounded-[3px] ${
-                      LEVEL_CLASSES[cell.activity.level]
-                    } ${isSelected ? 'ring-2 ring-ink ring-offset-1' : ''}`}
+                      reduced ? '' : 'heatmap-cell-pop'
+                    } ${LEVEL_CLASSES[cell.activity.level]} ${isSelected ? 'ring-2 ring-ink ring-offset-1' : ''}`}
                   />
                 );
               })}

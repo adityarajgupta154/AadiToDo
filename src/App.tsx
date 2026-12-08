@@ -8,6 +8,7 @@ import { AuthProvider } from '@/features/auth/AuthContext';
 import { useAuth } from '@/features/auth/useAuth';
 import { useAppMode, useAppModeClassSync } from '@/hooks/useAppMode';
 import { useKeyboardViewportSetup } from '@/hooks/useKeyboardViewport';
+import { usePrefersReducedMotion } from '@/hooks/useResponsive';
 
 const LandingPage = lazy(() =>
   import('@/features/landing/LandingPage').then((m) => ({ default: m.LandingPage }))
@@ -91,10 +92,11 @@ function HomeGate({ appEntry = false }: { appEntry?: boolean }) {
 export function App() {
   useKeyboardViewportSetup();
   useAppModeClassSync();
+  const reduced = usePrefersReducedMotion();
 
   return (
     <ErrorBoundary>
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion={reduced ? 'always' : 'user'}>
         <BrowserRouter>
           <AuthProvider>
             <Suspense fallback={<AppSplashScreen label="Loading view..." />}>

@@ -15,6 +15,7 @@ export { MONTH_ICONS, MONTH_THEMES, type MonthNumber, type MonthTheme } from './
 export {
   CountUp,
   PulseFlame,
+  Reveal,
   RevealSection,
   StaggerGrid,
   StaggerItem,

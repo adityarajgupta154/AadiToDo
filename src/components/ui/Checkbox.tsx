@@ -61,16 +61,34 @@ export function Checkbox({
       >
         <AnimatePresence>
           {rippleKey > 0 && checked && !reduced && (
-            <motion.span
-              key={rippleKey}
-              initial={{ scale: 0.7, opacity: 0.65 }}
-              animate={{ scale: 2.15, opacity: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.42, ease: 'easeOut' }}
-              style={{ borderColor: accentColor }}
-              className="pointer-events-none absolute inset-0 rounded-full border-2"
-              aria-hidden="true"
-            />
+            <>
+              <motion.span
+                key={`r-${rippleKey}`}
+                initial={{ scale: 0.7, opacity: 0.65 }}
+                animate={{ scale: 2.15, opacity: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.42, ease: 'easeOut' }}
+                style={{ borderColor: accentColor }}
+                className="pointer-events-none absolute inset-0 rounded-full border-2"
+                aria-hidden="true"
+              />
+              {[
+                { x: -13, y: -11, c: '#F5B301' },
+                { x: 14, y: -10, c: '#D7263D' },
+                { x: -12, y: 12, c: '#3B82F6' },
+                { x: 13, y: 12, c: '#34A853' },
+              ].map((sp, idx) => (
+                <motion.span
+                  key={`sp-${rippleKey}-${idx}`}
+                  initial={{ x: 0, y: 0, scale: 0.6, opacity: 1 }}
+                  animate={{ x: sp.x, y: sp.y, scale: 0, opacity: 0 }}
+                  transition={{ duration: 0.4, ease: 'easeOut' }}
+                  style={{ backgroundColor: sp.c }}
+                  className="pointer-events-none absolute h-1.5 w-1.5 rounded-full"
+                  aria-hidden="true"
+                />
+              ))}
+            </>
           )}
         </AnimatePresence>
 
@@ -118,8 +136,8 @@ export function Checkbox({
         <span className="flex flex-col">
           {label && (
             <span
-              className={`text-sm font-semibold leading-snug transition-[color,opacity] duration-200 ${
-                checked ? 'text-ink-muted line-through opacity-75' : 'text-ink'
+              className={`text-sm font-semibold leading-snug transition-[color,opacity,transform] duration-200 ${
+                checked ? 'translate-x-0.5 text-ink-muted line-through opacity-75' : 'text-ink'
               }`}
             >
               {label}

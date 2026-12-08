@@ -61,6 +61,7 @@ export function LoginPage() {
   const [sendingReset, setSendingReset] = useState(false);
   const [resetSent, setResetSent] = useState(false);
   const [showcaseOpen, setShowcaseOpen] = useState(false);
+  const [shakeForm, setShakeForm] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() =>
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   );
@@ -95,6 +96,11 @@ export function LoginPage() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (!email.trim() || !password) {
+      setShakeForm(true);
+      window.setTimeout(() => setShakeForm(false), 400);
+      return;
+    }
     unlockAuthSounds();
     void signInWithEmail(email, password);
   };
@@ -301,7 +307,12 @@ export function LoginPage() {
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="mt-3 space-y-2.5 sm:mt-6 sm:space-y-4">
+                <form
+                  onSubmit={handleSubmit}
+                  className={`mt-3 space-y-2.5 sm:mt-6 sm:space-y-4 ${
+                    shakeForm ? 'animate-shake' : ''
+                  }`}
+                >
                   <div>
                     <label
                       htmlFor="login-email"
