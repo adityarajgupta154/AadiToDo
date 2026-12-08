@@ -388,22 +388,24 @@ export function SettingsPage() {
             </Button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-poster-pink/45 px-4 py-3">
-            <div>
-              <div className="text-xs font-bold text-ink">Sunday Revision Banner</div>
-              <div className="text-[11px] text-ink-muted">
-                Auto-shows on Sundays; toggle preview to test it on `/` today.
+          {import.meta.env.DEV && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-poster-pink/45 px-4 py-3">
+              <div>
+                <div className="text-xs font-bold text-ink">Sunday Revision Banner</div>
+                <div className="text-[11px] text-ink-muted">
+                  Auto-shows on Sundays; toggle preview to test it on `/` today.
+                </div>
               </div>
+              <Button
+                variant={previewRevisionBanner ? 'gold' : 'outline'}
+                size="sm"
+                leftIcon={<Eye className="h-4 w-4" />}
+                onClick={() => setPreviewRevisionBanner(!previewRevisionBanner)}
+              >
+                {previewRevisionBanner ? 'Preview On' : 'Preview on Home'}
+              </Button>
             </div>
-            <Button
-              variant={previewRevisionBanner ? 'gold' : 'outline'}
-              size="sm"
-              leftIcon={<Eye className="h-4 w-4" />}
-              onClick={() => setPreviewRevisionBanner(!previewRevisionBanner)}
-            >
-              {previewRevisionBanner ? 'Preview On' : 'Preview on Home'}
-            </Button>
-          </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-poster-pink/45 px-4 py-3">
             <div>

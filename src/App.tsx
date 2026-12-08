@@ -46,15 +46,21 @@ const ResourcesPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage }))
 );
-const StyleGuidePage = lazy(() =>
-  import('@/features/styleguide/StyleGuidePage').then((m) => ({ default: m.StyleGuidePage }))
-);
-const DebugPage = lazy(() =>
-  import('@/features/debug/DebugPage').then((m) => ({ default: m.DebugPage }))
-);
-const ResponsiveTestPage = lazy(() =>
-  import('@/features/dev/ResponsiveTestPage').then((m) => ({ default: m.ResponsiveTestPage }))
-);
+const StyleGuidePage = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/features/styleguide/StyleGuidePage').then((m) => ({ default: m.StyleGuidePage }))
+    )
+  : null;
+const DebugPage = import.meta.env.DEV
+  ? lazy(() => import('@/features/debug/DebugPage').then((m) => ({ default: m.DebugPage })))
+  : null;
+const ResponsiveTestPage = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/features/dev/ResponsiveTestPage').then((m) => ({
+        default: m.ResponsiveTestPage,
+      }))
+    )
+  : null;
 
 function HomeGate({ appEntry = false }: { appEntry?: boolean }) {
   const { user, loading } = useAuth();
@@ -88,9 +94,15 @@ export function App() {
                 <Route path="/app" element={<HomeGate appEntry />} />
                 <Route path="/dashboard" element={<HomeGate appEntry />} />
                 <Route path="/login" element={<LoginPage />} />
-                <Route path="/styleguide" element={<StyleGuidePage />} />
-                <Route path="/debug" element={<DebugPage />} />
-                <Route path="/responsive-test" element={<ResponsiveTestPage />} />
+                {import.meta.env.DEV && StyleGuidePage && (
+                  <Route path="/styleguide" element={<StyleGuidePage />} />
+                )}
+                {import.meta.env.DEV && DebugPage && (
+                  <Route path="/debug" element={<DebugPage />} />
+                )}
+                {import.meta.env.DEV && ResponsiveTestPage && (
+                  <Route path="/responsive-test" element={<ResponsiveTestPage />} />
+                )}
 
                 <Route element={<ProtectedRoute />}>
                   <Route path="/roadmap" element={<RoadmapPage />} />

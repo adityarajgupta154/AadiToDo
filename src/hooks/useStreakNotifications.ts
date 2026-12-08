@@ -87,7 +87,8 @@ export function useStreakNotifications() {
 
   const panelOpen = useRoadmapStore((s) => s.notificationPanelOpen);
   const setPanelOpen = useRoadmapStore((s) => s.setNotificationPanelOpen);
-  const simulatedStatus = useRoadmapStore((s) => s.simulatedStreakStatus);
+  const rawSimulatedStatus = useRoadmapStore((s) => s.simulatedStreakStatus);
+  const simulatedStatus = import.meta.env.DEV ? rawSimulatedStatus : null;
   const setSimulatedStatus = useRoadmapStore((s) => s.setSimulatedStreakStatus);
   const enableSoundPromptDismissed = useRoadmapStore((s) => s.enableSoundPromptDismissed);
   const dismissEnableSoundPrompt = useRoadmapStore((s) => s.dismissEnableSoundPrompt);

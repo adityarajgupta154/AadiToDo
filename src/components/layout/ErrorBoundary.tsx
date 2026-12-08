@@ -14,7 +14,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('App ErrorBoundary caught:', error, info);
+    if (import.meta.env.DEV) {
+      console.error('App ErrorBoundary caught:', error, info);
+    }
   }
 
   render() {

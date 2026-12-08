@@ -7,7 +7,8 @@ import { useRoadmapStore } from '@/store/useRoadmapStore';
 
 export function SundayRevisionBanner() {
   const [dismissed, setDismissed] = useState(false);
-  const preview = useRoadmapStore((s) => s.previewRevisionBanner);
+  const rawPreview = useRoadmapStore((s) => s.previewRevisionBanner);
+  const preview = import.meta.env.DEV ? rawPreview : false;
   const { questions } = useLeetCode();
   const { currentWeekIndex, tasksByWeek } = useRoadmapMetrics();
 

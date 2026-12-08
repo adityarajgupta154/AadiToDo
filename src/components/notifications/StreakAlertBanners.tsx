@@ -212,7 +212,7 @@ export function StreakAlertBanners() {
                   <Badge variant={isBroken ? 'warning' : 'danger'}>
                     {isBroken ? 'Streak Tut Gayi!' : 'Streak At Risk'}
                   </Badge>
-                  {report.isSimulated && <Badge variant="info">Simulated</Badge>}
+                  {import.meta.env.DEV && report.isSimulated && <Badge variant="info">Simulated</Badge>}
                 </div>
 
                 <p className="mt-1.5 font-display text-base font-extrabold leading-snug text-ink">

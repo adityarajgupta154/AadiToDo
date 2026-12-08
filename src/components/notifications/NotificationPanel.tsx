@@ -160,7 +160,7 @@ export function NotificationPanel() {
                   Streak Notifications
                 </h2>
                 <Badge variant={ui.badgeVariant}>{ui.badgeLabel}</Badge>
-                {report.isSimulated && <Badge variant="info">Simulated</Badge>}
+                {import.meta.env.DEV && report.isSimulated && <Badge variant="info">Simulated</Badge>}
                 {isSnoozed && <Badge variant="default">Snoozed {snoozeTimeText}</Badge>}
               </div>
 

@@ -118,7 +118,7 @@ export function StreakNotificationSettingsCard() {
           >
             Status: {report.status.replace('_', ' ')}
           </Badge>
-          {simulatedStatus && <Badge variant="info">Simulated</Badge>}
+          {import.meta.env.DEV && simulatedStatus && <Badge variant="info">Simulated</Badge>}
         </div>
       </div>
 
@@ -449,60 +449,62 @@ export function StreakNotificationSettingsCard() {
         </div>
       </div>
 
-      {/* Testing / QA Simulator */}
-      <div className="rounded-xl border border-dashed border-poster-border bg-white/80 p-3.5">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-extrabold text-ink">
-            <FlaskConical className="h-4 w-4 text-brand-red" aria-hidden="true" />
-            <span>Preview &amp; Test Streak States</span>
+      {/* Testing / QA Simulator (dev builds only) */}
+      {import.meta.env.DEV && (
+        <div className="rounded-xl border border-dashed border-poster-border bg-white/80 p-3.5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-ink">
+              <FlaskConical className="h-4 w-4 text-brand-red" aria-hidden="true" />
+              <span>Preview &amp; Test Streak States</span>
+            </div>
+            {simulatedStatus && (
+              <button
+                type="button"
+                onClick={() => setSimulatedStatus(null)}
+                className="text-xs font-bold text-brand-red-deep hover:underline"
+              >
+                Reset to live ({report.liveStatus})
+              </button>
+            )}
           </div>
-          {simulatedStatus && (
-            <button
-              type="button"
-              onClick={() => setSimulatedStatus(null)}
-              className="text-xs font-bold text-brand-red-deep hover:underline"
-            >
-              Reset to live ({report.liveStatus})
-            </button>
-          )}
-        </div>
-        <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
-          <Button
-            size="md"
-            variant={simulatedStatus === 'at_risk' ? 'primary' : 'outline'}
-            onClick={() => setSimulatedStatus('at_risk')}
-            className="min-h-[44px] w-full sm:min-h-[34px] sm:w-auto"
-          >
-            Simulate At Risk
-          </Button>
-          <Button
-            size="md"
-            variant={simulatedStatus === 'broken' ? 'gold' : 'outline'}
-            onClick={() => setSimulatedStatus('broken')}
-            className="min-h-[44px] w-full sm:min-h-[34px] sm:w-auto"
-          >
-            Simulate Broken
-          </Button>
-          <Button
-            size="md"
-            variant={simulatedStatus === 'safe' ? 'primary' : 'outline'}
-            onClick={() => setSimulatedStatus('safe')}
-            className="min-h-[44px] w-full sm:min-h-[34px] sm:w-auto"
-          >
-            Simulate Safe
-          </Button>
-          {simulatedStatus && (
+          <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
             <Button
               size="md"
-              variant="ghost"
-              onClick={() => setSimulatedStatus(null)}
+              variant={simulatedStatus === 'at_risk' ? 'primary' : 'outline'}
+              onClick={() => setSimulatedStatus('at_risk')}
               className="min-h-[44px] w-full sm:min-h-[34px] sm:w-auto"
             >
-              Reset Live
+              Simulate At Risk
             </Button>
-          )}
+            <Button
+              size="md"
+              variant={simulatedStatus === 'broken' ? 'gold' : 'outline'}
+              onClick={() => setSimulatedStatus('broken')}
+              className="min-h-[44px] w-full sm:min-h-[34px] sm:w-auto"
+            >
+              Simulate Broken
+            </Button>
+            <Button
+              size="md"
+              variant={simulatedStatus === 'safe' ? 'primary' : 'outline'}
+              onClick={() => setSimulatedStatus('safe')}
+              className="min-h-[44px] w-full sm:min-h-[34px] sm:w-auto"
+            >
+              Simulate Safe
+            </Button>
+            {simulatedStatus && (
+              <Button
+                size="md"
+                variant="ghost"
+                onClick={() => setSimulatedStatus(null)}
+                className="min-h-[44px] w-full sm:min-h-[34px] sm:w-auto"
+              >
+                Reset Live
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </Card>
   );
 }
