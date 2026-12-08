@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { useIsMobile } from '@/hooks/useResponsive';
 import { MONTH_THEMES, type MonthNumber } from './monthThemes';
 
 export type CardRadius = 'sm' | 'md' | 'lg';
@@ -96,6 +97,7 @@ export function TiltCard({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  const isMobile = useIsMobile();
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
   const rotateX = useSpring(rawX, { stiffness: 260, damping: 24 });
@@ -118,7 +120,7 @@ export function TiltCard({
     rawY.set(0);
   };
 
-  if (reduced) {
+  if (reduced || isMobile) {
     return <div className={className}>{children}</div>;
   }
 

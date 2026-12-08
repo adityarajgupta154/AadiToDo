@@ -410,3 +410,15 @@ html.dark .recharts-cartesian-grid-horizontal line,
 html.dark .recharts-cartesian-grid-vertical line {
   stroke: rgba(255, 255, 255, 0.09);
 }
+
+html.dark .recharts-cartesian-axis-tick-value,
+html.dark .recharts-legend-item-text {
+  fill: #cbd5e1 !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark .recharts-default-tooltip {
+  background-color: #181d29 !important;
+  border-color: rgba(242, 184, 192, 0.28) !important;
+  color: #f3f4f6 !important;
+}

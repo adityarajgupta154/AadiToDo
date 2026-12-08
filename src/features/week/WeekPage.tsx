@@ -584,8 +584,8 @@ export function WeekPage() {
             />
           </Card>
 
-          {/* Mobile Sticky Previous / Next Week Action Row */}
-          <div className="sticky bottom-[calc(4.65rem+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 rounded-2xl border border-poster-border/80 bg-white/95 px-3 py-2 shadow-poster backdrop-blur-md dark:border-white/10 dark:bg-[#151a26]/95 md:hidden">
+          {/* Mobile Previous / Next Week Action Row */}
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-poster-border/80 bg-white/95 px-3 py-2 shadow-poster dark:border-white/10 dark:bg-[#151a26]/95 md:hidden">
             {weekNum > 1 ? (
               <Link to={`/week/${weekNum - 1}`} className="flex-1">
                 <Button

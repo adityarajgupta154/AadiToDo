@@ -74,7 +74,11 @@ export function ProgressRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="font-display text-lg font-extrabold tabular-nums leading-none text-ink">
+        <span
+          className={`font-display font-extrabold tabular-nums leading-none text-ink ${
+            size <= 80 ? 'text-sm' : 'text-lg'
+          }`}
+        >
           {label ?? <CountUp value={pct} suffix="%" />}
         </span>
         {sublabel && (

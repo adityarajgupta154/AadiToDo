@@ -13,6 +13,7 @@
     "test:audio": "node --experimental-strip-types --test tests/authAudio.test.mjs",
     "test:import": "node --experimental-strip-types --test tests/importUserBackup.test.mjs",
     "test:metrics": "node --test tests/metricsProvider.test.mjs",
+    "test:mobile": "playwright test tests/mobile-screenshots.spec.ts",
     "test:rules": "firebase emulators:exec --only firestore \"node --test tests/firestore.rules.test.mjs\""
   },
   "dependencies": {
@@ -32,6 +33,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@firebase/rules-unit-testing": "^6.0.0",
+    "@playwright/test": "^1.65.2",
     "@types/canvas-confetti": "^1.9.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",

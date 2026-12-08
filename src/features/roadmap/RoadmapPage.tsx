@@ -41,6 +41,16 @@ export function RoadmapPage() {
 
   const [monthFilter, setMonthFilter] = useState<'All' | MonthNumber>('All');
   const [viewMode, setViewMode] = useState<ViewMode>('timeline');
+  const [showFloatingJump, setShowFloatingJump] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowFloatingJump(window.scrollY > 360);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const currentWeekRef = useRef<HTMLAnchorElement | null>(null);
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -136,7 +146,7 @@ export function RoadmapPage() {
       </Card>
 
       {/* Sticky Horizontal Scrollable Month Filter & View Mode Toggle */}
-      <div className="sticky top-[3.35rem] z-20 mt-4 rounded-poster border border-poster-border/80 bg-white/95 px-3 py-2.5 shadow-poster backdrop-blur-md dark:border-white/10 dark:bg-[#151a26]/95 md:top-[4.25rem]">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 mt-4 rounded-poster border border-poster-border/80 bg-white/95 px-3 py-2.5 shadow-poster backdrop-blur-md dark:border-white/10 dark:bg-[#151a26]/95 md:top-[4.25rem]">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div
             className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0"
@@ -437,8 +447,8 @@ export function RoadmapPage() {
         </div>
       )}
 
-      {/* Floating "Jump to current week" pill */}
-      {!loading && weeks.length > 0 && (
+      {/* Floating "Jump to current week" pill when scrolled past hero */}
+      {!loading && weeks.length > 0 && showFloatingJump && (
         <button
           type="button"
           onClick={scrollToCurrent}

@@ -163,14 +163,14 @@ export function MonthPage() {
               </div>
             </div>
             <div className="flex items-center justify-between gap-2 sm:justify-end">
-              <Badge month={monthNum}>
+              <Badge month={monthNum} className="shrink-0 whitespace-nowrap">
                 {seedMonth.dsaTargetCumulative
                   ? `${dsaSolvedCount}/${seedMonth.dsaTargetCumulative}`
                   : `${dsaSolvedCount} Solved`}
               </Badge>
               <Link
                 to="/dsa"
-                className="inline-flex min-h-[36px] items-center text-xs font-bold text-brand-red-deep hover:underline"
+                className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-bold text-brand-red-deep hover:underline sm:min-h-[36px]"
               >
                 DSA →
               </Link>
@@ -190,14 +190,14 @@ export function MonthPage() {
               </div>
             </div>
             <div className="flex items-center justify-between gap-2 sm:justify-end">
-              <Badge month={monthNum}>
+              <Badge month={monthNum} className="shrink-0 whitespace-nowrap">
                 {seedMonth.projectTargetCount
                   ? `${projCount.done}/${seedMonth.projectTargetCount}`
                   : `${projCount.done} Done`}
               </Badge>
               <Link
                 to="/projects"
-                className="inline-flex min-h-[36px] items-center text-xs font-bold text-brand-red-deep hover:underline"
+                className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-bold text-brand-red-deep hover:underline sm:min-h-[36px]"
               >
                 Projects →
               </Link>
@@ -208,11 +208,14 @@ export function MonthPage() {
 
       {/* 4 Expandable Week Accordions */}
       <div className="mt-6 space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-lg font-extrabold text-ink">
             Weeks in {seedMonth.title} ({monthWeeks.length})
           </h2>
-          <Link to="/roadmap" className="text-xs font-bold text-brand-red-deep hover:underline">
+          <Link
+            to="/roadmap"
+            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-xs font-bold text-brand-red-deep hover:underline sm:min-h-0"
+          >
             View Full 24-Week Timeline →
           </Link>
         </div>

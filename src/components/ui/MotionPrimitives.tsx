@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { animate, motion, useReducedMotion } from 'framer-motion';
+import { useIsMobile } from '@/hooks/useResponsive';
 
 export function RevealSection({
   children,
@@ -11,8 +12,9 @@ export function RevealSection({
   delay?: number;
 }) {
   const reduced = useReducedMotion();
+  const isMobile = useIsMobile();
 
-  if (reduced) {
+  if (reduced || isMobile) {
     return <div className={className}>{children}</div>;
   }
 
@@ -39,8 +41,9 @@ export function StaggerGrid({
   stagger?: number;
 }) {
   const reduced = useReducedMotion();
+  const isMobile = useIsMobile();
 
-  if (reduced) {
+  if (reduced || isMobile) {
     return <div className={className}>{children}</div>;
   }
 
@@ -69,8 +72,9 @@ export function StaggerItem({
   className?: string;
 }) {
   const reduced = useReducedMotion();
+  const isMobile = useIsMobile();
 
-  if (reduced) {
+  if (reduced || isMobile) {
     return <div className={className}>{children}</div>;
   }
 
@@ -157,8 +161,9 @@ export function PulseFlame({
   className?: string;
 }) {
   const reduced = useReducedMotion();
+  const isMobile = useIsMobile();
 
-  if (reduced || !active) {
+  if (reduced || isMobile || !active) {
     return <span className={`inline-flex ${className}`}>{children}</span>;
   }
 

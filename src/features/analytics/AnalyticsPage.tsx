@@ -78,7 +78,7 @@ export function AnalyticsPage() {
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <BarChart
             data={weeklyHoursData}
-            margin={{ top: 10, right: 10, left: isMobile ? -18 : -10, bottom: 4 }}
+            margin={{ top: 10, right: 10, left: isMobile ? 4 : -10, bottom: 4 }}
           >
             <CartesianGrid strokeDasharray="3 3" stroke="#F3E5E7" />
             <XAxis
@@ -129,7 +129,7 @@ export function AnalyticsPage() {
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <LineChart
             data={dsaTimelineData}
-            margin={{ top: 10, right: 10, left: isMobile ? -20 : -14, bottom: 4 }}
+            margin={{ top: 10, right: 10, left: isMobile ? 4 : -14, bottom: 4 }}
           >
             <CartesianGrid strokeDasharray="3 3" stroke="#F3E5E7" />
             <XAxis
@@ -300,7 +300,7 @@ export function AnalyticsPage() {
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <BarChart
             data={monthCompletionData}
-            margin={{ top: 10, right: 12, left: isMobile ? -18 : -10, bottom: 4 }}
+            margin={{ top: 10, right: 12, left: isMobile ? 4 : -10, bottom: 4 }}
           >
             <CartesianGrid strokeDasharray="3 3" stroke="#F3E5E7" />
             <XAxis

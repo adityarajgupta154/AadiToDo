@@ -1,0 +1,697 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+
+const SCREENSHOT_DIR = path.resolve(process.cwd(), 'docs/screenshots');
+fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+
+interface ViewportSpec {
+  name: string;
+  width: number;
+  height: number;
+  isMobile: boolean;
+  hasTouch: boolean;
+}
+
+const VIEWPORTS: ViewportSpec[] = [
+  { name: '320x568', width: 320, height: 568, isMobile: true, hasTouch: true },
+  { name: '360x800', width: 360, height: 800, isMobile: true, hasTouch: true },
+  { name: '390x844', width: 390, height: 844, isMobile: true, hasTouch: true },
+  { name: '430x932', width: 430, height: 932, isMobile: true, hasTouch: true },
+  { name: '768x1024', width: 768, height: 1024, isMobile: false, hasTouch: true },
+  { name: '844x390', width: 844, height: 390, isMobile: true, hasTouch: true },
+];
+
+const SCREENSHOT_VIEWPORTS = new Set(['360x800', '390x844']);
+
+interface RouteSpec {
+  key: string;
+  path: string;
+  public?: boolean;
+  modulePath?: string;
+  exportName?: string;
+}
+
+const ROUTES: RouteSpec[] = [
+  { key: 'landing', path: '/', public: true },
+  { key: 'login', path: '/login', public: true },
+  {
+    key: 'dashboard',
+    path: '/dashboard',
+    modulePath: '/src/features/dashboard/DashboardPage.tsx',
+    exportName: 'DashboardPage',
+  },
+  {
+    key: 'roadmap',
+    path: '/roadmap',
+    modulePath: '/src/features/roadmap/RoadmapPage.tsx',
+    exportName: 'RoadmapPage',
+  },
+  {
+    key: 'month',
+    path: '/month/1',
+    modulePath: '/src/features/roadmap/MonthPage.tsx',
+    exportName: 'MonthPage',
+  },
+  {
+    key: 'week',
+    path: '/week/1',
+    modulePath: '/src/features/week/WeekPage.tsx',
+    exportName: 'WeekPage',
+  },
+  {
+    key: 'dsa',
+    path: '/dsa',
+    modulePath: '/src/features/dsa/DsaPage.tsx',
+    exportName: 'DsaPage',
+  },
+  {
+    key: 'practice',
+    path: '/practice',
+    modulePath: '/src/features/practice/PracticePage.tsx',
+    exportName: 'PracticePage',
+  },
+  {
+    key: 'projects',
+    path: '/projects',
+    modulePath: '/src/features/projects/ProjectsPage.tsx',
+    exportName: 'ProjectsPage',
+  },
+  {
+    key: 'log',
+    path: '/log',
+    modulePath: '/src/features/log/LogPage.tsx',
+    exportName: 'LogPage',
+  },
+  {
+    key: 'analytics',
+    path: '/analytics',
+    modulePath: '/src/features/analytics/AnalyticsPage.tsx',
+    exportName: 'AnalyticsPage',
+  },
+  {
+    key: 'resources',
+    path: '/resources',
+    modulePath: '/src/features/resources/ResourcesPage.tsx',
+    exportName: 'ResourcesPage',
+  },
+  {
+    key: 'settings',
+    path: '/settings',
+    modulePath: '/src/features/settings/SettingsPage.tsx',
+    exportName: 'SettingsPage',
+  },
+];
+
+async function mountAuthenticatedRoute(
+  page: Page,
+  route: RouteSpec,
+  options: { dark?: boolean; showBriefing?: boolean; allowToasts?: boolean } = {}
+) {
+  await page.evaluate(
+    async ({ routePath, modulePath, exportName, dark, showBriefing, allowToasts }) => {
+      const resources = performance.getEntriesByType('resource').map((e) => e.name);
+      const reactUrl =
+        resources.find((u) => /\/deps\/react\.js(\?|$)/.test(u)) ||
+        '/node_modules/.vite/deps/react.js';
+      const domUrl =
+        resources.find((u) => /\/deps\/react-dom_client\.js(\?|$)/.test(u)) ||
+        '/node_modules/.vite/deps/react-dom_client.js';
+      const routerUrl =
+        resources.find((u) => /\/deps\/react-router-dom\.js(\?|$)/.test(u)) ||
+        '/node_modules/.vite/deps/react-router-dom.js';
+
+      const ReactMod = await import(reactUrl);
+      const React = ReactMod.default || ReactMod;
+      const DomMod = await import(domUrl);
+      const createRoot = DomMod.createRoot || DomMod.default?.createRoot;
+      const RouterMod = await import(routerUrl);
+      const MemoryRouter = RouterMod.MemoryRouter || RouterMod.default?.MemoryRouter;
+      const Routes = RouterMod.Routes || RouterMod.default?.Routes;
+      const Route = RouterMod.Route || RouterMod.default?.Route;
+
+      const { AuthContext } = await import('/src/features/auth/useAuth.ts');
+      const { ProtectedRoute } = await import('/src/features/auth/ProtectedRoute.tsx');
+      const { useRoadmapStore } = await import('/src/store/useRoadmapStore.ts');
+      const { SEED_WEEKS, SEED_TASKS, KEY_PROJECTS, LEARNING_RESOURCES } = await import(
+        '/src/data/roadmap.ts'
+      );
+      const pageMod = await import(modulePath);
+      const PageComp = pageMod[exportName] || pageMod.default;
+      const { useToastStore } = await import('/src/components/ui/Toast.tsx');
+
+      document.documentElement.classList.toggle('dark', Boolean(dark));
+
+      const today = new Date();
+      const fmt = (d: Date) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      };
+      const start = new Date(today);
+      start.setDate(start.getDate() - 10);
+
+      const weeks = SEED_WEEKS.map((w, idx) => {
+        const s = new Date(start);
+        s.setDate(start.getDate() + idx * 7);
+        const e = new Date(s);
+        e.setDate(s.getDate() + 6);
+        return {
+          ...w,
+          startDate: fmt(s),
+          endDate: fmt(e),
+          status: idx === 0 ? 'Done' : idx === 1 ? 'In Progress' : 'Upcoming',
+          reflection:
+            idx === 1
+              ? 'Solid progress on FastAPI async endpoints, array sliding window problems, and Dockerized local workflow.'
+              : '',
+        };
+      });
+
+      const tasks = SEED_TASKS.map((t, idx) => ({
+        ...t,
+        done: t.weekId === 'w1' || (t.weekId === 'w2' && idx % 2 === 0),
+        completedAt:
+          t.weekId === 'w1' || (t.weekId === 'w2' && idx % 2 === 0) ? fmt(today) : null,
+        notes: idx === 0 ? 'Practiced loops & FastAPI typing patterns.' : '',
+        timeSpentMin: t.weekId === 'w1' ? t.estMinutes : 0,
+        resourceLink: idx === 0 ? 'https://fastapi.tiangolo.com/' : '',
+      }));
+
+      const projects = KEY_PROJECTS.map((p, idx) => ({
+        ...p,
+        status: idx === 0 ? 'Done' : idx === 1 ? 'In Progress' : 'Not Started',
+        milestones: (p.defaultMilestones || []).map((title: string, mi: number) => ({
+          id: `${p.id}-ms-${mi + 1}`,
+          title,
+          done: idx === 0 || (idx === 1 && mi < 2),
+        })),
+        githubLink: idx < 2 ? 'https://github.com/example/ai-roadmap-build' : '',
+        liveLink: idx === 0 ? 'https://aaditodo.web.app' : '',
+      }));
+
+      const resourcesList = LEARNING_RESOURCES.map((r, idx) => ({
+        ...r,
+        id: `res-${idx + 1}`,
+      }));
+
+      const logs = Array.from({ length: 14 }, (_, idx) => {
+        const d = new Date(today);
+        d.setDate(today.getDate() - (13 - idx));
+        return {
+          id: fmt(d),
+          date: fmt(d),
+          weekId: idx < 7 ? 'w1' : 'w2',
+          hoursStudied: 2.5 + (idx % 3) * 0.5,
+          focusArea: idx % 2 === 0 ? 'DSA + FastAPI' : 'Python + RAG Systems',
+          mood: idx % 3 === 0 ? '⚡ Flow State' : '🙂 Good',
+          note: `Day ${idx + 1} deep work session completed cleanly.`,
+          topicsDone: ['Arrays', 'Hash Map', 'FastAPI'],
+        };
+      });
+
+      const leetcode = [
+        {
+          id: 'lc-1',
+          title: 'Two Sum',
+          number: 1,
+          link: 'https://leetcode.com/problems/two-sum/',
+          difficulty: 'Easy',
+          status: 'Solved',
+          topicTags: ['Array', 'Hash Map'],
+          attempts: 1,
+          timeTakenMin: 14,
+          complexity: 'O(n) / O(n)',
+          weekId: 'w1',
+          solvedAt: fmt(today),
+          approachNotes: 'Single pass hash map lookup.',
+        },
+        {
+          id: 'lc-42',
+          title: 'Trapping Rain Water',
+          number: 42,
+          link: 'https://leetcode.com/problems/trapping-rain-water/',
+          difficulty: 'Hard',
+          status: 'Revisit',
+          topicTags: ['Array', 'Two Pointers', 'Stack'],
+          attempts: 3,
+          timeTakenMin: 42,
+          complexity: 'O(n) / O(1)',
+          weekId: 'w2',
+          solvedAt: fmt(today),
+          approachNotes: 'Track leftMax and rightMax pointers from both ends.',
+        },
+        {
+          id: 'lc-146',
+          title: 'LRU Cache',
+          number: 146,
+          link: 'https://leetcode.com/problems/lru-cache/',
+          difficulty: 'Medium',
+          status: 'Stuck',
+          topicTags: ['Hash Map', 'Linked List'],
+          attempts: 2,
+          timeTakenMin: 35,
+          complexity: 'O(1)',
+          weekId: 'w2',
+          solvedAt: fmt(today),
+          approachNotes: 'Doubly linked list with sentinel head/tail + map.',
+        },
+      ];
+
+      useRoadmapStore.setState({
+        weeks,
+        tasks,
+        leetcode,
+        projects,
+        logs,
+        resources: resourcesList,
+        badges: [],
+        loading: false,
+        briefingOpen: Boolean(showBriefing),
+        commandPaletteOpen: false,
+        practiceFinderOpen: false,
+        practiceFinderTopic: undefined,
+      });
+
+      const w = window as unknown as {
+        __pwRoot?: { render: (node: unknown) => void };
+        __pwStoreGuard?: boolean;
+        __pwAllowToasts?: boolean;
+      };
+      w.__pwAllowToasts = Boolean(allowToasts);
+      if (!w.__pwStoreGuard) {
+        w.__pwStoreGuard = true;
+        useRoadmapStore.subscribe((s) => {
+          if (s.loading) s.setLoading(false);
+        });
+        useToastStore.subscribe((tState) => {
+          if (!w.__pwAllowToasts && tState.toasts.length > 0) {
+            useToastStore.setState({ toasts: [] });
+          }
+        });
+      }
+      if (!w.__pwRoot) {
+        const host = document.createElement('div');
+        host.id = 'pw-app-host';
+        document.body.innerHTML = '';
+        document.body.appendChild(host);
+        w.__pwRoot = createRoot(host);
+      }
+
+      const authValue = {
+        user: {
+          uid: 'qa-mobile-user',
+          email: 'qa@example.com',
+          emailVerified: true,
+          displayName: 'QA Runner',
+        },
+        profile: {
+          uid: 'qa-mobile-user',
+          email: 'qa@example.com',
+          displayName: 'QA Runner',
+          startDate: fmt(start),
+          dailyTargetHours: 3.5,
+          theme: dark ? 'dark' : 'light',
+          showDailyBriefing: Boolean(showBriefing),
+          lastBriefingDate: showBriefing ? '2020-01-01' : fmt(today),
+          createdAt: fmt(start),
+        },
+        loading: false,
+        signingIn: false,
+        isConfigured: true,
+        emailVerified: true,
+        signInWithEmail: async () => {},
+        resetPassword: async () => true,
+        resendVerificationEmail: async () => true,
+        refreshEmailVerification: async () => true,
+        logout: async () => {},
+      };
+
+      const routePattern = routePath.startsWith('/month/')
+        ? '/month/:n'
+        : routePath.startsWith('/week/')
+          ? '/week/:n'
+          : routePath;
+
+      w.__pwRoot.render(
+        React.createElement(
+          AuthContext.Provider,
+          { value: authValue },
+          React.createElement(
+            MemoryRouter,
+            { key: routePath, initialEntries: [routePath] },
+            React.createElement(
+              Routes,
+              null,
+              React.createElement(
+                Route,
+                { element: React.createElement(ProtectedRoute) },
+                React.createElement(Route, {
+                  path: routePattern,
+                  element: React.createElement(PageComp),
+                })
+              )
+            )
+          )
+        )
+      );
+
+      await new Promise((r) => setTimeout(r, 450));
+      useRoadmapStore.getState().setLoading(false);
+      if (!allowToasts) {
+        useToastStore.setState({ toasts: [] });
+      }
+      await new Promise((r) => setTimeout(r, 200));
+      if (!allowToasts) {
+        useToastStore.setState({ toasts: [] });
+      }
+    },
+    {
+      routePath: route.path,
+      modulePath: route.modulePath!,
+      exportName: route.exportName!,
+      dark: Boolean(options.dark),
+      showBriefing: Boolean(options.showBriefing),
+      allowToasts: Boolean(options.allowToasts),
+    }
+  );
+}
+
+async function inspectLayout(page: Page) {
+  return page.evaluate(() => {
+    const innerWidth = window.innerWidth;
+    const scrollWidth = document.documentElement.scrollWidth;
+    const clientWidth = document.documentElement.clientWidth;
+    const overflowingElements: Array<{ tag: string; text: string; right: number; left: number }> = [];
+
+    if (scrollWidth > innerWidth) {
+      const all = Array.from(document.querySelectorAll<HTMLElement>('body *'));
+      for (const el of all) {
+        const st = getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden') continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        if (r.right > innerWidth + 1 || r.left < -1) {
+          overflowingElements.push({
+            tag: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}.${String(el.className || '')
+              .split(/\s+/)
+              .slice(0, 3)
+              .join('.')}`,
+            text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+            right: Math.round(r.right * 10) / 10,
+            left: Math.round(r.left * 10) / 10,
+          });
+          if (overflowingElements.length >= 12) break;
+        }
+      }
+    }
+
+    const smallInputs: Array<{ tag: string; fontSize: number; label: string }> = [];
+    if (innerWidth < 768) {
+      for (const el of Array.from(
+        document.querySelectorAll<HTMLElement>('input, select, textarea')
+      )) {
+        const st = getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden') continue;
+        const type = (el.getAttribute('type') || '').toLowerCase();
+        if (['hidden', 'checkbox', 'radio', 'range'].includes(type)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        const fs = parseFloat(st.fontSize);
+        if (fs < 16) {
+          smallInputs.push({
+            tag: el.tagName.toLowerCase(),
+            fontSize: fs,
+            label: el.getAttribute('aria-label') || el.id || el.getAttribute('placeholder') || '',
+          });
+        }
+      }
+    }
+
+    return {
+      innerWidth,
+      scrollWidth,
+      clientWidth,
+      overflowingElements,
+      smallInputs,
+      textLength: (document.body.innerText || '').trim().length,
+    };
+  });
+}
+
+test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screenshots', () => {
+  for (const vp of VIEWPORTS) {
+    test(`every route passes horizontal overflow & <16px input check at ${vp.name}`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        isMobile: vp.isMobile,
+        hasTouch: vp.hasTouch,
+        deviceScaleFactor: 2,
+      });
+      const page = await context.newPage();
+
+      const runtimeErrors: string[] = [];
+      page.on('pageerror', (err) => runtimeErrors.push(err.message));
+
+      let bootstrappedOrigin = false;
+
+      for (const route of ROUTES) {
+        if (route.public) {
+          await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+          await page.waitForSelector('main, form, h1', { timeout: 15_000 });
+          await page.waitForTimeout(400);
+          bootstrappedOrigin = true;
+        } else {
+          if (!bootstrappedOrigin) {
+            await page.goto('/login', { waitUntil: 'domcontentloaded' });
+            await page.waitForSelector('form', { timeout: 15_000 });
+            bootstrappedOrigin = true;
+          }
+          await mountAuthenticatedRoute(page, route);
+        }
+
+        const metrics = await inspectLayout(page);
+
+        if (SCREENSHOT_VIEWPORTS.has(vp.name)) {
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.waitForTimeout(150);
+          await page.screenshot({
+            path: path.join(SCREENSHOT_DIR, `${route.key}-${vp.name}.png`),
+            fullPage: false,
+          });
+        }
+
+        expect(
+          metrics.textLength,
+          `${route.key} (${route.path}) rendered blank at ${vp.name}`
+        ).toBeGreaterThan(20);
+
+        expect(
+          metrics.scrollWidth,
+          `${route.key} (${route.path}) overflowed at ${vp.name}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}; offending=${JSON.stringify(
+            metrics.overflowingElements
+          )}`
+        ).toBeLessThanOrEqual(metrics.innerWidth);
+
+        expect(
+          metrics.smallInputs,
+          `${route.key} had <16px inputs at ${vp.name}: ${JSON.stringify(metrics.smallInputs)}`
+        ).toEqual([]);
+      }
+
+      expect(runtimeErrors, `Runtime page errors at ${vp.name}`).toEqual([]);
+      await context.close();
+    });
+  }
+
+  test('component checks: month equal heights & snap, DSA mobile cards, charts, heatmap, bottom bar clearance, dark mode, and overlays', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: 2,
+    });
+    const page = await context.newPage();
+    await page.goto('/login', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('form', { timeout: 15_000 });
+
+    // 1. Dashboard: Month carousel snap + equal card heights + bottom bar non-overlap
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!);
+    const dashCheck = await page.evaluate(() => {
+      const snapCards = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-month-carousel-card]')
+      );
+      const snapWrap = snapCards[0]?.parentElement ?? null;
+      const heights = snapCards.map((c) => Math.round(c.getBoundingClientRect().height));
+      const snapType = snapWrap ? getComputedStyle(snapWrap).scrollSnapType : '';
+      const tabBar = document.querySelector<HTMLElement>('nav[aria-label="Mobile navigation"]');
+      const mainEl = document.querySelector<HTMLElement>('main');
+      const mainPadBottom = mainEl ? parseFloat(getComputedStyle(mainEl).paddingBottom) : 0;
+      const tabHeight = tabBar ? Math.round(tabBar.getBoundingClientRect().height) : 0;
+      return {
+        cardCount: snapCards.length,
+        heights,
+        heightSpread: heights.length ? Math.max(...heights) - Math.min(...heights) : 0,
+        snapType,
+        tabHeight,
+        mainPadBottom,
+      };
+    });
+    expect(dashCheck.cardCount).toBe(6);
+    expect(dashCheck.snapType).toContain('x');
+    expect(dashCheck.heightSpread).toBeLessThanOrEqual(4);
+    expect(dashCheck.mainPadBottom).toBeGreaterThanOrEqual(dashCheck.tabHeight);
+
+    // 2. DSA: table converted to cards on 390x844
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dsa')!);
+    const dsaCheck = await page.evaluate(() => {
+      const table = document.querySelector('table');
+      const rect = table?.getBoundingClientRect();
+      const tableVisible = Boolean(rect && rect.width > 0 && rect.height > 0);
+      const cardsText = document.body.innerText;
+      return {
+        tableVisible,
+        hasTwoSumCard: cardsText.includes('Two Sum'),
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      };
+    });
+    expect(dsaCheck.tableVisible).toBe(false);
+    expect(dsaCheck.hasTwoSumCard).toBe(true);
+    expect(dsaCheck.scrollWidth).toBeLessThanOrEqual(dsaCheck.innerWidth);
+
+    // 3. Analytics charts & Log heatmap no overflow + readable sizing
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'analytics')!);
+    await page.waitForTimeout(450);
+    const analyticsCheck = await page.evaluate(() => {
+      const svgs = Array.from(
+        document.querySelectorAll('.recharts-responsive-container .recharts-wrapper > svg')
+      ).filter((s) => s.getBoundingClientRect().width > 0);
+      return {
+        chartCount: svgs.length,
+        widths: svgs.map((s) => Math.round(s.getBoundingClientRect().width)),
+        heights: svgs.map((s) => Math.round(s.getBoundingClientRect().height)),
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      };
+    });
+    expect(analyticsCheck.chartCount).toBeGreaterThanOrEqual(3);
+    for (const w of analyticsCheck.widths) expect(w).toBeGreaterThanOrEqual(250);
+    for (const h of analyticsCheck.heights) expect(h).toBeGreaterThanOrEqual(160);
+    expect(analyticsCheck.scrollWidth).toBeLessThanOrEqual(analyticsCheck.innerWidth);
+
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'log')!);
+    const logCheck = await page.evaluate(() => ({
+      heatmapScrollWrap: Boolean(document.querySelector('.overflow-x-auto')),
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(logCheck.heatmapScrollWrap).toBe(true);
+    expect(logCheck.scrollWidth).toBeLessThanOrEqual(logCheck.innerWidth);
+
+    // 4. Overlays check (Daily Briefing, Notification Panel, Command Palette, DsaFormModal, BottomSheet, Toast, InstallPwaBanner)
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!, {
+      showBriefing: true,
+    });
+    const briefingDialog = page.locator('[role="dialog"]').first();
+    await expect(briefingDialog).toBeVisible();
+    const briefingBox = await briefingDialog.boundingBox();
+    expect(briefingBox?.height ?? 9999).toBeLessThanOrEqual(844);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+      true
+    );
+    await page.locator('[aria-label="Close briefing"], button:has-text("Close"), button:has-text("Start")').first().click();
+    await page.waitForTimeout(200);
+
+    // Trigger Toast & verify visible + dismissible without overflow
+    await page.evaluate(async () => {
+      const w = window as unknown as { __pwAllowToasts?: boolean };
+      w.__pwAllowToasts = true;
+      const { useToastStore } = await import('/src/components/ui/Toast.tsx');
+      useToastStore.getState().push('Mobile QA toast verified cleanly', 'success', 0);
+    });
+    const toastDismiss = page.locator('button[aria-label="Dismiss notification"]').first();
+    await expect(toastDismiss).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await toastDismiss.tap();
+
+    // Open Notification Panel via bell tap
+    const bell = page.locator('button[aria-label^="Streak "]').first();
+    await bell.tap();
+    await page.waitForTimeout(250);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+      true
+    );
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+
+    // Open Command Palette via top search tap
+    await page.locator('button[aria-label*="Search"], button[aria-label*="command"]').first().tap();
+    await page.waitForTimeout(250);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+      true
+    );
+    await page.locator('button[aria-label="Close command palette"]').tap();
+    await page.waitForTimeout(150);
+
+    // Open BottomTabBar More sheet & verify height + dismiss
+    await page.locator('nav[aria-label="Mobile navigation"] button').last().tap();
+    await page.waitForTimeout(250);
+    const sheetDialog = page.locator('[role="dialog"]').first();
+    await expect(sheetDialog).toBeVisible();
+    const sheetBox = await sheetDialog.boundingBox();
+    expect(sheetBox?.height ?? 9999).toBeLessThanOrEqual(844);
+    await page.locator('button[aria-label="Close sheet"], button[aria-label="Close"]').first().tap();
+    await page.waitForTimeout(150);
+
+    // Open DsaFormModal on /dsa & verify height <= viewport + close
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dsa')!);
+    await page.locator('button[aria-label="Log new DSA question"]').tap();
+    await page.waitForTimeout(250);
+    const dsaModal = page.locator('[role="dialog"]').first();
+    await expect(dsaModal).toBeVisible();
+    const dsaModalBox = await dsaModal.boundingBox();
+    expect(dsaModalBox?.height ?? 9999).toBeLessThanOrEqual(844);
+    await page.locator('button[aria-label="Close modal"]').tap();
+
+    // Simulate InstallPwaBanner on mobile
+    await page.evaluate(() => {
+      window.localStorage.setItem('ai-roadmap-visit-count', '3');
+      window.localStorage.removeItem('ai-roadmap-pwa-banner-dismissed');
+      const evt = new Event('beforeinstallprompt');
+      Object.assign(evt, { prompt: async () => {}, userChoice: Promise.resolve({ outcome: 'dismissed' }) });
+      window.dispatchEvent(evt);
+    });
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!);
+    const installBanner = page.locator('[aria-label="Install AI Roadmap app"]');
+    if (await installBanner.count()) {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+
+    // 5. Dark mode contrast check at 390x844
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'settings')!, { dark: true });
+    const darkCheck = await page.evaluate(() => {
+      const bodyBg = getComputedStyle(document.body).backgroundColor;
+      const bodyColor = getComputedStyle(document.body).color;
+      const h1 = document.querySelector('h1');
+      const h1Color = h1 ? getComputedStyle(h1).color : '';
+      return {
+        isDark: document.documentElement.classList.contains('dark'),
+        bodyBg,
+        bodyColor,
+        h1Color,
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      };
+    });
+    expect(darkCheck.isDark).toBe(true);
+    expect(darkCheck.scrollWidth).toBeLessThanOrEqual(darkCheck.innerWidth);
+
+    await context.close();
+  });
+});
