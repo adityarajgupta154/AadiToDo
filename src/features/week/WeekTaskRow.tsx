@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useRef, useState, type CSSProperties, type HTMLAttributes } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronDown,
   Clock,
   ExternalLink,
   FileText,
+  GripVertical,
   Link2,
   Pencil,
+  Play,
   Save,
   Trash2,
 } from 'lucide-react';
@@ -23,7 +25,10 @@ import {
 } from '@/components/ui';
 import { useIsMobile, usePrefersReducedMotion } from '@/hooks/useResponsive';
 import { useUpdateTaskDetails } from '@/hooks/useRoadmapData';
+import { playSfx } from '@/lib/soundPack';
+import { useRoadmapStore } from '@/store/useRoadmapStore';
 import type { RoadmapTaskDoc, TaskType } from '@/types';
+import { triggerHaptic } from '@/utils/haptics';
 
 interface WeekTaskRowProps {
   task: RoadmapTaskDoc;
@@ -31,6 +36,10 @@ interface WeekTaskRowProps {
   onToggleDone: (taskId: string, nextDone: boolean) => void;
   onEditMeta: (task: RoadmapTaskDoc) => void;
   onDelete: (task: RoadmapTaskDoc) => void;
+  dragHandleProps?: HTMLAttributes<HTMLButtonElement>;
+  isDragging?: boolean;
+  setContainerRef?: (node: HTMLLIElement | null) => void;
+  containerStyle?: CSSProperties;
 }
 
 const TYPE_BADGE: Record<TaskType, 'info' | 'warning' | 'gold' | 'success'> = {
@@ -49,12 +58,20 @@ export function WeekTaskRow({
   onToggleDone,
   onEditMeta,
   onDelete,
+  dragHandleProps,
+  isDragging = false,
+  setContainerRef,
+  containerStyle,
 }: WeekTaskRowProps) {
   const updateDetails = useUpdateTaskDetails();
+  const openFocusWithTask = useRoadmapStore((s) => s.openFocusWithTask);
   const toast = useToast();
   const reduced = usePrefersReducedMotion();
   const isMobile = useIsMobile();
   const mt = MONTH_THEMES[month];
+
+  const [swipeDx, setSwipeDx] = useState(0);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notes, setNotes] = useState(task.notes);
@@ -203,22 +220,72 @@ export function WeekTaskRow({
 
   return (
     <li
-      className={`overflow-hidden rounded-poster-sm border transition-[opacity,background-color,border-color] duration-200 ${
+      ref={setContainerRef}
+      data-testid={`week-task-row-${task.id}`}
+      onTouchStart={(e) => {
+        if (isDragging) return;
+        const touch = e.touches[0];
+        if (!touch) return;
+        swipeStartRef.current = { x: touch.clientX, y: touch.clientY };
+      }}
+      onTouchMove={(e) => {
+        if (!swipeStartRef.current || isDragging) return;
+        const touch = e.touches[0];
+        if (!touch) return;
+        const dx = touch.clientX - swipeStartRef.current.x;
+        const dy = touch.clientY - swipeStartRef.current.y;
+        if (Math.abs(dx) > Math.abs(dy) * 1.4 && Math.abs(dx) > 12) {
+          setSwipeDx(Math.max(-90, Math.min(90, dx)));
+        }
+      }}
+      onTouchEnd={() => {
+        if (swipeDx >= 64) {
+          playSfx('tick');
+          triggerHaptic('complete');
+          onToggleDone(task.id, !task.done);
+        } else if (swipeDx <= -64) {
+          playSfx('pop');
+          triggerHaptic('tap');
+          onEditMeta(task);
+        }
+        swipeStartRef.current = null;
+        setSwipeDx(0);
+      }}
+      style={
+        swipeDx !== 0
+          ? { ...containerStyle, transform: `translateX(${swipeDx}px)` }
+          : containerStyle
+      }
+      className={`overflow-hidden rounded-poster-sm border transition-[opacity,background-color,border-color,transform] duration-200 ${
+        isDragging ? 'ring-2 ring-brand-red shadow-lg' : ''
+      } ${
         task.done
           ? 'border-black/5 bg-gray-50/85 opacity-80'
           : `${mt.tintClass} ${mt.borderClass}`
       }`}
     >
-      {/* Row 1: 28px checkbox + full-width wrapping title; Row 2: Type badge, Time, Notes & Actions */}
+      {/* Row 1: Drag handle + 28px checkbox + full-width wrapping title; Row 2: Type badge, Time, Focus, Notes & Actions */}
       <div className="flex flex-col gap-2 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-        <Checkbox
-          size="lg"
-          month={month}
-          checked={task.done}
-          onChange={(checked) => onToggleDone(task.id, checked)}
-          label={task.title}
-          className="w-full min-w-0 flex-1 [overflow-wrap:break-word] text-sm font-medium"
-        />
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          {dragHandleProps && (
+            <button
+              type="button"
+              aria-label={`Reorder ${task.title}`}
+              className="flex h-8 w-6 shrink-0 cursor-grab items-center justify-center rounded text-ink-muted hover:text-ink active:cursor-grabbing touch-none"
+              {...dragHandleProps}
+            >
+              <GripVertical className="h-4 w-4" />
+            </button>
+          )}
+          <Checkbox
+            size="lg"
+            month={month}
+            checked={task.done}
+            onChange={(checked) => onToggleDone(task.id, checked)}
+            label={task.title}
+            className="w-full min-w-0 flex-1 [overflow-wrap:break-word] text-sm font-medium"
+          />
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pl-10 sm:shrink-0 sm:justify-end sm:pl-0">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -235,6 +302,21 @@ export function WeekTaskRow({
           </div>
 
           <div className="flex items-center gap-1">
+            {!task.done && (
+              <button
+                type="button"
+                aria-label={`Start focus for ${task.title}`}
+                data-testid={`task-focus-btn-${task.id}`}
+                onClick={() => {
+                  playSfx('pop');
+                  openFocusWithTask({ id: task.id, title: task.title });
+                }}
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-brand-red/30 bg-brand-red/10 px-2.5 py-1 text-xs font-extrabold text-brand-red-deep transition-colors hover:bg-brand-red hover:text-white sm:min-h-[34px] sm:text-[11px]"
+              >
+                <Play className="h-3 w-3 fill-current" />
+                <span>Focus</span>
+              </button>
+            )}
             <button
               type="button"
               aria-expanded={drawerOpen}

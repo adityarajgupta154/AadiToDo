@@ -1,11 +1,15 @@
+import { Share2 } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { HeroQuote, TaglineMarks, TitleEyebrow } from '@/components/layout';
-import { Mascot, type MonthNumber } from '@/components/ui';
+import { Mascot, useToast, type MonthNumber } from '@/components/ui';
+import { useGamificationStats } from '@/components/gamification/useGamificationStats';
 import { HEADER_TEXTS } from '@/data/roadmap';
-import { useRoadmapMetrics, useWeeks } from '@/hooks/useRoadmapData';
+import { useAuth } from '@/features/auth/useAuth';
+import { useLeetCode, useRoadmapMetrics, useWeeks } from '@/hooks/useRoadmapData';
 import { useIsMobile } from '@/hooks/useResponsive';
 import { WaterfillLogo } from '@/motion';
 import { HeroLogo3D } from '@/three';
+import { shareOrDownloadCardPng } from '@/utils/shareCardPng';
 
 /**
  * Faint armoured hero watermark backdrop (scaled down behind mobile hero text so it never overlaps).
@@ -64,8 +68,34 @@ function HeroSilhouette() {
 export function HeroPoster() {
   const reduced = useReducedMotion();
   const isMobile = useIsMobile();
-  const { overall, currentWeekIndex } = useRoadmapMetrics();
+  const toast = useToast();
+  const { profile } = useAuth();
+  const { xp } = useGamificationStats();
+  const { overall, currentWeekIndex, streaks } = useRoadmapMetrics();
+  const { questions } = useLeetCode();
   const { weeks } = useWeeks();
+
+  const handleSharePng = async () => {
+    try {
+      const outcome = await shareOrDownloadCardPng({
+        displayName: profile?.displayName ?? 'AI Builder',
+        level: xp.level,
+        levelName: xp.levelName,
+        totalXp: xp.totalXp,
+        streakDays: streaks.currentStreak,
+        overallPercent: overall.percent,
+        currentWeekIndex,
+        tasksDone: overall.done,
+        tasksTotal: overall.total,
+        dsaSolved: questions.filter((q) => q.status === 'Solved').length,
+      });
+      if (outcome !== 'cancelled') {
+        toast.success(outcome === 'shared' ? 'Shared Hero Card!' : 'Hero Card PNG downloaded!');
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to generate Share Card PNG.');
+    }
+  };
   const currentWeek = weeks.find((w) => w.index === currentWeekIndex);
   const currentMonth = (currentWeek?.month ?? 1) as MonthNumber;
   const nextMilestone = Math.min(100, (Math.floor(overall.percent / 10) + 1) * 10);
@@ -98,6 +128,16 @@ export function HeroPoster() {
         <TaglineMarks className="mt-2 max-w-[260px] sm:max-w-none">
           {HEADER_TEXTS.tagline}
         </TaglineMarks>
+
+        <button
+          type="button"
+          onClick={() => void handleSharePng()}
+          data-testid="hero-share-png-btn"
+          className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border-2 border-[#1F2430]/20 bg-white/90 px-3 py-1 text-[11px] font-extrabold text-ink shadow-[0_2px_0_rgba(31,36,48,0.12)] transition hover:border-brand-red hover:text-brand-red dark:border-white/20 dark:bg-[#141B30]"
+        >
+          <Share2 className="h-3 w-3 text-brand-red" />
+          Share Progress Card
+        </button>
 
         <div className="mt-3 flex items-center justify-center gap-3 md:hidden">
           {isMobile && <HeroLogo3D size={50} label="Interactive 3D Dashboard Emblem" />}

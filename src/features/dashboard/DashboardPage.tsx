@@ -14,6 +14,7 @@ import { HeroPoster } from './components/HeroPoster';
 import { LiveOverviewAndTasks } from './components/LiveOverviewAndTasks';
 import { MonthPosterSection } from './components/MonthPosterSection';
 import { PosterBottomGrid } from './components/PosterBottomGrid';
+import { SmartTodaySection } from '@/features/today/SmartTodaySection';
 
 function StickyTodayPlanBar() {
   const plan = useDailyPlan();
@@ -58,6 +59,7 @@ export function DashboardPage() {
       <StickyTodayPlanBar />
       <HeroPoster />
       <XpLevelBar className="mt-4" />
+      <SmartTodaySection />
       <GoalStrip />
 
       {/* Collapsible 3D Month Tower Journey */}

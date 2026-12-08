@@ -1,6 +1,10 @@
 export interface GamificationMetricsInput {
   tasksDone: number;
   dsaSolved: number;
+  dsaEasy?: number;
+  dsaMedium?: number;
+  dsaHard?: number;
+  bonusXp?: number;
   currentStreak: number;
   longestStreak: number;
   projectsDone: number;
@@ -20,7 +24,18 @@ export const LEVEL_TIERS: LevelTier[] = [
   { level: 3, name: 'Builder', minXp: 750, badgeColor: '#F59E0B' },
   { level: 4, name: 'Engineer', minXp: 1750, badgeColor: '#7C3AED' },
   { level: 5, name: 'AI Hero', minXp: 3500, badgeColor: '#D7263D' },
+  { level: 6, name: 'Legend', minXp: 5500, badgeColor: '#0EA5C6' },
+  { level: 7, name: 'Grandmaster', minXp: 8000, badgeColor: '#EC4899' },
 ];
+
+export function getCurrentWeekKey(date: Date = new Date()): string {
+  const utc = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = utc.getUTCDay() || 7;
+  utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((utc.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
 
 export interface XpStats {
   totalXp: number;
@@ -36,13 +51,21 @@ export interface XpStats {
 
 export function calculateXpStats(input: GamificationMetricsInput): XpStats {
   const streakDays = Math.max(input.currentStreak, input.longestStreak);
+  const hasDsaSplit =
+    typeof input.dsaEasy === 'number' ||
+    typeof input.dsaMedium === 'number' ||
+    typeof input.dsaHard === 'number';
+  const dsaXp = hasDsaSplit
+    ? (input.dsaEasy ?? 0) * 20 + (input.dsaMedium ?? 0) * 40 + (input.dsaHard ?? 0) * 65
+    : input.dsaSolved * 30;
   const totalXp = Math.max(
     0,
     input.tasksDone * 25 +
-      input.dsaSolved * 30 +
+      dsaXp +
       streakDays * 15 +
       input.projectsDone * 100 +
-      input.weeksDone * 75
+      input.weeksDone * 75 +
+      (input.bonusXp ?? 0)
   );
 
   let tierIdx = 0;

@@ -83,7 +83,7 @@ export function BackToTopButton() {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85, y: 12 }}
           transition={{ duration: reduced ? 0.08 : 0.2, ease: 'easeOut' }}
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3 z-30 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-2 border-[#1F2430] bg-white/95 text-brand-red-deep shadow-sticker-sm backdrop-blur-md transition-colors hover:bg-ribbon-red hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red dark:border-amber-400/70 dark:bg-[#151a26]/95 sm:right-4 md:bottom-6 md:right-6"
+          className="fixed bottom-[calc(8.75rem+env(safe-area-inset-bottom))] right-3 z-30 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-2 border-[#1F2430] bg-white/95 text-brand-red-deep shadow-sticker-sm backdrop-blur-md transition-colors hover:bg-ribbon-red hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red dark:border-amber-400/70 dark:bg-[#151a26]/95 sm:right-4 md:bottom-24 md:right-6"
         >
           <ArrowUp className="h-5 w-5" aria-hidden="true" />
         </motion.button>

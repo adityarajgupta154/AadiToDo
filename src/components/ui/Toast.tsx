@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 import { create } from 'zustand';
 import { usePrefersReducedMotion } from '@/hooks/useResponsive';
+import { playSfx } from '@/lib/soundPack';
 import { SPRING_CONFIGS } from '@/utils/motion';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
@@ -22,6 +23,9 @@ interface ToastState {
 export const useToastStore = create<ToastState>((set) => ({
   toasts: [],
   push: (message, type = 'info', durationMs = 3500) => {
+    if (type === 'error') {
+      playSfx('error');
+    }
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     set((s) => ({ toasts: [...s.toasts, { id, message, type }] }));
     if (durationMs > 0) {

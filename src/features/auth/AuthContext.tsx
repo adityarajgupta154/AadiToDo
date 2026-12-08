@@ -164,6 +164,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                       ? data.lastBriefingDate
                       : undefined,
                   showDailyBriefing: data.showDailyBriefing !== false,
+                  accentTheme:
+                    typeof data.accentTheme === 'string'
+                      ? (data.accentTheme as UserProfile['accentTheme'])
+                      : prev?.accentTheme,
+                  mascotOutfit:
+                    typeof data.mascotOutfit === 'string'
+                      ? (data.mascotOutfit as UserProfile['mascotOutfit'])
+                      : prev?.mascotOutfit,
                   notificationSettings:
                     parsedNotif ?? prev?.notificationSettings ?? initialDoc.notificationSettings,
                 }));

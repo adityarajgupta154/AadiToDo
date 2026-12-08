@@ -8,6 +8,9 @@ import { useAuth } from '@/features/auth/useAuth';
 import { useAppMode, useAppModeClassSync } from '@/hooks/useAppMode';
 import { useKeyboardViewportSetup } from '@/hooks/useKeyboardViewport';
 import { MotionProvider, useMotion } from '@/motion';
+import { useRoadmapStore } from '@/store/useRoadmapStore';
+import { setHapticsEnabled } from '@/utils/haptics';
+import { applyAccentTheme } from '@/utils/themeEngine';
 
 const LandingPage = lazy(() =>
   import('@/features/landing/LandingPage').then((m) => ({ default: m.LandingPage }))
@@ -88,7 +91,17 @@ const DevFpsMeterOverlay = import.meta.env.DEV
 function MotionProfileSync() {
   const { user, profile } = useAuth();
   const { setPreference } = useMotion();
+  const accentTheme = useRoadmapStore((s) => s.preferences.accentTheme);
+  const hapticsEnabled = useRoadmapStore((s) => s.preferences.hapticsEnabled);
   const syncedUidRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    applyAccentTheme(accentTheme);
+  }, [accentTheme]);
+
+  useEffect(() => {
+    setHapticsEnabled(hapticsEnabled);
+  }, [hapticsEnabled]);
 
   useEffect(() => {
     if (!user) {

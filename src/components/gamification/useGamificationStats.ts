@@ -1,5 +1,11 @@
 import { useMemo } from 'react';
-import { useBadges, useProjects, useRoadmapMetrics } from '@/hooks/useRoadmapData';
+import {
+  useBadges,
+  useLeetCode,
+  useProjects,
+  useRewards,
+  useRoadmapMetrics,
+} from '@/hooks/useRoadmapData';
 import type { EarnedBadgeDoc } from '@/types';
 import {
   BADGE_CATALOG,
@@ -21,6 +27,8 @@ export interface GamificationSummary {
 
 export function useGamificationStats(): GamificationSummary {
   const { loading, overall, dsaSolvedCount, streaks, weekStatus } = useRoadmapMetrics();
+  const { questions } = useLeetCode();
+  const rewards = useRewards();
   const { projects } = useProjects();
   const { badges, badgesReady, recentlyUnlockedBadgeIds } = useBadges();
 
@@ -34,16 +42,46 @@ export function useGamificationStats(): GamificationSummary {
     [projects]
   );
 
+  const dsaCounts = useMemo(() => {
+    let easy = 0;
+    let medium = 0;
+    let hard = 0;
+    for (const q of questions) {
+      if (q.status !== 'Solved') continue;
+      if (q.difficulty === 'Easy') easy += 1;
+      else if (q.difficulty === 'Medium') medium += 1;
+      else hard += 1;
+    }
+    return { easy, medium, hard };
+  }, [questions]);
+
+  const bonusXp = rewards?.bonusXp ?? 0;
+
   const stats: GamificationMetricsInput = useMemo(
     () => ({
       tasksDone: overall.done,
       dsaSolved: dsaSolvedCount,
+      dsaEasy: dsaCounts.easy,
+      dsaMedium: dsaCounts.medium,
+      dsaHard: dsaCounts.hard,
+      bonusXp,
       currentStreak: streaks.currentStreak,
       longestStreak: streaks.longestStreak,
       projectsDone,
       weeksDone,
     }),
-    [dsaSolvedCount, overall.done, projectsDone, streaks.currentStreak, streaks.longestStreak, weeksDone]
+    [
+      bonusXp,
+      dsaCounts.easy,
+      dsaCounts.hard,
+      dsaCounts.medium,
+      dsaSolvedCount,
+      overall.done,
+      projectsDone,
+      streaks.currentStreak,
+      streaks.longestStreak,
+      weeksDone,
+    ]
   );
 
   const xp = useMemo(() => calculateXpStats(stats), [stats]);

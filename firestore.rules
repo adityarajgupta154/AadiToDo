@@ -89,6 +89,8 @@ service cloud.firestore {
           'lastBriefingDate',
           'showDailyBriefing',
           'animationLevel',
+          'accentTheme',
+          'mascotOutfit',
           'notificationSettings'
         ])
         && d.keys().hasAll(['displayName', 'email', 'startDate', 'dailyTargetHours', 'theme'])
@@ -101,6 +103,8 @@ service cloud.firestore {
         && (!('lastBriefingDate' in d) || isStr(d.lastBriefingDate, 32))
         && (!('showDailyBriefing' in d) || d.showDailyBriefing is bool)
         && (!('animationLevel' in d) || d.animationLevel in ['auto', 'full', 'lite', 'off'])
+        && (!('accentTheme' in d) || d.accentTheme in ['hero-red', 'ocean-blue', 'forest-green', 'purple-galaxy'])
+        && (!('mascotOutfit' in d) || d.mascotOutfit in ['classic', 'cyber-visor', 'golden-cape', 'galaxy-suit'])
         && (!('notificationSettings' in d) || isValidNotificationSettings(d.notificationSettings));
     }
 
@@ -147,7 +151,9 @@ service cloud.firestore {
           'notes',
           'timeSpentMin',
           'resourceLink',
-          'plannedForDate'
+          'plannedForDate',
+          'revisitNextAt',
+          'revisitIntervalDays'
         ])
         && d.keys().hasAll([
           'weekId',
@@ -170,7 +176,9 @@ service cloud.firestore {
         && isStr(d.notes, 20000)
         && (d.timeSpentMin is number && d.timeSpentMin >= 0 && d.timeSpentMin <= 100000)
         && isStr(d.resourceLink, 2000)
-        && isOptStr(d, 'plannedForDate', 32);
+        && isOptStr(d, 'plannedForDate', 32)
+        && isOptStr(d, 'revisitNextAt', 32)
+        && (!('revisitIntervalDays' in d) || d.revisitIntervalDays == null || (d.revisitIntervalDays is number && d.revisitIntervalDays >= 1 && d.revisitIntervalDays <= 365));
     }
 
     function isValidLeetCode(d) {
@@ -187,7 +195,9 @@ service cloud.firestore {
           'complexity',
           'weekId',
           'solvedAt',
-          'createdAt'
+          'createdAt',
+          'revisitNextAt',
+          'revisitIntervalDays'
         ])
         && d.keys().hasAll([
           'title',
@@ -214,7 +224,9 @@ service cloud.firestore {
         && isStr(d.complexity, 500)
         && isStr(d.weekId, 64)
         && isStr(d.solvedAt, 32)
-        && (!('createdAt' in d) || isTimestampOrStrOrNull(d.createdAt));
+        && (!('createdAt' in d) || isTimestampOrStrOrNull(d.createdAt))
+        && isOptStr(d, 'revisitNextAt', 32)
+        && (!('revisitIntervalDays' in d) || d.revisitIntervalDays == null || (d.revisitIntervalDays is number && d.revisitIntervalDays >= 1 && d.revisitIntervalDays <= 365));
     }
 
     function isValidProject(d) {
@@ -316,6 +328,57 @@ service cloud.firestore {
         && isOptStr(d, 'errorMessage', 2000);
     }
 
+    function isValidQuestDoc(d) {
+      return d.keys().hasOnly(['dateKey', 'quests', 'bonusChestClaimed', 'updatedAt'])
+        && d.keys().hasAll(['dateKey', 'quests', 'bonusChestClaimed', 'updatedAt'])
+        && isStr(d.dateKey, 32)
+        && (d.quests is list && d.quests.size() >= 1 && d.quests.size() <= 10)
+        && d.bonusChestClaimed is bool
+        && isStr(d.updatedAt, 64);
+    }
+
+    function isValidFocusSession(d) {
+      return d.keys().hasOnly([
+          'taskId',
+          'taskTitle',
+          'mode',
+          'focusMinutes',
+          'breakMinutes',
+          'ambientSound',
+          'completedAt',
+          'xpEarned'
+        ])
+        && d.keys().hasAll(['mode', 'focusMinutes', 'breakMinutes', 'ambientSound', 'completedAt', 'xpEarned'])
+        && isOptStr(d, 'taskId', 128)
+        && isOptStr(d, 'taskTitle', 500)
+        && d.mode in ['25/5', '50/10', 'custom']
+        && (d.focusMinutes is number && d.focusMinutes >= 1 && d.focusMinutes <= 240)
+        && (d.breakMinutes is number && d.breakMinutes >= 0 && d.breakMinutes <= 60)
+        && d.ambientSound in ['none', 'rain', 'lofi', 'white-noise']
+        && isStr(d.completedAt, 64)
+        && (d.xpEarned is number && d.xpEarned >= 0 && d.xpEarned <= 5000);
+    }
+
+    function isValidRewardsDoc(d) {
+      return d.keys().hasOnly([
+          'bonusXp',
+          'freezeTokens',
+          'freezeWeekKey',
+          'frozenDateKeys',
+          'unlockedOutfits',
+          'lastCelebratedLevel',
+          'updatedAt'
+        ])
+        && d.keys().hasAll(['bonusXp', 'freezeTokens', 'freezeWeekKey', 'frozenDateKeys', 'updatedAt'])
+        && (d.bonusXp is number && d.bonusXp >= 0 && d.bonusXp <= 10000000)
+        && (d.freezeTokens is int && d.freezeTokens >= 0 && d.freezeTokens <= 10)
+        && isStr(d.freezeWeekKey, 32)
+        && (d.frozenDateKeys is list && d.frozenDateKeys.size() <= 400)
+        && isOptList(d, 'unlockedOutfits', 20)
+        && (!('lastCelebratedLevel' in d) || (d.lastCelebratedLevel is int && d.lastCelebratedLevel >= 1 && d.lastCelebratedLevel <= 100))
+        && isStr(d.updatedAt, 64);
+    }
+
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && isValidUserDoc(request.resource.data);
@@ -364,7 +427,22 @@ service cloud.firestore {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid)
           && isStr(settingId, 64)
-          && request.resource.data.keys().size() <= 16;
+          && request.resource.data.keys().size() <= 24;
+      }
+
+      match /quests/{questId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(questId, 32) && isValidQuestDoc(request.resource.data);
+      }
+
+      match /focusSessions/{sessionId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(sessionId, 128) && isValidFocusSession(request.resource.data);
+      }
+
+      match /rewards/{rewardId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(rewardId, 64) && isValidRewardsDoc(request.resource.data);
       }
     }
 

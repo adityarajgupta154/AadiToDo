@@ -65,6 +65,7 @@ export function computeRoadmapMetricsValue(input: {
   questions: LeetCodeQuestionDoc[];
   projects: ProjectDoc[];
   logs: StudyLogDoc[];
+  frozenDateKeys?: string[];
   now?: Date;
 }): RoadmapMetricsValue {
   metricsComputeCount += 1;
@@ -95,7 +96,7 @@ export function computeRoadmapMetricsValue(input: {
   const dsaSummary = computeDsaTargetProgress(input.questions);
   const projectsByMonth = computeProjectsByMonth(input.projects);
   const activityMap = buildActivityMap(input.tasks, input.questions, input.logs);
-  const streaks = computeStreaks(activityMap, today);
+  const streaks = computeStreaks(activityMap, today, input.frozenDateKeys ?? []);
   const hoursSummary = computeWeeklyHoursSummary(
     input.weeks,
     input.logs,
@@ -133,13 +134,14 @@ export function RoadmapMetricsProvider({ children }: { children: ReactNode }) {
   useRoadmapSync();
 
   const { profile } = useAuth();
-  const { weeks, tasks, questions, projects, logs, loading } = useRoadmapStore(
+  const { weeks, tasks, questions, projects, logs, frozenDateKeys, loading } = useRoadmapStore(
     useShallow((s) => ({
       weeks: s.weeks,
       tasks: s.tasks,
       questions: s.leetcode,
       projects: s.projects,
       logs: s.logs,
+      frozenDateKeys: s.rewards?.frozenDateKeys,
       loading: s.loading,
     }))
   );
@@ -158,8 +160,9 @@ export function RoadmapMetricsProvider({ children }: { children: ReactNode }) {
         questions,
         projects,
         logs,
+        frozenDateKeys,
       }),
-    [loading, startDate, dailyTargetHours, weeks, tasks, questions, projects, logs]
+    [loading, startDate, dailyTargetHours, weeks, tasks, questions, projects, logs, frozenDateKeys]
   );
 
   return <RoadmapMetricsContext.Provider value={value}>{children}</RoadmapMetricsContext.Provider>;

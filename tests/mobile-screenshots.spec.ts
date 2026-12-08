@@ -660,7 +660,10 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
       true
     );
-    await page.locator('[aria-label="Close briefing"], button:has-text("Close"), button:has-text("Start")').first().click();
+    await briefingDialog
+      .locator('[aria-label="Close Daily Briefing"], [aria-label="Close briefing"], button:has-text("Close"), button:has-text("Start")')
+      .first()
+      .click();
     await page.waitForTimeout(200);
 
     // Trigger Toast & verify visible + dismissible without overflow
@@ -1160,5 +1163,107 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
       'U4_CPU4X_FPS_REPORT',
       JSON.stringify({ landing4xFps, dash4xFps, dsa4xFps, threeRequestsOnLoginCount: threeRequestsOnLogin.length })
     );
+  });
+
+  test('Task U5 game features: Smart Today, Quests, Focus Pomodoro persistence, Stories, Spaced Revision, FAB & Settings Themes', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: 2,
+    });
+    const page = await context.newPage();
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/login', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('form', { timeout: 15_000 });
+
+    // 1) Dashboard: Smart Today + Quests + Next Best Action + Focus Timer launch + persistence
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!);
+    await expect(page.getByTestId('smart-today-section')).toBeVisible();
+    await expect(page.getByTestId('daily-quests-card')).toBeVisible();
+    await expect(page.getByTestId('next-best-action-card')).toBeVisible();
+    await expect(page.getByTestId('hero-share-png-btn')).toBeVisible();
+
+    await page.getByTestId('today-start-focus-btn').click();
+    await expect(page.getByTestId('focus-mode-modal')).toBeVisible();
+    await expect(page.getByTestId('focus-countdown-display')).toContainText('25:00');
+    await page.getByTestId('focus-mode-50/10').click();
+    await expect(page.getByTestId('focus-countdown-display')).toContainText('50:00');
+    await page.getByTestId('ambient-rain').click();
+    await page.getByTestId('focus-start-btn').click();
+
+    const persistedFocus = await page.evaluate(() =>
+      window.localStorage.getItem('ai-roadmap-pomodoro-v1')
+    );
+    expect(persistedFocus).toContain('"mode":"50/10"');
+    expect(persistedFocus).toContain('"ambientSound":"rain"');
+
+    // Pause, reset & close Focus Modal cleanly
+    await page.getByTestId('focus-pause-btn').click();
+    await page.getByTestId('focus-reset-btn').click();
+    await page.getByTestId('focus-close-btn').click();
+    await expect(page.getByTestId('focus-mode-modal')).toHaveCount(0);
+
+    // 2) Weekly Wrap-Up Story deck navigation 1..5
+    await page.getByTestId('open-weekly-story-btn').click();
+    await expect(page.getByTestId('weekly-story-modal')).toBeVisible();
+    for (let s = 0; s < 4; s += 1) {
+      await page.getByTestId('story-next-btn').click();
+    }
+    await expect(page.getByTestId('story-slide-4')).toBeVisible();
+    await expect(page.getByTestId('story-share-png-btn')).toBeVisible();
+    await page.getByTestId('weekly-story-close').click();
+
+    // 3) Quick Add FAB opens speed-dial actions
+    await page.getByTestId('quick-add-fab').click();
+    await expect(page.getByTestId('quick-add-menu')).toBeVisible();
+    await expect(page.getByTestId('quick-add-focus')).toBeVisible();
+    await expect(page.getByTestId('quick-add-task')).toBeVisible();
+    await expect(page.getByTestId('quick-add-dsa')).toBeVisible();
+    await expect(page.getByTestId('quick-add-hours')).toBeVisible();
+    await page.getByTestId('quick-add-fab').click();
+
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
+
+    // 4) DSA: Spaced Repetition FlipCard3D deck
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dsa')!);
+    await expect(page.getByTestId('revise-today-deck')).toBeVisible();
+    await page.getByTestId('revise-card-front').click();
+    await expect(page.getByTestId('revise-card-back')).toBeVisible();
+    await expect(page.getByTestId('revise-hard-btn')).toBeVisible();
+    await expect(page.getByTestId('revise-easy-btn')).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
+
+    // 5) Settings: Game Studio Accent Theme switch, Mascot Outfits & Sound Pack
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'settings')!);
+    await expect(page.getByTestId('settings-game-studio')).toBeVisible();
+    await page.getByTestId('accent-theme-ocean-blue').click();
+    const themeAttr = await page.evaluate(() =>
+      document.documentElement.getAttribute('data-accent-theme')
+    );
+    expect(themeAttr).toBe('ocean-blue');
+    await page.getByTestId('toggle-sound-pack-btn').click();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
+
+    // 6) Verify 320x568 ultra-narrow zero overflow with Smart Today + FAB
+    await page.setViewportSize({ width: 320, height: 568 });
+    await mountAuthenticatedRoute(page, ROUTES.find((r) => r.key === 'dashboard')!);
+    await page.waitForTimeout(150);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
+
+    await context.close();
+    expect(pageErrors).toEqual([]);
   });
 });

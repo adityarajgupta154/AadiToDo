@@ -4,17 +4,24 @@ import { useToast } from '@/components/ui/Toast';
 import { TOAST_COPY } from '@/data/copy';
 import { useAuth } from '@/features/auth/useAuth';
 import { playPraiseSound } from '@/lib/audio';
+import { playSfx } from '@/lib/soundPack';
 import {
   deriveProjectStatus,
   markWeekComplete,
+  reorderWeekTasks,
+  saveAppPreferences,
   saveStudyLog,
   seedUserRoadmapIfEmpty,
+  subscribeAppPreferences,
   subscribeBadges,
   subscribeLeetCode,
   subscribeLogs,
   subscribeProjects,
+  subscribeRecentFocusSessions,
   subscribeResources,
+  subscribeRewardsSummary,
   subscribeTasks,
+  subscribeTodayQuests,
   subscribeWeeks,
   toggleTaskDone,
   updateProjectMilestones,
@@ -22,9 +29,15 @@ import {
 } from '@/lib/firestoreService';
 import { useGamificationFeedbackStore } from '@/store/useGamificationFeedbackStore';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
-import type { ProjectDoc, RoadmapTaskDoc, StudyLogDoc } from '@/types';
+import type {
+  ProjectDoc,
+  RoadmapTaskDoc,
+  SoundAndThemePreferencesDoc,
+  StudyLogDoc,
+} from '@/types';
 import { triggerHaptic } from '@/utils/haptics';
 import {
+  formatDateKey,
   triggerFireworksCelebration,
   triggerMonthConfetti,
   triggerWeekConfetti,
@@ -94,6 +107,8 @@ export function useRoadmapSync() {
         if (!cancelled) useRoadmapStore.getState().setSeeding(false);
       });
 
+    const todayKey = formatDateKey(new Date());
+
     const unsubs = [
       subscribeWeeks(
         uid,
@@ -138,6 +153,31 @@ export function useRoadmapSync() {
       subscribeBadges(
         uid,
         (items) => !cancelled && useRoadmapStore.getState().setBadges(items),
+        handleErr
+      ),
+      subscribeTodayQuests(
+        uid,
+        todayKey,
+        (docData) => !cancelled && useRoadmapStore.getState().setTodayQuests(docData),
+        handleErr
+      ),
+      subscribeRewardsSummary(
+        uid,
+        (docData) => !cancelled && useRoadmapStore.getState().setRewards(docData),
+        handleErr
+      ),
+      subscribeRecentFocusSessions(
+        uid,
+        (items) => !cancelled && useRoadmapStore.getState().setFocusSessions(items),
+        handleErr
+      ),
+      subscribeAppPreferences(
+        uid,
+        (prefs) => {
+          if (!cancelled && prefs) {
+            useRoadmapStore.getState().setPreferences(prefs);
+          }
+        },
         handleErr
       ),
     ];
@@ -221,6 +261,72 @@ export function useResources() {
       loading: s.loading,
       error: s.error,
     }))
+  );
+}
+
+export function useTodayQuests() {
+  return useRoadmapStore((s) => s.todayQuests);
+}
+
+export function useRewards() {
+  return useRoadmapStore((s) => s.rewards);
+}
+
+export function useFocusSessions() {
+  return useRoadmapStore((s) => s.focusSessions);
+}
+
+export function useAppPreferences() {
+  const { user } = useAuth();
+  const toast = useToast();
+  const preferences = useRoadmapStore((s) => s.preferences);
+
+  const updatePreferences = useCallback(
+    async (patch: Partial<SoundAndThemePreferencesDoc>) => {
+      const prev = useRoadmapStore.getState().preferences;
+      useRoadmapStore.getState().setPreferences(patch);
+      if (!user) return;
+      try {
+        await saveAppPreferences(user.uid, patch);
+      } catch (err) {
+        useRoadmapStore.getState().setPreferences(prev);
+        toast.error(err instanceof Error ? err.message : 'Failed to save preferences.');
+      }
+    },
+    [user, toast]
+  );
+
+  return { preferences, updatePreferences };
+}
+
+export function useReorderTasks() {
+  const { user } = useAuth();
+  const toast = useToast();
+
+  return useCallback(
+    async (weekId: string, orderedTaskIds: string[]) => {
+      if (!user || orderedTaskIds.length === 0) return;
+      const store = useRoadmapStore.getState();
+      const prevTasks = store.tasks;
+      const orderMap = new Map(orderedTaskIds.map((id, idx) => [id, idx + 1]));
+
+      const updatedTasks = prevTasks
+        .map((t) => (t.weekId === weekId && orderMap.has(t.id) ? { ...t, order: orderMap.get(t.id)! } : t))
+        .sort((a, b) => {
+          const wA = Number(a.weekId.replace('w', '')) || 0;
+          const wB = Number(b.weekId.replace('w', '')) || 0;
+          return wA !== wB ? wA - wB : a.order - b.order;
+        });
+
+      store.setTasks(updatedTasks);
+      try {
+        await reorderWeekTasks(user.uid, orderedTaskIds);
+      } catch (err) {
+        useRoadmapStore.getState().setTasks(prevTasks);
+        toast.error(err instanceof Error ? err.message : 'Failed to reorder tasks.');
+      }
+    },
+    [user, toast]
   );
 }
 
@@ -310,6 +416,7 @@ export function useToggleTask() {
       store.setTasks(updatedTasks);
 
       if (nextDone && targetTask) {
+        playSfx('tick');
         useGamificationFeedbackStore.getState().pushXpBurst(25, 'XP');
         const weekTasks = updatedTasks.filter((t) => t.weekId === targetTask.weekId);
         const weekCompleted = weekTasks.length > 0 && weekTasks.every((t) => t.done);
@@ -388,7 +495,15 @@ export function useUpdateTaskDetails() {
       patch: Partial<
         Pick<
           RoadmapTaskDoc,
-          'title' | 'type' | 'estMinutes' | 'resourceLink' | 'notes' | 'timeSpentMin'
+          | 'title'
+          | 'type'
+          | 'estMinutes'
+          | 'resourceLink'
+          | 'notes'
+          | 'timeSpentMin'
+          | 'plannedForDate'
+          | 'revisitNextAt'
+          | 'revisitIntervalDays'
         >
       >
     ) => {

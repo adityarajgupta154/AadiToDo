@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 :root {
+  --brand-red-rgb: 215 38 61;
+  --brand-red-deep-rgb: 179 18 42;
+  --brand-gold-rgb: 245 179 1;
+  --accent-primary: #D7263D;
+  --accent-deep: #B3122A;
   --space-fluid-xs: clamp(0.5rem, 1vw, 0.75rem);
   --space-fluid-sm: clamp(0.75rem, 1.5vw, 1.25rem);
   --space-fluid-md: clamp(1rem, 2.5vw, 2rem);

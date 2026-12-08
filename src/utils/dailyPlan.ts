@@ -5,7 +5,13 @@ import {
   WEEK_DSA_TOPICS,
   type DailyTimetableConfig,
 } from '@/data/dailyBriefing';
-import type { RoadmapTaskDoc, RoadmapWeekDoc, StudyLogDoc } from '@/types';
+import type {
+  LeetCodeQuestionDoc,
+  RoadmapTaskDoc,
+  RoadmapWeekDoc,
+  StudyLogDoc,
+} from '@/types';
+import { isQuestionDueForRevision, isTaskDueForRevision } from './spacedRepetition';
 import { formatDateKey, getCurrentWeekIndex, parseLocalDate } from './progress';
 import type { DayActivity } from './studyStats';
 
@@ -179,5 +185,99 @@ export function computeDailyPlan({
     motivationalLine,
     edgeState,
     daysUntilStart,
+  };
+}
+
+export type NextBestActionKind = 'overdue' | 'today_task' | 'revisit' | 'dsa';
+
+export interface NextBestActionResult {
+  kind: NextBestActionKind;
+  badge: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  route: string;
+  task?: RoadmapTaskDoc;
+  question?: LeetCodeQuestionDoc;
+}
+
+/**
+ * Resolve the single highest-priority next action using strict order:
+ * 1) overdue/late tasks
+ * 2) today's pinned/current focus tasks
+ * 3) due spaced-revision items
+ * 4) recommended DSA problem/topic
+ */
+export function resolveNextBestAction(input: {
+  overdueTasks: OverdueTaskItem[];
+  tasksForToday: RoadmapTaskDoc[];
+  questions: LeetCodeQuestionDoc[];
+  tasks: RoadmapTaskDoc[];
+  currentWeekId: string;
+  dsaTopic: string;
+  todayKey: string;
+}): NextBestActionResult {
+  if (input.overdueTasks.length > 0) {
+    const first = input.overdueTasks[0];
+    return {
+      kind: 'overdue',
+      badge: `Overdue · W${first.weekIndex}`,
+      title: first.task.title,
+      subtitle: `Due before ${first.weekEndDate} · ~${first.task.estMinutes} min`,
+      ctaLabel: 'Focus on Overdue Task',
+      route: `/week/${first.weekIndex}`,
+      task: first.task,
+    };
+  }
+
+  const nextTodayTask = input.tasksForToday.find((t) => !t.done);
+  if (nextTodayTask) {
+    const isPinned = nextTodayTask.plannedForDate === input.todayKey;
+    return {
+      kind: 'today_task',
+      badge: isPinned ? "Pinned Today" : `Focus · ${nextTodayTask.weekId.toUpperCase()}`,
+      title: nextTodayTask.title,
+      subtitle: `${nextTodayTask.type.toUpperCase()} · ~${nextTodayTask.estMinutes} min`,
+      ctaLabel: 'Start Focus Session',
+      route: `/week/${nextTodayTask.weekId.replace('w', '')}`,
+      task: nextTodayTask,
+    };
+  }
+
+  const dueQuestion = input.questions.find((q) =>
+    isQuestionDueForRevision(q, input.todayKey)
+  );
+  if (dueQuestion) {
+    return {
+      kind: 'revisit',
+      badge: `Due Revision · ${dueQuestion.difficulty}`,
+      title: dueQuestion.title,
+      subtitle: `Scheduled spaced revision (${dueQuestion.status})`,
+      ctaLabel: 'Revise Now',
+      route: '/dsa',
+      question: dueQuestion,
+    };
+  }
+
+  const dueTask = input.tasks.find((t) => isTaskDueForRevision(t, input.todayKey));
+  if (dueTask) {
+    return {
+      kind: 'revisit',
+      badge: `Task Revision · ${dueTask.weekId.toUpperCase()}`,
+      title: dueTask.title,
+      subtitle: 'Due for spaced review today',
+      ctaLabel: 'Open Week & Review',
+      route: `/week/${dueTask.weekId.replace('w', '')}`,
+      task: dueTask,
+    };
+  }
+
+  return {
+    kind: 'dsa',
+    badge: `Recommended DSA · ${input.currentWeekId.toUpperCase()}`,
+    title: `Solve 1 ${input.dsaTopic} problem`,
+    subtitle: 'Sharpen patterns & earn weighted DSA XP',
+    ctaLabel: 'Open DSA Arena',
+    route: '/dsa',
   };
 }

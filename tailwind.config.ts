@@ -28,9 +28,9 @@ const config: Config = {
       },
       colors: {
         brand: {
-          red: '#D7263D',
-          'red-deep': '#B3122A',
-          gold: '#F5B301',
+          red: 'rgb(var(--brand-red-rgb, 215 38 61) / <alpha-value>)',
+          'red-deep': 'rgb(var(--brand-red-deep-rgb, 179 18 42) / <alpha-value>)',
+          gold: 'rgb(var(--brand-gold-rgb, 245 179 1) / <alpha-value>)',
         },
         ink: {
           DEFAULT: '#1F2430',
@@ -82,7 +82,8 @@ const config: Config = {
       },
       backgroundImage: {
         'poster-bg': 'linear-gradient(180deg, #FFF5F5 0%, #FFFFFF 100%)',
-        'ribbon-red': 'linear-gradient(180deg, #ED3851 0%, #D7263D 55%, #B3122A 100%)',
+        'ribbon-red':
+          'linear-gradient(180deg, rgb(var(--brand-red-rgb, 237 56 81)) 0%, rgb(var(--brand-red-deep-rgb, 179 18 42)) 100%)',
         'month-1': 'linear-gradient(135deg, #FF536A 0%, #D7263D 55%, #B3122A 100%)',
         'month-2': 'linear-gradient(135deg, #FFD859 0%, #FFC83D 55%, #F59E0B 100%)',
         'month-3': 'linear-gradient(135deg, #87BAFF 0%, #6EA8FE 55%, #3B82F6 100%)',

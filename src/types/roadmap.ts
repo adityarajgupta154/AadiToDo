@@ -10,6 +10,59 @@ export type ProjectStatus = 'Not Started' | 'In Progress' | 'Done';
 export type ThemeMode = 'light' | 'dark';
 export type AnimationPreference = 'auto' | 'full' | 'lite' | 'off';
 
+export type AccentTheme = 'hero-red' | 'ocean-blue' | 'forest-green' | 'purple-galaxy';
+
+export type MascotOutfit = 'classic' | 'cyber-visor' | 'golden-cape' | 'galaxy-suit';
+
+export interface DailyQuestItem {
+  id: string;
+  title: string;
+  kind: 'tasks' | 'dsa' | 'study_minutes';
+  target: number;
+  progress: number;
+  xpReward: number;
+  completed: boolean;
+}
+
+export interface DailyQuestsDoc {
+  id: string; // yyyy-MM-dd
+  dateKey: string;
+  quests: DailyQuestItem[];
+  bonusChestClaimed: boolean;
+  updatedAt: string;
+}
+
+export interface FocusSessionDoc {
+  id: string;
+  taskId?: string | null;
+  taskTitle?: string | null;
+  mode: '25/5' | '50/10' | 'custom';
+  focusMinutes: number;
+  breakMinutes: number;
+  ambientSound: 'none' | 'rain' | 'lofi' | 'white-noise';
+  completedAt: string;
+  xpEarned: number;
+}
+
+export interface RewardsProfileDoc {
+  id: string;
+  bonusXp: number;
+  freezeTokens: number;
+  freezeWeekKey: string;
+  frozenDateKeys: string[];
+  unlockedOutfits: MascotOutfit[];
+  lastCelebratedLevel: number;
+  updatedAt: string;
+}
+
+export interface SoundAndThemePreferencesDoc {
+  accentTheme: AccentTheme;
+  mascotOutfit: MascotOutfit;
+  soundPackEnabled: boolean;
+  soundPackVolume: number;
+  hapticsEnabled: boolean;
+}
+
 export interface SeedTask {
   id: string;
   weekId: string;
@@ -111,6 +164,8 @@ export interface UserProfile {
   lastBriefingDate?: string; // yyyy-MM-dd
   showDailyBriefing?: boolean;
   animationLevel?: AnimationPreference;
+  accentTheme?: AccentTheme;
+  mascotOutfit?: MascotOutfit;
   notificationSettings?: StreakNotificationSettings;
 }
 
@@ -139,6 +194,8 @@ export interface RoadmapTaskDoc {
   timeSpentMin: number;
   resourceLink: string;
   plannedForDate?: string | null; // yyyy-MM-dd when pinned for today
+  revisitNextAt?: string | null; // yyyy-MM-dd spaced revision date
+  revisitIntervalDays?: number;
 }
 
 export interface LeetCodeQuestionDoc {
@@ -156,6 +213,8 @@ export interface LeetCodeQuestionDoc {
   weekId: string;
   solvedAt: string; // yyyy-MM-dd
   createdAt: string;
+  revisitNextAt?: string | null; // yyyy-MM-dd spaced revision date
+  revisitIntervalDays?: number;
 }
 
 export interface ProjectMilestone {

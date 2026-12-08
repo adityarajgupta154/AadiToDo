@@ -7,21 +7,28 @@ import {
   Download,
   Eye,
   HelpCircle,
+  Lock,
   Moon,
   MoreVertical,
+  Palette,
   RefreshCw,
   RotateCcw,
   Share,
   Smartphone,
   Sparkles,
   Sun,
+  Tv,
   Upload,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
-import { Badge, Button, Card, Modal, Skeleton, useToast } from '@/components/ui';
+import { Badge, Button, Card, Mascot, Modal, Skeleton, useToast } from '@/components/ui';
+import { useGamificationStats } from '@/components/gamification/useGamificationStats';
 import { useAuth } from '@/features/auth/useAuth';
 import { useInstallPrompt } from '@/hooks/usePwaInstall';
 import {
+  useAppPreferences,
   useLeetCode,
   useLogs,
   useProjects,
@@ -30,6 +37,8 @@ import {
   useTasks,
   useWeeks,
 } from '@/hooks/useRoadmapData';
+import { playSfx, unlockSoundPack } from '@/lib/soundPack';
+import { ACCENT_THEMES, MASCOT_OUTFITS } from '@/utils/themeEngine';
 import {
   clearPendingImportBackup,
   loadPendingImportBackup,
@@ -117,6 +126,9 @@ export function SettingsPage() {
   const [preparingImport, setPreparingImport] = useState(false);
   const [importing, setImporting] = useState(false);
   const [hapticsOn, setHapticsOn] = useState<boolean>(() => getHapticsEnabled());
+  const { preferences, updatePreferences } = useAppPreferences();
+  const { xp } = useGamificationStats();
+  const setWeeklyStoryOpen = useRoadmapStore((s) => s.setWeeklyStoryOpen);
   const {
     preference: funPreference,
     level: activeFunLevel,
@@ -631,12 +643,186 @@ export function SettingsPage() {
                 const next = !hapticsOn;
                 setHapticsEnabled(next);
                 setHapticsOn(next);
+                void updatePreferences({ hapticsEnabled: next });
                 if (next) triggerHaptic('tap');
                 toast.info(next ? 'Task haptics enabled.' : 'Task haptics muted.');
               }}
             >
               {hapticsOn ? 'Haptics On' : 'Haptics Off'}
             </Button>
+          </div>
+
+          {/* Task U5: Accent Themes, Mascot Outfits & Sound Effects */}
+          <div
+            data-testid="settings-game-studio"
+            className="space-y-4 rounded-2xl border-2 border-[#1F2430]/12 bg-poster-pink/45 p-4 dark:border-navy-border dark:bg-white/[0.03]"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Palette className="h-4 w-4 text-brand-red" />
+                <div>
+                  <h3 className="font-display text-sm font-extrabold text-ink">
+                    Accent Themes, Mascot Outfits &amp; Sound Pack
+                  </h3>
+                  <p className="text-[11px] text-ink-muted">
+                    Customize app colors, Byte&apos;s hero suit (unlocked via XP levels), and UI SFX.
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<Tv className="h-3.5 w-3.5 text-brand-red" />}
+                onClick={() => setWeeklyStoryOpen(true)}
+                data-testid="settings-open-weekly-story"
+              >
+                Weekly Story
+              </Button>
+            </div>
+
+            {/* 4 Accent Themes */}
+            <div>
+              <div className="mb-2 text-xs font-extrabold text-ink">Accent Theme</div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {ACCENT_THEMES.map((t) => {
+                  const selected = preferences.accentTheme === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      data-testid={`accent-theme-${t.id}`}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        unlockSoundPack();
+                        playSfx('pop');
+                        void updatePreferences({ accentTheme: t.id });
+                        toast.info(`Theme switched to ${t.label}!`);
+                      }}
+                      className={`flex flex-col items-start gap-1 rounded-xl border-2 p-2.5 text-left transition ${
+                        selected
+                          ? 'border-[#1F2430] bg-white shadow-[0_3px_0_#1F2430] dark:border-amber-300 dark:bg-navy-elevated'
+                          : 'border-[#1F2430]/15 bg-white/75 hover:bg-white dark:border-navy-border dark:bg-navy-card'
+                      }`}
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-[#1F2430]"
+                          style={{ backgroundColor: t.primary }}
+                        />
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-[#1F2430]"
+                          style={{ backgroundColor: t.accent }}
+                        />
+                      </span>
+                      <span className="text-xs font-extrabold text-ink">{t.label}</span>
+                      <span className="text-[10px] font-medium text-ink-muted">{t.tagline}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Mascot Outfits */}
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-ink">Mascot Hero Outfits</span>
+                <Badge variant="gold">Your Level: Lv {xp.level}</Badge>
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {MASCOT_OUTFITS.map((o) => {
+                  const unlocked = xp.level >= o.unlockLevel;
+                  const selected = preferences.mascotOutfit === o.id;
+                  return (
+                    <button
+                      key={o.id}
+                      type="button"
+                      disabled={!unlocked}
+                      data-testid={`mascot-outfit-${o.id}`}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        if (!unlocked) return;
+                        unlockSoundPack();
+                        playSfx('levelUp');
+                        void updatePreferences({ mascotOutfit: o.id });
+                        toast.success(`Byte equipped ${o.label}!`);
+                      }}
+                      className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2.5 text-center transition ${
+                        selected
+                          ? 'border-[#1F2430] bg-white shadow-[0_3px_0_#1F2430] dark:border-amber-300 dark:bg-navy-elevated'
+                          : 'border-[#1F2430]/15 bg-white/75 dark:border-navy-border dark:bg-navy-card'
+                      } disabled:cursor-not-allowed disabled:opacity-60`}
+                    >
+                      <Mascot outfit={o.id} mood={selected ? 'cheering' : 'happy'} size="xs" animate={false} />
+                      <span className="text-xs font-extrabold text-ink">{o.label}</span>
+                      {unlocked ? (
+                        <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                          {selected ? 'Equipped' : 'Unlocked'}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-ink-muted">
+                          <Lock className="h-3 w-3" /> Unlocks Lv {o.unlockLevel}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Procedural Sound Pack */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1F2430]/15 bg-white/80 px-3.5 py-2.5 dark:border-navy-border dark:bg-navy-card">
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-bold text-ink">UI Sound Effects Pack</div>
+                <div className="text-[11px] text-ink-muted">
+                  Crisp comic ticks, bubble pops, water-pour sync &amp; level-up fanfares.
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="range"
+                  aria-label="Sound effects volume"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={preferences.soundPackVolume}
+                  onChange={(e) => {
+                    const vol = Number(e.target.value);
+                    void updatePreferences({ soundPackVolume: vol });
+                  }}
+                  className="w-24 accent-brand-red"
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    unlockSoundPack();
+                    playSfx('levelUp', true);
+                  }}
+                >
+                  Test SFX
+                </Button>
+                <Button
+                  variant={preferences.soundPackEnabled ? 'gold' : 'outline'}
+                  size="sm"
+                  leftIcon={
+                    preferences.soundPackEnabled ? (
+                      <Volume2 className="h-4 w-4" />
+                    ) : (
+                      <VolumeX className="h-4 w-4" />
+                    )
+                  }
+                  data-testid="toggle-sound-pack-btn"
+                  onClick={() => {
+                    const next = !preferences.soundPackEnabled;
+                    unlockSoundPack();
+                    void updatePreferences({ soundPackEnabled: next });
+                    if (next) playSfx('pop', true);
+                  }}
+                >
+                  {preferences.soundPackEnabled ? 'SFX On' : 'SFX Muted'}
+                </Button>
+              </div>
+            </div>
           </div>
 
           {importJournal?.status === 'in_progress' && (

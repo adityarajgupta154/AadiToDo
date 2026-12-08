@@ -7,6 +7,7 @@ import {
   getDocs,
   limit,
   onSnapshot,
+  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -41,12 +42,18 @@ async function requireDb(): Promise<Firestore> {
   return firestore;
 }
 import type {
+  AccentTheme,
+  DailyQuestsDoc,
   EarnedBadgeDoc,
+  FocusSessionDoc,
   LeetCodeQuestionDoc,
+  MascotOutfit,
   ProjectDoc,
   ResourceDoc,
+  RewardsProfileDoc,
   RoadmapTaskDoc,
   RoadmapWeekDoc,
+  SoundAndThemePreferencesDoc,
   StudyLogDoc,
   UserProfile,
 } from '@/types';
@@ -245,6 +252,9 @@ function toLeetCodePayload(input: LeetCodeInput) {
     complexity: input.complexity.trim(),
     weekId: input.weekId,
     solvedAt: input.solvedAt,
+    revisitNextAt: input.revisitNextAt ?? null,
+    revisitIntervalDays:
+      typeof input.revisitIntervalDays === 'number' ? input.revisitIntervalDays : 1,
   };
 }
 
@@ -477,7 +487,15 @@ export async function updateRoadmapTask(
   patch: Partial<
     Pick<
       RoadmapTaskDoc,
-      'title' | 'type' | 'estMinutes' | 'resourceLink' | 'notes' | 'timeSpentMin'
+      | 'title'
+      | 'type'
+      | 'estMinutes'
+      | 'resourceLink'
+      | 'notes'
+      | 'timeSpentMin'
+      | 'plannedForDate'
+      | 'revisitNextAt'
+      | 'revisitIntervalDays'
     >
   >
 ): Promise<void> {
@@ -597,6 +615,8 @@ export async function updateUserSettings(
       | 'lastBriefingDate'
       | 'showDailyBriefing'
       | 'animationLevel'
+      | 'accentTheme'
+      | 'mascotOutfit'
       | 'notificationSettings'
     >
   >
@@ -772,6 +792,9 @@ export function subscribeTasks(
       timeSpentMin: Number(d.timeSpentMin ?? 0),
       resourceLink: String(d.resourceLink ?? ''),
       plannedForDate: typeof d.plannedForDate === 'string' ? d.plannedForDate : null,
+      revisitNextAt: typeof d.revisitNextAt === 'string' ? d.revisitNextAt : null,
+      revisitIntervalDays:
+        typeof d.revisitIntervalDays === 'number' ? d.revisitIntervalDays : undefined,
     }),
     onData,
     onError,
@@ -806,6 +829,9 @@ export function subscribeLeetCode(
       weekId: String(d.weekId ?? 'w1'),
       solvedAt: String(d.solvedAt ?? ''),
       createdAt: toIsoOrNull(d.createdAt) ?? '',
+      revisitNextAt: typeof d.revisitNextAt === 'string' ? d.revisitNextAt : null,
+      revisitIntervalDays:
+        typeof d.revisitIntervalDays === 'number' ? d.revisitIntervalDays : undefined,
     }),
     onData,
     onError,
@@ -922,4 +948,322 @@ export function subscribeBadges(
     onError,
     (a, b) => b.unlockedAt.localeCompare(a.unlockedAt)
   );
+}
+
+function subscribeSingleDoc<T>(
+  uid: string,
+  subcollection: string,
+  docId: string,
+  mapDoc: (id: string, data: DocumentData) => T,
+  onData: (item: T | null) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  let active = true;
+  let unsubscribe = () => {};
+
+  void getFirestoreDb()
+    .then((firestore) => {
+      if (!active) return;
+      if (!firestore) {
+        onData(null);
+        return;
+      }
+      const ref = doc(firestore, 'users', uid, subcollection, docId);
+      unsubscribe = onSnapshot(
+        ref,
+        (snap) => {
+          if (!snap.exists()) {
+            onData(null);
+            return;
+          }
+          onData(mapDoc(snap.id, snap.data()));
+        },
+        (err) => onError(err)
+      );
+    })
+    .catch((err: unknown) => {
+      if (active) {
+        onError(err instanceof Error ? err : new Error('Failed to initialize Firestore.'));
+      }
+    });
+
+  return () => {
+    active = false;
+    unsubscribe();
+  };
+}
+
+export function subscribeTodayQuests(
+  uid: string,
+  dateKey: string,
+  onData: (docData: DailyQuestsDoc | null) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  return subscribeSingleDoc<DailyQuestsDoc>(
+    uid,
+    'quests',
+    dateKey,
+    (id, d) => ({
+      id,
+      dateKey: String(d.dateKey ?? id),
+      quests: Array.isArray(d.quests) ? d.quests : [],
+      bonusChestClaimed: Boolean(d.bonusChestClaimed),
+      updatedAt: String(d.updatedAt ?? ''),
+    }),
+    onData,
+    onError
+  );
+}
+
+export async function saveDailyQuests(
+  uid: string,
+  data: Omit<DailyQuestsDoc, 'id'>
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'quests', data.dateKey);
+  await setDoc(ref, {
+    dateKey: data.dateKey,
+    quests: data.quests,
+    bonusChestClaimed: data.bonusChestClaimed,
+    updatedAt: data.updatedAt,
+  });
+}
+
+export function subscribeRewardsSummary(
+  uid: string,
+  onData: (docData: RewardsProfileDoc | null) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  return subscribeSingleDoc<RewardsProfileDoc>(
+    uid,
+    'rewards',
+    'summary',
+    (id, d) => ({
+      id,
+      bonusXp: Number(d.bonusXp ?? 0),
+      freezeTokens: Number(d.freezeTokens ?? 0),
+      freezeWeekKey: String(d.freezeWeekKey ?? ''),
+      frozenDateKeys: Array.isArray(d.frozenDateKeys) ? d.frozenDateKeys.map(String) : [],
+      unlockedOutfits: Array.isArray(d.unlockedOutfits)
+        ? (d.unlockedOutfits.map(String) as MascotOutfit[])
+        : ['classic'],
+      lastCelebratedLevel: Number(d.lastCelebratedLevel ?? 1),
+      updatedAt: String(d.updatedAt ?? ''),
+    }),
+    onData,
+    onError
+  );
+}
+
+export async function saveRewardsProfile(
+  uid: string,
+  data: Omit<RewardsProfileDoc, 'id'>
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'rewards', 'summary');
+  await setDoc(ref, {
+    bonusXp: Math.max(0, Math.round(data.bonusXp)),
+    freezeTokens: Math.max(0, Math.min(10, Math.round(data.freezeTokens))),
+    freezeWeekKey: data.freezeWeekKey,
+    frozenDateKeys: data.frozenDateKeys.slice(-400),
+    unlockedOutfits: data.unlockedOutfits.slice(0, 20),
+    lastCelebratedLevel: Math.max(1, Math.round(data.lastCelebratedLevel)),
+    updatedAt: data.updatedAt,
+  });
+}
+
+export function subscribeRecentFocusSessions(
+  uid: string,
+  onData: (items: FocusSessionDoc[]) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  let active = true;
+  let unsubscribe = () => {};
+
+  void getFirestoreDb()
+    .then((firestore) => {
+      if (!active) return;
+      if (!firestore) {
+        onData([]);
+        return;
+      }
+      const q = query(
+        collection(firestore, 'users', uid, 'focusSessions'),
+        orderBy('completedAt', 'desc'),
+        limit(20)
+      );
+      unsubscribe = onSnapshot(
+        q,
+        (snapshot) => {
+          const items: FocusSessionDoc[] = snapshot.docs.map((snap) => {
+            const d = snap.data();
+            return {
+              id: snap.id,
+              taskId: typeof d.taskId === 'string' ? d.taskId : null,
+              taskTitle: typeof d.taskTitle === 'string' ? d.taskTitle : null,
+              mode: (d.mode as FocusSessionDoc['mode']) ?? '25/5',
+              focusMinutes: Number(d.focusMinutes ?? 25),
+              breakMinutes: Number(d.breakMinutes ?? 5),
+              ambientSound: (d.ambientSound as FocusSessionDoc['ambientSound']) ?? 'none',
+              completedAt: String(d.completedAt ?? ''),
+              xpEarned: Number(d.xpEarned ?? 0),
+            };
+          });
+          onData(items);
+        },
+        (err) => onError(err)
+      );
+    })
+    .catch((err: unknown) => {
+      if (active) {
+        onError(err instanceof Error ? err : new Error('Failed to initialize Firestore.'));
+      }
+    });
+
+  return () => {
+    active = false;
+    unsubscribe();
+  };
+}
+
+export interface CompleteFocusSessionInput {
+  session: Omit<FocusSessionDoc, 'id'>;
+  dateKey: string;
+  taskId?: string | null;
+  newTaskTimeSpentMin?: number;
+  existingTodayLog?: StudyLogDoc | null;
+  focusAreaFallback?: string;
+  nextRewards: Omit<RewardsProfileDoc, 'id'>;
+}
+
+export async function recordFocusSessionBatch(
+  uid: string,
+  input: CompleteFocusSessionInput
+): Promise<string> {
+  const firestore = await requireDb();
+  const batch = writeBatch(firestore);
+
+  const sessionRef = doc(collection(firestore, 'users', uid, 'focusSessions'));
+  batch.set(sessionRef, {
+    taskId: input.session.taskId ?? null,
+    taskTitle: input.session.taskTitle ?? null,
+    mode: input.session.mode,
+    focusMinutes: input.session.focusMinutes,
+    breakMinutes: input.session.breakMinutes,
+    ambientSound: input.session.ambientSound,
+    completedAt: input.session.completedAt,
+    xpEarned: input.session.xpEarned,
+  });
+
+  if (input.taskId && typeof input.newTaskTimeSpentMin === 'number') {
+    const taskRef = doc(firestore, 'users', uid, 'tasks', input.taskId);
+    batch.update(taskRef, { timeSpentMin: Math.max(0, Math.round(input.newTaskTimeSpentMin)) });
+  }
+
+  const addedHours = Math.round((input.session.focusMinutes / 60) * 100) / 100;
+  const prevHours = input.existingTodayLog?.hoursStudied ?? 0;
+  const logRef = doc(firestore, 'users', uid, 'logs', input.dateKey);
+  batch.set(
+    logRef,
+    {
+      hoursStudied: Math.min(24, Math.round((prevHours + addedHours) * 100) / 100),
+      focusArea:
+        input.existingTodayLog?.focusArea ||
+        input.session.taskTitle ||
+        input.focusAreaFallback ||
+        'Focus Pomodoro Session',
+      topicsDone: input.existingTodayLog?.topicsDone ?? [],
+      mood: input.existingTodayLog?.mood ?? 'Focused',
+      note: input.existingTodayLog?.note ?? '',
+    },
+    { merge: true }
+  );
+
+  const rewardsRef = doc(firestore, 'users', uid, 'rewards', 'summary');
+  batch.set(rewardsRef, {
+    bonusXp: Math.max(0, Math.round(input.nextRewards.bonusXp)),
+    freezeTokens: Math.max(0, Math.min(10, Math.round(input.nextRewards.freezeTokens))),
+    freezeWeekKey: input.nextRewards.freezeWeekKey,
+    frozenDateKeys: input.nextRewards.frozenDateKeys.slice(-400),
+    unlockedOutfits: input.nextRewards.unlockedOutfits.slice(0, 20),
+    lastCelebratedLevel: Math.max(1, Math.round(input.nextRewards.lastCelebratedLevel)),
+    updatedAt: input.nextRewards.updatedAt,
+  });
+
+  await batch.commit();
+  return sessionRef.id;
+}
+
+export function subscribeAppPreferences(
+  uid: string,
+  onData: (prefs: Partial<SoundAndThemePreferencesDoc> | null) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  return subscribeSingleDoc<Partial<SoundAndThemePreferencesDoc>>(
+    uid,
+    'settings',
+    'preferences',
+    (_id, d) => ({
+      accentTheme:
+        typeof d.accentTheme === 'string' ? (d.accentTheme as AccentTheme) : undefined,
+      mascotOutfit:
+        typeof d.mascotOutfit === 'string' ? (d.mascotOutfit as MascotOutfit) : undefined,
+      soundPackEnabled:
+        typeof d.soundPackEnabled === 'boolean' ? d.soundPackEnabled : undefined,
+      soundPackVolume:
+        typeof d.soundPackVolume === 'number' ? d.soundPackVolume : undefined,
+      hapticsEnabled:
+        typeof d.hapticsEnabled === 'boolean' ? d.hapticsEnabled : undefined,
+    }),
+    onData,
+    onError
+  );
+}
+
+export async function saveAppPreferences(
+  uid: string,
+  patch: Partial<SoundAndThemePreferencesDoc>
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'settings', 'preferences');
+  await setDoc(ref, patch, { merge: true });
+}
+
+export async function rescheduleTaskRevision(
+  uid: string,
+  taskId: string,
+  revisitNextAt: string | null,
+  revisitIntervalDays: number,
+  done?: boolean
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'tasks', taskId);
+  const payload: Record<string, unknown> = {
+    revisitNextAt,
+    revisitIntervalDays,
+  };
+  if (typeof done === 'boolean') {
+    payload.done = done;
+    payload.completedAt = done ? serverTimestamp() : null;
+  }
+  await updateDoc(ref, payload);
+}
+
+export async function rescheduleLeetCodeRevision(
+  uid: string,
+  questionId: string,
+  revisitNextAt: string | null,
+  revisitIntervalDays: number,
+  status?: LeetCodeQuestionDoc['status']
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'leetcode', questionId);
+  const payload: Record<string, unknown> = {
+    revisitNextAt,
+    revisitIntervalDays,
+  };
+  if (status) {
+    payload.status = status;
+  }
+  await updateDoc(ref, payload);
 }

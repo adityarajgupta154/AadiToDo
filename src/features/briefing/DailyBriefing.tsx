@@ -180,10 +180,17 @@ export function DailyBriefing() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, dontShowAuto]);
 
+  const openFocusWithTask = useRoadmapStore((s) => s.openFocusWithTask);
+
   const handleStartStudying = () => {
     startFocusTimer(plan.targetHours);
     handleClose();
     toast.success(`Focus timer started (${plan.targetHours}h goal). Chalo phodte hain!`);
+  };
+
+  const handleLaunchPomodoro = (task?: { id: string; title: string }) => {
+    handleClose();
+    openFocusWithTask(task);
   };
 
   const handleViewWeek = () => {
@@ -362,6 +369,17 @@ export function DailyBriefing() {
                     />
                     <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
                       <Badge variant={TYPE_BADGE[task.type]}>{task.type}</Badge>
+                      {!task.done && (
+                        <button
+                          type="button"
+                          aria-label={`Focus on ${task.title}`}
+                          title="Open Pomodoro Focus Mode"
+                          onClick={() => handleLaunchPomodoro({ id: task.id, title: task.title })}
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-brand-red/10 px-2 py-1 text-[11px] font-extrabold text-brand-red-deep hover:bg-brand-red hover:text-white"
+                        >
+                          <Play className="h-3 w-3 fill-current" />
+                        </button>
+                      )}
                       <button
                         type="button"
                         aria-label={
@@ -645,6 +663,15 @@ export function DailyBriefing() {
                   className="min-h-[44px] sm:min-h-[36px]"
                 >
                   View full week
+                </Button>
+                <Button
+                  size="md"
+                  variant="gold"
+                  leftIcon={<Play className="h-3.5 w-3.5 fill-current" />}
+                  onClick={() => handleLaunchPomodoro()}
+                  className="min-h-[44px] sm:min-h-[36px]"
+                >
+                  Focus Timer
                 </Button>
                 <Button
                   size="lg"

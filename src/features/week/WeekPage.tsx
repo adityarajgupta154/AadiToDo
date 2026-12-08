@@ -1,6 +1,22 @@
 import { useEffect, useRef, useState, type FormEvent, type TouchEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
+  closestCenter,
+  DndContext,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import {
   ArrowLeft,
   ArrowRight,
   Calendar,
@@ -27,11 +43,14 @@ import { EMPTY_STATE_COPY } from '@/data/copy';
 import { useAuth } from '@/features/auth/useAuth';
 import {
   useMarkWeekComplete,
+  useReorderTasks,
   useRoadmapMetrics,
   useToggleTask,
   useUpdateTaskDetails,
   useWeeks,
 } from '@/hooks/useRoadmapData';
+import { playSfx } from '@/lib/soundPack';
+import { triggerHaptic } from '@/utils/haptics';
 import {
   addRoadmapTask,
   deleteRoadmapTask,
@@ -54,6 +73,48 @@ const STATUS_BADGE: Record<WeekStatus, 'success' | 'danger' | 'info' | 'default'
 const INPUT_CLASS =
   'min-h-[44px] w-full rounded-xl border border-poster-border bg-white px-3 py-2 text-base font-medium text-ink focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20 sm:min-h-[38px] sm:text-sm';
 
+function SortableTaskRow({
+  task,
+  month,
+  onToggleDone,
+  onEditMeta,
+  onDelete,
+}: {
+  task: RoadmapTaskDoc;
+  month: MonthNumber;
+  onToggleDone: (taskId: string, nextDone: boolean) => void;
+  onEditMeta: (task: RoadmapTaskDoc) => void;
+  onDelete: (task: RoadmapTaskDoc) => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: task.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  return (
+    <WeekTaskRow
+      task={task}
+      month={month}
+      onToggleDone={onToggleDone}
+      onEditMeta={onEditMeta}
+      onDelete={onDelete}
+      setContainerRef={setNodeRef}
+      containerStyle={style}
+      dragHandleProps={{ ...attributes, ...listeners }}
+      isDragging={isDragging}
+    />
+  );
+}
+
 export function WeekPage() {
   const { n } = useParams<{ n: string }>();
   const navigate = useNavigate();
@@ -66,9 +127,27 @@ export function WeekPage() {
   const { weeks, loading } = useWeeks();
   const { tasksByWeek, weekProgress, weekStatus, currentWeekIndex } = useRoadmapMetrics();
   const toggleTask = useToggleTask();
+  const reorderTasks = useReorderTasks();
   const updateTaskDetails = useUpdateTaskDetails();
   const markComplete = useMarkWeekComplete();
   const toast = useToast();
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } })
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIdx = tasks.findIndex((t) => t.id === active.id);
+    const newIdx = tasks.findIndex((t) => t.id === over.id);
+    if (oldIdx < 0 || newIdx < 0) return;
+    const nextOrder = arrayMove(tasks, oldIdx, newIdx).map((t) => t.id);
+    playSfx('tick');
+    triggerHaptic('complete');
+    void reorderTasks(weekId, nextOrder);
+  };
 
   const week = weeks.find((w) => w.id === weekId);
   const monthNum = (week?.month ?? Math.ceil(weekNum / 4)) as MonthNumber;
@@ -522,21 +601,32 @@ export function WeekPage() {
                 description={EMPTY_STATE_COPY.weekTasks.description}
               />
             ) : (
-              <ul className="space-y-2.5">
-                {tasks.map((task) => (
-                  <WeekTaskRow
-                    key={task.id}
-                    task={task}
-                    month={monthNum}
-                    onToggleDone={(id, next) => {
-                      if (next) setPourPulseKey((k) => k + 1);
-                      void toggleTask(id, next);
-                    }}
-                    onEditMeta={openEditTask}
-                    onDelete={setDeleteTarget}
-                  />
-                ))}
-              </ul>
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={tasks.map((t) => t.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <ul className="space-y-2.5">
+                    {tasks.map((task) => (
+                      <SortableTaskRow
+                        key={task.id}
+                        task={task}
+                        month={monthNum}
+                        onToggleDone={(id, next) => {
+                          if (next) setPourPulseKey((k) => k + 1);
+                          void toggleTask(id, next);
+                        }}
+                        onEditMeta={openEditTask}
+                        onDelete={setDeleteTarget}
+                      />
+                    ))}
+                  </ul>
+                </SortableContext>
+              </DndContext>
             )}
 
             {/* Mobile: BottomSheet trigger; Desktop md+: inline add custom task form */}

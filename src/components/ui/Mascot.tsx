@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState, type HTMLAttributes } from 'react';
+import { useRoadmapStore } from '@/store/useRoadmapStore';
+import type { MascotOutfit } from '@/types';
 
 export type MascotMood =
   | 'happy'
@@ -22,6 +24,7 @@ const SIZE_MAP: Record<Exclude<MascotSize, number>, number> = {
 export interface MascotProps extends HTMLAttributes<HTMLDivElement> {
   mood?: MascotMood;
   size?: MascotSize;
+  outfit?: MascotOutfit;
   speech?: string;
   speechPlacement?: 'top' | 'right';
   animate?: boolean;
@@ -36,6 +39,7 @@ export interface MascotProps extends HTMLAttributes<HTMLDivElement> {
 export function Mascot({
   mood = 'happy',
   size = 'md',
+  outfit,
   speech,
   speechPlacement = 'right',
   animate = true,
@@ -43,6 +47,24 @@ export function Mascot({
   className = '',
   ...props
 }: MascotProps) {
+  const storeOutfit = useRoadmapStore((s) => s.preferences.mascotOutfit);
+  const activeOutfit: MascotOutfit = outfit ?? storeOutfit ?? 'classic';
+
+  const capeColors =
+    activeOutfit === 'cyber-visor'
+      ? { c0: '#38BDF8', c1: '#0284C7', c2: '#075985', accent: '#0284C7', boot: '#0284C7' }
+      : activeOutfit === 'golden-cape'
+        ? { c0: '#FDE047', c1: '#F59E0B', c2: '#B45309', accent: '#D97706', boot: '#D97706' }
+        : activeOutfit === 'galaxy-suit'
+          ? { c0: '#C084FC', c1: '#7C3AED', c2: '#4C1D95', accent: '#7C3AED', boot: '#6D28D9' }
+          : { c0: '#EF3D56', c1: '#D7263D', c2: '#990E23', accent: '#D7263D', boot: '#D7263D' };
+
+  const bodyColors =
+    activeOutfit === 'galaxy-suit'
+      ? { b0: '#312E81', b1: '#1E1B4B', b2: '#0F172A' }
+      : activeOutfit === 'golden-cape'
+        ? { b0: '#FFFBEB', b1: '#FEF3C7', b2: '#FDE68A' }
+        : { b0: '#FFFFFF', b1: '#FFF7ED', b2: '#E2E8F0' };
   const uid = useId();
   const px = typeof size === 'number' ? size : SIZE_MAP[size];
   const isAnimated = animate && mood !== 'sleepy';
@@ -122,18 +144,18 @@ export function Mascot({
       >
         <defs>
           <linearGradient id={`${uid}-body`} x1="30" y1="20" x2="90" y2="95" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="62%" stopColor="#FFF7ED" />
-            <stop offset="100%" stopColor="#E2E8F0" />
+            <stop offset="0%" stopColor={bodyColors.b0} />
+            <stop offset="62%" stopColor={bodyColors.b1} />
+            <stop offset="100%" stopColor={bodyColors.b2} />
           </linearGradient>
           <linearGradient id={`${uid}-cape`} x1="20" y1="62" x2="96" y2="104" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#EF3D56" />
-            <stop offset="60%" stopColor="#D7263D" />
-            <stop offset="100%" stopColor="#990E23" />
+            <stop offset="0%" stopColor={capeColors.c0} />
+            <stop offset="60%" stopColor={capeColors.c1} />
+            <stop offset="100%" stopColor={capeColors.c2} />
           </linearGradient>
           <linearGradient id={`${uid}-visor`} x1="35" y1="30" x2="85" y2="60" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#2A3347" />
-            <stop offset="100%" stopColor="#141926" />
+            <stop offset="0%" stopColor={activeOutfit === 'cyber-visor' ? '#082F49' : '#2A3347'} />
+            <stop offset="100%" stopColor={activeOutfit === 'galaxy-suit' ? '#1E1B4B' : '#141926'} />
           </linearGradient>
         </defs>
 
@@ -248,8 +270,8 @@ export function Mascot({
           data-layer="body"
           transform={`translate(${(effectiveGaze.x * 0.95).toFixed(2)}, ${(effectiveGaze.y * 0.8).toFixed(2)})`}
         >
-          <rect x="43" y="92" width="12" height="12" rx="5" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
-          <rect x="65" y="92" width="12" height="12" rx="5" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
+          <rect x="43" y="92" width="12" height="12" rx="5" fill={capeColors.boot} stroke="#1F2430" strokeWidth="2.5" />
+          <rect x="65" y="92" width="12" height="12" rx="5" fill={capeColors.boot} stroke="#1F2430" strokeWidth="2.5" />
 
           <rect
             x="37"
@@ -289,8 +311,8 @@ export function Mascot({
             strokeWidth="2.5"
           />
 
-          <rect x="22" y="37" width="8" height="16" rx="4" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
-          <rect x="90" y="37" width="8" height="16" rx="4" fill="#D7263D" stroke="#1F2430" strokeWidth="2.5" />
+          <rect x="22" y="37" width="8" height="16" rx="4" fill={capeColors.accent} stroke="#1F2430" strokeWidth="2.5" />
+          <rect x="90" y="37" width="8" height="16" rx="4" fill={capeColors.accent} stroke="#1F2430" strokeWidth="2.5" />
 
           <rect
             x="28"
@@ -304,9 +326,21 @@ export function Mascot({
           />
           {/* Glossy helmet highlight (top-left light source) */}
           <path d="M35 28 C41 24.5, 48 24, 54 24" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
-          <path d="M46 21 H74" stroke="#D7263D" strokeWidth="4" strokeLinecap="round" />
+          <path d="M46 21 H74" stroke={capeColors.accent} strokeWidth="4" strokeLinecap="round" />
 
           <rect x="35" y="30" width="50" height="30" rx="12" fill={`url(#${uid}-visor)`} />
+          {activeOutfit === 'cyber-visor' && (
+            <rect
+              x="36"
+              y="31"
+              width="48"
+              height="28"
+              rx="11"
+              stroke="#38BDF8"
+              strokeWidth="2"
+              opacity="0.75"
+            />
+          )}
           {/* Visor glass glare */}
           <path d="M39 34.5 L49 32.5" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" opacity="0.32" />
 

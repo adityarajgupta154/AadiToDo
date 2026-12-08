@@ -164,6 +164,48 @@ describe('firestore.rules security & schema checks', () => {
     );
     await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'resources', 'r1'), VALID_RESOURCE));
     await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'meta', 'import'), VALID_META));
+    await assertSucceeds(
+      setDoc(doc(db, 'users', OWNER_UID, 'settings', 'preferences'), {
+        accentTheme: 'ocean-blue',
+        mascotOutfit: 'cyber-visor',
+        soundPackEnabled: true,
+        soundPackVolume: 0.5,
+        hapticsEnabled: true,
+      })
+    );
+    await assertSucceeds(
+      setDoc(doc(db, 'users', OWNER_UID, 'quests', '2026-01-02'), {
+        dateKey: '2026-01-02',
+        quests: [
+          { id: 'q-tasks', title: 'Tick 3 tasks', kind: 'tasks', target: 3, progress: 1, xpReward: 45, completed: false },
+        ],
+        bonusChestClaimed: false,
+        updatedAt: '2026-01-02T10:00:00.000Z',
+      })
+    );
+    await assertSucceeds(
+      setDoc(doc(db, 'users', OWNER_UID, 'focusSessions', 'f1'), {
+        taskId: 't1',
+        taskTitle: 'Finish FastAPI tutorial',
+        mode: '25/5',
+        focusMinutes: 25,
+        breakMinutes: 5,
+        ambientSound: 'rain',
+        completedAt: '2026-01-02T10:30:00.000Z',
+        xpEarned: 50,
+      })
+    );
+    await assertSucceeds(
+      setDoc(doc(db, 'users', OWNER_UID, 'rewards', 'summary'), {
+        bonusXp: 120,
+        freezeTokens: 1,
+        freezeWeekKey: '2026-W01',
+        frozenDateKeys: ['2026-01-01'],
+        unlockedOutfits: ['classic', 'cyber-visor'],
+        lastCelebratedLevel: 2,
+        updatedAt: '2026-01-02T10:30:00.000Z',
+      })
+    );
     await assertSucceeds(deleteDoc(doc(db, 'users', OWNER_UID, 'tasks', 't1')));
   });
 
@@ -231,6 +273,33 @@ describe('firestore.rules security & schema checks', () => {
       setDoc(doc(db, 'users', OWNER_UID, 'resources', 'bad6'), {
         ...VALID_RESOURCE,
         injectedField: 'surprise',
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'quests', '2026-01-02'), {
+        dateKey: '2026-01-02',
+        quests: [],
+        bonusChestClaimed: false,
+        updatedAt: '2026-01-02T10:00:00.000Z',
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'focusSessions', 'bad-focus'), {
+        mode: 'turbo-invalid',
+        focusMinutes: 999,
+        breakMinutes: 5,
+        ambientSound: 'rain',
+        completedAt: '2026-01-02T10:30:00.000Z',
+        xpEarned: 50,
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'rewards', 'summary'), {
+        bonusXp: -10,
+        freezeTokens: 99,
+        freezeWeekKey: '2026-W01',
+        frozenDateKeys: [],
+        updatedAt: '2026-01-02T10:30:00.000Z',
       })
     );
   });

@@ -47,6 +47,7 @@ import {
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import type { Difficulty, DsaStatus, LeetCodeQuestionDoc, MonthNumber } from '@/types';
 import { DsaFormModal } from './components/DsaFormModal';
+import { ReviseTodayDeck } from './components/ReviseTodayDeck';
 import {
   DIFFICULTY_BADGE,
   downloadDsaCsv,
@@ -552,6 +553,9 @@ export function DsaPage() {
           </Card>
         ))}
       </div>
+
+      {/* Spaced Repetition Revise Today Deck */}
+      <ReviseTodayDeck questions={questions} />
 
       {/* Collapsible Status Summary + Horizontal Snap Revisit Queue */}
       <Card accent="red" radius="md" className="mt-5">

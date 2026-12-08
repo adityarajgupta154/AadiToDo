@@ -118,7 +118,8 @@ export function buildActivityMap(
 
 export function computeStreaks(
   activityMap: Map<string, DayActivity>,
-  today: Date = new Date()
+  today: Date = new Date(),
+  frozenDateKeys: string[] = []
 ): { currentStreak: number; longestStreak: number; activeDaysCount: number } {
   const activeDates = Array.from(activityMap.values())
     .filter((d) => d.active)
@@ -126,8 +127,9 @@ export function computeStreaks(
     .sort();
 
   const activeSet = new Set(activeDates);
+  const frozenSet = new Set(frozenDateKeys);
 
-  // Longest streak
+  // Longest streak (bridges across frozen days without inflating active count)
   let longestStreak = 0;
   let run = 0;
   for (let i = 0; i < activeDates.length; i++) {
@@ -138,25 +140,46 @@ export function computeStreaks(
         parseLocalDate(activeDates[i]),
         parseLocalDate(activeDates[i - 1])
       );
-      run = diff === 1 ? run + 1 : 1;
+      if (diff === 1) {
+        run += 1;
+      } else if (diff > 1 && diff <= 4) {
+        let bridged = true;
+        const prevDate = parseLocalDate(activeDates[i - 1]);
+        for (let step = 1; step < diff; step += 1) {
+          if (!frozenSet.has(formatDateKey(addDays(prevDate, step)))) {
+            bridged = false;
+            break;
+          }
+        }
+        run = bridged ? run + 1 : 1;
+      } else {
+        run = 1;
+      }
     }
     if (run > longestStreak) longestStreak = run;
   }
 
-  // Current streak (today if active, else yesterday if active so an unbroken streak holds until midnight)
+  // Current streak (today if active/frozen, else yesterday if active/frozen so freeze protects a missed day)
   const todayKey = formatDateKey(today);
   const yesterdayKey = formatDateKey(subDays(today, 1));
   let cursor: Date | null = null;
-  if (activeSet.has(todayKey)) {
+  if (activeSet.has(todayKey) || frozenSet.has(todayKey)) {
     cursor = today;
-  } else if (activeSet.has(yesterdayKey)) {
+  } else if (activeSet.has(yesterdayKey) || frozenSet.has(yesterdayKey)) {
     cursor = subDays(today, 1);
   }
 
   let currentStreak = 0;
-  while (cursor && activeSet.has(formatDateKey(cursor))) {
-    currentStreak += 1;
+  let guard = 0;
+  while (cursor && guard < 400) {
+    const key = formatDateKey(cursor);
+    if (activeSet.has(key)) {
+      currentStreak += 1;
+    } else if (!frozenSet.has(key)) {
+      break;
+    }
     cursor = subDays(cursor, 1);
+    guard += 1;
   }
 
   return {

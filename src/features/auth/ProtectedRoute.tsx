@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppSplashScreen } from '@/components/layout/AppSplashScreen';
 import { CommandPalette } from '@/components/layout/CommandPalette';
@@ -13,6 +13,13 @@ import { StreakNotificationWatcher } from '@/hooks/useStreakNotifications';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { formatDateKey } from '@/utils/progress';
 import { useAuth } from './useAuth';
+
+const FocusModeModal = lazy(() =>
+  import('@/features/focus/FocusModeModal').then((m) => ({ default: m.FocusModeModal }))
+);
+const WeeklyWrapUpModal = lazy(() =>
+  import('@/features/stories/WeeklyWrapUpModal').then((m) => ({ default: m.WeeklyWrapUpModal }))
+);
 
 export function ProtectedRoute({ children }: { children?: ReactNode }) {
   const { user, profile, loading } = useAuth();
@@ -75,6 +82,10 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
         <StreakNotificationWatcher />
         <BadgeSyncWatcher />
         <GamificationEffectsLayer />
+        <Suspense fallback={null}>
+          <FocusModeModal />
+          <WeeklyWrapUpModal />
+        </Suspense>
       </StreakProvider>
     </RoadmapMetricsProvider>
   );
