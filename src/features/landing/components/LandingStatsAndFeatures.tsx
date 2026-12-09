@@ -67,35 +67,17 @@ const FEATURES = [
   },
 ];
 
-export function LandingStatsAndFeatures() {
-  const magneticRef = useRef<HTMLDivElement | null>(null);
-  const isMobile = useIsMobile();
+export function LandingFeaturesSection() {
   const [expandedIdx, setExpandedIdx] = useState<number | null>(0);
-
-  const handleMagneticMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (isMobile || window.innerWidth < 768) return;
-    if (!window.matchMedia?.('(pointer: fine)').matches) return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const el = magneticRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const relX = e.clientX - (rect.left + rect.width / 2);
-    const relY = e.clientY - (rect.top + rect.height / 2);
-    el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-    el.style.transform = `translate3d(${relX * 0.22}px, ${relY * 0.22}px, 0)`;
-  };
-
-  const handleMagneticLeave = () => {
-    const el = magneticRef.current;
-    if (!el) return;
-    el.style.transition = 'transform 350ms cubic-bezier(0.22, 1, 0.36, 1)';
-    el.style.transform = 'translate3d(0, 0, 0)';
-  };
+  const isMobile = useIsMobile();
 
   return (
-    <>
-      {/* Numbers Section: clean 2x2 grid on mobile, 3/5 columns on larger screens */}
-      <section data-stats-section className="relative z-30 mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+    <section
+      id="features"
+      data-landing-section="features"
+      className="relative isolate overflow-clip bg-[#FDF5F7] py-16 md:py-24 dark:bg-[#0B1020]"
+    >
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {STATS.map((s, idx) => (
             <Card
@@ -103,7 +85,7 @@ export function LandingStatsAndFeatures() {
               accent="red"
               radius="md"
               padding="sm"
-              className={`text-center ${idx === 4 ? 'hidden sm:block' : ''}`}
+              className={`bg-white text-center dark:bg-[#141B30] ${idx === 4 ? 'hidden sm:block' : ''}`}
             >
               <div className="toy-stat-number-stroked text-3xl italic tabular-nums sm:text-4xl">
                 <span data-count-target={s.target} data-count-suffix={s.suffix}>
@@ -122,11 +104,8 @@ export function LandingStatsAndFeatures() {
             <span>Flagship End-to-End AI Projects</span>
           </div>
         </div>
-      </section>
 
-      {/* Features Grid: 1-col tap-to-reveal on mobile (no hover tilt), multi-col on sm+ */}
-      <section id="features" className="relative z-30 mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-        <div className="mb-7 text-center sm:mb-8">
+        <div className="mb-8 mt-14 text-center">
           <h2 className="fluid-h2 font-display font-black italic text-ink">
             Everything You Need in One Command Center
           </h2>
@@ -135,7 +114,7 @@ export function LandingStatsAndFeatures() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ Icon, accent, title, desc, detail }, idx) => {
             const isExpanded = expandedIdx === idx;
             return (
@@ -145,7 +124,7 @@ export function LandingStatsAndFeatures() {
                 tinted
                 hoverable={!isMobile}
                 radius="md"
-                className="transition-shadow duration-200 md:hover:shadow-lg"
+                className="bg-white transition-shadow duration-200 dark:bg-[#141B30] md:hover:shadow-lg"
               >
                 {isMobile ? (
                   <button
@@ -170,7 +149,7 @@ export function LandingStatsAndFeatures() {
                     </div>
                     <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">{desc}</p>
                     {isExpanded && (
-                      <div className="mt-3 rounded-xl border border-poster-border/60 bg-white/85 px-3 py-2 text-xs font-semibold text-ink dark:border-white/10 dark:bg-white/5">
+                      <div className="mt-3 rounded-xl border border-poster-border/60 bg-white px-3 py-2 text-xs font-semibold text-ink dark:border-white/10 dark:bg-white/5">
                         {detail}
                       </div>
                     )}
@@ -188,22 +167,54 @@ export function LandingStatsAndFeatures() {
             );
           })}
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      {/* Final CTA + Poster Footer Banner (extra pb on mobile so sticky Get Started bar never obscures footer) */}
-      <section className="relative z-30 mx-auto max-w-5xl px-4 pb-24 pt-6 sm:px-6 sm:pb-12 sm:pt-8">
+export function LandingFinalCtaSection() {
+  const magneticRef = useRef<HTMLDivElement | null>(null);
+  const isMobile = useIsMobile();
+
+  const handleMagneticMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isMobile || window.innerWidth < 768) return;
+    if (!window.matchMedia?.('(pointer: fine)').matches) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const el = magneticRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const relX = e.clientX - (rect.left + rect.width / 2);
+    const relY = e.clientY - (rect.top + rect.height / 2);
+    el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+    el.style.transform = `translate3d(${relX * 0.22}px, ${relY * 0.22}px, 0)`;
+  };
+
+  const handleMagneticLeave = () => {
+    const el = magneticRef.current;
+    if (!el) return;
+    el.style.transition = 'transform 350ms cubic-bezier(0.22, 1, 0.36, 1)';
+    el.style.transform = 'translate3d(0, 0, 0)';
+  };
+
+  return (
+    <section
+      id="cta"
+      data-landing-section="cta"
+      className="relative isolate overflow-clip bg-[#FDF5F7] py-16 md:py-24 dark:bg-[#0B1020]"
+    >
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <Card
           accent="red"
           radius="lg"
-          className="border-2 border-poster-border bg-white/95 px-5 py-8 text-center shadow-poster sm:px-10 sm:py-10"
+          className="mx-auto max-w-4xl border-2 border-[#1F2430] bg-white px-5 py-8 text-center shadow-poster dark:border-amber-400/50 dark:bg-[#141B30] sm:px-10 sm:py-12"
         >
           <span className="font-script text-2xl font-bold text-brand-red">
             Ready to Start Day 1?
           </span>
-          <h2 className="fluid-h2 mt-1 font-display font-black italic text-ink">
+          <h2 className="fluid-h2 mt-2.5 font-display font-black italic text-ink">
             Launch Your <span className="text-brand-red">AI</span> Engineering Mission
           </h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-ink-muted">
+          <p className="mx-auto mt-3 max-w-xl text-sm text-ink-muted">
             Sign in to unlock your seeded 24-week roadmap, today&apos;s Daily Briefing, and live
             progress sync.
           </p>
@@ -229,8 +240,19 @@ export function LandingStatsAndFeatures() {
           </div>
         </Card>
 
-        <FooterBanner />
-      </section>
+        <div className="mt-12">
+          <FooterBanner />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function LandingStatsAndFeatures() {
+  return (
+    <>
+      <LandingFeaturesSection />
+      <LandingFinalCtaSection />
     </>
   );
 }

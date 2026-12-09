@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Bell, Flame, Search, Sparkles } from 'lucide-react';
 import { Badge, Card, Checkbox, ProgressBar, ProgressRing } from '@/components/ui';
 import { useIsMobile } from '@/hooks/useResponsive';
+import { useMotion, useScrollProgress } from '@/motion';
 
 interface ScrollDemoSectionProps {
-  demoStep: number; // 0..3
-  onSelectStep: (step: number) => void;
+  demoStep?: number; // optional controlled override
+  onSelectStep?: (step: number) => void;
 }
 
 const DEMO_CAPTIONS = [
@@ -24,10 +25,30 @@ const DEMO_TASKS = [
 
 const DEMO_QUERY_TEXT = 'Array';
 
-export function ScrollDemoSection({ demoStep, onSelectStep }: ScrollDemoSectionProps) {
+export function ScrollDemoSection({
+  demoStep: propDemoStep,
+  onSelectStep: propOnSelectStep,
+}: ScrollDemoSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const reduced = useReducedMotion();
   const isMobile = useIsMobile();
+  const { level } = useMotion();
+  const useStickyDemo = !isMobile && !reduced && level === 'full';
+
+  const scrollProg = useScrollProgress(sectionRef);
+  const [manualStep, setManualStep] = useState<number | null>(null);
   const [manualTicks, setManualTicks] = useState<Record<number, boolean>>({});
+
+  const scrollDrivenStep = Math.min(3, Math.max(0, Math.floor(scrollProg * 4)));
+  const demoStep =
+    propDemoStep !== undefined
+      ? propDemoStep
+      : manualStep ?? (useStickyDemo ? scrollDrivenStep : 0);
+
+  const selectStep = (next: number) => {
+    setManualStep(next);
+    propOnSelectStep?.(next);
+  };
 
   const isTaskDone = (idx: number) => {
     if (manualTicks[idx] !== undefined) return manualTicks[idx];
@@ -44,16 +65,12 @@ export function ScrollDemoSection({ demoStep, onSelectStep }: ScrollDemoSectionP
     demoStep >= 3 ? DEMO_QUERY_TEXT : demoStep === 2 ? 'Arr' : 'A';
 
   const handleNextStep = () => {
-    onSelectStep((demoStep + 1) % DEMO_CAPTIONS.length);
+    selectStep((demoStep + 1) % DEMO_CAPTIONS.length);
   };
 
-  return (
-    <section
-      id="demo"
-      data-demo-pin
-      className="min-h-dvh-fallback relative z-30 mx-auto max-w-6xl px-3 py-10 xs:px-4 sm:px-6 lg:py-14"
-    >
-      <div className="mb-5 text-center sm:mb-6">
+  const innerContent = (
+    <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="mb-6 text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-poster-border bg-month-1-tint px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-brand-red-deep">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           Interactive Product Walkthrough
@@ -62,19 +79,19 @@ export function ScrollDemoSection({ demoStep, onSelectStep }: ScrollDemoSectionP
           Built for Daily Consistency, Not Clutter
         </h2>
 
-        {/* Step Caption Pills (desktop top bar; mobile moves captions below the mock frame) */}
-        <div className="mt-4 hidden flex-wrap justify-center gap-2 md:flex">
+        {/* Step Caption Pills neatly ABOVE the mock browser frame with spacing */}
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
           {DEMO_CAPTIONS.map((cap, idx) => {
             const active = demoStep === idx;
             return (
               <button
                 key={cap}
                 type="button"
-                onClick={() => onSelectStep(idx)}
-                className={`min-h-[44px] rounded-full px-3.5 py-2 text-xs font-bold transition-colors sm:min-h-[34px] sm:px-3 sm:py-1.5 ${
+                onClick={() => selectStep(idx)}
+                className={`min-h-[40px] rounded-full px-3.5 py-2 text-xs font-bold transition-colors sm:min-h-[34px] sm:px-3.5 sm:py-1.5 ${
                   active
                     ? 'bg-ribbon-red text-white shadow-sm'
-                    : 'border border-poster-border bg-white text-ink-muted hover:text-ink dark:bg-[#19202e]'
+                    : 'border border-poster-border bg-white text-ink-muted hover:text-ink dark:border-white/15 dark:bg-[#19202e]'
                 }`}
               >
                 {cap}
@@ -84,12 +101,12 @@ export function ScrollDemoSection({ demoStep, onSelectStep }: ScrollDemoSectionP
         </div>
       </div>
 
-      {/* Mock Browser Frame (full-width & safe at 320px) */}
+      {/* Mock Browser Frame */}
       <Card
         padding="none"
         accent="red"
         radius="lg"
-        className="w-full overflow-hidden border-2 border-poster-border bg-white shadow-poster dark:bg-[#151a26]"
+        className="w-full overflow-hidden border-2 border-[#1F2430] bg-white shadow-poster dark:border-amber-400/50 dark:bg-[#151a26]"
       >
         {/* Browser Chrome */}
         <div className="flex items-center justify-between gap-2 border-b border-black/5 bg-poster-pink/70 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5 dark:bg-white/5">
@@ -266,7 +283,7 @@ export function ScrollDemoSection({ demoStep, onSelectStep }: ScrollDemoSectionP
                   role="tab"
                   aria-selected={active}
                   aria-label={cap}
-                  onClick={() => onSelectStep(idx)}
+                  onClick={() => selectStep(idx)}
                   className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
                 >
                   <span
@@ -288,6 +305,32 @@ export function ScrollDemoSection({ demoStep, onSelectStep }: ScrollDemoSectionP
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
+      </div>
+    </div>
+  );
+
+  if (!useStickyDemo) {
+    return (
+      <section
+        id="demo"
+        data-landing-section="demo"
+        className="relative isolate overflow-clip bg-white py-16 md:py-24 dark:bg-[#0F162D]"
+      >
+        {innerContent}
+      </section>
+    );
+  }
+
+  return (
+    <section
+      ref={sectionRef}
+      id="demo"
+      data-landing-section="demo"
+      className="relative isolate overflow-x-clip bg-white dark:bg-[#0F162D]"
+      style={{ minHeight: '240svh' }}
+    >
+      <div className="sticky top-[74px] flex min-h-[calc(100svh-84px)] items-center py-10">
+        {innerContent}
       </div>
     </section>
   );

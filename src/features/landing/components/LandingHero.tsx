@@ -66,19 +66,21 @@ export function LandingHero() {
   const isMobile = useIsMobile();
   const lightMode = isMobile || Boolean(reduced);
   const heroScroll = useScrollProgress(heroRef);
+  const bgParallaxPx = lightMode ? 0 : Math.min(34, Math.round(heroScroll * 34));
 
   return (
     <section
       ref={heroRef}
       id="home"
-      data-push-section="hero"
-      className="relative overflow-hidden pb-6 pt-3 sm:pb-8 sm:pt-5"
+      data-landing-section="hero"
+      className="relative isolate overflow-clip bg-gradient-to-b from-[#FDF5F7] via-white to-white py-10 md:py-20 dark:from-[#0B1020] dark:via-[#0F162D] dark:to-[#0F162D]"
     >
-      {/* Layer 1 (Scroll parallax background): max 2 subtle glows, blur disabled on mobile for 60fps */}
+      {/* Decorative background parallax layers inside hero only (max 34px, clipped) */}
       <div
         aria-hidden="true"
         data-hero-bg-layer
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        style={bgParallaxPx ? { transform: `translate3d(0, ${bgParallaxPx}px, 0)` } : undefined}
       >
         <div
           className="absolute -left-28 -top-20 h-64 w-64 rounded-full opacity-55 md:blur-3xl dark:opacity-20 sm:-left-32 sm:-top-24 sm:h-96 sm:w-96 sm:opacity-70"
@@ -102,8 +104,8 @@ export function LandingHero() {
       )}
 
       {/* Main Hero Container */}
-      <div className="relative z-10 mx-auto max-w-[1280px] px-4 md:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-4">
+      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           {/* LEFT COLUMN: Typography + CTAs */}
           <div className="min-w-0 text-left lg:col-span-6">
             {/* Pink Pill Eyebrow */}
@@ -113,7 +115,7 @@ export function LandingHero() {
             </div>
 
             {/* Bold Fluid Display Title (scales cleanly with clamp() from 28px at 320px to 58px desktop) */}
-            <h1 className="fluid-hero-title mt-4 break-words font-display font-black leading-[1.06] tracking-[-0.03em] text-ink">
+            <h1 className="fluid-hero-title mt-4 break-words font-display font-black leading-[1.18] tracking-[-0.03em] text-ink">
               <span data-hero-word className="inline-block italic text-[#D7263D]">
                 AI
               </span>{' '}
@@ -128,7 +130,7 @@ export function LandingHero() {
             {/* Handwritten / Scripted Tagline with Crimson Brush Underline */}
             <p
               data-hero-quote
-              className="mt-4 font-display text-lg font-extrabold italic tracking-tight text-ink sm:text-[1.45rem]"
+              className="mt-6 font-display text-lg font-extrabold italic tracking-tight text-ink sm:text-[1.45rem]"
             >
               Dream Big...{' '}
               <span className="relative inline-block px-0.5 text-[#D7263D]">
@@ -184,11 +186,11 @@ export function LandingHero() {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Layer 2 (3D Artwork + Interactive HeroLogo3D + Waterfill Emblem) */}
-          <div className="relative flex items-center justify-center pt-2 lg:col-span-6 lg:pt-0">
-            <div className="absolute left-2 top-0 z-20 sm:left-4 sm:top-2">
+          {/* RIGHT COLUMN: Hero Illustration Card (contained box so HeroLogo3D & OrbitText never touch copy) */}
+          <div className="relative flex items-center justify-center rounded-3xl bg-poster-pink/40 p-4 dark:bg-white/[0.03] sm:p-6 lg:col-span-6">
+            <div className="absolute left-3 top-3 z-20 sm:left-5 sm:top-5">
               <HeroLogo3D
-                size={isMobile ? 54 : 74}
+                size={isMobile ? 52 : 68}
                 label="Interactive 3D AI Roadmap Emblem — tap to bounce"
               />
             </div>
@@ -264,7 +266,7 @@ export function LandingHero() {
             </motion.div>
 
             {/* Orbiting Motto + Scroll-driven Waterfill Logo badge */}
-            <div className="absolute -bottom-2 right-2 z-20 rounded-full border-2 border-[#1F2430]/15 bg-white/92 p-1 shadow-[0_8px_20px_rgba(31,36,48,0.12)] dark:border-amber-400/40 dark:bg-[#141a29]/92 sm:bottom-1 sm:right-4">
+            <div className="absolute bottom-3 right-3 z-20 rounded-full border-2 border-[#1F2430]/15 bg-white p-1 shadow-[0_8px_20px_rgba(31,36,48,0.12)] dark:border-amber-400/40 dark:bg-[#141a29] sm:bottom-4 sm:right-4">
               <OrbitText
                 text="LEARN • BUILD • INNOVATE • GET PLACED"
                 radius={isMobile ? 42 : 52}
@@ -294,18 +296,8 @@ export function LandingHero() {
           </div>
         </div>
 
-        {/* Faint Pink Architectural Skyline Watermark Behind Horizon */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none mx-auto -mt-4 hidden max-w-4xl overflow-hidden opacity-[0.12] dark:opacity-[0.06] sm:-mt-6 sm:block"
-        >
-          <svg viewBox="0 0 900 95" className="h-14 w-full sm:h-20" fill="#E11D48">
-            <path d="M0 95 V78 H36 V62 H54 V78 H78 V48 H94 V34 H116 V48 H134 V78 H168 V54 H196 V78 H222 V42 H242 V28 H258 V42 H282 V78 H312 V56 H356 V78 H382 V38 H406 V18 H420 V38 H444 V78 H482 V50 H528 V78 H566 V36 H598 V78 H632 V46 H654 V24 H670 V46 H692 V78 H736 V56 H778 V78 H816 V44 H848 V78 H900 V95 Z" />
-          </svg>
-        </div>
-
-        {/* FULL-WIDTH 4-COLUMN HORIZONTAL STAT STRIP (chunky 3D comic card, lighter on mobile) */}
-        <div className="toy-card-sticker toy-gloss-top relative z-20 mt-4 rounded-2xl bg-white px-2 py-3 dark:bg-[#151a26] sm:-mt-2 sm:rounded-3xl sm:px-6 sm:py-4">
+        {/* FULL-WIDTH 4-COLUMN HORIZONTAL STAT STRIP (below buttons/art with clear gap) */}
+        <div className="toy-card-sticker toy-gloss-top relative z-20 mt-10 rounded-2xl bg-white px-2 py-3 dark:bg-[#151a26] sm:mt-12 sm:rounded-3xl sm:px-6 sm:py-4">
           <div className="grid grid-cols-1 divide-y divide-poster-border/40 dark:divide-white/10 xs:grid-cols-2 xs:divide-y-0 lg:grid-cols-4 lg:divide-x">
             {HERO_PILLS.map(({ Icon, iconBg, iconColor, title, subtitle }) => (
               <div

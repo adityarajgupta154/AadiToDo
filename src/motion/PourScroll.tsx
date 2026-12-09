@@ -306,10 +306,10 @@ function CareerGlassPour({
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               Pour Scroll Milestone Engine
             </span>
-            <h2 className="fluid-h2 mt-2 font-display font-black italic text-ink">
+            <h2 className="fluid-h2 mt-3 font-display font-black italic text-ink">
               {title}
             </h2>
-            <p className="mt-1 text-xs font-medium leading-relaxed text-ink-muted sm:text-sm">
+            <p className="mt-3 text-xs font-medium leading-relaxed text-ink-muted sm:text-sm">
               {subtitle}
             </p>
           </div>

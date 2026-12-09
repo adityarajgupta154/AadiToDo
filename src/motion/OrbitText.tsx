@@ -103,7 +103,7 @@ export function OrbitText({
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${size} ${size}`}
-        className="pointer-events-none block h-full w-full max-w-full"
+        className="pointer-events-none absolute inset-0 h-full w-full max-w-full"
       >
         <defs>
           <path id={pathIdPrimary} d={buildCirclePath(cx, cy, radius)} />
