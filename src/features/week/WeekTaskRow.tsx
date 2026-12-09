@@ -29,6 +29,7 @@ import { playSfx } from '@/lib/soundPack';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import type { RoadmapTaskDoc, TaskType } from '@/types';
 import { triggerHaptic } from '@/utils/haptics';
+import { resolveTaskTrack, TRACK_META } from '@/utils/taskTrack';
 
 interface WeekTaskRowProps {
   task: RoadmapTaskDoc;
@@ -240,7 +241,7 @@ export function WeekTaskRow({
       }}
       onTouchEnd={() => {
         if (swipeDx >= 64) {
-          playSfx('tick');
+          if (task.done) playSfx('pop');
           triggerHaptic('complete');
           onToggleDone(task.id, !task.done);
         } else if (swipeDx <= -64) {
@@ -290,8 +291,14 @@ export function WeekTaskRow({
         <div className="flex flex-wrap items-center justify-between gap-2 pl-10 sm:shrink-0 sm:justify-end sm:pl-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <TaskTypeIllustration type={task.type} size={22} />
+            {(() => {
+              const track = resolveTaskTrack(task);
+              const meta = TRACK_META[track];
+              return <Badge variant={meta.badgeVariant}>{meta.label}</Badge>;
+            })()}
             <Badge variant={TYPE_BADGE[task.type]}>{task.type}</Badge>
             <Badge variant="default">{task.estMinutes}m</Badge>
+            {task.legacy && <Badge variant="default">Legacy</Badge>}
 
             {task.timeSpentMin > 0 && (
               <Badge variant="info">

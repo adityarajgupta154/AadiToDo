@@ -40,8 +40,23 @@ describe('Task F3 XP levels and sticker achievement catalog', () => {
       weeksDone: 12,
     });
     assert.equal(hero.levelName, 'AI Hero');
-    assert.equal(hero.progressPercent, 100);
-    assert.equal(hero.xpToNext, 0);
+    assert.equal(hero.level, 5);
+    assert.equal(hero.totalXp, 4500);
+    assert.equal(hero.progressPercent, 50);
+    assert.equal(hero.xpToNext, 1000);
+
+    const grandmaster = calculateXpStats({
+      tasksDone: 160,
+      dsaSolved: 100,
+      currentStreak: 30,
+      longestStreak: 40,
+      projectsDone: 4,
+      weeksDone: 16,
+    });
+    assert.equal(grandmaster.level, 7);
+    assert.equal(grandmaster.levelName, 'Grandmaster');
+    assert.equal(grandmaster.progressPercent, 100);
+    assert.equal(grandmaster.xpToNext, 0);
   });
 
   it('unlocks qualifying badges without repeating already-earned ids', () => {

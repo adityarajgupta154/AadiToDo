@@ -15,7 +15,7 @@ users/{uid}
 ├── logs/{dateKey}          (yyyy-MM-dd daily study & planned hours)
 ├── resources/{resourceId}  (grouped learning links)
 ├── badges/{badgeId}        (unlocked comic sticker achievements)
-└── meta/{metaId}           (resumable JSON backup import journal)
+└── meta/{metaId}           (resumable JSON backup import & v2 roadmap migration journals)
 ```
 
 ---
@@ -30,6 +30,7 @@ users/{uid}
 | `startDate` | `string` | Required (`yyyy-MM-dd`), `<= 32` chars |
 | `dailyTargetHours` | `number` | Required, `0 .. 24` |
 | `theme` | `'light' \| 'dark'` | Required |
+| `roadmapVersion` | `int` | Optional (`1 .. 100`), tracks migrated seed version |
 | `createdAt` | `timestamp \| string` | Optional |
 | `lastBriefingDate` | `string` | Optional (`yyyy-MM-dd`), prevents repeat auto-briefing same day |
 | `showDailyBriefing` | `boolean` | Optional |
@@ -60,6 +61,10 @@ users/{uid}
 | `notes` | `string` | `<= 20000` chars |
 | `timeSpentMin` | `number` | `0 .. 100000` |
 | `resourceLink` | `string` | `<= 2000` chars |
+| `track` | `string` | Optional (`'java' \| 'dsa' \| 'js' \| 'python' \| 'react' \| 'ml' \| 'ai' \| 'devops' \| 'general'`) |
+| `legacy` | `boolean` | Optional, marks removed v1 tasks kept because they have user progress/notes |
+| `isCustom` | `boolean` | Optional, user-created custom task |
+| `userEdited` | `boolean` | Optional, user-modified default task |
 | `plannedForDate` | `string \| null` | Optional (`yyyy-MM-dd`) for Daily Briefing pins |
 
 ### `users/{uid}/leetcode/{questionId}`

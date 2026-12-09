@@ -31,12 +31,23 @@ export function DailyQuestsCard() {
   const loading = useRoadmapStore((s) => s.loading);
   const todayQuests = useRoadmapStore((s) => s.todayQuests);
   const rewards = useRoadmapStore((s) => s.rewards);
+  const quizAttempts = useRoadmapStore((s) => s.quizAttempts);
+  const openTopicQuiz = useRoadmapStore((s) => s.openTopicQuiz);
 
   const [claiming, setClaiming] = useState(false);
   const lastSavedKeyRef = useRef<string | null>(null);
 
   const todayKey = formatDateKey(new Date());
   const currentWeekId = `w${getCurrentWeekIndex(profile?.startDate ?? todayKey)}`;
+  const quizDoneToday = useMemo(
+    () =>
+      quizAttempts.some((a) => {
+        if (!a.finishedAt) return false;
+        const localDate = formatDateKey(new Date(a.finishedAt));
+        return localDate === todayKey || a.finishedAt.slice(0, 10) === todayKey;
+      }),
+    [quizAttempts, todayKey]
+  );
 
   // Build or evaluate today's quests cleanly
   const evaluated = useMemo(() => {
@@ -222,6 +233,41 @@ export function DailyQuestsCard() {
             </div>
           );
         })}
+
+        {/* Optional Daily Quiz Tick (non-blocking bonus quest) */}
+        <div
+          data-testid="quest-item-quiz"
+          className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 transition ${
+            quizDoneToday
+              ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-500/40 dark:bg-emerald-950/30'
+              : 'border-dashed border-poster-border/80 bg-white/75 dark:border-[#2E3B61] dark:bg-[#1B2440]/45'
+          }`}
+        >
+          <span className="flex min-w-0 items-center gap-1.5 text-xs font-extrabold text-ink">
+            {quizDoneToday ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            ) : (
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#1F2430]/40 bg-month-2" />
+            )}
+            <span className="truncate">Quiz done (Optional)</span>
+          </span>
+          {quizDoneToday ? (
+            <span className="shrink-0 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+              1/1 · Bonus XP
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('pop');
+                openTopicQuiz();
+              }}
+              className="shrink-0 rounded-lg bg-month-2-tint px-2 py-0.5 text-[11px] font-extrabold text-ink hover:bg-month-2 dark:bg-amber-400/20 dark:text-amber-200"
+            >
+              Take Quiz →
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

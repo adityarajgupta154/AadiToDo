@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Button, useToast } from '@/components/ui';
 import { DailyQuestsCard } from '@/components/gamification/DailyQuestsCard';
+import { TopicQuizCard } from '@/features/quiz/TopicQuizCard';
 import { useAuth } from '@/features/auth/useAuth';
 import { useDailyPlan } from '@/hooks/useDailyPlan';
 import { useLeetCode, useRewards, useRoadmapMetrics, useTasks } from '@/hooks/useRoadmapData';
@@ -244,9 +245,10 @@ export function SmartTodaySection() {
         </div>
       </div>
 
-      {/* Right 5 cols: Daily Quests */}
-      <div className="lg:col-span-5">
+      {/* Right 5 cols: Daily Quests & Topic Quiz */}
+      <div className="space-y-4 lg:col-span-5">
         <DailyQuestsCard />
+        <TopicQuizCard />
       </div>
     </section>
   );

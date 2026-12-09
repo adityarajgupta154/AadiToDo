@@ -55,6 +55,7 @@ const VALID_USER = {
   startDate: '2026-01-01',
   dailyTargetHours: 3.5,
   theme: 'light',
+  roadmapVersion: 2,
   showDailyBriefing: true,
 };
 
@@ -80,6 +81,10 @@ const VALID_TASK = {
   notes: '',
   timeSpentMin: 0,
   resourceLink: 'https://fastapi.tiangolo.com/',
+  track: 'python',
+  legacy: false,
+  isCustom: false,
+  userEdited: false,
 };
 
 const VALID_LEETCODE = {
@@ -135,6 +140,88 @@ const VALID_META = {
   errorMessage: null,
 };
 
+const VALID_QUIZ_ATTEMPT = {
+  id: 'qa1',
+  language: 'java',
+  topicId: 'java-loops',
+  topicName: 'Loops (for/while/do-while)',
+  difficulty: 'mixed',
+  startedAt: '2026-01-02T09:55:00.000Z',
+  finishedAt: '2026-01-02T10:00:00.000Z',
+  score: 4,
+  total: 5,
+  questionIds: ['j-loop-1', 'j-loop-2', 'j-loop-3', 'j-loop-4', 'j-loop-5'],
+  answers: [1, 0, 2, 1, 3],
+  xpEarned: 20,
+  durationSec: 180,
+  weekId: 'w1',
+  source: 'bank',
+  countedForStreak: true,
+};
+
+const VALID_QUIZ_STATS = {
+  topicId: 'java-loops',
+  language: 'java',
+  topicName: 'Loops (for/while/do-while)',
+  bestScore: 4,
+  lastScore: 4,
+  attempts: 1,
+  masteryLevel: 'mastered',
+  recentQuestionIds: ['j-loop-1', 'j-loop-2', 'j-loop-3', 'j-loop-4', 'j-loop-5'],
+  wrongQuestionIds: ['j-loop-5'],
+  revisitNextAt: '2026-01-03',
+  revisitIntervalDays: 1,
+  lastAttemptAt: '2026-01-02T10:00:00.000Z',
+};
+
+const VALID_MIGRATION_META = {
+  status: 'in_progress',
+  targetVersion: 2,
+  previousVersion: 1,
+  totalOps: 42,
+  appliedOps: 20,
+  addedCount: 28,
+  updatedCount: 12,
+  deletedCount: 2,
+  legacyCount: 0,
+  startedAt: '2026-01-02T00:00:00.000Z',
+  updatedAt: '2026-01-02T00:00:00.000Z',
+  errorMessage: null,
+};
+
+const VALID_QUIZ_CACHE = {
+  cacheKey: 'javascript__streams-api__mixed__abc12345',
+  language: 'javascript',
+  topic: 'Streams API',
+  normalizedTopic: 'streams api',
+  difficulty: 'mixed',
+  questions: [
+    {
+      id: 'ai-q1',
+      question: 'Which method creates a ReadableStream?',
+      options: ['new ReadableStream()', 'Stream.open()', 'fs.read()', 'Array.stream()'],
+      correctIndex: 0,
+      explanation: 'ReadableStream constructor builds a web stream.',
+      difficulty: 'easy',
+    },
+  ],
+  dsaTopics: ['Queue'],
+  modelUsed: 'gemini-3.5-flash-lite',
+  createdAt: '2026-01-02T10:00:00.000Z',
+  expiresAt: '2026-01-16T10:00:00.000Z',
+};
+
+const VALID_QUIZ_REPORT = {
+  id: 'rep-1',
+  questionHash: '1234abcd5678ef00',
+  language: 'javascript',
+  topicName: 'Streams API',
+  questionText: 'Which method creates a ReadableStream?',
+  reason: 'Wrong answer',
+  details: 'Option 1 phrasing looks unclear.',
+  createdAt: '2026-01-02T10:05:00.000Z',
+};
+
 describe('firestore.rules security & schema checks', () => {
   it('allows the owner to read and write their own user doc and every app subcollection', async () => {
     const db = ownerDb();
@@ -164,6 +251,11 @@ describe('firestore.rules security & schema checks', () => {
     );
     await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'resources', 'r1'), VALID_RESOURCE));
     await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'meta', 'import'), VALID_META));
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'meta', 'migration'), VALID_MIGRATION_META));
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'tasks', 'w1-js-01'), {
+      ...VALID_TASK,
+      track: 'js',
+    }));
     await assertSucceeds(
       setDoc(doc(db, 'users', OWNER_UID, 'settings', 'preferences'), {
         accentTheme: 'ocean-blue',
@@ -171,6 +263,18 @@ describe('firestore.rules security & schema checks', () => {
         soundPackEnabled: true,
         soundPackVolume: 0.5,
         hapticsEnabled: true,
+        quizCountsForStreak: true,
+      })
+    );
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'quizAttempts', 'qa1'), VALID_QUIZ_ATTEMPT));
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'quizStats', 'java-loops'), VALID_QUIZ_STATS));
+    await assertSucceeds(
+      updateDoc(doc(db, 'users', OWNER_UID, 'quizStats', 'java-loops'), {
+        bestScore: 5,
+        masteryLevel: 'mastered',
+        wrongQuestionIds: [],
+        revisitNextAt: null,
+        revisitIntervalDays: null,
       })
     );
     await assertSucceeds(
@@ -195,8 +299,7 @@ describe('firestore.rules security & schema checks', () => {
         xpEarned: 50,
       })
     );
-    await assertSucceeds(
-      setDoc(doc(db, 'users', OWNER_UID, 'rewards', 'summary'), {
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'rewards', 'summary'), {
         bonusXp: 120,
         freezeTokens: 1,
         freezeWeekKey: '2026-W01',
@@ -206,6 +309,16 @@ describe('firestore.rules security & schema checks', () => {
         updatedAt: '2026-01-02T10:30:00.000Z',
       })
     );
+    await assertSucceeds(
+      setDoc(
+        doc(db, 'users', OWNER_UID, 'quizCache', VALID_QUIZ_CACHE.cacheKey),
+        VALID_QUIZ_CACHE
+      )
+    );
+    await assertSucceeds(
+      setDoc(doc(db, 'users', OWNER_UID, 'quizReports', VALID_QUIZ_REPORT.id), VALID_QUIZ_REPORT)
+    );
+    await assertSucceeds(getDoc(doc(db, 'users', OWNER_UID, 'meta', 'quizUsage')));
     await assertSucceeds(deleteDoc(doc(db, 'users', OWNER_UID, 'tasks', 't1')));
   });
 
@@ -214,6 +327,8 @@ describe('firestore.rules security & schema checks', () => {
     await assertFails(getDoc(doc(db, 'users', OWNER_UID)));
     await assertFails(setDoc(doc(db, 'users', OWNER_UID), VALID_USER));
     await assertFails(setDoc(doc(db, 'users', OWNER_UID, 'tasks', 't1'), VALID_TASK));
+    await assertFails(setDoc(doc(db, 'users', OWNER_UID, 'quizAttempts', 'qa1'), VALID_QUIZ_ATTEMPT));
+    await assertFails(setDoc(doc(db, 'users', OWNER_UID, 'quizStats', 'java-loops'), VALID_QUIZ_STATS));
   });
 
   it('denies authenticated non-owner users even on their own uid', async () => {
@@ -221,6 +336,8 @@ describe('firestore.rules security & schema checks', () => {
     await assertFails(setDoc(doc(db, 'users', OTHER_UID), VALID_USER));
     await assertFails(getDoc(doc(db, 'users', OWNER_UID)));
     await assertFails(setDoc(doc(db, 'users', OWNER_UID, 'tasks', 't1'), VALID_TASK));
+    await assertFails(setDoc(doc(db, 'users', OWNER_UID, 'quizAttempts', 'qa1'), VALID_QUIZ_ATTEMPT));
+    await assertFails(setDoc(doc(db, 'users', OWNER_UID, 'quizStats', 'java-loops'), VALID_QUIZ_STATS));
   });
 
   it('denies the owner writing to a different uid path or unknown subcollection', async () => {
@@ -301,6 +418,87 @@ describe('firestore.rules security & schema checks', () => {
         frozenDateKeys: [],
         updatedAt: '2026-01-02T10:30:00.000Z',
       })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'tasks', 'bad-track'), {
+        ...VALID_TASK,
+        track: 'rust',
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'tasks', 'bad-legacy'), {
+        ...VALID_TASK,
+        legacy: 'yes',
+      })
+    );
+    await assertFails(
+      updateDoc(doc(db, 'users', OWNER_UID), {
+        roadmapVersion: 999,
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'meta', 'migration'), {
+        ...VALID_MIGRATION_META,
+        appliedOps: -1,
+      })
+    );
+    await assertFails(
+      setDoc(doc(nonOwnerDb(), 'users', OWNER_UID, 'meta', 'migration'), VALID_MIGRATION_META)
+    );
+    await assertFails(
+      setDoc(doc(nonOwnerDb(), 'users', OWNER_UID, 'quizAttempts', 'qa1'), VALID_QUIZ_ATTEMPT)
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'quizAttempts', 'bad-qa-xp'), {
+        ...VALID_QUIZ_ATTEMPT,
+        id: 'bad-qa-xp',
+        xpEarned: 99,
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'quizAttempts', 'bad-qa-lang'), {
+        ...VALID_QUIZ_ATTEMPT,
+        id: 'bad-qa-lang',
+        language: 'python',
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'quizAttempts', 'bad-qa-score'), {
+        ...VALID_QUIZ_ATTEMPT,
+        id: 'bad-qa-score',
+        score: 7,
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'quizStats', 'java-loops'), {
+        ...VALID_QUIZ_STATS,
+        topicId: 'mismatch-id',
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'settings', 'preferences'), {
+        quizCountsForStreak: 'yes',
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'meta', 'quizUsage'), {
+        dailyCount: 0,
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'quizCache', VALID_QUIZ_CACHE.cacheKey), {
+        ...VALID_QUIZ_CACHE,
+        dsaTopics: Array.from({ length: 7 }, (_, i) => `Tag${i}`),
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'quizReports', VALID_QUIZ_REPORT.id), {
+        ...VALID_QUIZ_REPORT,
+        reason: 'r'.repeat(125),
+      })
+    );
+    await assertFails(
+      setDoc(doc(nonOwnerDb(), 'users', OWNER_UID, 'quizCache', VALID_QUIZ_CACHE.cacheKey), VALID_QUIZ_CACHE)
     );
   });
 });

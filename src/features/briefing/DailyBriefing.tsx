@@ -19,6 +19,7 @@ import { Badge, Button, Checkbox, Mascot, useToast, type MonthNumber } from '@/c
 import { HERO_GREETINGS } from '@/data/copy';
 import { usePrefersReducedMotion } from '@/hooks/useResponsive';
 import { useDailyPlan } from '@/hooks/useDailyPlan';
+import { TopicQuizCard } from '@/features/quiz/TopicQuizCard';
 import { useToggleTask } from '@/hooks/useRoadmapData';
 import { playPraiseSound } from '@/lib/audio';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
@@ -26,6 +27,7 @@ import { PushStack, WaterfillLogo, type PushStackStep } from '@/motion';
 import type { TaskType } from '@/types';
 import { triggerWeekConfetti } from '@/utils/confetti';
 import { loadCachedNotificationSettings } from '@/utils/streakNotifications';
+import { CORE_TRACK_FILTER_OPTIONS, resolveTaskTrack, TRACK_META } from '@/utils/taskTrack';
 
 const TYPE_BADGE: Record<TaskType, 'info' | 'warning' | 'gold' | 'success'> = {
   study: 'info',
@@ -181,6 +183,19 @@ export function DailyBriefing() {
   }, [open, dontShowAuto]);
 
   const openFocusWithTask = useRoadmapStore((s) => s.openFocusWithTask);
+  const allStoreTasks = useRoadmapStore((s) => s.tasks);
+  const [taskTrackFilter, setTaskTrackFilter] = useState<'all' | 'java' | 'dsa' | 'js'>('all');
+
+  const briefingDisplayedTasks =
+    taskTrackFilter === 'all'
+      ? plan.tasksForToday
+      : allStoreTasks
+          .filter(
+            (t) =>
+              t.weekId === plan.currentWeekId &&
+              resolveTaskTrack(t) === taskTrackFilter
+          )
+          .sort((a, b) => a.order - b.order);
 
   const handleStartStudying = () => {
     startFocusTimer(plan.targetHours);
@@ -211,8 +226,10 @@ export function DailyBriefing() {
       const savesStreak = !plan.streak.hasActivityToday;
 
       if (completesTodaysPlan || savesStreak) {
+        const prefs = useRoadmapStore.getState().preferences;
+        const willPlayTaskScream = prefs?.soundPackEnabled !== false && (prefs?.soundPackVolume ?? 0.75) > 0.01;
         const notif = loadCachedNotificationSettings();
-        if (notif.playSound) {
+        if (!willPlayTaskScream && notif.playSound) {
           void playPraiseSound(notif.volume);
         }
         if (completesTodaysPlan) {
@@ -319,8 +336,36 @@ export function DailyBriefing() {
               </p>
             </div>
             <Badge month={currentMonth}>
-              {plan.tasksForToday.filter((t) => t.done).length}/{plan.tasksForToday.length} ticked
+              {briefingDisplayedTasks.filter((t) => t.done).length}/{briefingDisplayedTasks.length}{' '}
+              ticked
             </Badge>
+          </div>
+
+          <div
+            className="mt-2.5 flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Filter Daily Briefing tasks by track"
+          >
+            {CORE_TRACK_FILTER_OPTIONS.map((opt) => {
+              const active = taskTrackFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTaskTrackFilter(opt.id)}
+                  className={`min-h-[32px] rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold transition-colors ${
+                    active
+                      ? opt.id === 'js'
+                        ? 'border-[#1F2430] bg-[#FEF08A] text-[#713F12]'
+                        : 'border-[#1F2430] bg-ribbon-red text-white'
+                      : 'border-poster-border/60 bg-white text-ink-muted hover:text-ink dark:border-white/15 dark:bg-[#19202e]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
 
           {plan.edgeState === 'before-start' && (
@@ -347,10 +392,11 @@ export function DailyBriefing() {
             </div>
           )}
 
-          {plan.tasksForToday.length > 0 && (
+          {briefingDisplayedTasks.length > 0 ? (
             <ul className="mt-3 max-h-[240px] space-y-2 overflow-y-auto pr-1">
-              {plan.tasksForToday.map((task) => {
+              {briefingDisplayedTasks.map((task) => {
                 const pinned = task.plannedForDate === plan.todayKey;
+                const trackMeta = TRACK_META[resolveTaskTrack(task)];
                 return (
                   <li
                     key={task.id}
@@ -368,6 +414,7 @@ export function DailyBriefing() {
                       className="min-w-0 flex-1"
                     />
                     <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
+                      <Badge variant={trackMeta.badgeVariant}>{trackMeta.label}</Badge>
                       <Badge variant={TYPE_BADGE[task.type]}>{task.type}</Badge>
                       {!task.done && (
                         <button
@@ -400,6 +447,11 @@ export function DailyBriefing() {
                 );
               })}
             </ul>
+          ) : (
+            <p className="mt-3 rounded-xl border border-dashed border-poster-border px-3 py-4 text-center text-xs text-ink-muted">
+              No {taskTrackFilter === 'all' ? '' : `${taskTrackFilter.toUpperCase()} `}tasks left in
+              Week {plan.currentWeekIndex}.
+            </p>
           )}
         </div>
       ),
@@ -478,6 +530,11 @@ export function DailyBriefing() {
           </div>
         </div>
       ),
+    },
+    {
+      id: 'quiz',
+      label: 'Topic Quiz',
+      content: <TopicQuizCard inBriefing onLaunched={handleClose} />,
     },
     {
       id: 'streak',

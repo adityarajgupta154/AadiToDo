@@ -136,10 +136,10 @@ export function Checkbox({
         </motion.span>
       </span>
       {(label || description) && (
-        <span className="flex flex-col">
+        <span className="flex min-w-0 flex-1 flex-col">
           {label && (
             <span
-              className={`text-sm font-semibold leading-snug transition-[color,opacity,transform] duration-200 ${
+              className={`min-w-0 break-words [overflow-wrap:anywhere] text-sm font-semibold leading-snug transition-[color,opacity,transform] duration-200 ${
                 checked ? 'translate-x-0.5 text-ink-muted line-through opacity-75' : 'text-ink'
               }`}
             >
@@ -147,7 +147,9 @@ export function Checkbox({
             </span>
           )}
           {description && (
-            <span className="text-xs leading-tight text-ink-muted">{description}</span>
+            <span className="min-w-0 break-words [overflow-wrap:anywhere] text-xs leading-tight text-ink-muted">
+              {description}
+            </span>
           )}
         </span>
       )}

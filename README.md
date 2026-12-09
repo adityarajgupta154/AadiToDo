@@ -2,7 +2,7 @@
 
 # AI Engineering Roadmap Tracker (24-Week)
 
-**Your comic-hero-inspired, offline-ready Mission Control to go from Java/DSA foundations to shipping Machine Learning, RAG, and AI Agent products in 6 months.**
+**Your comic-hero-inspired, offline-ready Mission Control to go from Java + JavaScript + DSA foundations to shipping Machine Learning, RAG, and AI Agent products in 6 months.**
 
 [![CI](https://github.com/adityarajgupta154/AadiToDo/actions/workflows/ci.yml/badge.svg)](https://github.com/adityarajgupta154/AadiToDo/actions/workflows/ci.yml)
 [![React 18](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=white)](https://react.dev/)
@@ -10,6 +10,7 @@
 [![Vite 6](https://img.shields.io/badge/Vite-6.0-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Firebase](https://img.shields.io/badge/Firebase-13.4-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
+[![Gemini API](https://img.shields.io/badge/Gemini_API-Flash_Lite-4285F4?logo=googlegemini&logoColor=white)](https://ai.google.dev/gemini-api/docs)
 [![Framer Motion](https://img.shields.io/badge/Framer_Motion-11.11-0055FF?logo=framer&logoColor=white)](https://www.framer.com/motion/)
 [![PWA Ready](https://img.shields.io/badge/PWA-Installable-D7263D?logo=pwa&logoColor=white)](public/manifest.webmanifest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -24,16 +25,16 @@
 
 ### Why I Built This
 
-Preparing for Software + AI Engineering roles across 6 months means juggling dozens of moving pieces: Java & Python fundamentals, 120+ DSA problems, React frontend projects, Machine Learning pipelines, RAG systems, and deployed AI Agents. Generic to-do lists quickly break down when you need week-by-week targets, streak accountability, weak-topic analytics, and instant practice problem suggestions—especially on your phone without internet.
+Preparing for Software + AI Engineering roles across 6 months means juggling dozens of moving pieces: Java, JavaScript & Python fundamentals, 120+ DSA problems, React frontend builds, Machine Learning pipelines, RAG systems, and deployed AI Agents. Generic to-do lists quickly break down when you need week-by-week targets, streak accountability, spaced topic quizzes, weak-topic analytics, and instant practice problem suggestions—especially offline on your phone.
 
-I built **AI Engineering Roadmap Tracker** as a focused, offline-first PWA that combines a playful comic-book hero interface (`"Byte"` mascot, sticker achievements, XP ranks) with real-time Firebase cloud sync, voice/streak alerts, and strict mobile usability.
+**AI Engineering Roadmap Tracker** combines a playful chunky 3D cartoon UI (`"Byte"` mascot, 12 starburst badges, 7 XP ranks up to `Grandmaster`), an offline `394`-question Java & JavaScript quiz bank paired with a secure Gemini-powered custom topic quiz generator, real-time Firebase sync, and strict mobile usability.
 
 ---
 
 ## Table of Contents
 
 1. [Features](#features)
-2. [Screenshots & Demo Placeholders](#screenshots--demo-placeholders)
+2. [Screenshots Showcase](#screenshots-showcase)
 3. [Tech Stack](#tech-stack)
 4. [System Architecture](#system-architecture)
 5. [Frontend Architecture & Data Flow](#frontend-architecture--data-flow)
@@ -42,7 +43,7 @@ I built **AI Engineering Roadmap Tracker** as a focused, offline-first PWA that 
 8. [Sequence Diagrams](#sequence-diagrams)
 9. [Routes](#routes)
 10. [6-Month / 24-Week Roadmap Overview](#6-month--24-week-roadmap-overview)
-11. [Getting Started](#getting-started)
+11. [Getting Started (Local + Vercel + Firebase)](#getting-started-local--vercel--firebase)
 12. [PWA & Mobile Installation](#pwa--mobile-installation)
 13. [Project Structure](#project-structure)
 14. [Scripts](#scripts)
@@ -57,27 +58,29 @@ I built **AI Engineering Roadmap Tracker** as a focused, offline-first PWA that 
 
 ## Features
 
-- **24-Week Roadmap & Month Tracking (`/roadmap`, `/month/:n`, `/week/:n`):** 6 color-coded themed months spanning 24 weeks and `144+` curated tasks across `study`, `practice`, `build`, and `revise` tracks.
-- **Task Tracking & Notes:** Optimistic task completion with ripple/sparkle checkboxes, strike-through row transitions, study notes, resource URLs, time-spent tracking, custom tasks, and drag-and-drop/edit controls.
-- **Daily Briefing (`DailyBriefing`) & Smart Today (`SmartTodaySection`):** Auto-opens once per day on first login (`lastBriefingDate`), featuring a Hinglish greeting, planned hours stepper, pinned daily tasks, Next-Best-Action resolver (`overdue` → `today_task` → `revisit` → `dsa`), and one-tap **Start Focus**.
-- **Focus Mode (Pomodoro):** Lazy-loaded full-screen focus timer (`25/5`, `50/10`, `custom`) with `focused` Mascot mood, live session progress bar, Web Audio ambient sounds (`Rain`, `Lo-Fi`, `Warm Noise`), Screen Wake Lock API, reload survival via `endTimestamp`, and automatic task/log/XP updates.
-- **Daily Quests & Bonus Chest:** 3 midnight-resetting quests/day tailored to your active roadmap progress with an animated `+75 XP` Bonus Chest reward.
-- **DSA / LeetCode Tracker (`/dsa`) & Spaced Revision:** Filterable, searchable log table (auto-converts to stacked cards on mobile), `[1, 3, 7, 14]`-day **Revise Today** 3D flip-card spaced-repetition deck, Month target progress, and CSV export.
-- **Practice Finder (`/practice`):** Topic autocomplete over `273+` curated problems grouped by `Easy` / `Medium` / `Hard`, difficulty tab underline animation, shuffle button, `"Next Recommended"` pick, and one-tap **Mark Solved** with stamp slam feedback.
-- **Streaks & Voice Notifications:** Continuous flame scaling with streak length, daily `safe` / `at_risk` / `broken` status detection after configurable `warnAfterTime` (`21:00` default), worried mascot alerts, snooze for 1 hour, and cached `.mp3` audio notifications (`src/lib/audio.ts`).
-- **Portfolio Projects (`/projects`):** 3 seeded flagship projects + custom project CRUD, milestone checklists (`Not Started` / `In Progress` / `Done` auto-derivation), GitHub/live demo links, and month targets.
-- **Study Log & 24-Week Heatmap (`/log`):** Daily study log with weekday timetable focus defaults, automatic pull of tasks completed today, streak stats, and an interactive 24-week GitHub-style activity heatmap with wave reveal.
-- **Analytics Dashboard (`/analytics`):** Lazy-loaded Recharts visualizations for weekly hours vs. target, DSA solved trend, difficulty donut, weak-topic bars, and month-by-month completion.
-- **XP Ranks, Sticker Achievements, Streak Freeze & Weekly Stories:** Weighted DSA + task + focus XP across 7 ranks (`Rookie` → `Grandmaster`), 1 weekly Streak Freeze token protecting missed days, 10 starburst badges, a 5-slide Sunday **Weekly Wrap-Up Story** deck, and offscreen **1080×1350 PNG Share Card** export.
-- **Chunky 3D UI, Motion Engine, Accent Themes & Outfits:** Playful 3D keycap UI, 4 Accent Themes (`Hero Red`, `Ocean Blue`, `Forest Green`, `Purple Galaxy`), 4 level-unlocked Byte Mascot outfits, procedural Web Audio UI SFX, `PushStack`/`PourScroll` + CSS `sticky` signature scroll choreography (`Full` / `Lite` / `Off`), lazy Three.js 3D tower/trophy scenes with static fallbacks, and `+` Quick Add FAB + swipe/drag gestures.
-- **Zero-Overlap Landing & Automated Accessibility QA:** Normal-flow landing layout with isolated CSS `sticky` sections verified by `tests/landing-layout.spec.ts` (25% scroll-step overlap, overflow, and `axe-core` WCAG AA contrast checks across 5 viewports).
-- **Offline-First PWA & Mobile Design:** Workbox service worker, custom `offline.html` fallback, update toast, Android/iOS install prompts, `44×44px` minimum tap targets, `16px+` mobile inputs, `0px` horizontal overflow across `320px–1024px`, plus Light & Neon-Navy Dark modes.
+- **24-Week Roadmap & JavaScript from Week 1 (`/roadmap`, `/month/:n`, `/week/:n`):**
+  - 6 color-coded themed months spanning 24 weeks and `170` curated tasks across `study`, `practice`, `build`, and `revise` types (`<= 24.5h/week` budget).
+  - Runs a full **JavaScript track from Week 1 through Week 8** (`28` JS tasks alongside Java & DSA), with per-track chips (`All`, `Java`, `DSA`, `JS`), per-track mini progress counters, and an additive, resumable **v1 -> v2 roadmap migration** (`migrateRoadmap`) with one-click JSON backup before upgrading existing users without data loss.
+- **Task Checklist, Audio Feedback & Drag/Swipe Gestures:**
+  - Optimistic completion with animated Progress Pour Cup (`PourScroll`), XP bursts (`+25 XP`), study notes, resource URLs, time-spent tracking, drag-and-drop reordering (`@dnd-kit`), swipe-to-complete / swipe-to-edit gestures, and custom audio playback (`public/sounds/nuagghhhh-scream_H3TDo14.mp3` preloaded via Web Audio `AudioBuffer` + `HTMLAudioElement` fallback) on task & week completion ticks.
+- **Topic Quiz Engine (`"Aaj ka topic test karo"` — Offline Bank + Gemini AI):**
+  - **Offline Bank (`src/data/quizBank/`):** `38` structured topics (`18` Java, `20` JavaScript) and `394` MCQs (`113` JS output snippets verified in `node:vm` by `npm run validate:quiz`), fuzzy topic search, smart suggestions from today's pending tasks, randomized options/order avoiding recent repeats, keyboard `1–4` / `Enter` shortcuts, pause/resume draft persistence, wrong-answer spaced revision (`1 → 3 → 7 → 14` days), topic mastery analytics, and linked LeetCode `"Practice this now"` recommendations (`src/data/topicToDsa.ts`).
+  - **AI Custom Topic Generator (`api/generate-quiz.ts`):** For topics outside the bank (e.g. `"Streams API"`, `"Reflection API"`) or via the `"Fresh AI questions"` toggle on bank topics. Calls Google Gemini (`gemini-3.5-flash-lite` default via server-only `GEMINI_MODEL`, `x-goog-api-key` header, `responseJsonSchema`, `thinkingLevel: LOW`) through a Vercel Node serverless endpoint protected by Firebase Admin ID token verification, `OWNER_EMAIL` allowlist, strict CORS, `<topic_data>` prompt-injection isolation, transactional Firestore rate limits (`20/day`, `5/min` per user; `100/day` global), `node:vm` sandbox verification for JS snippets, 14-day `quizCache` (capped at 20 per user), `quizReports` issue reporting, Hinglish/English explanations setting, lower daily AI XP cap (`30 XP/day`), and one-tap fallback to nearest offline bank topics.
+- **Daily Briefing & Smart Today (`DailyBriefing`, `SmartTodaySection`):** Auto-opens once daily (`lastBriefingDate`) with Hinglish copy, planned hours stepper, **Next Best Action** prioritization (`overdue` → `today_task` → `revisit` → `dsa`), Topic Quiz card, and one-tap **Start Focus**.
+- **Focus Mode (Pomodoro):** Lazy-loaded timer (`25/5`, `50/10`, `custom`) with `focused` Mascot mood, draining waterfill timer, Web Audio ambient noise (`Rain`, `Lo-Fi`, `Warm Noise`), Screen Wake Lock API, reload survival via `endTimestamp`, and automatic task time + study log + XP updates.
+- **Daily Quests & Bonus Chest:** 3 daily quests resetting at local midnight (plus optional `"Quiz done"` quest) with an animated `+75 XP` Bonus Chest reward.
+- **DSA / LeetCode Tracker (`/dsa`), Practice Finder (`/practice`) & Spaced Revision:** Searchable tracker table (responsive cards on mobile), `[1, 3, 7, 14]`-day **Revise Today** 3D flip-card flashcard deck, autocomplete topic finder over `273+` curated LeetCode problems, `"Next Recommended"` pick, one-tap **Mark Solved** with stamp slam feedback, and CSV export.
+- **Streaks & Voice Notifications:** Flame animation scaling with streak length, daily `safe` / `at_risk` / `broken` checks after configurable `warnAfterTime`, worried mascot alerts, 1-hour snooze, Streak Freeze protection (1 token/week), and cached `.mp3` alert playback (`src/lib/audio.ts`).
+- **Portfolio Projects (`/projects`), Study Log (`/log`) & Analytics (`/analytics`):** 3 seeded flagship projects + custom CRUD, daily study logger + 24-week GitHub-style activity heatmap, and lazy-loaded Recharts analytics (weekly hours vs target, DSA difficulty split, weak tags, and quiz topic mastery).
+- **XP Ranks, Sticker Badges, Stories & Share Cards:** Weighted XP across 7 ranks (`Rookie` → `Grandmaster`), `12` starburst achievement badges (including `Perfect 5` and `Quiz Master`), a 5-slide Sunday **Weekly Wrap-Up Story** deck, and `1080×1350` PNG Share Card export.
+- **3D UI, Motion Engine & Real 3D Scenes:** Chunky 3D keycap aesthetic, Light + Neon-Navy Dark themes, 4 Accent Themes (`Hero Red`, `Ocean Blue`, `Forest Green`, `Purple Galaxy`), 4 level-unlocked Byte Mascot outfits, `Fun Level` (`Full` / `Lite` / `Off` with auto hardware + FPS detection), lazy `@react-three/fiber` 3D Hero Emblem, Month Journey Tower, and Trophy Shelf with WebGL error boundary + static SVG fallbacks, plus isolated CSS `sticky` landing sections audited for zero text overlap.
+- **Offline-First PWA:** Workbox service worker, `NetworkOnly` `/api/*` bypass, runtime audio/media caching, custom `offline.html`, Android/iOS install prompts, `44×44px` tap targets, and `0px` horizontal overflow from `320px` to `1440px+`.
 
 ---
 
-## Screenshots & Demo Placeholders
+## Screenshots Showcase
 
-> Regenerate all screenshots anytime with `npm run screenshots`.
+> Regenerate app screenshots with `npm run screenshots`, landing QA shots via `npx playwright test tests/landing-layout.spec.ts`, and quiz QA shots via `npx playwright test tests/topic-quiz-q1.spec.ts tests/quiz-ai-q2.spec.ts`.
 
 ### Desktop Showcase (`1280 × 800`)
 
@@ -87,16 +90,24 @@ I built **AI Engineering Roadmap Tracker** as a focused, offline-first PWA that 
 | **DSA Tracker** | **Practice Finder** | **Analytics** |
 | <img src="docs/screenshots/dsa-1280x800.png" alt="DSA Tracker Desktop" width="280" /> | <img src="docs/screenshots/practice-1280x800.png" alt="Practice Finder Desktop" width="280" /> | <img src="docs/screenshots/analytics-1280x800.png" alt="Analytics Desktop" width="280" /> |
 
-### Mobile Showcase (`390 × 844`)
+### Topic Quiz & AI Quiz Generator (`1280 × 800` & `390 × 844`)
 
-| Dashboard | DSA Cards | Practice Finder |
+| Offline Bank Quiz Result & DSA (`1280×800`) | Custom Topic -> Gemini AI (`1280×800`) | AI Quiz 5/5 Result & DSA (`1280×800`) |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/dashboard-390x844.png" alt="Dashboard Mobile" width="200" /> | <img src="docs/screenshots/dsa-390x844.png" alt="DSA Mobile" width="200" /> | <img src="docs/screenshots/practice-390x844.png" alt="Practice Finder Mobile" width="200" /> |
-| **Week Checklist** | **Projects** | **Login** |
-| <img src="docs/screenshots/week-390x844.png" alt="Week Mobile" width="200" /> | <img src="docs/screenshots/projects-390x844.png" alt="Projects Mobile" width="200" /> | <img src="docs/screenshots/login-390x844.png" alt="Login Mobile" width="200" /> |
+| <img src="docs/screenshots/quiz/1280x800/05-result-and-dsa.png" alt="Offline Topic Quiz Result" width="280" /> | <img src="docs/screenshots/quiz-ai/1280x800/01-ai-custom-topic.png" alt="AI Custom Topic Picker" width="280" /> | <img src="docs/screenshots/quiz-ai/1280x800/04-ai-result-and-dsa.png" alt="AI Quiz Result and Linked DSA" width="280" /> |
+
+| Custom Topic AI (`390×844`) | AI Question + Report (`390×844`) | AI 5/5 Result & DSA (`390×844`) | Offline Fallback (`390×844`) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/quiz-ai/390x844/01-ai-custom-topic.png" alt="AI Custom Topic Mobile" width="180" /> | <img src="docs/screenshots/quiz-ai/390x844/03-ai-question-and-report.png" alt="AI Question and Report Mobile" width="180" /> | <img src="docs/screenshots/quiz-ai/390x844/04-ai-result-and-dsa.png" alt="AI Quiz Result Mobile" width="180" /> | <img src="docs/screenshots/quiz-ai/390x844/06-ai-offline-bank-ok.png" alt="Offline AI Fallback Mobile" width="180" /> |
+
+### Mobile App Showcase (`390 × 844`)
+
+| Dashboard | DSA Cards | Practice Finder | Week Checklist |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dashboard-390x844.png" alt="Dashboard Mobile" width="190" /> | <img src="docs/screenshots/dsa-390x844.png" alt="DSA Mobile" width="190" /> | <img src="docs/screenshots/practice-390x844.png" alt="Practice Finder Mobile" width="190" /> | <img src="docs/screenshots/week-390x844.png" alt="Week Mobile" width="190" /> |
 
 <details>
-<summary>View remaining mobile screenshots (Landing, Roadmap, Month, Study Log, Analytics, Resources, Settings at 360×800 and 390×844)</summary>
+<summary>View remaining mobile screenshots (Landing, Login, Roadmap, Month, Study Log, Analytics, Resources, Settings)</summary>
 
 | Route | `360 × 800` | `390 × 844` |
 | --- | --- | --- |
@@ -111,49 +122,53 @@ I built **AI Engineering Roadmap Tracker** as a focused, offline-first PWA that 
 
 </details>
 
-### Demo GIFs (To Add)
-
-- `<!-- TODO: Add docs/screenshots/demo-daily-briefing.gif showing Daily Briefing + task tick XP burst -->`
-- `<!-- TODO: Add docs/screenshots/demo-practice-finder.gif showing Practice Finder topic search & Solved stamp -->`
-
 ---
 
 ## Tech Stack
 
 | Layer | Technology | Purpose |
 | --- | --- | --- |
-| UI Framework | React 18 + TypeScript 5.6 (strict) | Component-driven UI with strict type safety |
-| Build & Bundling | Vite 6 + `vite-plugin-pwa` (Workbox) | Fast HMR, chunk splitting, precaching, and service worker |
-| Styling | Tailwind CSS v3 + Custom Comic CSS | Light/Dark comic-hero theme, responsive utilities, safe-area insets |
-| Animations | Framer Motion 11, GSAP 3, Lenis, `canvas-confetti` | UI springs/gestures + lazy scroll storytelling on landing |
+| UI Framework | React 18.3 + TypeScript 5.6 (strict) | Component-driven UI with strict type safety |
+| Build & Bundling | Vite 6 + `vite-plugin-pwa` (Workbox 2) | Fast HMR, manual chunk splitting, precaching, and service worker |
+| Styling & 3D CSS | Tailwind CSS v3.4 + `src/styles/depth.css` | Chunky 3D keycap surfaces, Light/Neon-Navy Dark themes, accent themes |
+| Animations & 3D | Framer Motion 11, GSAP 3, Lenis, Three.js / R3F, `canvas-confetti` | Shared Motion Engine (`Full`/`Lite`/`Off`), sticky scroll scenes, lazy 3D Canvas |
+| Serverless AI API | Vercel Functions (`@vercel/node`), Google Gemini REST API, `zod` 4, `firebase-admin` 14 | Authenticated AI quiz generation, structured JSON schema, Node `vm` snippet verification |
 | State & Data | Zustand 5 + React Contexts | Single-source Firestore store and memoized metric selectors |
 | Auth & Database | Firebase 13 (Email/Password Auth + Cloud Firestore) | Owner-restricted auth with multi-tab IndexedDB offline persistence |
-| Data Visualization | Recharts 2 + `date-fns` 4 | Weekly hours, DSA trends, difficulty donut, and heatmap math |
-| Testing & QA | Node `--test`, Playwright, ESLint 10 (React Compiler) | Unit tests, visual overflow checks, and static code enforcement |
+| Data Visualization | Recharts 2 + `date-fns` 4 + `@dnd-kit` | Analytics charts, 24-week heatmap, spaced repetition & drag-and-drop |
+| Testing & QA | Node `--test`, Playwright, `axe-core`, ESLint 10 (React Compiler) | Unit/security tests, VM snippet verification, overlap & WCAG contrast checks |
 
 ---
 
 ## System Architecture
 
-> Deeper architectural rationale is documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+> Deeper architectural notes live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```mermaid
 flowchart LR
   subgraph Browser["Browser or Installed PWA"]
     SW["Workbox Service Worker + Cache Storage"]
-    App["React 18 SPA (Pages, Features, Hooks, Stores)"]
+    App["React 18 SPA (Pages, Quiz, Motion, 3D)"]
     IDB["Firestore Multi-Tab IndexedDB Cache"]
   end
 
-  subgraph Firebase["Firebase Services"]
-    Auth["Firebase Auth (Email / Password)"]
-    FS["Cloud Firestore (Strict Security Rules)"]
-    Host["Firebase Hosting / Vercel Edge"]
+  subgraph Edge["Vercel Edge + Node Serverless"]
+    Host["Static App Hosting (dist/)"]
+    Api["/api/generate-quiz (Node Function + VM Sandbox)"]
+  end
+
+  subgraph Google["Firebase & Gemini APIs"]
+    Auth["Firebase Auth (ID Tokens)"]
+    FS["Cloud Firestore (Strict Rules + Admin SDK)"]
+    Gemini["Gemini REST API (gemini-3.5-flash-lite)"]
   end
 
   Host -->|Serves App Shell & Assets| SW
   SW <-->|Offline Shell & Cached MP3s| App
-  App <-->|Session & Token| Auth
+  App -->|POST + Bearer ID Token| Api
+  Api -->|Verify Token & Check Quota Transaction| Auth
+  Api <-->|Quota Counter users/uid/meta/quizUsage| FS
+  Api -->|x-goog-api-key + JSON Schema| Gemini
   App <-->|Real-Time Listeners & Writes| IDB
   IDB <-->|Cloud Sync when Online| FS
 ```
@@ -166,13 +181,13 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  App["App (ErrorBoundary + MotionConfig + BrowserRouter)"]
+  App["App (ErrorBoundary + MotionProvider + BrowserRouter)"]
   App --> Public["Public Routes (LandingPage, LoginPage, NotFoundPage)"]
-  App --> Dev["DEV-Only Routes (StyleGuidePage, DebugPage, ResponsiveTestPage)"]
-  App --> Protected["ProtectedRoute (Auth Gate + Metrics + Streak Providers)"]
+  App --> Dev["DEV-Only Routes (StyleGuidePage, MotionLabPage, DebugPage, ResponsiveTestPage)"]
+  App --> Protected["ProtectedRoute (Auth Gate + Metrics + Streak + Migration Check)"]
 
-  Protected --> Overlays["Global Overlays (DailyBriefing, PracticeFinderModal, CommandPalette, NotificationPanel, GamificationEffectsLayer, BadgeSyncWatcher)"]
-  Protected --> Shell["AppShell (TopNav + StreakAlertBanners + Page Content + BottomTabBar + ToastContainer)"]
+  Protected --> Overlays["Global Overlays (DailyBriefing, TopicQuizModal, FocusModeModal, PracticeFinderModal, WeeklyWrapUpModal, CommandPalette, NotificationPanel, GamificationEffectsLayer, BadgeSyncWatcher)"]
+  Protected --> Shell["AppShell (TopNav + QuickAddFab + StreakAlertBanners + Content + BottomTabBar + ToastContainer)"]
   Shell --> Pages["DashboardPage, RoadmapPage, MonthPage, WeekPage, DsaPage, PracticePage, ProjectsPage, LogPage, AnalyticsPage, ResourcesPage, SettingsPage"]
 ```
 
@@ -180,19 +195,19 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  FS["Firestore Subcollections (weeks, tasks, leetcode, projects, logs, resources, badges)"]
+  FS["Firestore Subcollections (weeks, tasks, leetcode, projects, logs, resources, badges, quests, focusSessions, rewards, settings, quizAttempts, quizStats, quizCache, quizReports, meta/quizUsage)"]
   Sync["useRoadmapSync (onSnapshot listeners)"]
   Store["Zustand Store (useRoadmapStore)"]
   Metrics["RoadmapMetricsContext + StreakContext"]
-  UI["React Pages & Components"]
-  Writes["Optimistic Action Hooks (useToggleTask, useSaveStudyLog, BadgeSyncWatcher)"]
+  UI["React Pages & Quiz / Task Components"]
+  Writes["Optimistic Hooks (useToggleTask + Audio, useRecordCompletedQuiz, BadgeSyncWatcher)"]
 
   FS -->|Real-time snapshot| Sync
   Sync -->|Hydrate state| Store
-  Store -->|Derived progress & streak stats| Metrics
+  Store -->|Derived progress, XP & streak stats| Metrics
   Metrics -->|Render UI| UI
   UI -->|User interaction| Writes
-  Writes -->|Immediate local update + rollback guard| Store
+  Writes -->|Immediate local update + sound + rollback guard| Store
   Writes -->|Persist mutation| FS
 ```
 
@@ -200,7 +215,7 @@ flowchart LR
 
 ## Firestore Data Model
 
-> Full field constraints and indexes live in [docs/FIRESTORE_SCHEMA.md](docs/FIRESTORE_SCHEMA.md).
+> Full field constraints and validation helpers live in [firestore.rules](firestore.rules) and [docs/FIRESTORE_SCHEMA.md](docs/FIRESTORE_SCHEMA.md).
 
 ```mermaid
 erDiagram
@@ -211,81 +226,75 @@ erDiagram
   USERS ||--o{ LOGS : records
   USERS ||--o{ RESOURCES : saves
   USERS ||--o{ BADGES : unlocks
-  USERS ||--o{ META : tracks_import
+  USERS ||--o{ QUESTS : tracks
+  USERS ||--o{ FOCUS_SESSIONS : records
+  USERS ||--o{ REWARDS : earns
+  USERS ||--o{ SETTINGS : configures
+  USERS ||--o{ QUIZ_ATTEMPTS : solves
+  USERS ||--o{ QUIZ_STATS : masters
+  USERS ||--o{ QUIZ_CACHE : caches_ai
+  USERS ||--o{ QUIZ_REPORTS : flags_ai
+  USERS ||--o{ META : tracks_migration_and_quota
   WEEKS ||--o{ TASKS : groups
 
   USERS {
     string uid PK
     string displayName
     string email
+    number roadmapVersion
     string startDate
     number dailyTargetHours
     string theme
     string lastBriefingDate
-    boolean showDailyBriefing
-    map notificationSettings
-  }
-  WEEKS {
-    string id PK
-    int index
-    int month
-    string title
-    string status
-    string startDate
-    string endDate
-    string reflection
   }
   TASKS {
     string id PK
     string weekId FK
     string title
     string type
+    string track
     number estMinutes
     boolean done
-    string completedAt
-    string plannedForDate
+    boolean legacy
   }
-  LEETCODE {
+  QUIZ_ATTEMPTS {
     string id PK
-    string title
+    string language
+    string topicId
+    number score
+    number xpEarned
+    string source
+  }
+  QUIZ_STATS {
+    string topicId PK
+    number bestScore
+    number attempts
+    string masteryLevel
+    list recentQuestionIds
+    list wrongQuestionIds
+  }
+  QUIZ_CACHE {
+    string cacheKey PK
+    string language
+    string topic
     string difficulty
-    string status
-    string weekId FK
-    string solvedAt
-    number timeTakenMin
+    list questions
+    list dsaTopics
+    string expiresAt
   }
-  PROJECTS {
+  QUIZ_REPORTS {
     string id PK
-    string name
-    string status
-    int month
-    list milestones
-    list techUsed
-  }
-  LOGS {
-    string date PK
-    number hoursStudied
-    number plannedHours
-    string focusArea
-    list topicsDone
-  }
-  RESOURCES {
-    string id PK
-    string category
-    string title
-    string url
-  }
-  BADGES {
-    string badgeId PK
-    string title
-    string unlockedAt
+    string questionHash
+    string language
+    string reason
+    string createdAt
   }
   META {
     string id PK
+    string dateKey
+    number dailyCount
+    number dailyLimit
     string status
-    int totalDocs
-    int writtenDocs
-    int deletedDocs
   }
 ```
 
@@ -293,7 +302,25 @@ erDiagram
 
 ## Core Application Flowcharts
 
-### (a) Login & First-Time Seeding Flow
+### (a) Topic Quiz (Offline Bank + Gemini AI) Flow
+
+```mermaid
+flowchart TD
+  Open["Open Topic Quiz (Today Card / Daily Briefing)"] --> Lang["Select Language (Java / JavaScript)"]
+  Lang --> Topic["Search Topic or Toggle Fresh AI"]
+  Topic -->|"Strong Bank Match (Fresh OFF)"| BankPick["Select Difficulty -> 5 Offline MCQs"]
+  Topic -->|"Custom / Unlisted Topic or Fresh ON"| CacheCheck{"14-Day QuizCache Hit (Fresh OFF)?"}
+  CacheCheck -->|Yes| RunQuiz["Launch 5 MCQs Immediately (0 API calls)"]
+  CacheCheck -->|No| ApiCall["POST /api/generate-quiz (Firebase ID Token)"]
+  ApiCall -->|"401 / 429 / 503 / Offline"| Fallback["Show Friendly Error + One-Tap Nearest Bank Fallback"]
+  ApiCall -->|"200 Verified"| CacheWrite["Write quizCache (max 20) + Run 5 MCQs"]
+  BankPick --> RunQuiz
+  CacheWrite --> RunQuiz
+  RunQuiz --> Answer["Answer 1-5 (Shortcuts, Report AI Q, Pause Draft)"]
+  Answer --> Result["Score + XP (30 AI Cap / 60 Bank Cap) + Linked LeetCode DSA Cards"]
+```
+
+### (b) Login, First-Time Seeding & v1 -> v2 Migration Flow
 
 ```mermaid
 flowchart TD
@@ -301,156 +328,58 @@ flowchart TD
   Submit --> AuthCheck{"Firebase Auth Valid?"}
   AuthCheck -->|No| ErrorAudio["Play Wrong-Password Sound + Toast Error"]
   AuthCheck -->|Yes| ProfileCheck{"users/uid Profile Exists?"}
-  ProfileCheck -->|No| CreateProfile["Create Default UserProfile in Firestore"]
-  ProfileCheck -->|Yes| LoadProfile["Subscribe UserProfile & Theme"]
-  CreateProfile --> SeedCheck
-  LoadProfile --> SeedCheck{"weeks / projects / resources Empty?"}
-  SeedCheck -->|Yes| SeedBatch["Batch Seed 24 Weeks, 144 Tasks, 3 Projects, Resources"]
-  SeedCheck -->|No| Subscribe["Attach 7 Real-Time Listeners"]
+  ProfileCheck -->|No| CreateProfile["Create Default UserProfile (roadmapVersion: 2)"]
+  ProfileCheck -->|Yes| VersionCheck{"roadmapVersion < 2?"}
+  CreateProfile --> SeedBatch["Batch Seed 24 Weeks, 170 Tasks (v2), Projects, Resources"]
+  VersionCheck -->|Yes| MigrationModal["Show Update Modal + JSON Backup Button + Additive Migrate"]
+  VersionCheck -->|No| Subscribe["Attach Real-Time Listeners"]
   SeedBatch --> Subscribe
+  MigrationModal --> Subscribe
   Subscribe --> Dashboard["Navigate to Dashboard"]
 ```
 
-### (b) Daily Briefing Auto-Open Logic
+### (c) Task Completion → Audio Feedback → Progress → XP & Badges
 
 ```mermaid
 flowchart TD
-  Enter["ProtectedRoute Authenticated & Ready"] --> Shortcut{"URL has ?action=briefing?"}
-  Shortcut -->|Yes| OpenNow["Open DailyBriefing + Clean URL"]
-  Shortcut -->|No| Pref{"showDailyBriefing !== false?"}
-  Pref -->|No| Stay["Keep Briefing Closed"]
-  Pref -->|Yes| DateMatch{"lastBriefingDate === Today?"}
-  DateMatch -->|Yes| Stay
-  DateMatch -->|No| OpenAuto["Open DailyBriefing Modal"]
-  OpenAuto --> CloseAction["User Closes / Starts Studying -> Save lastBriefingDate"]
-```
-
-### (c) Task Completion → Progress → Streak → XP & Badge Flow
-
-```mermaid
-flowchart TD
-  Tick["User Checks Roadmap Task"] --> Optimistic["Update Zustand Task Immediately"]
-  Optimistic --> Burst["Spawn +25 XP Floating Burst + Haptic Tap"]
-  Burst --> Rollup["RoadmapMetricsContext Recalculates Week, Month, Overall %"]
+  Tick["User Checks Roadmap Task"] --> Sound["Play nuagghhhh-scream_H3TDo14.mp3 (AudioBuffer / HTMLAudio)"]
+  Sound --> Optimistic["Update Zustand Task Immediately + +25 XP Burst"]
+  Optimistic --> Rollup["RoadmapMetricsContext Recalculates Track, Week & Overall %"]
   Rollup --> Milestone{"Week or Month 100% Done?"}
-  Milestone -->|Week Complete| WeekConfetti["Trigger Week Confetti + Praise Sound"]
+  Milestone -->|Week Complete| WeekConfetti["Trigger Week Confetti + Milestone Haptic"]
   Milestone -->|Month Complete| MonthFireworks["Trigger Fireworks + Mascot Celebration"]
   Milestone -->|Single Task| SaveDoc["Persist done & completedAt to Firestore"]
   WeekConfetti --> SaveDoc
   MonthFireworks --> SaveDoc
-  SaveDoc --> Badges["BadgeSyncWatcher Evaluates Unlocks -> Write users/uid/badges"]
-```
-
-### (d) Streak-Risk Detection & Notification Flow
-
-```mermaid
-flowchart TD
-  Tick["StreakContext Evaluates Today Activity"] --> AnyHistory{"Any Prior Active Days?"}
-  AnyHistory -->|No| NoneState["Status: none (Prompt First Session)"]
-  AnyHistory -->|Yes| ActiveToday{"Activity Logged Today?"}
-  ActiveToday -->|Yes| SafeState["Status: safe (Celebrating Mascot)"]
-  ActiveToday -->|No| YesterdayActive{"Active Yesterday?"}
-  YesterdayActive -->|No| BrokenState["Status: broken (Worried Mascot + Audio Alert)"]
-  YesterdayActive -->|Yes| PastWarn{"Local Time >= warnAfterTime (21:00)?"}
-  PastWarn -->|No| Quiet["Before Warning Window (No Urgent Alert)"]
-  PastWarn -->|Yes| AtRisk["Status: at_risk (Bell Wiggle + StreakAlertBanner)"]
-```
-
-### (e) Practice Finder Flow
-
-```mermaid
-flowchart TD
-  Search["User Picks or Searches DSA Topic"] --> Filter["Match Curated Dataset (273+ Problems)"]
-  Filter --> Bucket["Group into Easy / Medium / Hard + Exclude/Flag Tracked Status"]
-  Bucket --> Pick["Highlight Next Recommended Problem"]
-  Pick --> Action{"User Action"}
-  Action -->|Solve on LeetCode| External["Open Problem URL in New Tab"]
-  Action -->|Quick Mark Solved| OptimisticDsa["Write to users/uid/leetcode + Stamp Slam + XP/Streak Update"]
-  Action -->|Open Full Logger| ModalForm["Prefill DsaFormModal Notes & Complexity"]
-```
-
-### (f) PWA Install & Offline Flow
-
-```mermaid
-flowchart TD
-  Visit["User Visits App"] --> Precache["Workbox SW Precaches App Shell & Key Audio"]
-  Precache --> Standalone{"Running in Standalone Mode?"}
-  Standalone -->|Yes| SkipLanding["HomeGate Skips Marketing Landing -> Dashboard / Login"]
-  Standalone -->|No| Prompt{"Mobile Browser & Not Installed?"}
-  Prompt -->|Android| NativePrompt["Show InstallPwaBanner using beforeinstallprompt"]
-  Prompt -->|iOS Safari| IosHint["Show Share -> Add to Home Screen Guide"]
-  Offline["Device Goes Offline"] --> NetworkHook["useNetworkStatus Updates Offline Pill"]
-  NetworkHook --> LocalCache["Firestore IndexedDB Serves Data & Queues Writes"]
-  LocalCache -->|Uncached Nav Request| Fallback["Service Worker Serves offline.html"]
+  SaveDoc --> Badges["BadgeSyncWatcher Evaluates 12 Badges -> Write users/uid/badges"]
 ```
 
 ---
 
 ## Sequence Diagrams
 
-### Email/Password Sign-In with Firebase Auth
+### AI Quiz Generation Security & Sandbox Flow
 
 ```mermaid
 sequenceDiagram
   actor User
-  participant LP as LoginPage
-  participant AuthCtx as AuthContext
-  participant FB as Firebase Auth
-  participant FS as Cloud Firestore
+  participant Modal as TopicQuizModal
+  participant Client as aiQuizClient.ts
+  participant API as /api/generate-quiz
+  participant Admin as Firebase Admin SDK
+  participant Gemini as Gemini 3.5 Flash Lite
+  participant VM as Node vm Sandbox
 
-  User->>LP: Enter email & password, click Sign In
-  LP->>AuthCtx: signInWithEmail(email, password)
-  AuthCtx->>FB: setPersistence(browserLocalPersistence)
-  AuthCtx->>FB: signInWithEmailAndPassword(email, password)
-  alt Invalid credentials / rate limit
-    FB-->>AuthCtx: FirebaseAuthError
-    AuthCtx-->>LP: Play wrong-password audio + show toast error
-  else Authenticated
-    FB-->>AuthCtx: User credential + ID token
-    AuthCtx->>FS: onSnapshot(users/{uid})
-    FS-->>AuthCtx: UserProfile loaded (theme, startDate, notificationSettings)
-    AuthCtx-->>LP: Redirect to Dashboard (/app)
-  end
-```
-
-### Ticking a Task with Optimistic Update & Rollback Guard
-
-```mermaid
-sequenceDiagram
-  actor User
-  participant Row as WeekTaskRow
-  participant Hook as useToggleTask
-  participant Store as useRoadmapStore
-  participant FS as Firestore
-  participant Watcher as BadgeSyncWatcher
-
-  User->>Row: Tap task checkbox (done = true)
-  Row->>Hook: toggleTask(taskId, true)
-  Hook->>Store: Optimistically set done = true + spawn +25 XP burst
-  Store-->>Watcher: Recompute stats & XP
-  Hook->>FS: updateDoc(users/{uid}/tasks/{taskId})
-  alt Firestore write fails
-    FS-->>Hook: Error
-    Hook->>Store: Restore previous tasks + toast error
-  else Firestore write succeeds
-    FS-->>Hook: Confirmed
-    Watcher->>FS: setDoc(users/{uid}/badges/{badgeId}) if new badge earned
-  end
-```
-
-### Adding a DSA Question from Practice Finder
-
-```mermaid
-sequenceDiagram
-  actor User
-  participant PF as PracticeFinderContent
-  participant FS as Firestore
-  participant Store as useRoadmapStore
-
-  User->>PF: Click "Mark Solved" on curated problem
-  PF->>FS: addLeetCodeQuestion(uid, { title, difficulty, topicTags, status: "Solved", weekId })
-  FS-->>Store: onSnapshot(users/{uid}/leetcode) updates question list
-  Store-->>PF: Problem card updates with Stamp Slam "Already solved" badge + streak/XP update
+  User->>Modal: Type "Streams API" -> Generate with AI
+  Modal->>Client: fetchGeneratedAiQuiz({ language, topic, difficulty })
+  Client->>API: POST Authorization: Bearer <Firebase ID Token>
+  API->>Admin: verifyIdToken(token) + check OWNER_EMAIL
+  API->>Admin: Firestore transaction consumeQuizQuota(uid)
+  API->>Gemini: generateContent (x-goog-api-key, responseJsonSchema, thinkingLevel: LOW)
+  Gemini-->>API: Structured JSON (5 questions + dsaTopics)
+  API->>VM: Execute JS output snippets & validate expectedOutput
+  API-->>Client: Verified questions + allowlisted dsaTopics + usage
+  Client-->>Modal: Cache 14d in users/{uid}/quizCache & start quiz
 ```
 
 ---
@@ -459,20 +388,20 @@ sequenceDiagram
 
 | Path | Component | Description | Auth Required |
 | --- | --- | --- | --- |
-| `/` | `HomeGate` | Public `LandingPage` when signed out in browser; `DashboardPage` when signed in or installed PWA | Adaptive |
+| `/` | `HomeGate` | Public `LandingPage` when signed out; `DashboardPage` when signed in or installed PWA | Adaptive |
 | `/app`, `/dashboard` | `HomeGate` (`appEntry`) | Standalone PWA entry route redirecting to Dashboard or Login | Adaptive |
-| `/login` | `LoginPage` | Email/Password sign-in and password reset flow | Public |
-| `/roadmap` | `RoadmapPage` | 6-month, 24-week roadmap overview and status filters | Protected |
+| `/login` | `LoginPage` | Email/Password sign-in, password reset, and auth audio feedback | Public |
+| `/roadmap` | `RoadmapPage` | 6-month, 24-week roadmap overview, 3D Month Tower, and Pour Tube | Protected |
 | `/month/:n` | `MonthPage` | Month `1–6` summary, highlights, and 4-week breakdown | Protected |
-| `/week/:n` | `WeekPage` | Week `1–24` task checklist, notes, reflections, and week DSA panel | Protected |
-| `/dsa` | `DsaPage` | Full LeetCode/DSA tracker, Revisit Queue, and CSV export | Protected |
-| `/practice` | `PracticePage` | Curated topic-based Practice Finder | Protected |
+| `/week/:n` | `WeekPage` | Week `1–24` checklist, track filters (`All/Java/DSA/JS`), notes, and Week Cup | Protected |
+| `/dsa` | `DsaPage` | Full LeetCode/DSA tracker, **Revise Today** flashcards, Revisit queue, CSV export | Protected |
+| `/practice` | `PracticePage` | Curated topic-based Practice Finder + JavaScript/MDN resources | Protected |
 | `/projects` | `ProjectsPage` | Portfolio projects & milestone tracker | Protected |
 | `/log` | `LogPage` | Daily study logger, streaks, and 24-week heatmap | Protected |
-| `/analytics` | `AnalyticsPage` | Interactive Recharts progress & topic analytics | Protected |
+| `/analytics` | `AnalyticsPage` | Interactive Recharts analytics, Trophy Shelf, and Topic Quiz mastery | Protected |
 | `/resources` | `ResourcesPage` | Categorized learning links & custom resource manager | Protected |
-| `/settings` | `SettingsPage` | Theme, Reduce Animations, haptics, voice alerts, roadmap customizer & JSON backup | Protected |
-| `/styleguide`, `/debug`, `/responsive-test` | DEV-only tools | Component showcase, seed inspector, viewport tester (`import.meta.env.DEV` only) | DEV Only |
+| `/settings` | `SettingsPage` | Theme, Accent Theme, Mascot Outfit, Fun Level, AI Explanation Tone, SFX & Backup | Protected |
+| `/styleguide`, `/motion-lab`, `/debug`, `/responsive-test` | DEV-only tools | Living 3D styleguide, animation/FPS lab, seed inspector, viewport tester (`import.meta.env.DEV` only) | DEV Only |
 | `*` | `NotFoundPage` | Custom 404 screen with `"Byte"` mascot and return CTA | Public |
 
 ---
@@ -481,8 +410,8 @@ sequenceDiagram
 
 | Month | Weeks | Theme | Key Focus Areas | Target Milestones |
 | :---: | :---: | --- | --- | --- |
-| **Month 1** | W1–W4 | Programming Foundation | Java OOP, Big-O, Arrays & Strings, JS ES6/DOM | 25–30 DSA Qs, 15–20 Java programs |
-| **Month 2** | W5–W8 | DSA + Web Dev + Python | Linked List, Stack/Queue, Binary Search, Trees, React, Python | 50–65 DSA Qs, 1 React project |
+| **Month 1** | W1–W4 | Programming Foundation | Java OOP, Big-O, Arrays & Strings, JavaScript from Week 1 (ES6, DOM, async) | 25–30 DSA Qs, 15–20 Java programs, 1 JS DOM To-Do/Quiz app |
+| **Month 2** | W5–W8 | DSA + Web Dev + Python | Linked List, Stack/Queue, Binary Search, Trees, Async/Event Loop JS, React, Python | 50–65 DSA Qs, API-driven JS page, 1 React project |
 | **Month 3** | W9–W12 | AI & ML Foundation | NumPy, Pandas, Statistics, Supervised/Unsupervised ML | 1 ML project |
 | **Month 4** | W13–W16 | Practical Machine Learning | Regression, Trees/RF, Clustering, KNN, FastAPI | 2 ML projects, 120+ DSA Qs |
 | **Month 5** | W17–W20 | Generative AI & LLM | Transformers, LLMs, Embeddings, Vector DB, RAG, Prompting | 1 RAG project |
@@ -490,13 +419,15 @@ sequenceDiagram
 
 ---
 
-## Getting Started
+## Getting Started (Local + Vercel + Firebase)
 
 ### Prerequisites
 
 - **Node.js** `>= 20` (`22` recommended) and `npm`
 - A **Firebase Project** (Spark free tier works cleanly)
-- Optional: **Firebase CLI** (`npm i -g firebase-tools`) for deploying Firestore rules and Hosting
+- **Vercel CLI** (`npm i -g vercel`) if running `/api/generate-quiz` locally with `vercel dev`
+- **Google AI Studio API Key** ([create at AI Studio](https://aistudio.google.com/apikey)) for live AI topic quizzes (offline bank quizzes work with zero API key!)
+- Optional: **Firebase CLI** (`npm i -g firebase-tools`) + JDK for running `npm run test:rules` and deploying `firestore.rules`
 
 ### 1. Clone & Install
 
@@ -506,86 +437,85 @@ cd AadiToDo
 npm install
 ```
 
-### 2. Firebase Project Setup (Step by Step)
+### 2. Firebase Project & Security Rules Setup
 
-1. Go to [Firebase Console](https://console.firebase.google.com/) and click **Create a project**.
-2. Open **Authentication → Sign-in method**, enable **Email/Password**, and create your account under **Users**.
-3. Under **Authentication → Settings → Authorized domains**, verify `localhost` and your deployed domain (e.g. `your-app.vercel.app` or `your-app.web.app`) are listed.
-4. Open **Firestore Database → Create database** (production mode).
-5. Edit `ownerEmail()` inside [firestore.rules](firestore.rules) to match your Firebase Auth email, then deploy rules & indexes:
+1. Create a project in [Firebase Console](https://console.firebase.google.com/), enable **Email/Password Authentication**, and add your user account.
+2. Under **Authentication → Settings → Authorized domains**, whitelist `localhost`, `127.0.0.1`, and your Vercel production domain.
+3. Create **Cloud Firestore** (production mode) and verify `ownerEmail()` inside [firestore.rules](firestore.rules) matches your account email.
+4. **Deploy Firestore rules BEFORE publishing app updates** so clients can write `quizCache`, `quizReports`, `quests`, `focusSessions`, `rewards`, and `settings`:
    ```bash
    firebase login
    firebase deploy --only firestore:rules,firestore:indexes
    ```
-6. Open **Project Settings → Your apps → Add web app (`</>`)** and copy the Firebase SDK config into `.env`.
 
 ### 3. Configure Environment Variables
 
-```bash
-cp .env.example .env
-```
+Copy [.env.example](.env.example) into `.env` (for Vite client config) and `.env.local` (for `vercel dev` server-only secrets — both are gitignored):
 
-| Variable | Description | Example |
+| Variable | Scope | Description |
 | --- | --- | --- |
-| `VITE_FIREBASE_API_KEY` | Firebase Web API key | `AIzaSy...` |
-| `VITE_FIREBASE_AUTH_DOMAIN` | Firebase Auth domain (`<project>.firebaseapp.com`) | `aaditodo.firebaseapp.com` |
-| `VITE_FIREBASE_PROJECT_ID` | Firebase project ID | `aaditodo` |
-| `VITE_FIREBASE_STORAGE_BUCKET` | Firebase storage bucket | `aaditodo.firebasestorage.app` |
-| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Cloud Messaging sender ID | `332952313057` |
-| `VITE_FIREBASE_APP_ID` | Firebase Web App ID | `1:332952313057:web:...` |
-| `VITE_ALLOWED_EMAIL` | Optional client-side login allowlist hint | `you@example.com` |
+| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` | Client (`.env`) | Public Firebase Web SDK config |
+| `VITE_ALLOWED_EMAIL` | Client (`.env`) | Optional sign-in email allowlist hint |
+| `GEMINI_API_KEY` | **Server only** (`.env.local` / Vercel) | Google AI Studio Gemini API key — **never prefix `VITE_`** |
+| `GEMINI_MODEL` | Server only | Model ID override (defaults to `gemini-3.5-flash-lite`) |
+| `OWNER_EMAIL` | Server only | Firebase Auth owner email allowed to call `/api/generate-quiz` |
+| `ALLOWED_ORIGIN` | Server only | Comma-separated production CORS origins (e.g. `https://your-app.vercel.app`) |
+| `FIREBASE_SERVICE_ACCOUNT` or (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`) | **Server only** | Firebase Admin credentials for verifying ID tokens & Firestore quota transactions |
+| `QUIZ_USER_DAILY_LIMIT`, `QUIZ_USER_MINUTE_LIMIT`, `QUIZ_GLOBAL_DAILY_LIMIT` | Server only | Optional quota caps (defaults: `20`, `5`, `100`) |
 
 ### 4. Run Locally, Build & Deploy
 
 ```bash
-npm run dev      # Start local dev server
-npm run check    # Run ESLint + TypeScript check + production build
-npm run preview  # Preview production dist/ bundle locally
-firebase deploy  # Deploy dist/ to Firebase Hosting
+npm run dev       # Frontend only (offline quiz bank + Firebase)
+vercel dev        # Full stack locally (Vite frontend + /api/generate-quiz serverless function)
+npm run check     # ESLint + Quiz Bank Validator + tsc + Production Build
+vercel --prod     # Deploy frontend + /api serverless function to Vercel
 ```
 
 ---
 
 ## PWA & Mobile Installation
 
-- **Android (Chrome / Edge):** Visit the app, tap the in-app **Install App** prompt (powered by `beforeinstallprompt`) or use browser menu → **Install app**.
-- **iPhone / iPad (Safari):** Tap **Share** (`↑`) → **Add to Home Screen**. The app opens in standalone mode (`display: standalone`), skips the marketing landing page via `useAppMode()`, shows no white flash (`AppSplashScreen`), and caches the UI shell + `offline.html` + core audio.
+- **Android (Chrome / Edge):** Tap the in-app **Install App** prompt (`beforeinstallprompt`) or browser menu → **Install app**.
+- **iPhone / iPad (Safari):** Tap **Share** (`↑`) → **Add to Home Screen**. Standalone mode (`display: standalone`) skips the marketing landing page via `HomeGate` / `useAppMode()`, disables automatic scroll-hijacking inside overlays, and caches core shell assets + `/sounds/*.mp3` + offline quiz bank seamlessly.
 
 ---
 
 ## Project Structure
 
 ```text
-├── .github/workflows/ci.yml   # GitHub Actions pipeline (lint, typecheck, build, unit tests)
+├── .github/workflows/ci.yml      # GitHub Actions CI (lint, validate:quiz, typecheck, build, unit & security tests)
+├── api/
+│   ├── _lib/                     # firebaseAdmin.ts, rateLimiter.ts, sandboxVerify.ts, quizGenerator.ts
+│   └── generate-quiz.ts          # Vercel Node serverless endpoint for Gemini AI MCQs
 ├── docs/
-│   ├── ARCHITECTURE.md        # System, state-sync, motion, and PWA architecture notes
-│   ├── FIRESTORE_SCHEMA.md    # Complete Firestore collections, fields, and constraints
-│   └── screenshots/           # Desktop & mobile screenshots generated by Playwright
+│   ├── ARCHITECTURE.md           # System, state-sync, motion, and PWA architecture notes
+│   ├── FIRESTORE_SCHEMA.md       # Complete Firestore collections, fields, and rules constraints
+│   └── screenshots/              # Desktop, mobile, landing QA, quiz & AI quiz screenshots
 ├── public/
-│   ├── icons/                 # 192px, 512px, and maskable PWA icons
-│   ├── images/                # 3D hero artwork (WebP)
-│   ├── sounds/                # Streak alert & feedback MP3 clips
-│   ├── splash/                # iOS standalone launch splash screens
-│   ├── manifest.webmanifest   # Web App Manifest (shortcuts, standalone config)
-│   ├── offline.html           # Offline navigation fallback page
-│   └── sw-notifications.js    # Service worker notification click handler
+│   ├── icons/, splash/, images/  # PWA icons, iOS splash PNGs, 3D hero artwork
+│   ├── sounds/                   # Alert, praise, auth, and task-tick MP3 clips (incl. nuagghhhh-scream_H3TDo14.mp3)
+│   ├── manifest.webmanifest      # Web App Manifest
+│   └── offline.html              # Offline navigation fallback
 ├── scripts/
-│   └── validateProblems.mjs   # Validates curated LeetCode problem dataset integrity
+│   ├── validateProblems.mjs      # Verifies curated LeetCode dataset integrity
+│   └── validateQuizBank.mjs      # Validates all 394 quiz MCQs + executes 113 JS output snippets in Node VM
 ├── src/
-│   ├── components/            # Shared UI, layout chrome, charts, gamification, notifications
-│   ├── contexts/              # RoadmapMetricsContext and StreakContext providers
-│   ├── data/                  # 24-week seed roadmap, 273+ DSA problems, Hinglish copy
-│   ├── features/              # Feature-sliced pages & modals (dashboard, week, dsa, etc.)
-│   ├── hooks/                 # Auth, roadmap sync, PWA install, daily plan, responsive hooks
-│   ├── lib/                   # Firebase lazy init, Firestore service, backup import, audio engine
-│   ├── store/                 # Zustand stores for roadmap docs and floating XP feedback
-│   ├── styles/                # Tailwind entry, dark mode overrides, comic utilities
-│   ├── types/                 # Strict TypeScript document & UI types
-│   └── utils/                 # Progress rollup, streaks, gamification, confetti, motion presets
-├── tests/                     # Unit tests (audio, backup import, metrics, gamification, rules) & Playwright suite
-├── firestore.rules            # Owner-restricted Firestore schema validation rules
-├── firestore.indexes.json     # Composite index for LeetCode week queries
-└── vite.config.ts             # Vite + Workbox PWA precache & chunk splitting config
+│   ├── components/               # UI primitives (3D keys, Mascot, PourScroll, 3D scenes, charts, quests)
+│   ├── contexts/                 # RoadmapMetricsContext and StreakContext
+│   ├── data/                     # 24-week roadmap seed, v1 migration map, quizBank/ (38 topics), topicToDsa.ts, 273+ DSA Qs
+│   ├── features/                 # Feature-sliced routes & modals (quiz, focus, briefing, migration, analytics, etc.)
+│   ├── hooks/                    # Auth, Firestore sync, task completion audio, AI quiz storage, PWA install
+│   ├── lib/                      # Firebase init, Firestore service, audio engine, soundPack, aiQuizClient, shareCardPng
+│   ├── motion/                   # MotionProvider (Fun Level), variants, Reveal/Stagger/PushStack/PourScroll/WaterfillLogo
+│   ├── store/                    # Zustand stores (useRoadmapStore, useGamificationFeedbackStore)
+│   ├── styles/                   # Tailwind CSS + depth.css 3D toy surface tokens
+│   ├── types/                    # Strict TypeScript document & quiz schemas
+│   └── utils/                    # Progress math, gamification, streaks, aiQuizShared, topicQuiz
+├── tests/                        # Node unit & security tests + Playwright layout, migration & quiz E2E suites
+├── firestore.rules               # Strict owner-only Firestore rules (+ read-only meta/quizUsage)
+├── vercel.json                   # Vercel SPA rewrites excluding /api/* + serverless timeout
+└── vite.config.ts                # Vite + Workbox PWA precache (NetworkOnly /api/*) & chunk splitting
 ```
 
 ---
@@ -594,53 +524,49 @@ firebase deploy  # Deploy dist/ to Firebase Hosting
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start Vite development server with local `/sounds/*.mp3` dev middleware |
-| `npm run build` | Compile TypeScript (`tsc -b`) and build optimized production `dist/` + service worker |
-| `npm run preview` | Serve production `dist/` locally for testing |
-| `npm run lint` | Run ESLint (React Hooks Compiler rules, React Refresh, TypeScript rules) |
+| `npm run dev` | Start Vite dev server with local `/sounds/*.mp3` support |
+| `npm run build` | Compile TypeScript (`tsc -b`) and build production `dist/` + service worker |
+| `npm run lint` | Run ESLint (React Hooks Compiler, TypeScript, and `api/` Node rules) |
 | `npm run typecheck` | Run `tsc --noEmit` strict type check |
-| `npm run check` | Run `lint`, `typecheck`, and `build` sequentially |
-| `npm run test:audio` | Unit test auth error-code to sound mapping and audio preferences |
+| `npm run validate:quiz` | Validate schema, topic counts & run JS output snippets in `node:vm` (`scripts/validateQuizBank.mjs`) |
+| `npm run check` | Run `lint`, `validate:quiz`, `typecheck`, and `build` sequentially |
+| `npm run test:audio` | Unit test auth audio mapping, config, and `nuagghhhh-scream_H3TDo14.mp3` task sound wiring |
 | `npm run test:import` | Unit test resumable JSON backup validation & chunked import plan |
 | `npm run test:install` | Unit test PWA install prompt state & 3-day dismiss TTL |
-| `npm run test:metrics` | Unit test `RoadmapMetricsProvider` memoization & `StreakProvider` |
+| `npm run test:migration` | Unit test additive/idempotent v1→v2 JS roadmap migration & resume |
+| `npm run test:metrics` | Unit test `RoadmapMetricsProvider` & `StreakProvider` |
 | `npm run test:motion` | Unit test Motion Engine Fun Level detection & static fallbacks |
-| `node --test tests/gamificationU5.test.mjs` | Unit test weighted XP, Daily Quests, Streak Freeze, Spaced Revision & Smart Today |
-| `npm run test:mobile` / `npm run screenshots` | Run Playwright overflow/input/leak/CPU-4x checks across `320px–1280px` & update `docs/screenshots/` |
-| `npm run validate:problems` | Validate curated LeetCode dataset (`scripts/validateProblems.mjs`) |
-| `npm run test:rules` | Run `tests/firestore.rules.test.mjs` inside Firebase Firestore Emulator |
-
----
-
-## Testing & QA
-
-- **Manual & Responsive QA Guides:** See [TESTING.md](TESTING.md), [MOBILE-TESTING.md](MOBILE-TESTING.md), and [QA_CHECKLIST.md](QA_CHECKLIST.md).
-- **Automated Playwright Verification (`npm run screenshots`):** Verifies `scrollWidth <= innerWidth` (zero horizontal overflow), `< 16px` mobile input audit, card height parity, dark mode contrast, bottom-bar clearance, modal bounds, and regenerates desktop + mobile screenshots in `docs/screenshots/`.
+| `npm run test:quiz` | Unit test quiz fuzzy search, selection, XP caps (`60` bank / `30` AI), cache keys & DSA links |
+| `npm run test:quiz-ai` | Unit & security test `/api/generate-quiz`, Node `vm` sandbox, quota limiter, AND scan `dist/` for leaked API keys |
+| `node --experimental-strip-types --test tests/gamification.test.mjs` | Unit test 7 XP level tiers (`Rookie` → `Grandmaster`) & 12 badges |
+| `node --test tests/gamificationU5.test.mjs` | Unit test weighted DSA XP, quests, streak freeze & spaced revision |
+| `npm run validate:problems` | Live-check LeetCode problem slugs (`scripts/validateProblems.mjs`) |
+| `npm run test:rules` | Run `tests/firestore.rules.test.mjs` in Firebase Firestore Emulator (requires JDK) |
+| `npm run test:mobile` / `npm run screenshots` | Run Playwright overflow/contrast/leak checks & regenerate `docs/screenshots/` |
 
 ---
 
 ## Security Notes
 
-- **Zero Secrets Committed:** `.env` and native service-account files (`*.jks`, `*.keystore`, `google-services*.json`, `*service-account*.json`) are git-ignored; [.env.example](.env.example) contains empty keys only.
-- **Database Enforcement:** `VITE_*` variables are bundled into client JS by Vite, so true access control is enforced server-side in [firestore.rules](firestore.rules) via `isOwner(uid)` and schema validators.
-- **Production Isolation:** `/debug`, `/styleguide`, `/responsive-test`, and streak simulation buttons are gated behind `import.meta.env.DEV` and tree-shaken from production builds.
+- **Zero Server Secrets in Client or Repo:** `GEMINI_API_KEY` and Firebase Admin service-account credentials are strictly server-only (`process.env`). `.env`, `.env.local`, `.vercel/`, and `*service-account*.json` are git-ignored; `tests/aiQuizServer.test.mjs` scans every built file in `dist/` to fail builds if `GEMINI_API_KEY`, `AQ.*`, unexpected `AIza*`, or private keys appear.
+- **Authenticated AI Access + Sandbox:** `/api/generate-quiz` verifies Firebase ID tokens, enforces `OWNER_EMAIL`, caps request bodies (`16 KB`), restricts CORS origins, wraps untrusted topics inside `<topic_data>`, validates responses with Zod, and executes generated JS snippets inside an isolated `node:vm` context without `require`/`fetch`/`process`.
+- **Database Enforcement:** [firestore.rules](firestore.rules) enforces `isOwner(uid)` and strict field schemas across all user subcollections while keeping `users/{uid}/meta/quizUsage` read-only from clients (only the Firebase Admin SDK writes quota counters).
 
 ---
 
 ## Performance & Accessibility
 
-- **Code Splitting & Precache Hygiene:** Heavy modules (`firebase/auth`, `firebase/firestore`, `gsap`, `lenis`, `recharts`) are dynamically imported; landing/chart/FIRESTORE bundles are excluded from critical precache so the initial PWA precache stays lightweight (`1530.30 KiB` across `91` Workbox entries).
-- **Mobile & Motion Ergonomics:** Minimum `44×44px` tap targets on mobile buttons/tabs, `>= 16px` inputs to prevent iOS Safari auto-zoom, safe-area padding (`env(safe-area-inset-*)`), keyboard focus rings, WCAG AA contrast in Light & Dark modes, and instant static fallbacks under `prefers-reduced-motion` or Settings → **Reduce Animations**.
-- *(Note: Run Chrome DevTools Lighthouse on `npm run preview` to capture scores for your live hosting environment.)*
+- **Bundle Splitting & PWA Precache Hygiene:** Heavy modules (`three`, `recharts`, `gsap`, `lenis`, `firebase/firestore`, `firebase/auth`, `TopicQuizModal`) are code-split lazily. The production build generates `100` Workbox precache entries (`2110.60 KiB`) while keeping 3D/chart/AI chunks out of the critical shell precache.
+- **Mobile & Motion Ergonomics:** `44×44px`+ touch targets (`52px` quiz option rows), `16px+` mobile inputs, safe-area padding, WCAG AA contrast checks (`axe-core`), `aria-live` quiz feedback, and clean static fallbacks under `prefers-reduced-motion` or `Lite` / `Off` Animation Levels.
 
 ---
 
 ## Future Roadmap
 
+- [x] Spaced-repetition (`[1, 3, 7, 14]`-day flip cards) for **Revisit** DSA problems & wrong quiz answers
+- [x] Built-in Topic Quiz Bank (`394` MCQs) + secure Gemini AI Custom Topic Quiz Generator
 - [ ] WhatsApp / Telegram daily streak reminders (Firebase Cloud Functions + webhook scheduler)
 - [ ] Optional Android native wrapper (`Capacitor`) for native alarm scheduling & home-screen widgets
-- [ ] Spaced-repetition (`SM-2`) scheduling for DSA problems marked **Revisit** or **Stuck**
-- [ ] Built-in AI Study Coach for summarizing weekly reflections and suggesting weak-topic drills
 
 ---
 
@@ -648,15 +574,14 @@ firebase deploy  # Deploy dist/ to Firebase Hosting
 
 - **Contributing:** Pull requests are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 - **License:** Released under the [MIT License](LICENSE).
-- **Acknowledgements:** Inspired by the structured learning paths of **Striver**, **NeetCode**, and **LeetCode**; icons by [Lucide](https://lucide.dev/); typography by Google Fonts (`Baloo 2`, `Bangers`, `Caveat`, `Inter`).
-- **Disclaimer:** This project is an independent educational study tracker and is **not affiliated with, endorsed by, or sponsored by LeetCode, Marvel Entertainment, or The Walt Disney Company**.
+- **Acknowledgements:** Inspired by **Striver**, **NeetCode**, and **LeetCode**; icons by [Lucide](https://lucide.dev/); typography by Google Fonts (`Baloo 2`, `Bangers`, `Caveat`, `Inter`); AI topic quiz generation powered by Google Gemini (`gemini-3.5-flash-lite`).
+- **Disclaimer:** Independent educational study tracker — not affiliated with, endorsed by, or sponsored by LeetCode, Google, Marvel Entertainment, or The Walt Disney Company.
 
 ---
 
 ## Author
 
-**Aditya Raj Gupta** *(Placeholder — update your bio & social links below)*
+**Aditya Raj Gupta**
 
 - GitHub: [@adityarajgupta154](https://github.com/adityarajgupta154)
 - Repository: [AadiToDo](https://github.com/adityarajgupta154/AadiToDo)
-- LinkedIn: `[Add your LinkedIn URL here]`

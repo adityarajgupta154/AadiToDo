@@ -3,6 +3,16 @@ import type { MonthNumber } from '@/components/ui/monthThemes';
 export type { MonthNumber };
 
 export type TaskType = 'study' | 'practice' | 'build' | 'revise';
+export type TaskTrack =
+  | 'java'
+  | 'dsa'
+  | 'js'
+  | 'python'
+  | 'react'
+  | 'ml'
+  | 'ai'
+  | 'devops'
+  | 'general';
 export type WeekStatus = 'Upcoming' | 'In Progress' | 'Done' | 'Late';
 export type Difficulty = 'Easy' | 'Medium' | 'Hard';
 export type DsaStatus = 'Solved' | 'Revisit' | 'Stuck';
@@ -61,6 +71,8 @@ export interface SoundAndThemePreferencesDoc {
   soundPackEnabled: boolean;
   soundPackVolume: number;
   hapticsEnabled: boolean;
+  quizCountsForStreak?: boolean;
+  quizExplanationStyle?: 'hinglish' | 'english';
 }
 
 export interface SeedTask {
@@ -70,6 +82,7 @@ export interface SeedTask {
   type: TaskType;
   estMinutes: number;
   order: number;
+  track?: TaskTrack;
 }
 
 export interface SeedWeek {
@@ -166,6 +179,7 @@ export interface UserProfile {
   animationLevel?: AnimationPreference;
   accentTheme?: AccentTheme;
   mascotOutfit?: MascotOutfit;
+  roadmapVersion?: number;
   notificationSettings?: StreakNotificationSettings;
 }
 
@@ -193,6 +207,10 @@ export interface RoadmapTaskDoc {
   notes: string;
   timeSpentMin: number;
   resourceLink: string;
+  track?: TaskTrack;
+  legacy?: boolean;
+  isCustom?: boolean;
+  userEdited?: boolean;
   plannedForDate?: string | null; // yyyy-MM-dd when pinned for today
   revisitNextAt?: string | null; // yyyy-MM-dd spaced revision date
   revisitIntervalDays?: number;

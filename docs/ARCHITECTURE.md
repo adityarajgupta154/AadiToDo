@@ -51,7 +51,7 @@ Features live under `src/features/<domain>/` so pages, feature-specific modals/c
 ## 3. State & Data Flow
 
 1. **Auth Hydration (`AuthProvider`):** Uses deferred Firebase Auth import on the public browser landing page (`/`), or eager auth resolution in standalone PWA / protected routes.
-2. **First-Login Seeding (`seedUserRoadmapIfEmpty`):** Checks whether `weeks`, `projects`, or `resources` subcollections are empty and writes the 24-week roadmap (`144+` starter tasks), 3 flagship projects, and grouped learning resources in batched `writeBatch` chunks (`<= 400` ops/batch).
+2. **First-Login Seeding (`seedUserRoadmapIfEmpty`) & Migration (`migrateRoadmap`):** Checks whether `weeks`, `projects`, or `resources` subcollections are empty and writes the 24-week roadmap (`170+` starter tasks with `track` tags, including Java + JavaScript + DSA from Week 1), 3 flagship projects, and grouped learning resources in batched `writeBatch` chunks (`<= 400` ops/batch). Existing v1 users are prompted via a non-destructive resumable migration modal with backup export.
 3. **Real-Time Sync (`useRoadmapSync`):** Registers 7 Firestore `onSnapshot` listeners (`weeks`, `tasks`, `leetcode`, `projects`, `logs`, `resources`, `badges`) inside `ProtectedRoute`, tearing down every listener cleanly on unmount or sign-out.
 4. **Optimistic Writes (`useRoadmapData`):** Task checkboxes, project milestones, and daily study logs update Zustand immediately, trigger audio/haptics/XP/confetti feedback, and roll back cleanly with a toast error if Firestore rejects the write.
 5. **Badge Sync (`BadgeSyncWatcher`):** Evaluates unlocked sticker achievements against `BADGE_CATALOG` and idempotently persists newly earned badges to `users/{uid}/badges`.

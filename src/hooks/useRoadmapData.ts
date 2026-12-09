@@ -3,20 +3,27 @@ import { useShallow } from 'zustand/react/shallow';
 import { useToast } from '@/components/ui/Toast';
 import { TOAST_COPY } from '@/data/copy';
 import { useAuth } from '@/features/auth/useAuth';
-import { playPraiseSound } from '@/lib/audio';
-import { playSfx } from '@/lib/soundPack';
+import { playPraiseSound, playTaskCompleteSound, preloadTaskCompleteSound } from '@/lib/audio';
 import {
   deriveProjectStatus,
+  getCachedAiQuiz,
   markWeekComplete,
+  recordCompletedQuizBatch,
   reorderWeekTasks,
+  rescheduleQuizTopicRevision,
   saveAppPreferences,
+  saveCachedAiQuiz,
   saveStudyLog,
   seedUserRoadmapIfEmpty,
+  submitQuizQuestionReport,
   subscribeAppPreferences,
   subscribeBadges,
   subscribeLeetCode,
   subscribeLogs,
   subscribeProjects,
+  subscribeQuizAttempts,
+  subscribeQuizStats,
+  subscribeQuizUsage,
   subscribeRecentFocusSessions,
   subscribeResources,
   subscribeRewardsSummary,
@@ -31,10 +38,16 @@ import { useGamificationFeedbackStore } from '@/store/useGamificationFeedbackSto
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import type {
   ProjectDoc,
+  QuizAttemptDoc,
+  QuizCacheDoc,
+  QuizReportDoc,
+  QuizTopicStatsDoc,
+  RewardsProfileDoc,
   RoadmapTaskDoc,
   SoundAndThemePreferencesDoc,
   StudyLogDoc,
 } from '@/types';
+import { getCurrentWeekKey } from '@/utils/gamification';
 import { triggerHaptic } from '@/utils/haptics';
 import {
   formatDateKey,
@@ -180,6 +193,21 @@ export function useRoadmapSync() {
         },
         handleErr
       ),
+      subscribeQuizAttempts(
+        uid,
+        (attempts) => !cancelled && useRoadmapStore.getState().setQuizAttempts(attempts),
+        handleErr
+      ),
+      subscribeQuizStats(
+        uid,
+        (stats) => !cancelled && useRoadmapStore.getState().setQuizStats(stats),
+        handleErr
+      ),
+      subscribeQuizUsage(
+        uid,
+        (usage) => !cancelled && useRoadmapStore.getState().setQuizUsage(usage),
+        handleErr
+      ),
     ];
 
     activeRoadmapListenerCount += unsubs.length;
@@ -274,6 +302,149 @@ export function useRewards() {
 
 export function useFocusSessions() {
   return useRoadmapStore((s) => s.focusSessions);
+}
+
+export function useQuizAttempts() {
+  return useRoadmapStore((s) => s.quizAttempts);
+}
+
+export function useQuizStats() {
+  return useRoadmapStore((s) => s.quizStats);
+}
+
+export function useQuizUsage() {
+  return useRoadmapStore((s) => s.quizUsage);
+}
+
+export function useAiQuizStorage() {
+  const { user } = useAuth();
+  const toast = useToast();
+
+  const readCache = useCallback(
+    async (cacheKey: string): Promise<QuizCacheDoc | null> => {
+      if (!user) return null;
+      try {
+        return await getCachedAiQuiz(user.uid, cacheKey);
+      } catch {
+        return null;
+      }
+    },
+    [user]
+  );
+
+  const writeCache = useCallback(
+    async (docData: QuizCacheDoc): Promise<void> => {
+      if (!user) return;
+      try {
+        await saveCachedAiQuiz(user.uid, docData);
+      } catch {
+        // Non-fatal cache write failure
+      }
+    },
+    [user]
+  );
+
+  const reportQuestion = useCallback(
+    async (input: Omit<QuizReportDoc, 'id' | 'createdAt'>): Promise<boolean> => {
+      if (!user) {
+        toast.info('Sign in to report a question.');
+        return false;
+      }
+      try {
+        await submitQuizQuestionReport(user.uid, input);
+        toast.success('Thanks! Question reported for review.');
+        return true;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Could not send report.');
+        return false;
+      }
+    },
+    [toast, user]
+  );
+
+  return { readCache, writeCache, reportQuestion };
+}
+
+export function useRecordCompletedQuiz() {
+  const { user } = useAuth();
+  const toast = useToast();
+
+  return useCallback(
+    async (params: {
+      attempt: Omit<QuizAttemptDoc, 'id'>;
+      nextTopicStats: QuizTopicStatsDoc;
+    }): Promise<string | null> => {
+      const store = useRoadmapStore.getState();
+      const todayKey = formatDateKey(new Date());
+      const countForStreak = store.preferences.quizCountsForStreak !== false;
+      const existingTodayLog = store.logs.find((l) => l.date === todayKey) ?? null;
+      const nowIso = new Date().toISOString();
+      const currentWeekKey = getCurrentWeekKey(new Date());
+
+      const baseRewards: RewardsProfileDoc = store.rewards ?? {
+        id: 'summary',
+        bonusXp: 0,
+        freezeTokens: 1,
+        freezeWeekKey: currentWeekKey,
+        frozenDateKeys: [],
+        unlockedOutfits: ['classic'],
+        lastCelebratedLevel: 1,
+        updatedAt: nowIso,
+      };
+
+      const nextRewards: Omit<RewardsProfileDoc, 'id'> = {
+        bonusXp: baseRewards.bonusXp + params.attempt.xpEarned,
+        freezeTokens: baseRewards.freezeTokens,
+        freezeWeekKey: baseRewards.freezeWeekKey || currentWeekKey,
+        frozenDateKeys: baseRewards.frozenDateKeys,
+        unlockedOutfits: baseRewards.unlockedOutfits,
+        lastCelebratedLevel: baseRewards.lastCelebratedLevel,
+        updatedAt: nowIso,
+      };
+
+      if (!user) return null;
+
+      try {
+        const id = await recordCompletedQuizBatch(user.uid, {
+          attempt: { ...params.attempt, countedForStreak: countForStreak },
+          nextTopicStats: params.nextTopicStats,
+          dateKey: todayKey,
+          countForStreak,
+          existingTodayLog,
+          nextRewards: params.attempt.xpEarned > 0 ? nextRewards : null,
+        });
+        return id;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to save quiz attempt.');
+        return null;
+      }
+    },
+    [toast, user]
+  );
+}
+
+export function useRescheduleQuizRevision() {
+  const { user } = useAuth();
+  const toast = useToast();
+
+  return useCallback(
+    async (
+      topicId: string,
+      patch: {
+        wrongQuestionIds: string[];
+        revisitNextAt: string | null;
+        revisitIntervalDays: number | null;
+      }
+    ) => {
+      if (!user) return;
+      try {
+        await rescheduleQuizTopicRevision(user.uid, topicId, patch);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to update revision schedule.');
+      }
+    },
+    [toast, user]
+  );
 }
 
 export function useAppPreferences() {
@@ -398,9 +569,25 @@ export function useToggleProjectMilestone() {
   );
 }
 
+function playConfiguredTaskCompleteAudio(): boolean {
+  const prefs = useRoadmapStore.getState().preferences;
+  if (prefs?.soundPackEnabled === false) return false;
+  const rawVol =
+    typeof prefs?.soundPackVolume === 'number' && Number.isFinite(prefs.soundPackVolume)
+      ? prefs.soundPackVolume
+      : 0.75;
+  if (rawVol <= 0.01) return false;
+  void playTaskCompleteSound(Math.min(1, Math.max(0.1, rawVol)));
+  return true;
+}
+
 export function useToggleTask() {
   const { user } = useAuth();
   const toast = useToast();
+
+  useEffect(() => {
+    preloadTaskCompleteSound();
+  }, []);
 
   return useCallback(
     async (taskId: string, nextDone: boolean) => {
@@ -416,7 +603,7 @@ export function useToggleTask() {
       store.setTasks(updatedTasks);
 
       if (nextDone && targetTask) {
-        playSfx('tick');
+        const playedTaskAudio = playConfiguredTaskCompleteAudio();
         useGamificationFeedbackStore.getState().pushXpBurst(25, 'XP');
         const weekTasks = updatedTasks.filter((t) => t.weekId === targetTask.weekId);
         const weekCompleted = weekTasks.length > 0 && weekTasks.every((t) => t.done);
@@ -443,7 +630,7 @@ export function useToggleTask() {
             store.setSimulatedStreakStatus('safe');
           }
           const notif = loadCachedNotificationSettings();
-          if (notif.playSound) {
+          if (!playedTaskAudio && notif.playSound) {
             void playPraiseSound(notif.volume);
           }
           if (!monthCompleted && !weekCompleted) {
@@ -462,13 +649,13 @@ export function useToggleTask() {
           triggerHaptic('milestone');
           toast.success(`Month ${targetMonth} 100% complete! Shabash hero! 🏆`);
           const notif = loadCachedNotificationSettings();
-          if (notif.playSound) void playPraiseSound(notif.volume);
+          if (!playedTaskAudio && notif.playSound) void playPraiseSound(notif.volume);
         } else if (weekCompleted) {
           triggerWeekConfetti();
           triggerHaptic('milestone');
           toast.success(TOAST_COPY.weekComplete);
           const notif = loadCachedNotificationSettings();
-          if (notif.playSound) void playPraiseSound(notif.volume);
+          if (!playedTaskAudio && notif.playSound) void playPraiseSound(notif.volume);
         } else {
           triggerHaptic('complete');
         }
@@ -556,6 +743,9 @@ export function useMarkWeekComplete() {
         monthCompleted = monthTasks.length > 0 && monthTasks.every((t) => t.done);
       }
 
+      if (pendingTaskIds.length > 0) {
+        playConfiguredTaskCompleteAudio();
+      }
       if (monthCompleted) {
         triggerMonthConfetti();
       } else {

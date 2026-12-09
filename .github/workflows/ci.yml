@@ -26,15 +26,24 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Validate quiz bank
+        run: npm run validate:quiz
+
       - name: Typecheck
         run: npm run typecheck
 
       - name: Production build
         run: npm run build
 
-      - name: Unit tests
+      - name: Unit & bundle security tests
         run: |
           npm run test:audio
           npm run test:import
+          npm run test:install
           npm run test:metrics
+          npm run test:motion
+          npm run test:migration
+          npm run test:quiz
+          npm run test:quiz-ai
           node --experimental-strip-types --test tests/gamification.test.mjs
+          node --test tests/gamificationU5.test.mjs

@@ -3,6 +3,7 @@ import {
   useBadges,
   useLeetCode,
   useProjects,
+  useQuizAttempts,
   useRewards,
   useRoadmapMetrics,
 } from '@/hooks/useRoadmapData';
@@ -31,6 +32,17 @@ export function useGamificationStats(): GamificationSummary {
   const rewards = useRewards();
   const { projects } = useProjects();
   const { badges, badgesReady, recentlyUnlockedBadgeIds } = useBadges();
+  const quizAttempts = useQuizAttempts();
+
+  const quizCounts = useMemo(() => {
+    let perfect = 0;
+    let high = 0;
+    for (const a of quizAttempts) {
+      if (a.total === 5 && a.score === 5) perfect += 1;
+      if (a.total === 5 && a.score >= 4) high += 1;
+    }
+    return { perfect, high };
+  }, [quizAttempts]);
 
   const weeksDone = useMemo(
     () => Object.values(weekStatus).filter((status) => status === 'Done').length,
@@ -69,6 +81,8 @@ export function useGamificationStats(): GamificationSummary {
       longestStreak: streaks.longestStreak,
       projectsDone,
       weeksDone,
+      quizPerfectCount: quizCounts.perfect,
+      quizHighScoreCount: quizCounts.high,
     }),
     [
       bonusXp,
@@ -78,6 +92,8 @@ export function useGamificationStats(): GamificationSummary {
       dsaSolvedCount,
       overall.done,
       projectsDone,
+      quizCounts.high,
+      quizCounts.perfect,
       streaks.currentStreak,
       streaks.longestStreak,
       weeksDone,

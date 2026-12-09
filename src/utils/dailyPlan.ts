@@ -12,6 +12,7 @@ import type {
   StudyLogDoc,
 } from '@/types';
 import { isQuestionDueForRevision, isTaskDueForRevision } from './spacedRepetition';
+import { resolveTaskTrack } from './taskTrack';
 import { formatDateKey, getCurrentWeekIndex, parseLocalDate } from './progress';
 import type { DayActivity } from './studyStats';
 
@@ -57,29 +58,42 @@ function scoreTaskForFocus(
   if (task.done) return -1;
 
   const lowerTitle = task.title.toLowerCase();
+  const track = resolveTaskTrack(task);
+  const trackBonus = config.preferredTracks?.includes(track) ? 30 : 0;
   const keywordHits = config.keywords.reduce(
     (acc, kw) => (lowerTitle.includes(kw) ? acc + 1 : acc),
     0
   );
   const typeBonus = config.preferredTypes.includes(task.type) ? 10 : 0;
-  return keywordHits * 25 + typeBonus + (100 - task.order) * 0.01;
+  return trackBonus + keywordHits * 25 + typeBonus + (100 - task.order) * 0.01;
 }
 
 export function selectTasksForToday(
   weekTasks: RoadmapTaskDoc[],
   config: DailyTimetableConfig,
   todayKey: string,
-  limit = 5
+  limit = 6
 ): RoadmapTaskDoc[] {
   const candidates = weekTasks.filter(
     (t) => !t.done || t.plannedForDate === todayKey
   );
-  return [...candidates]
-    .sort(
-      (a, b) =>
-        scoreTaskForFocus(b, config, todayKey) - scoreTaskForFocus(a, config, todayKey)
-    )
-    .slice(0, limit);
+  const sorted = [...candidates].sort(
+    (a, b) =>
+      scoreTaskForFocus(b, config, todayKey) - scoreTaskForFocus(a, config, todayKey)
+  );
+  const top = sorted.slice(0, limit);
+  // Ensure preferred tracks (such as JS on Mon/Wed/Sat) surface cleanly in Today's preview
+  const missingJs = sorted.find(
+    (t) =>
+      !t.done &&
+      resolveTaskTrack(t) === 'js' &&
+      config.preferredTracks?.includes('js') &&
+      !top.some((picked) => picked.id === t.id)
+  );
+  if (missingJs && top.length > 0) {
+    top[top.length - 1] = missingJs;
+  }
+  return top;
 }
 
 export function computeDailyPlan({

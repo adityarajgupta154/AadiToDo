@@ -9,6 +9,8 @@ export interface GamificationMetricsInput {
   longestStreak: number;
   projectsDone: number;
   weeksDone: number;
+  quizPerfectCount?: number;
+  quizHighScoreCount?: number;
 }
 
 export interface LevelTier {
@@ -211,6 +213,24 @@ export const BADGE_CATALOG: AchievementDefinition[] = [
     tone: 'green',
     symbol: 'rocket',
     check: (s) => s.projectsDone >= 1,
+  },
+  {
+    id: 'perfect-5',
+    title: 'Perfect 5',
+    subtitle: 'Ek bhi galat nahi — 5/5!',
+    requirementText: 'Score 5/5 on a Topic Quiz',
+    tone: 'gold',
+    symbol: 'star',
+    check: (s) => (s.quizPerfectCount ?? 0) >= 1,
+  },
+  {
+    id: 'quiz-master',
+    title: 'Quiz Master',
+    subtitle: '10 topics pe pakad tight!',
+    requirementText: 'Score 4/5 or higher on 10 Topic Quizzes',
+    tone: 'purple',
+    symbol: 'crown',
+    check: (s) => (s.quizHighScoreCount ?? 0) >= 10,
   },
 ];
 

@@ -58,8 +58,13 @@ import {
 } from '@/lib/firestoreService';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { PourScroll } from '@/motion';
-import type { RoadmapTaskDoc, TaskType, WeekStatus } from '@/types';
+import type { RoadmapTaskDoc, TaskTrack, TaskType, WeekStatus } from '@/types';
 import { getDeadlineCountdown } from '@/utils';
+import {
+  CORE_TRACK_FILTER_OPTIONS,
+  resolveTaskTrack,
+  TRACK_META,
+} from '@/utils/taskTrack';
 import { WeekDsaPanel } from './WeekDsaPanel';
 import { WeekTaskRow } from './WeekTaskRow';
 
@@ -155,7 +160,27 @@ export function WeekPage() {
   const tasks = tasksByWeek[weekId] ?? [];
   const prog = weekProgress[weekId] ?? { done: 0, total: 0, percent: 0 };
   const [pourPulseKey, setPourPulseKey] = useState(0);
+  const [trackFilter, setTrackFilter] = useState<'all' | 'java' | 'dsa' | 'js'>('all');
   const status = weekStatus[weekId] ?? 'Upcoming';
+
+  const trackProgressSummary = (['java', 'dsa', 'js', 'python', 'react', 'ml', 'ai', 'devops', 'general'] as TaskTrack[])
+    .map((tr) => {
+      const list = tasks.filter((t) => resolveTaskTrack(t) === tr);
+      if (list.length === 0) return null;
+      return {
+        track: tr,
+        label: TRACK_META[tr].label,
+        badgeVariant: TRACK_META[tr].badgeVariant,
+        done: list.filter((t) => t.done).length,
+        total: list.length,
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+
+  const filteredTasks =
+    trackFilter === 'all'
+      ? tasks
+      : tasks.filter((t) => resolveTaskTrack(t) === trackFilter);
   const pendingTaskIds = tasks.filter((t) => !t.done).map((t) => t.id);
   const allDone = tasks.length > 0 && pendingTaskIds.length === 0;
 
@@ -584,12 +609,81 @@ export function WeekPage() {
               </Card>
             )}
 
+            {trackProgressSummary.length > 0 && (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-poster-border/60 bg-poster-pink/35 px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
+                <div
+                  className="flex flex-wrap items-center gap-1.5"
+                  role="group"
+                  aria-label="Filter week tasks by track"
+                >
+                  {CORE_TRACK_FILTER_OPTIONS.map((opt) => {
+                    const active = trackFilter === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setTrackFilter(opt.id)}
+                        className={`min-h-[36px] rounded-full border-2 px-3 py-1 text-xs font-extrabold transition-colors ${
+                          active
+                            ? opt.id === 'js'
+                              ? 'border-[#1F2430] bg-[#FEF08A] text-[#713F12] shadow-sticker-sm'
+                              : 'border-[#1F2430] bg-ribbon-red text-white shadow-sticker-sm'
+                            : 'border-poster-border/70 bg-white text-ink-muted hover:text-ink dark:border-white/15 dark:bg-[#19202e]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div
+                  className="flex flex-wrap items-center gap-1.5"
+                  aria-label="Per-track progress"
+                >
+                  {trackProgressSummary.map((item) => (
+                    <Badge key={item.track} variant={item.badgeVariant}>
+                      {item.label} {item.done}/{item.total}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {tasks.length === 0 ? (
               <EmptyState
                 illustration="roadmap"
                 title={EMPTY_STATE_COPY.weekTasks.title}
                 description={EMPTY_STATE_COPY.weekTasks.description}
               />
+            ) : filteredTasks.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-poster-border bg-white/70 px-4 py-6 text-center text-xs font-semibold text-ink-muted dark:bg-white/5">
+                No {trackFilter.toUpperCase()} tasks scheduled in Week {week.index}.{' '}
+                <button
+                  type="button"
+                  onClick={() => setTrackFilter('all')}
+                  className="font-extrabold text-brand-red underline"
+                >
+                  Show all tasks
+                </button>
+              </div>
+            ) : trackFilter !== 'all' ? (
+              <ul className="space-y-2.5">
+                {filteredTasks.map((task) => (
+                  <WeekTaskRow
+                    key={task.id}
+                    task={task}
+                    month={monthNum}
+                    onToggleDone={(id, next) => {
+                      if (next) setPourPulseKey((k) => k + 1);
+                      void toggleTask(id, next);
+                    }}
+                    onEditMeta={openEditTask}
+                    onDelete={setDeleteTarget}
+                  />
+                ))}
+              </ul>
             ) : (
               <DndContext
                 sensors={sensors}

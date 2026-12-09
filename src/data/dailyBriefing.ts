@@ -1,4 +1,4 @@
-import type { TaskType } from '@/types';
+import type { TaskTrack, TaskType } from '@/types';
 
 export interface DailyTimetableConfig {
   day: string;
@@ -7,32 +7,36 @@ export interface DailyTimetableConfig {
   hours: number;
   keywords: string[];
   preferredTypes: TaskType[];
+  preferredTracks: TaskTrack[];
 }
 
 export const DAILY_TIMETABLE: DailyTimetableConfig[] = [
   {
     day: 'Monday',
     shortDay: 'Mon',
-    focus: 'Java + DSA + Web Dev',
+    focus: 'Java + DSA + JS',
     hours: 3.5,
-    keywords: ['java', 'dsa', 'javascript', 'dom', 'es6', 'array', 'string', 'oop', 'react'],
+    keywords: ['java', 'dsa', 'js', 'javascript', 'dom', 'es6', 'array', 'string', 'oop', 'node', 'variables'],
     preferredTypes: ['study', 'practice'],
+    preferredTracks: ['java', 'dsa', 'js'],
   },
   {
     day: 'Tuesday',
     shortDay: 'Tue',
-    focus: 'DSA + Python',
+    focus: 'DSA + Python (+ JS practice)',
     hours: 3.5,
-    keywords: ['dsa', 'python', 'leetcode', 'linked list', 'binary search', 'tree', 'dp', 'graph', 'numpy', 'pandas'],
+    keywords: ['dsa', 'python', 'js', 'javascript', 'leetcode', 'linked list', 'binary search', 'tree', 'dp', 'graph', 'numpy', 'pandas'],
     preferredTypes: ['practice', 'study'],
+    preferredTracks: ['dsa', 'python', 'js'],
   },
   {
     day: 'Wednesday',
     shortDay: 'Wed',
-    focus: 'React + Projects',
+    focus: 'JS + React/Projects',
     hours: 3.5,
-    keywords: ['react', 'project', 'build', 'fastapi', 'ui', 'rag', 'agent', 'docker', 'deploy'],
+    keywords: ['js', 'javascript', 'react', 'project', 'build', 'fastapi', 'ui', 'rag', 'agent', 'docker', 'deploy', 'dom', 'async', 'fetch'],
     preferredTypes: ['build', 'study'],
+    preferredTracks: ['js', 'react'],
   },
   {
     day: 'Thursday',
@@ -41,22 +45,25 @@ export const DAILY_TIMETABLE: DailyTimetableConfig[] = [
     hours: 3.5,
     keywords: ['dsa', 'ml', 'numpy', 'pandas', 'regression', 'classification', 'forest', 'knn', 'stats', 'leetcode'],
     preferredTypes: ['study', 'practice'],
+    preferredTracks: ['dsa', 'ml'],
   },
   {
     day: 'Friday',
     shortDay: 'Fri',
     focus: 'AI / LLM + Dev',
     hours: 3.5,
-    keywords: ['llm', 'transformer', 'embedding', 'vector', 'rag', 'prompt', 'agent', 'workflow', 'fastapi', 'docker', 'react'],
+    keywords: ['llm', 'transformer', 'embedding', 'vector', 'rag', 'prompt', 'agent', 'workflow', 'fastapi', 'docker', 'react', 'js'],
     preferredTypes: ['study', 'build'],
+    preferredTracks: ['ai', 'devops', 'js'],
   },
   {
     day: 'Saturday',
     shortDay: 'Sat',
-    focus: 'Practice + Project',
+    focus: 'Practice + Project (+ JS build)',
     hours: 3.5,
-    keywords: ['build', 'project', 'program', 'solve', 'practice', 'deploy', 'portfolio', 'implement'],
+    keywords: ['js', 'build', 'project', 'program', 'solve', 'practice', 'deploy', 'portfolio', 'implement'],
     preferredTypes: ['build', 'practice'],
+    preferredTracks: ['js', 'react', 'ml', 'ai', 'java'],
   },
   {
     day: 'Sunday',
@@ -65,6 +72,7 @@ export const DAILY_TIMETABLE: DailyTimetableConfig[] = [
     hours: 3,
     keywords: ['sunday', 'revision', 'mock', 'revisit', 'review', 'reflect', 'refactor'],
     preferredTypes: ['revise'],
+    preferredTracks: ['general', 'dsa', 'js', 'java'],
   },
 ];
 

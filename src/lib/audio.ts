@@ -40,6 +40,12 @@ export const WRONG_PASSWORD_SOUND: StreakSoundTrack = {
   url: '/sounds/nikal-lavde.mp3',
 };
 
+export const TASK_COMPLETE_SOUND: StreakSoundTrack = {
+  id: 'nuagghhhh-scream',
+  label: 'Task Complete',
+  url: '/sounds/nuagghhhh-scream_H3TDo14.mp3',
+};
+
 export const STREAK_SOUND_URL = STREAK_SOUNDS[0].url;
 
 export type AudioStatus = 'idle' | 'ready' | 'missing' | 'blocked';
@@ -67,11 +73,13 @@ let audioCtx: AudioContext | null = null;
 let preloadPromise: Promise<boolean> | null = null;
 let signInBufferPromise: Promise<boolean> | null = null;
 let wrongPasswordBufferPromise: Promise<boolean> | null = null;
+let taskCompleteBufferPromise: Promise<boolean> | null = null;
 const authAudioBuffers = new Map<string, ArrayBuffer>();
 const authDecodedBuffers = new Map<string, AudioBuffer>();
 let activeBufferSource: AudioBufferSourceNode | null = null;
 let lastSignInPlayedAt = 0;
 let lastWrongPasswordPlayedAt = 0;
+let lastTaskCompletePlayedAt = 0;
 let lastPlayedId: string | null = null;
 let lastPraiseAt = 0;
 
@@ -97,7 +105,13 @@ function clampVolume(v: number): number {
 }
 
 function getTrackById(id?: string | null): StreakSoundTrack {
-  const allTracks = [...STREAK_SOUNDS, SHABAS_SOUND, SIGNIN_SOUND, WRONG_PASSWORD_SOUND];
+  const allTracks = [
+    ...STREAK_SOUNDS,
+    SHABAS_SOUND,
+    SIGNIN_SOUND,
+    WRONG_PASSWORD_SOUND,
+    TASK_COMPLETE_SOUND,
+  ];
   const existingTrack = allTracks.find((t) => t.id === id);
   return existingTrack ?? STREAK_SOUNDS[0];
 }
@@ -439,6 +453,14 @@ export function preloadSignInSound(): void {
   }
 }
 
+export function preloadTaskCompleteSound(): void {
+  if (typeof window === 'undefined') return;
+  if (!taskCompleteBufferPromise || missingTracks.has(TASK_COMPLETE_SOUND.id)) {
+    missingTracks.delete(TASK_COMPLETE_SOUND.id);
+    taskCompleteBufferPromise = preloadAuthTrackBuffer(TASK_COMPLETE_SOUND);
+  }
+}
+
 /**
  * Warms up & unlocks Sign-In and Wrong-Password audio elements and AudioContext synchronously
  * inside the submit gesture so asynchronous post-auth playback always succeeds on browsers/phones.
@@ -607,7 +629,8 @@ async function playAuthTrack(
   preloadTask: Promise<boolean> | null,
   volume: number,
   getLastPlayed: () => number,
-  setLastPlayed: (ts: number) => void
+  setLastPlayed: (ts: number) => void,
+  minCooldownMs = 350
 ): Promise<{ played: boolean; track: StreakSoundTrack; reason?: 'missing' | 'blocked' | 'error' }> {
   if (typeof window === 'undefined') {
     return { played: false, track, reason: 'error' };
@@ -615,7 +638,7 @@ async function playAuthTrack(
 
   const nowMs = Date.now();
   if (
-    nowMs - getLastPlayed() < 350 &&
+    nowMs - getLastPlayed() < minCooldownMs &&
     ((activeAudio && !activeAudio.paused && activeAudio === audioElements.get(track.id)) ||
       activeBufferSource)
   ) {
@@ -623,7 +646,13 @@ async function playAuthTrack(
   }
   setLastPlayed(nowMs);
 
-  // Stop any prior audio before playing auth feedback
+  // Resume AudioContext synchronously during gesture before awaiting any preload
+  const ctx = getOrCreateAudioContext();
+  if (ctx && ctx.state === 'suspended') {
+    void ctx.resume().catch(() => {});
+  }
+
+  // Stop any prior audio before playing feedback
   if (activeBufferSource) {
     try {
       activeBufferSource.stop();
@@ -648,7 +677,6 @@ async function playAuthTrack(
   }
 
   // Prefer unlocked Web Audio AudioContext buffer (immune to async HTMLAudioElement autoplay limits)
-  const ctx = getOrCreateAudioContext();
   if (ctx && ctx.state === 'running') {
     const decoded = await decodeAuthBufferIfReady(track.id);
     if (decoded) {
@@ -769,6 +797,25 @@ export async function playWrongPasswordSound(
     (ts) => {
       lastWrongPasswordPlayedAt = ts;
     }
+  );
+}
+
+/**
+ * Plays nuagghhhh-scream_H3TDo14.mp3 whenever a to-do task is ticked complete.
+ */
+export async function playTaskCompleteSound(
+  volume = 0.8
+): Promise<{ played: boolean; track: StreakSoundTrack; reason?: 'missing' | 'blocked' | 'error' }> {
+  preloadTaskCompleteSound();
+  return playAuthTrack(
+    TASK_COMPLETE_SOUND,
+    taskCompleteBufferPromise,
+    volume,
+    () => lastTaskCompletePlayedAt,
+    (ts) => {
+      lastTaskCompletePlayedAt = ts;
+    },
+    80
   );
 }
 

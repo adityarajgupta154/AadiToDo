@@ -35,8 +35,8 @@ import { useAuth } from './useAuth';
 const HIGHLIGHTS = [
   {
     Icon: CheckCircle2,
-    title: '24 Weeks · 144 Tasks',
-    desc: 'Java, DSA, Python, React, ML, RAG & AI Agents roadmap',
+    title: '24 Weeks · 170+ Tasks',
+    desc: 'Java, JS, DSA, Python, React, ML, RAG & AI Agents roadmap',
   },
   {
     Icon: Code2,

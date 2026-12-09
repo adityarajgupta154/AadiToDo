@@ -19,7 +19,9 @@ import {
   type Unsubscribe,
   type WriteBatch,
 } from 'firebase/firestore';
-import { KEY_PROJECTS, LEARNING_RESOURCES, SEED_TASKS, SEED_WEEKS } from '@/data/roadmap';
+import { KEY_PROJECTS, LEARNING_RESOURCES, ROADMAP_VERSION, SEED_TASKS, SEED_WEEKS } from '@/data/roadmap';
+import { migrateRoadmap } from '@/lib/roadmapMigration';
+import { resolveTaskTrack } from '@/utils/taskTrack';
 import {
   BACKUP_SUBCOLLECTIONS,
   computeBackupImportPlan,
@@ -41,6 +43,8 @@ async function requireDb(): Promise<Firestore> {
   if (!firestore) throw new Error('Firestore is not initialized.');
   return firestore;
 }
+import type { QuizQuestion } from '@/data/quizBank/types';
+import type { AllowedDsaTopic } from '@/utils/aiQuizShared';
 import type {
   AccentTheme,
   DailyQuestsDoc,
@@ -49,12 +53,21 @@ import type {
   LeetCodeQuestionDoc,
   MascotOutfit,
   ProjectDoc,
+  QuizAttemptDoc,
+  QuizCacheDoc,
+  QuizDifficultyMode,
+  QuizLanguage,
+  QuizMasteryLevel,
+  QuizReportDoc,
+  QuizTopicStatsDoc,
+  QuizUsageDoc,
   ResourceDoc,
   RewardsProfileDoc,
   RoadmapTaskDoc,
   RoadmapWeekDoc,
   SoundAndThemePreferencesDoc,
   StudyLogDoc,
+  TaskTrack,
   UserProfile,
 } from '@/types';
 import { computeWeekDates } from '@/utils/progress';
@@ -146,10 +159,18 @@ export async function seedUserRoadmapIfEmpty(
               notes: '',
               timeSpentMin: 0,
               resourceLink: '',
+              track: t.track ?? resolveTaskTrack(t),
+              isCustom: false,
+              userEdited: false,
+              legacy: false,
             })
           );
         }
       }
+      const userRef = doc(firestore, 'users', uid);
+      ops.push((batch) =>
+        batch.set(userRef, { roadmapVersion: ROADMAP_VERSION }, { merge: true })
+      );
     }
 
     if (projectsEmpty) {
@@ -461,14 +482,16 @@ export type NewTaskInput = {
   estMinutes: number;
   order: number;
   resourceLink?: string;
+  track?: TaskTrack;
 };
 
 export async function addRoadmapTask(uid: string, input: NewTaskInput): Promise<string> {
   const db = await requireDb();
   const colRef = collection(db, 'users', uid, 'tasks');
+  const title = input.title.trim();
   const docRef = await addDoc(colRef, {
     weekId: input.weekId,
-    title: input.title.trim(),
+    title,
     type: input.type,
     estMinutes: input.estMinutes,
     order: input.order,
@@ -477,6 +500,9 @@ export async function addRoadmapTask(uid: string, input: NewTaskInput): Promise<
     notes: '',
     timeSpentMin: 0,
     resourceLink: input.resourceLink?.trim() ?? '',
+    track: input.track ?? resolveTaskTrack({ title }),
+    isCustom: true,
+    userEdited: false,
   });
   return docRef.id;
 }
@@ -493,6 +519,8 @@ export async function updateRoadmapTask(
       | 'resourceLink'
       | 'notes'
       | 'timeSpentMin'
+      | 'track'
+      | 'userEdited'
       | 'plannedForDate'
       | 'revisitNextAt'
       | 'revisitIntervalDays'
@@ -501,7 +529,11 @@ export async function updateRoadmapTask(
 ): Promise<void> {
   const db = await requireDb();
   const docRef = doc(db, 'users', uid, 'tasks', taskId);
-  await updateDoc(docRef, patch);
+  const editedMeta = 'title' in patch || 'type' in patch || 'estMinutes' in patch;
+  const nextPatch = editedMeta
+    ? { ...patch, userEdited: patch.userEdited ?? true }
+    : patch;
+  await updateDoc(docRef, nextPatch);
 }
 
 export async function deleteRoadmapTask(uid: string, taskId: string): Promise<void> {
@@ -556,53 +588,10 @@ export async function resetRoadmapToDefault(
   uid: string,
   userStartDate: string
 ): Promise<void> {
-  const firestore = await requireDb();
-
-  const [existingWeeks, existingTasks] = await Promise.all([
-    getDocs(collection(firestore, 'users', uid, 'weeks')),
-    getDocs(collection(firestore, 'users', uid, 'tasks')),
-  ]);
-
-  const ops: BatchOp[] = [];
-  existingWeeks.docs.forEach((d) => ops.push((batch) => batch.delete(d.ref)));
-  existingTasks.docs.forEach((d) => ops.push((batch) => batch.delete(d.ref)));
-
-  for (const week of SEED_WEEKS) {
-    const { startDate, endDate } = computeWeekDates(userStartDate, week.index);
-    const weekRef = doc(firestore, 'users', uid, 'weeks', week.id);
-    ops.push((batch) =>
-      batch.set(weekRef, {
-        index: week.index,
-        month: week.month,
-        title: week.title,
-        theme: week.theme,
-        startDate,
-        endDate,
-        status: week.index === 1 ? 'In Progress' : 'Upcoming',
-        reflection: '',
-      })
-    );
-  }
-
-  for (const t of SEED_TASKS) {
-    const taskRef = doc(firestore, 'users', uid, 'tasks', t.id);
-    ops.push((batch) =>
-      batch.set(taskRef, {
-        weekId: t.weekId,
-        title: t.title,
-        type: t.type,
-        estMinutes: t.estMinutes,
-        order: t.order,
-        done: false,
-        completedAt: null,
-        notes: '',
-        timeSpentMin: 0,
-        resourceLink: '',
-      })
-    );
-  }
-
-  await commitInChunks(firestore, ops);
+  await migrateRoadmap(uid, {
+    startDate: userStartDate,
+    forceEvenIfCurrent: true,
+  });
 }
 
 export async function updateUserSettings(
@@ -791,6 +780,10 @@ export function subscribeTasks(
       notes: String(d.notes ?? ''),
       timeSpentMin: Number(d.timeSpentMin ?? 0),
       resourceLink: String(d.resourceLink ?? ''),
+      track: typeof d.track === 'string' ? (d.track as TaskTrack) : undefined,
+      legacy: typeof d.legacy === 'boolean' ? d.legacy : undefined,
+      isCustom: typeof d.isCustom === 'boolean' ? d.isCustom : undefined,
+      userEdited: typeof d.userEdited === 'boolean' ? d.userEdited : undefined,
       plannedForDate: typeof d.plannedForDate === 'string' ? d.plannedForDate : null,
       revisitNextAt: typeof d.revisitNextAt === 'string' ? d.revisitNextAt : null,
       revisitIntervalDays:
@@ -1214,6 +1207,12 @@ export function subscribeAppPreferences(
         typeof d.soundPackVolume === 'number' ? d.soundPackVolume : undefined,
       hapticsEnabled:
         typeof d.hapticsEnabled === 'boolean' ? d.hapticsEnabled : undefined,
+      quizCountsForStreak:
+        typeof d.quizCountsForStreak === 'boolean' ? d.quizCountsForStreak : undefined,
+      quizExplanationStyle:
+        d.quizExplanationStyle === 'english' || d.quizExplanationStyle === 'hinglish'
+          ? d.quizExplanationStyle
+          : undefined,
     }),
     onData,
     onError
@@ -1266,4 +1265,332 @@ export async function rescheduleLeetCodeRevision(
     payload.status = status;
   }
   await updateDoc(ref, payload);
+}
+
+export function subscribeQuizAttempts(
+  uid: string,
+  onData: (attempts: QuizAttemptDoc[]) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  let active = true;
+  let unsub: Unsubscribe = () => {};
+
+  void requireDb()
+    .then((firestore) => {
+      if (!active) return;
+      const q = query(
+        collection(firestore, 'users', uid, 'quizAttempts'),
+        orderBy('finishedAt', 'desc'),
+        limit(100)
+      );
+      unsub = onSnapshot(
+        q,
+        (snap) => {
+          const items: QuizAttemptDoc[] = snap.docs.map((d) => {
+            const raw = d.data() as DocumentData;
+            return {
+              id: typeof raw.id === 'string' ? raw.id : d.id,
+              language: (raw.language === 'javascript' ? 'javascript' : 'java') as QuizLanguage,
+              topicId: typeof raw.topicId === 'string' ? raw.topicId : '',
+              topicName: typeof raw.topicName === 'string' ? raw.topicName : '',
+              difficulty: (raw.difficulty === 'easy' || raw.difficulty === 'medium'
+                ? raw.difficulty
+                : 'mixed') as QuizDifficultyMode,
+              startedAt: typeof raw.startedAt === 'string' ? raw.startedAt : '',
+              finishedAt: typeof raw.finishedAt === 'string' ? raw.finishedAt : '',
+              score: typeof raw.score === 'number' ? raw.score : 0,
+              total: typeof raw.total === 'number' ? raw.total : 5,
+              questionIds: Array.isArray(raw.questionIds)
+                ? raw.questionIds.filter((x): x is string => typeof x === 'string')
+                : [],
+              answers: Array.isArray(raw.answers)
+                ? raw.answers.filter((x): x is number => typeof x === 'number')
+                : [],
+              xpEarned: typeof raw.xpEarned === 'number' ? raw.xpEarned : 0,
+              durationSec: typeof raw.durationSec === 'number' ? raw.durationSec : 0,
+              weekId: typeof raw.weekId === 'string' ? raw.weekId : null,
+              source: raw.source === 'ai' ? 'ai' : 'bank',
+              countedForStreak:
+                typeof raw.countedForStreak === 'boolean' ? raw.countedForStreak : true,
+            };
+          });
+          onData(items);
+        },
+        onError
+      );
+    })
+    .catch((err) => onError(err instanceof Error ? err : new Error(String(err))));
+
+  return () => {
+    active = false;
+    unsub();
+  };
+}
+
+export function subscribeQuizStats(
+  uid: string,
+  onData: (stats: Record<string, QuizTopicStatsDoc>) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  let active = true;
+  let unsub: Unsubscribe = () => {};
+
+  void requireDb()
+    .then((firestore) => {
+      if (!active) return;
+      const colRef = collection(firestore, 'users', uid, 'quizStats');
+      unsub = onSnapshot(
+        colRef,
+        (snap) => {
+          const record: Record<string, QuizTopicStatsDoc> = {};
+          for (const d of snap.docs) {
+            const raw = d.data() as DocumentData;
+            const topicId = typeof raw.topicId === 'string' ? raw.topicId : d.id;
+            record[topicId] = {
+              topicId,
+              language: (raw.language === 'javascript' ? 'javascript' : 'java') as QuizLanguage,
+              topicName: typeof raw.topicName === 'string' ? raw.topicName : topicId,
+              bestScore: typeof raw.bestScore === 'number' ? raw.bestScore : 0,
+              lastScore: typeof raw.lastScore === 'number' ? raw.lastScore : 0,
+              attempts: typeof raw.attempts === 'number' ? raw.attempts : 0,
+              masteryLevel: (raw.masteryLevel === 'mastered' || raw.masteryLevel === 'developing'
+                ? raw.masteryLevel
+                : 'novice') as QuizMasteryLevel,
+              recentQuestionIds: Array.isArray(raw.recentQuestionIds)
+                ? raw.recentQuestionIds.filter((x): x is string => typeof x === 'string')
+                : [],
+              wrongQuestionIds: Array.isArray(raw.wrongQuestionIds)
+                ? raw.wrongQuestionIds.filter((x): x is string => typeof x === 'string')
+                : [],
+              revisitNextAt: typeof raw.revisitNextAt === 'string' ? raw.revisitNextAt : null,
+              revisitIntervalDays:
+                typeof raw.revisitIntervalDays === 'number' ? raw.revisitIntervalDays : null,
+              lastAttemptAt: typeof raw.lastAttemptAt === 'string' ? raw.lastAttemptAt : '',
+            };
+          }
+          onData(record);
+        },
+        onError
+      );
+    })
+    .catch((err) => onError(err instanceof Error ? err : new Error(String(err))));
+
+  return () => {
+    active = false;
+    unsub();
+  };
+}
+
+export interface RecordCompletedQuizInput {
+  attempt: Omit<QuizAttemptDoc, 'id'>;
+  nextTopicStats: QuizTopicStatsDoc;
+  dateKey: string;
+  countForStreak: boolean;
+  existingTodayLog?: StudyLogDoc | null;
+  nextRewards?: Omit<RewardsProfileDoc, 'id'> | null;
+}
+
+export async function recordCompletedQuizBatch(
+  uid: string,
+  input: RecordCompletedQuizInput
+): Promise<string> {
+  const firestore = await requireDb();
+  const batch = writeBatch(firestore);
+
+  const attemptRef = doc(collection(firestore, 'users', uid, 'quizAttempts'));
+  batch.set(attemptRef, {
+    id: attemptRef.id,
+    language: input.attempt.language,
+    topicId: input.attempt.topicId,
+    topicName: input.attempt.topicName,
+    difficulty: input.attempt.difficulty,
+    startedAt: input.attempt.startedAt,
+    finishedAt: input.attempt.finishedAt,
+    score: Math.max(0, Math.min(5, Math.round(input.attempt.score))),
+    total: Math.max(1, Math.min(5, Math.round(input.attempt.total))),
+    questionIds: input.attempt.questionIds.slice(0, 5),
+    answers: input.attempt.answers.slice(0, 5),
+    xpEarned: Math.max(0, Math.min(60, Math.round(input.attempt.xpEarned))),
+    durationSec: Math.max(0, Math.min(7200, Math.round(input.attempt.durationSec))),
+    weekId: input.attempt.weekId ?? null,
+    source: input.attempt.source,
+    countedForStreak: Boolean(input.countForStreak),
+  });
+
+  const statsRef = doc(firestore, 'users', uid, 'quizStats', input.nextTopicStats.topicId);
+  batch.set(statsRef, {
+    topicId: input.nextTopicStats.topicId,
+    language: input.nextTopicStats.language,
+    topicName: input.nextTopicStats.topicName,
+    bestScore: Math.max(0, Math.min(5, Math.round(input.nextTopicStats.bestScore))),
+    lastScore: Math.max(0, Math.min(5, Math.round(input.nextTopicStats.lastScore))),
+    attempts: Math.max(0, Math.round(input.nextTopicStats.attempts)),
+    masteryLevel: input.nextTopicStats.masteryLevel,
+    recentQuestionIds: input.nextTopicStats.recentQuestionIds.slice(0, 30),
+    wrongQuestionIds: input.nextTopicStats.wrongQuestionIds.slice(0, 50),
+    revisitNextAt: input.nextTopicStats.revisitNextAt ?? null,
+    revisitIntervalDays: input.nextTopicStats.revisitIntervalDays ?? null,
+    lastAttemptAt: input.nextTopicStats.lastAttemptAt,
+  });
+
+  if (input.countForStreak) {
+    const minutesRounded = Math.max(1, Math.round(input.attempt.durationSec / 60));
+    const addedHours = Math.max(0.02, Math.round((minutesRounded / 60) * 100) / 100);
+    const prevHours = input.existingTodayLog?.hoursStudied ?? 0;
+    const prevTopics = input.existingTodayLog?.topicsDone ?? [];
+    const quizTag = `${input.attempt.language === 'java' ? 'Java' : 'JS'}: ${input.attempt.topicName} Quiz`;
+    const nextTopics = prevTopics.includes(quizTag)
+      ? prevTopics
+      : [...prevTopics, quizTag].slice(0, 200);
+    const logRef = doc(firestore, 'users', uid, 'logs', input.dateKey);
+    batch.set(
+      logRef,
+      {
+        hoursStudied: Math.min(24, Math.round((prevHours + addedHours) * 100) / 100),
+        focusArea: input.existingTodayLog?.focusArea || `${input.attempt.topicName} Topic Quiz`,
+        topicsDone: nextTopics,
+        mood: input.existingTodayLog?.mood ?? 'Focused',
+        note: input.existingTodayLog?.note ?? '',
+      },
+      { merge: true }
+    );
+  }
+
+  if (input.nextRewards && input.attempt.xpEarned > 0) {
+    const rewardsRef = doc(firestore, 'users', uid, 'rewards', 'summary');
+    batch.set(rewardsRef, {
+      bonusXp: Math.max(0, Math.round(input.nextRewards.bonusXp)),
+      freezeTokens: Math.max(0, Math.min(10, Math.round(input.nextRewards.freezeTokens))),
+      freezeWeekKey: input.nextRewards.freezeWeekKey,
+      frozenDateKeys: input.nextRewards.frozenDateKeys.slice(-400),
+      unlockedOutfits: input.nextRewards.unlockedOutfits.slice(0, 20),
+      lastCelebratedLevel: Math.max(1, Math.round(input.nextRewards.lastCelebratedLevel)),
+      updatedAt: input.nextRewards.updatedAt,
+    });
+  }
+
+  await batch.commit();
+  return attemptRef.id;
+}
+
+export async function rescheduleQuizTopicRevision(
+  uid: string,
+  topicId: string,
+  patch: {
+    wrongQuestionIds: string[];
+    revisitNextAt: string | null;
+    revisitIntervalDays: number | null;
+  }
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'quizStats', topicId);
+  await updateDoc(ref, {
+    wrongQuestionIds: patch.wrongQuestionIds.slice(0, 50),
+    revisitNextAt: patch.revisitNextAt,
+    revisitIntervalDays: patch.revisitIntervalDays,
+  });
+}
+
+export function subscribeQuizUsage(
+  uid: string,
+  onData: (usage: QuizUsageDoc | null) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  return subscribeSingleDoc<QuizUsageDoc>(
+    uid,
+    'meta',
+    'quizUsage',
+    (_id, raw) => ({
+      dateKey: typeof raw.dateKey === 'string' ? raw.dateKey : '',
+      minuteBucket: typeof raw.minuteBucket === 'number' ? raw.minuteBucket : 0,
+      dailyCount: typeof raw.dailyCount === 'number' ? raw.dailyCount : 0,
+      minuteCount: typeof raw.minuteCount === 'number' ? raw.minuteCount : 0,
+      dailyLimit: typeof raw.dailyLimit === 'number' ? raw.dailyLimit : 20,
+      minuteLimit: typeof raw.minuteLimit === 'number' ? raw.minuteLimit : 5,
+      updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : '',
+    }),
+    onData,
+    onError
+  );
+}
+
+export async function getCachedAiQuiz(
+  uid: string,
+  cacheKey: string
+): Promise<QuizCacheDoc | null> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'quizCache', cacheKey);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return null;
+  const raw = snap.data() as DocumentData;
+  const expiresAt = typeof raw.expiresAt === 'string' ? raw.expiresAt : '';
+  if (!expiresAt || expiresAt <= new Date().toISOString()) {
+    return null;
+  }
+  const questions = Array.isArray(raw.questions) ? (raw.questions as QuizQuestion[]) : [];
+  if (questions.length === 0) return null;
+  return {
+    cacheKey: typeof raw.cacheKey === 'string' ? raw.cacheKey : cacheKey,
+    language: (raw.language === 'javascript' ? 'javascript' : 'java') as QuizLanguage,
+    topic: typeof raw.topic === 'string' ? raw.topic : '',
+    normalizedTopic: typeof raw.normalizedTopic === 'string' ? raw.normalizedTopic : '',
+    difficulty: (raw.difficulty === 'easy' || raw.difficulty === 'medium'
+      ? raw.difficulty
+      : 'mixed') as QuizDifficultyMode,
+    questions: questions.map((q) => ({ ...q, aiGenerated: true })),
+    dsaTopics: Array.isArray(raw.dsaTopics) ? (raw.dsaTopics as AllowedDsaTopic[]) : [],
+    modelUsed: typeof raw.modelUsed === 'string' ? raw.modelUsed : undefined,
+    createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : '',
+    expiresAt,
+  };
+}
+
+export async function saveCachedAiQuiz(
+  uid: string,
+  cacheDoc: QuizCacheDoc
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'quizCache', cacheDoc.cacheKey);
+  await setDoc(ref, {
+    cacheKey: cacheDoc.cacheKey,
+    language: cacheDoc.language,
+    topic: cacheDoc.topic.slice(0, 80),
+    normalizedTopic: cacheDoc.normalizedTopic.slice(0, 80),
+    difficulty: cacheDoc.difficulty,
+    questions: cacheDoc.questions.slice(0, 5),
+    dsaTopics: cacheDoc.dsaTopics.slice(0, 6),
+    modelUsed: cacheDoc.modelUsed ?? null,
+    createdAt: cacheDoc.createdAt,
+    expiresAt: cacheDoc.expiresAt,
+  });
+
+  // Cap stored cached AI quizzes at 20 per user by pruning oldest entries
+  const snap = await getDocs(
+    query(collection(firestore, 'users', uid, 'quizCache'), orderBy('createdAt', 'desc'))
+  );
+  if (snap.docs.length > 20) {
+    const ops: BatchOp[] = snap.docs
+      .slice(20)
+      .map((d) => (batch) => batch.delete(d.ref));
+    await commitInChunks(firestore, ops);
+  }
+}
+
+export async function submitQuizQuestionReport(
+  uid: string,
+  input: Omit<QuizReportDoc, 'id' | 'createdAt'>
+): Promise<string> {
+  const firestore = await requireDb();
+  const ref = doc(collection(firestore, 'users', uid, 'quizReports'));
+  await setDoc(ref, {
+    id: ref.id,
+    questionHash: input.questionHash.slice(0, 64),
+    language: input.language,
+    topicName: input.topicName.slice(0, 160),
+    questionText: input.questionText.slice(0, 600),
+    reason: input.reason.slice(0, 120),
+    details: input.details ? input.details.slice(0, 500) : null,
+    createdAt: new Date().toISOString(),
+  });
+  return ref.id;
 }

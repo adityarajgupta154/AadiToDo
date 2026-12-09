@@ -37,6 +37,11 @@ import {
   useTasks,
   useWeeks,
 } from '@/hooks/useRoadmapData';
+import {
+  buildUserBackupPayload,
+  downloadBackupPayload,
+  exportUserBackup,
+} from '@/utils/backupExport';
 import { playSfx, unlockSoundPack } from '@/lib/soundPack';
 import { ACCENT_THEMES, MASCOT_OUTFITS } from '@/utils/themeEngine';
 import {
@@ -242,38 +247,31 @@ export function SettingsPage() {
     }
   };
 
-  const buildBackupPayload = (): RoadmapBackupPayload => ({
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    profile: {
+  const buildBackupPayload = (): RoadmapBackupPayload =>
+    buildUserBackupPayload({
       startDate,
       dailyTargetHours,
       theme: currentTheme,
-    },
-    weeks,
-    tasks,
-    leetcode: questions,
-    projects,
-    logs,
-    resources,
-  });
-
-  const downloadBackupFile = (payload: RoadmapBackupPayload, filename: string) => {
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: 'application/json',
+      weeks,
+      tasks,
+      leetcode: questions,
+      projects,
+      logs,
+      resources,
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
 
   const handleExportJson = () => {
-    downloadBackupFile(buildBackupPayload(), `ai-roadmap-backup-${formatDateKey(new Date())}.json`);
+    exportUserBackup({
+      startDate,
+      dailyTargetHours,
+      theme: currentTheme,
+      weeks,
+      tasks,
+      leetcode: questions,
+      projects,
+      logs,
+      resources,
+    });
     toast.success('Full JSON backup downloaded!');
   };
 
@@ -300,7 +298,7 @@ export function SettingsPage() {
     setImporting(true);
     setImportProgress(null);
     if (!resumeMode) {
-      downloadBackupFile(
+      downloadBackupPayload(
         buildBackupPayload(),
         `ai-roadmap-pre-import-${formatDateKey(new Date())}.json`
       );
@@ -358,7 +356,7 @@ export function SettingsPage() {
     setResetting(true);
     try {
       await resetRoadmapToDefault(user.uid, startDate);
-      toast.success('Roadmap weeks and tasks reset to default!');
+      toast.success('Roadmap synced cleanly with v2 default weeks and tasks!');
       setResetOpen(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Reset failed.');
@@ -769,6 +767,61 @@ export function SettingsPage() {
               </div>
             </div>
 
+            {/* Topic Quiz Streak & Log Toggle */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1F2430]/15 bg-white/80 px-3.5 py-2.5 dark:border-navy-border dark:bg-navy-card">
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-bold text-ink">
+                  Count Topic Quizzes Toward Study Streak
+                </div>
+                <div className="text-[11px] text-ink-muted">
+                  When on (default), completing a Topic Quiz logs minutes spent &amp; keeps your streak alive.
+                </div>
+              </div>
+              <Button
+                variant={preferences.quizCountsForStreak !== false ? 'gold' : 'outline'}
+                size="sm"
+                data-testid="toggle-quiz-streak-btn"
+                onClick={() => {
+                  const next = preferences.quizCountsForStreak === false;
+                  void updatePreferences({ quizCountsForStreak: next });
+                  toast.info(
+                    next
+                      ? 'Topic Quizzes will count toward your study streak.'
+                      : 'Topic Quizzes excluded from daily streak logging.'
+                  );
+                }}
+              >
+                {preferences.quizCountsForStreak !== false ? 'Enabled' : 'Disabled'}
+              </Button>
+            </div>
+
+            {/* AI Quiz Explanation Style */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1F2430]/15 bg-white/80 px-3.5 py-2.5 dark:border-navy-border dark:bg-navy-card">
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-bold text-ink">AI Quiz Explanation Tone</div>
+                <div className="text-[11px] text-ink-muted">
+                  Choose warm Hinglish buddy notes or crisp English explanations for AI-generated MCQs.
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                data-testid="toggle-ai-explanation-style-btn"
+                onClick={() => {
+                  const next =
+                    preferences.quizExplanationStyle === 'english' ? 'hinglish' : 'english';
+                  void updatePreferences({ quizExplanationStyle: next });
+                  toast.info(
+                    next === 'english'
+                      ? 'AI quiz explanations set to plain English.'
+                      : 'AI quiz explanations set to Hinglish.'
+                  );
+                }}
+              >
+                {preferences.quizExplanationStyle === 'english' ? 'English' : 'Hinglish'}
+              </Button>
+            </div>
+
             {/* Procedural Sound Pack */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1F2430]/15 bg-white/80 px-3.5 py-2.5 dark:border-navy-border dark:bg-navy-card">
               <div className="min-w-0 flex-1">
@@ -1138,8 +1191,9 @@ export function SettingsPage() {
         }
       >
         <p className="text-sm text-ink-muted">
-          This restores all 24 default weeks and 144 starter tasks (all unchecked). Your DSA logs,
-          projects, study hours, and custom resources will NOT be deleted.
+          Restores all 24 default weeks and 170 starter tasks from the v2 roadmap (including
+          JavaScript from Week 1) without losing your checked tasks, notes, time spent, or custom
+          tasks. Your DSA logs, projects, study hours, and resources are preserved.
         </p>
       </Modal>
 

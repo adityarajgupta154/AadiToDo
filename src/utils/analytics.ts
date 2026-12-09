@@ -1,7 +1,8 @@
 import { MONTH_THEMES, type MonthNumber } from '@/components/ui/monthThemes';
 import { SEED_MONTHS } from '@/data/roadmap';
-import type { LeetCodeQuestionDoc, RoadmapWeekDoc, StudyLogDoc } from '@/types';
+import type { LeetCodeQuestionDoc, RoadmapTaskDoc, RoadmapWeekDoc, StudyLogDoc } from '@/types';
 import type { ProgressCounts } from './progress';
+import { resolveTaskTrack, TRACK_META } from './taskTrack';
 
 export interface WeeklyHoursPoint {
   week: string;
@@ -131,6 +132,48 @@ export function buildWeakTopicsSeries(
     }))
     .sort((a, b) => b.totalWeak - a.totalWeak || b.stuck - a.stuck)
     .slice(0, 8);
+}
+
+export interface TrackHoursPoint {
+  track: string;
+  label: string;
+  plannedHours: number;
+  completedHours: number;
+  doneTasks: number;
+  totalTasks: number;
+}
+
+export function buildTrackHoursSeries(tasks: RoadmapTaskDoc[]): TrackHoursPoint[] {
+  const byTrack = new Map<
+    string,
+    { plannedMin: number; completedMin: number; doneTasks: number; totalTasks: number }
+  >();
+  for (const t of tasks) {
+    const tr = resolveTaskTrack(t);
+    const cur = byTrack.get(tr) ?? {
+      plannedMin: 0,
+      completedMin: 0,
+      doneTasks: 0,
+      totalTasks: 0,
+    };
+    cur.plannedMin += t.estMinutes || 0;
+    const spentOrEst = t.timeSpentMin > 0 ? t.timeSpentMin : t.done ? t.estMinutes || 0 : 0;
+    cur.completedMin += spentOrEst;
+    cur.totalTasks += 1;
+    if (t.done) cur.doneTasks += 1;
+    byTrack.set(tr, cur);
+  }
+
+  return Array.from(byTrack.entries())
+    .map(([tr, vals]) => ({
+      track: tr,
+      label: TRACK_META[tr as keyof typeof TRACK_META]?.label ?? tr,
+      plannedHours: Math.round((vals.plannedMin / 60) * 10) / 10,
+      completedHours: Math.round((vals.completedMin / 60) * 10) / 10,
+      doneTasks: vals.doneTasks,
+      totalTasks: vals.totalTasks,
+    }))
+    .sort((a, b) => b.plannedHours - a.plannedHours);
 }
 
 export function buildMonthCompletionSeries(

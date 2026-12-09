@@ -8,8 +8,10 @@ import { GamificationEffectsLayer } from '@/components/gamification/Gamification
 import { RoadmapMetricsProvider } from '@/contexts/RoadmapMetricsContext';
 import { StreakProvider } from '@/contexts/StreakContext';
 import { DailyBriefing } from '@/features/briefing/DailyBriefing';
+import { RoadmapMigrationModal } from '@/features/migration/RoadmapMigrationModal';
 import { PracticeFinderModal } from '@/features/practice/PracticeFinderModal';
 import { StreakNotificationWatcher } from '@/hooks/useStreakNotifications';
+import { needsRoadmapMigration } from '@/lib/roadmapMigration';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { formatDateKey } from '@/utils/progress';
 import { useAuth } from './useAuth';
@@ -20,14 +22,19 @@ const FocusModeModal = lazy(() =>
 const WeeklyWrapUpModal = lazy(() =>
   import('@/features/stories/WeeklyWrapUpModal').then((m) => ({ default: m.WeeklyWrapUpModal }))
 );
+const TopicQuizModal = lazy(() =>
+  import('@/features/quiz/TopicQuizModal').then((m) => ({ default: m.TopicQuizModal }))
+);
 
 export function ProtectedRoute({ children }: { children?: ReactNode }) {
   const { user, profile, loading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const roadmapLoading = useRoadmapStore((s) => s.loading);
+  const tasks = useRoadmapStore((s) => s.tasks);
   const setBriefingOpen = useRoadmapStore((s) => s.setBriefingOpen);
   const autoCheckedForUid = useRef<string | null>(null);
+  const migrationPending = Boolean(profile && needsRoadmapMigration(profile, tasks));
 
   // Handle manifest app shortcut (/app?action=briefing)
   useEffect(() => {
@@ -45,7 +52,7 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
   }, [location.pathname, location.search, navigate, roadmapLoading, setBriefingOpen, user]);
 
   useEffect(() => {
-    if (!user || !profile || roadmapLoading) return;
+    if (!user || !profile || roadmapLoading || migrationPending) return;
     if (autoCheckedForUid.current === user.uid) return;
     autoCheckedForUid.current = user.uid;
 
@@ -55,7 +62,7 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
     if (shouldShow) {
       setBriefingOpen(true);
     }
-  }, [user, profile, roadmapLoading, setBriefingOpen]);
+  }, [migrationPending, user, profile, roadmapLoading, setBriefingOpen]);
 
   useEffect(() => {
     if (!user) {
@@ -76,6 +83,7 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
       <StreakProvider>
         {children ?? <Outlet />}
         <DailyBriefing />
+        <RoadmapMigrationModal />
         <PracticeFinderModal />
         <CommandPalette />
         <NotificationPanel />
@@ -85,6 +93,7 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
         <Suspense fallback={null}>
           <FocusModeModal />
           <WeeklyWrapUpModal />
+          <TopicQuizModal />
         </Suspense>
       </StreakProvider>
     </RoadmapMetricsProvider>

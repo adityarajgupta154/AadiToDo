@@ -1,10 +1,17 @@
 import { useState } from 'react';
-import { ChevronDown, Layers, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ChevronDown, Layers, Sparkles, X } from 'lucide-react';
 import { AppShell } from '@/components/layout';
 import { AchievementsSection } from '@/components/gamification/AchievementsSection';
 import { XpLevelBar } from '@/components/gamification/XpLevelBar';
 import { SundayRevisionBanner } from '@/components/layout/SundayRevisionBanner';
-import { Card, type MonthNumber } from '@/components/ui';
+import { Badge, Button, Card, type MonthNumber } from '@/components/ui';
+import { ROADMAP_VERSION } from '@/data/roadmap';
+import { useAuth } from '@/features/auth/useAuth';
+import {
+  dismissWhatsNewForUid,
+  readWhatsNewPendingForUid,
+} from '@/lib/roadmapMigration';
 import { useDailyPlan } from '@/hooks/useDailyPlan';
 import { useRoadmapMetrics } from '@/hooks/useRoadmapData';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
@@ -50,14 +57,80 @@ function StickyTodayPlanBar() {
 }
 
 export function DashboardPage() {
+  const { user } = useAuth();
   const { currentWeekIndex, monthProgress, dsaSolvedCount, projectsByMonth } = useRoadmapMetrics();
+  const whatsNewBannerVersion = useRoadmapStore((s) => s.whatsNewBannerVersion);
+  const setWhatsNewBannerVersion = useRoadmapStore((s) => s.setWhatsNewBannerVersion);
   const [towerOpen, setTowerOpen] = useState(true);
+  const [whatsNewDismissed, setWhatsNewDismissed] = useState(false);
   const currentMonth = Math.min(6, Math.max(1, Math.ceil(currentWeekIndex / 4))) as MonthNumber;
+
+  const showWhatsNewCard =
+    Boolean(user) &&
+    !whatsNewDismissed &&
+    (whatsNewBannerVersion === ROADMAP_VERSION ||
+      (user ? readWhatsNewPendingForUid(user.uid, ROADMAP_VERSION) : false));
+
+  const handleDismissWhatsNew = () => {
+    setWhatsNewDismissed(true);
+    setWhatsNewBannerVersion(null);
+    if (user) {
+      dismissWhatsNewForUid(user.uid, ROADMAP_VERSION);
+    }
+  };
 
   return (
     <AppShell>
       <StickyTodayPlanBar />
       <HeroPoster />
+      {showWhatsNewCard && (
+        <Card
+          accent="gold"
+          radius="md"
+          padding="sm"
+          className="mt-4 border-amber-400/70 bg-gradient-to-r from-[#FFF7DB] via-white to-[#FFF1C7] dark:from-[#1B223C] dark:via-[#141B30] dark:to-[#1B243E]"
+          data-testid="whats-new-v2-banner"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="yellow">What&apos;s New · v{ROADMAP_VERSION}</Badge>
+                <span className="font-display text-sm font-extrabold text-ink sm:text-base">
+                  JavaScript Added from Week 1!
+                </span>
+              </div>
+              <p className="text-xs text-ink-muted">
+                28 bite-sized JavaScript sessions now run alongside Java &amp; DSA in Weeks 1–8
+                (ES6, DOM, async/fetch mini-project, and React prep). Filter by track on any Week or
+                in Daily Briefing — all your previous progress is intact.
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Link to="/week/1" onClick={handleDismissWhatsNew}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="primary"
+                    rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                  >
+                    Open Week 1 JS
+                  </Button>
+                </Link>
+                <Button type="button" size="sm" variant="ghost" onClick={handleDismissWhatsNew}>
+                  Got it
+                </Button>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleDismissWhatsNew}
+              aria-label="Dismiss What's New"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-black/10 text-ink-muted hover:bg-black/5 dark:border-white/10"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </Card>
+      )}
       <XpLevelBar className="mt-4" />
       <SmartTodaySection />
       <GoalStrip />

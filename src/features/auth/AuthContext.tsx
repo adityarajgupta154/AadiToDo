@@ -159,6 +159,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                       : prev?.dailyTargetHours ?? 3.5,
                   theme: data.theme === 'dark' ? 'dark' : 'light',
                   createdAt: prev?.createdAt ?? initialDoc.createdAt,
+                  roadmapVersion:
+                    typeof data.roadmapVersion === 'number'
+                      ? data.roadmapVersion
+                      : (prev?.roadmapVersion ?? initialDoc.roadmapVersion ?? 1),
                   lastBriefingDate:
                     typeof data.lastBriefingDate === 'string'
                       ? data.lastBriefingDate

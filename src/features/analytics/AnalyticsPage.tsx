@@ -17,13 +17,24 @@ import {
 } from 'recharts';
 import { CHART_TOOLTIP_STYLE, ChartCard } from '@/components/charts';
 import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
-import { Badge, Card, CountUp, ScrollRow, StaggerGrid, StaggerItem } from '@/components/ui';
+import { Badge, Button, Card, CountUp, ScrollRow, StaggerGrid, StaggerItem } from '@/components/ui';
 import { useIsMobile } from '@/hooks/useResponsive';
-import { useLeetCode, useLogs, useRoadmapMetrics, useWeeks } from '@/hooks/useRoadmapData';
+import {
+  useLeetCode,
+  useLogs,
+  useQuizAttempts,
+  useQuizStats,
+  useRoadmapMetrics,
+  useTasks,
+  useWeeks,
+} from '@/hooks/useRoadmapData';
+import { useRoadmapStore } from '@/store/useRoadmapStore';
+import { getMasteryBadgeMeta } from '@/utils/topicQuiz';
 import {
   buildDifficultySplitSeries,
   buildDsaOverTimeSeries,
   buildMonthCompletionSeries,
+  buildTrackHoursSeries,
   buildWeakTopicsSeries,
   buildWeeklyHoursSeries,
 } from '@/utils';
@@ -32,8 +43,12 @@ export function AnalyticsPage() {
   const isMobile = useIsMobile();
   const [mobileChartMode, setMobileChartMode] = useState<'stack' | 'swipe'>('stack');
   const { weeks, loading: weeksLoading } = useWeeks();
+  const { tasks, loading: tasksLoading } = useTasks();
   const { questions, loading: dsaLoading } = useLeetCode();
   const { logs, loading: logsLoading } = useLogs();
+  const quizStats = useQuizStats();
+  const quizAttempts = useQuizAttempts();
+  const openTopicQuiz = useRoadmapStore((s) => s.openTopicQuiz);
   const {
     dailyTargetHours,
     currentWeekIndex,
@@ -43,7 +58,7 @@ export function AnalyticsPage() {
     hoursSummary,
   } = useRoadmapMetrics();
 
-  const loading = weeksLoading || dsaLoading || logsLoading;
+  const loading = weeksLoading || tasksLoading || dsaLoading || logsLoading;
 
   const weeklyHoursData = useMemo(
     () => buildWeeklyHoursSeries(weeks, logs, currentWeekIndex, dailyTargetHours),
@@ -51,12 +66,21 @@ export function AnalyticsPage() {
   );
 
   const dsaTimelineData = useMemo(() => buildDsaOverTimeSeries(questions), [questions]);
+
+  const sortedQuizTopics = useMemo(
+    () =>
+      Object.values(quizStats).sort(
+        (a, b) => (b.lastAttemptAt || '').localeCompare(a.lastAttemptAt || '')
+      ),
+    [quizStats]
+  );
   const difficultyData = useMemo(() => buildDifficultySplitSeries(questions), [questions]);
   const weakTopicsData = useMemo(() => buildWeakTopicsSeries(questions), [questions]);
   const monthCompletionData = useMemo(
     () => buildMonthCompletionSeries(monthProgress),
     [monthProgress]
   );
+  const trackHoursData = useMemo(() => buildTrackHoursSeries(tasks), [tasks]);
 
   const hasAnyHours = logs.some((l) => l.hoursStudied > 0);
   const hasAnyRoadmapTasks = overall.total > 0;
@@ -350,6 +374,43 @@ export function AnalyticsPage() {
     </ChartCard>
   );
 
+  const trackBreakdownChart = (
+    <ChartCard
+      title="Hours & Task Progress by Track"
+      subtitle="Planned vs completed/logged hours across Java, DSA, JS, Python, React, ML & AI"
+      headerRight={<Badge variant="yellow">JS · Tracked</Badge>}
+      loading={loading}
+      empty={!hasAnyRoadmapTasks}
+      emptyTitle="No track tasks loaded"
+      emptyMessage="Sign in or reset roadmap tasks to inspect track-wise hours."
+      className="lg:col-span-2"
+    >
+      <div className="h-[240px] w-full min-w-0 sm:h-[260px]">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+          <BarChart
+            data={trackHoursData}
+            margin={{ top: 10, right: 12, left: isMobile ? 4 : -10, bottom: 4 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#F3E5E7" />
+            <XAxis dataKey="label" tick={{ fontSize: isMobile ? 10 : 12, fill: '#1F2430' }} />
+            <YAxis hide={isMobile} unit="h" tick={{ fontSize: 11, fill: '#6B7280' }} />
+            <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+            <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+            <Bar dataKey="plannedHours" name="Planned (h)" fill="#CBD5E1" radius={[6, 6, 0, 0]} />
+            <Bar
+              dataKey="completedHours"
+              name="Completed / Spent (h)"
+              fill="#F5B301"
+              stroke="#1F2430"
+              strokeWidth={1.5}
+              radius={[6, 6, 0, 0]}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </ChartCard>
+  );
+
   return (
     <AppShell>
       <Breadcrumbs items={[{ label: 'Analytics' }]} />
@@ -465,6 +526,9 @@ export function AnalyticsPage() {
             <div className="w-[88vw] max-w-[420px] shrink-0 snap-center">
               {monthCompletionChart}
             </div>
+            <div className="w-[88vw] max-w-[420px] shrink-0 snap-center">
+              {trackBreakdownChart}
+            </div>
           </ScrollRow>
         </div>
       )}
@@ -480,7 +544,84 @@ export function AnalyticsPage() {
         {difficultyChart}
         {weakTopicsChart}
         {monthCompletionChart}
+        {trackBreakdownChart}
       </div>
+
+      {/* Topic Quiz Mastery List */}
+      <Card
+        accent="gold"
+        radius="md"
+        className="mt-6"
+        data-testid="analytics-topic-mastery"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-base font-extrabold text-ink sm:text-lg">
+              Topic Mastery (Quizzes)
+            </h2>
+            <p className="text-xs text-ink-muted">
+              {quizAttempts.length} total quiz {quizAttempts.length === 1 ? 'attempt' : 'attempts'} ·{' '}
+              Green 4–5/5 · Yellow 3/5 · Red 0–2/5
+            </p>
+          </div>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => openTopicQuiz()}
+          >
+            Start Topic Quiz
+          </Button>
+        </div>
+
+        {sortedQuizTopics.length === 0 ? (
+          <p className="mt-3 rounded-xl border border-dashed border-poster-border/70 px-3 py-4 text-center text-xs font-medium text-ink-muted">
+            Complete a 5-question Java or JavaScript quiz from Today&apos;s Plan to track topic mastery here.
+          </p>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {sortedQuizTopics.map((stat) => {
+              const badge = getMasteryBadgeMeta(stat.bestScore);
+              return (
+                <div
+                  key={stat.topicId}
+                  data-testid={`mastery-topic-${stat.topicId}`}
+                  className="flex items-center justify-between gap-2 rounded-2xl border-2 border-[#1F2430]/20 bg-white p-3 dark:border-navy-border dark:bg-navy-elevated"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant={stat.language === 'java' ? 'red' : 'gold'}>
+                        {stat.language === 'java' ? 'Java' : 'JS'}
+                      </Badge>
+                      <span className="truncate font-display text-sm font-extrabold text-ink">
+                        {stat.topicName}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-[11px] font-semibold text-ink-muted">
+                      Last: {stat.lastScore}/5 · {stat.attempts} attempt{stat.attempts === 1 ? '' : 's'}
+                      {stat.wrongQuestionIds.length > 0
+                        ? ` · ${stat.wrongQuestionIds.length} to revise`
+                        : ''}
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <Badge variant={badge.variant}>{badge.label}</Badge>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openTopicQuiz({ language: stat.language, topicId: stat.topicId })
+                      }
+                      className="text-[11px] font-extrabold text-brand-red hover:underline"
+                    >
+                      Retake →
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
     </AppShell>
   );
 }

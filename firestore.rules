@@ -91,6 +91,7 @@ service cloud.firestore {
           'animationLevel',
           'accentTheme',
           'mascotOutfit',
+          'roadmapVersion',
           'notificationSettings'
         ])
         && d.keys().hasAll(['displayName', 'email', 'startDate', 'dailyTargetHours', 'theme'])
@@ -105,6 +106,7 @@ service cloud.firestore {
         && (!('animationLevel' in d) || d.animationLevel in ['auto', 'full', 'lite', 'off'])
         && (!('accentTheme' in d) || d.accentTheme in ['hero-red', 'ocean-blue', 'forest-green', 'purple-galaxy'])
         && (!('mascotOutfit' in d) || d.mascotOutfit in ['classic', 'cyber-visor', 'golden-cape', 'galaxy-suit'])
+        && (!('roadmapVersion' in d) || (d.roadmapVersion is int && d.roadmapVersion >= 1 && d.roadmapVersion <= 100))
         && (!('notificationSettings' in d) || isValidNotificationSettings(d.notificationSettings));
     }
 
@@ -151,6 +153,10 @@ service cloud.firestore {
           'notes',
           'timeSpentMin',
           'resourceLink',
+          'track',
+          'legacy',
+          'isCustom',
+          'userEdited',
           'plannedForDate',
           'revisitNextAt',
           'revisitIntervalDays'
@@ -176,6 +182,10 @@ service cloud.firestore {
         && isStr(d.notes, 20000)
         && (d.timeSpentMin is number && d.timeSpentMin >= 0 && d.timeSpentMin <= 100000)
         && isStr(d.resourceLink, 2000)
+        && (!('track' in d) || d.track in ['java', 'dsa', 'js', 'python', 'react', 'ml', 'ai', 'devops', 'general'])
+        && (!('legacy' in d) || d.legacy is bool)
+        && (!('isCustom' in d) || d.isCustom is bool)
+        && (!('userEdited' in d) || d.userEdited is bool)
         && isOptStr(d, 'plannedForDate', 32)
         && isOptStr(d, 'revisitNextAt', 32)
         && (!('revisitIntervalDays' in d) || d.revisitIntervalDays == null || (d.revisitIntervalDays is number && d.revisitIntervalDays >= 1 && d.revisitIntervalDays <= 365));
@@ -328,6 +338,48 @@ service cloud.firestore {
         && isOptStr(d, 'errorMessage', 2000);
     }
 
+    function isValidMigrationMeta(d) {
+      return d.keys().hasOnly([
+          'status',
+          'targetVersion',
+          'previousVersion',
+          'totalOps',
+          'appliedOps',
+          'addedCount',
+          'updatedCount',
+          'deletedCount',
+          'legacyCount',
+          'startedAt',
+          'updatedAt',
+          'errorMessage'
+        ])
+        && d.keys().hasAll([
+          'status',
+          'targetVersion',
+          'previousVersion',
+          'totalOps',
+          'appliedOps',
+          'addedCount',
+          'updatedCount',
+          'deletedCount',
+          'legacyCount',
+          'startedAt',
+          'updatedAt'
+        ])
+        && d.status in ['in_progress', 'completed', 'failed']
+        && (d.targetVersion is int && d.targetVersion >= 1 && d.targetVersion <= 100)
+        && (d.previousVersion is int && d.previousVersion >= 1 && d.previousVersion <= 100)
+        && (d.totalOps is int && d.totalOps >= 0 && d.totalOps <= 20000)
+        && (d.appliedOps is int && d.appliedOps >= 0 && d.appliedOps <= 20000)
+        && (d.addedCount is int && d.addedCount >= 0 && d.addedCount <= 20000)
+        && (d.updatedCount is int && d.updatedCount >= 0 && d.updatedCount <= 20000)
+        && (d.deletedCount is int && d.deletedCount >= 0 && d.deletedCount <= 20000)
+        && (d.legacyCount is int && d.legacyCount >= 0 && d.legacyCount <= 20000)
+        && isTimestampOrStrOrNull(d.startedAt)
+        && isTimestampOrStrOrNull(d.updatedAt)
+        && isOptStr(d, 'errorMessage', 2000);
+    }
+
     function isValidQuestDoc(d) {
       return d.keys().hasOnly(['dateKey', 'quests', 'bonusChestClaimed', 'updatedAt'])
         && d.keys().hasAll(['dateKey', 'quests', 'bonusChestClaimed', 'updatedAt'])
@@ -379,6 +431,170 @@ service cloud.firestore {
         && isStr(d.updatedAt, 64);
     }
 
+    function isValidQuizAttempt(d, attemptId) {
+      return d.keys().hasOnly([
+          'id',
+          'language',
+          'topicId',
+          'topicName',
+          'difficulty',
+          'startedAt',
+          'finishedAt',
+          'score',
+          'total',
+          'questionIds',
+          'answers',
+          'xpEarned',
+          'durationSec',
+          'weekId',
+          'source',
+          'countedForStreak'
+        ])
+        && d.keys().hasAll([
+          'id',
+          'language',
+          'topicId',
+          'topicName',
+          'difficulty',
+          'startedAt',
+          'finishedAt',
+          'score',
+          'total',
+          'questionIds',
+          'answers',
+          'xpEarned',
+          'durationSec',
+          'source'
+        ])
+        && d.id == attemptId
+        && isStr(d.id, 128)
+        && d.language in ['java', 'javascript']
+        && isStr(d.topicId, 64)
+        && isStr(d.topicName, 160)
+        && d.difficulty in ['easy', 'medium', 'mixed']
+        && isStr(d.startedAt, 64)
+        && isStr(d.finishedAt, 64)
+        && (d.score is int && d.score >= 0 && d.score <= 5)
+        && (d.total is int && d.total >= 1 && d.total <= 5)
+        && (d.questionIds is list && d.questionIds.size() >= 1 && d.questionIds.size() <= 5)
+        && (d.answers is list && d.answers.size() >= 1 && d.answers.size() <= 5)
+        && (d.xpEarned is number && d.xpEarned >= 0 && d.xpEarned <= 60)
+        && (d.durationSec is number && d.durationSec >= 0 && d.durationSec <= 7200)
+        && isOptStr(d, 'weekId', 64)
+        && d.source in ['bank', 'ai']
+        && (!('countedForStreak' in d) || d.countedForStreak is bool);
+    }
+
+    function isValidQuizStats(d, topicId) {
+      return d.keys().hasOnly([
+          'topicId',
+          'language',
+          'topicName',
+          'bestScore',
+          'lastScore',
+          'attempts',
+          'masteryLevel',
+          'recentQuestionIds',
+          'wrongQuestionIds',
+          'revisitNextAt',
+          'revisitIntervalDays',
+          'lastAttemptAt'
+        ])
+        && d.keys().hasAll([
+          'topicId',
+          'language',
+          'topicName',
+          'bestScore',
+          'lastScore',
+          'attempts',
+          'masteryLevel',
+          'recentQuestionIds',
+          'wrongQuestionIds',
+          'lastAttemptAt'
+        ])
+        && d.topicId == topicId
+        && isStr(d.topicId, 64)
+        && d.language in ['java', 'javascript']
+        && isStr(d.topicName, 160)
+        && (d.bestScore is int && d.bestScore >= 0 && d.bestScore <= 5)
+        && (d.lastScore is int && d.lastScore >= 0 && d.lastScore <= 5)
+        && (d.attempts is int && d.attempts >= 0 && d.attempts <= 10000)
+        && d.masteryLevel in ['novice', 'developing', 'mastered']
+        && (d.recentQuestionIds is list && d.recentQuestionIds.size() <= 30)
+        && (d.wrongQuestionIds is list && d.wrongQuestionIds.size() <= 50)
+        && isOptStr(d, 'revisitNextAt', 32)
+        && (!('revisitIntervalDays' in d) || d.revisitIntervalDays == null || (d.revisitIntervalDays is int && d.revisitIntervalDays >= 1 && d.revisitIntervalDays <= 365))
+        && isStr(d.lastAttemptAt, 64);
+    }
+
+    function isValidQuizCache(d, cacheKey) {
+      return d.keys().hasOnly([
+          'cacheKey',
+          'language',
+          'topic',
+          'normalizedTopic',
+          'difficulty',
+          'questions',
+          'dsaTopics',
+          'modelUsed',
+          'createdAt',
+          'expiresAt'
+        ])
+        && d.keys().hasAll([
+          'cacheKey',
+          'language',
+          'topic',
+          'normalizedTopic',
+          'difficulty',
+          'questions',
+          'dsaTopics',
+          'createdAt',
+          'expiresAt'
+        ])
+        && d.cacheKey == cacheKey
+        && isStr(d.cacheKey, 128)
+        && d.language in ['java', 'javascript']
+        && isStr(d.topic, 80)
+        && isStr(d.normalizedTopic, 80)
+        && d.difficulty in ['easy', 'medium', 'mixed']
+        && (d.questions is list && d.questions.size() >= 1 && d.questions.size() <= 5)
+        && (d.dsaTopics is list && d.dsaTopics.size() <= 6)
+        && isOptStr(d, 'modelUsed', 80)
+        && isStr(d.createdAt, 64)
+        && isStr(d.expiresAt, 64);
+    }
+
+    function isValidQuizReport(d, reportId) {
+      return d.keys().hasOnly([
+          'id',
+          'questionHash',
+          'language',
+          'topicName',
+          'questionText',
+          'reason',
+          'details',
+          'createdAt'
+        ])
+        && d.keys().hasAll([
+          'id',
+          'questionHash',
+          'language',
+          'topicName',
+          'questionText',
+          'reason',
+          'createdAt'
+        ])
+        && d.id == reportId
+        && isStr(d.id, 128)
+        && isStr(d.questionHash, 64)
+        && d.language in ['java', 'javascript']
+        && isStr(d.topicName, 160)
+        && isStr(d.questionText, 600)
+        && isStr(d.reason, 120)
+        && isOptStr(d, 'details', 500)
+        && isStr(d.createdAt, 64);
+    }
+
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && isValidUserDoc(request.resource.data);
@@ -419,15 +635,24 @@ service cloud.firestore {
       }
 
       match /meta/{metaId} {
-        allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid) && isStr(metaId, 64) && isValidMeta(request.resource.data);
+        allow read: if isOwner(uid);
+        allow delete: if isOwner(uid) && metaId != 'quizUsage';
+        allow create, update: if isOwner(uid)
+          && isStr(metaId, 64)
+          && metaId != 'quizUsage'
+          && (
+            (metaId == 'migration' && isValidMigrationMeta(request.resource.data))
+            || (metaId != 'migration' && isValidMeta(request.resource.data))
+          );
       }
 
       match /settings/{settingId} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid)
           && isStr(settingId, 64)
-          && request.resource.data.keys().size() <= 24;
+          && request.resource.data.keys().size() <= 24
+          && (!('quizCountsForStreak' in request.resource.data) || request.resource.data.quizCountsForStreak is bool)
+          && (!('quizExplanationStyle' in request.resource.data) || request.resource.data.quizExplanationStyle in ['hinglish', 'english']);
       }
 
       match /quests/{questId} {
@@ -443,6 +668,26 @@ service cloud.firestore {
       match /rewards/{rewardId} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && isStr(rewardId, 64) && isValidRewardsDoc(request.resource.data);
+      }
+
+      match /quizAttempts/{attemptId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(attemptId, 128) && isValidQuizAttempt(request.resource.data, attemptId);
+      }
+
+      match /quizStats/{topicId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(topicId, 64) && isValidQuizStats(request.resource.data, topicId);
+      }
+
+      match /quizCache/{cacheKey} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(cacheKey, 128) && isValidQuizCache(request.resource.data, cacheKey);
+      }
+
+      match /quizReports/{reportId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(reportId, 128) && isValidQuizReport(request.resource.data, reportId);
       }
     }
 

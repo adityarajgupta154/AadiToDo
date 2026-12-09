@@ -5,6 +5,9 @@ import type {
   FocusSessionDoc,
   LeetCodeQuestionDoc,
   ProjectDoc,
+  QuizAttemptDoc,
+  QuizTopicStatsDoc,
+  QuizUsageDoc,
   ResourceDoc,
   RewardsProfileDoc,
   RoadmapTaskDoc,
@@ -12,7 +15,14 @@ import type {
   SoundAndThemePreferencesDoc,
   StudyLogDoc,
 } from '@/types';
+import type { QuizLanguage } from '@/data/quizBank/types';
 import type { StreakStatusKind } from '@/utils/streakNotifications';
+
+export interface QuizModalPreselect {
+  language?: QuizLanguage;
+  topicId?: string;
+  startMode?: 'pick' | 'revise-wrong';
+}
 
 export interface ActiveFocusTimerState {
   endTimestamp: number | null;
@@ -39,6 +49,9 @@ interface RoadmapState {
   todayQuests: DailyQuestsDoc | null;
   rewards: RewardsProfileDoc | null;
   focusSessions: FocusSessionDoc[];
+  quizAttempts: QuizAttemptDoc[];
+  quizStats: Record<string, QuizTopicStatsDoc>;
+  quizUsage: QuizUsageDoc | null;
   preferences: SoundAndThemePreferencesDoc;
   loading: boolean;
   seeding: boolean;
@@ -50,6 +63,8 @@ interface RoadmapState {
   weeklyStoryOpen: boolean;
   practiceModalOpen: boolean;
   practiceModalTopic: string;
+  quizModalOpen: boolean;
+  quizPreselect: QuizModalPreselect | null;
   commandPaletteOpen: boolean;
   shortcutsModalOpen: boolean;
   notificationPanelOpen: boolean;
@@ -60,6 +75,7 @@ interface RoadmapState {
   pendingStreakTaskPraise: boolean;
   focusTimerStartedAt: number | null;
   focusTimerTargetHours: number;
+  whatsNewBannerVersion: number | null;
   pomodoro: ActiveFocusTimerState;
 
   setWeeks: (weeks: RoadmapWeekDoc[]) => void;
@@ -72,6 +88,9 @@ interface RoadmapState {
   setTodayQuests: (quests: DailyQuestsDoc | null) => void;
   setRewards: (rewards: RewardsProfileDoc | null) => void;
   setFocusSessions: (sessions: FocusSessionDoc[]) => void;
+  setQuizAttempts: (attempts: QuizAttemptDoc[]) => void;
+  setQuizStats: (stats: Record<string, QuizTopicStatsDoc>) => void;
+  setQuizUsage: (usage: QuizUsageDoc | null) => void;
   setPreferences: (prefs: Partial<SoundAndThemePreferencesDoc>) => void;
   markRecentlyUnlockedBadges: (ids: string[]) => void;
   setLoading: (loading: boolean) => void;
@@ -86,6 +105,8 @@ interface RoadmapState {
   setPomodoroState: (patch: Partial<ActiveFocusTimerState>) => void;
   openPracticeFinder: (topic?: string) => void;
   closePracticeFinder: () => void;
+  openTopicQuiz: (preselect?: QuizModalPreselect | null) => void;
+  closeTopicQuiz: () => void;
   setCommandPaletteOpen: (open: boolean) => void;
   setShortcutsModalOpen: (open: boolean) => void;
   setNotificationPanelOpen: (open: boolean) => void;
@@ -96,6 +117,7 @@ interface RoadmapState {
   setPendingStreakTaskPraise: (pending: boolean) => void;
   startFocusTimer: (targetHours: number) => void;
   stopFocusTimer: () => void;
+  setWhatsNewBannerVersion: (version: number | null) => void;
   reset: () => void;
 }
 
@@ -107,6 +129,8 @@ const DEFAULT_PREFERENCES: SoundAndThemePreferencesDoc = {
   soundPackEnabled: true,
   soundPackVolume: 0.5,
   hapticsEnabled: true,
+  quizCountsForStreak: true,
+  quizExplanationStyle: 'hinglish',
 };
 
 const DEFAULT_POMODORO: ActiveFocusTimerState = {
@@ -155,6 +179,9 @@ const INITIAL_STATE = {
   todayQuests: null as DailyQuestsDoc | null,
   rewards: null as RewardsProfileDoc | null,
   focusSessions: [] as FocusSessionDoc[],
+  quizAttempts: [] as QuizAttemptDoc[],
+  quizStats: {} as Record<string, QuizTopicStatsDoc>,
+  quizUsage: null as QuizUsageDoc | null,
   preferences: DEFAULT_PREFERENCES,
   loading: true,
   seeding: false,
@@ -166,6 +193,8 @@ const INITIAL_STATE = {
   weeklyStoryOpen: false,
   practiceModalOpen: false,
   practiceModalTopic: 'Array',
+  quizModalOpen: false,
+  quizPreselect: null as QuizModalPreselect | null,
   commandPaletteOpen: false,
   shortcutsModalOpen: false,
   notificationPanelOpen: false,
@@ -176,6 +205,7 @@ const INITIAL_STATE = {
   pendingStreakTaskPraise: false,
   focusTimerStartedAt: null as number | null,
   focusTimerTargetHours: 3.5,
+  whatsNewBannerVersion: null as number | null,
   pomodoro: loadPersistedPomodoro(),
 };
 
@@ -191,6 +221,9 @@ export const useRoadmapStore = create<RoadmapState>((set) => ({
   setTodayQuests: (todayQuests) => set({ todayQuests }),
   setRewards: (rewards) => set({ rewards }),
   setFocusSessions: (focusSessions) => set({ focusSessions }),
+  setQuizAttempts: (quizAttempts) => set({ quizAttempts }),
+  setQuizStats: (quizStats) => set({ quizStats }),
+  setQuizUsage: (quizUsage) => set({ quizUsage }),
   setPreferences: (patch) =>
     set((s) => ({ preferences: { ...s.preferences, ...patch } })),
   markRecentlyUnlockedBadges: (ids) =>
@@ -227,6 +260,12 @@ export const useRoadmapStore = create<RoadmapState>((set) => ({
       practiceModalTopic: topic?.trim() || s.practiceModalTopic || 'Array',
     })),
   closePracticeFinder: () => set({ practiceModalOpen: false }),
+  openTopicQuiz: (preselect) =>
+    set({
+      quizModalOpen: true,
+      quizPreselect: preselect ?? null,
+    }),
+  closeTopicQuiz: () => set({ quizModalOpen: false, quizPreselect: null }),
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
   setShortcutsModalOpen: (shortcutsModalOpen) => set({ shortcutsModalOpen }),
   setNotificationPanelOpen: (notificationPanelOpen) => set({ notificationPanelOpen }),
@@ -239,5 +278,6 @@ export const useRoadmapStore = create<RoadmapState>((set) => ({
   startFocusTimer: (targetHours) =>
     set({ focusTimerStartedAt: Date.now(), focusTimerTargetHours: targetHours }),
   stopFocusTimer: () => set({ focusTimerStartedAt: null }),
+  setWhatsNewBannerVersion: (whatsNewBannerVersion) => set({ whatsNewBannerVersion }),
   reset: () => set(INITIAL_STATE),
 }));

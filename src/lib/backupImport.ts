@@ -5,6 +5,7 @@ import type {
   RoadmapTaskDoc,
   RoadmapWeekDoc,
   StudyLogDoc,
+  TaskTrack,
   ThemeMode,
 } from '@/types';
 
@@ -26,6 +27,7 @@ export interface RoadmapBackupPayload {
     startDate: string;
     dailyTargetHours: number;
     theme: ThemeMode;
+    roadmapVersion?: number;
   };
   weeks: RoadmapWeekDoc[];
   tasks: RoadmapTaskDoc[];
@@ -89,6 +91,17 @@ export interface SafeImportOptions {
 
 const VALID_WEEK_STATUSES = new Set(['Upcoming', 'In Progress', 'Done', 'Late']);
 const VALID_TASK_TYPES = new Set(['study', 'practice', 'build', 'revise']);
+const VALID_TASK_TRACK_SET = new Set([
+  'java',
+  'dsa',
+  'js',
+  'python',
+  'react',
+  'ml',
+  'ai',
+  'devops',
+  'general',
+]);
 const VALID_DIFFICULTIES = new Set(['Easy', 'Medium', 'Hard']);
 const VALID_DSA_STATUSES = new Set(['Solved', 'Revisit', 'Stuck']);
 const VALID_PROJECT_STATUSES = new Set(['Not Started', 'In Progress', 'Done']);
@@ -149,6 +162,10 @@ export function validateRoadmapBackup(raw: unknown): RoadmapBackupPayload {
     throw new Error('profile.theme must be "light" or "dark".');
   }
   const theme: ThemeMode = raw.profile.theme;
+  const roadmapVersion =
+    raw.profile.roadmapVersion === undefined
+      ? undefined
+      : assertNum(raw.profile.roadmapVersion, 'profile.roadmapVersion', 1, 100, true);
 
   if (!Array.isArray(raw.weeks) || raw.weeks.length > 50) {
     throw new Error('weeks must be an array of at most 50 entries.');
@@ -190,6 +207,14 @@ export function validateRoadmapBackup(raw: unknown): RoadmapBackupPayload {
       item.plannedForDate === null || item.plannedForDate === undefined
         ? null
         : assertStr(item.plannedForDate, `tasks[${idx}].plannedForDate`, 32);
+    let track: TaskTrack | undefined;
+    if (item.track !== undefined && item.track !== null && item.track !== '') {
+      const parsedTrack = assertStr(item.track, `tasks[${idx}].track`, 32, 1);
+      if (!VALID_TASK_TRACK_SET.has(parsedTrack)) {
+        throw new Error(`tasks[${idx}].track is invalid.`);
+      }
+      track = parsedTrack as TaskTrack;
+    }
     return {
       id: assertStr(item.id, `tasks[${idx}].id`, 128, 1),
       weekId: assertStr(item.weekId, `tasks[${idx}].weekId`, 64, 1),
@@ -202,6 +227,10 @@ export function validateRoadmapBackup(raw: unknown): RoadmapBackupPayload {
       notes: assertStr(item.notes ?? '', `tasks[${idx}].notes`, 20000),
       timeSpentMin: assertNum(item.timeSpentMin ?? 0, `tasks[${idx}].timeSpentMin`, 0, 100000),
       resourceLink: assertStr(item.resourceLink ?? '', `tasks[${idx}].resourceLink`, 2000),
+      ...(track !== undefined ? { track } : {}),
+      ...(typeof item.legacy === 'boolean' ? { legacy: item.legacy } : {}),
+      ...(typeof item.isCustom === 'boolean' ? { isCustom: item.isCustom } : {}),
+      ...(typeof item.userEdited === 'boolean' ? { userEdited: item.userEdited } : {}),
       ...(plannedForDate !== null ? { plannedForDate } : {}),
     };
   });
@@ -341,6 +370,7 @@ export function validateRoadmapBackup(raw: unknown): RoadmapBackupPayload {
       startDate,
       dailyTargetHours,
       theme,
+      ...(roadmapVersion !== undefined ? { roadmapVersion } : {}),
     },
     weeks,
     tasks,

@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
 import type { User } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { ROADMAP_VERSION } from '@/data/roadmap';
 import { getFirestoreDb } from '@/lib/firebaseDb';
 import type { UserProfile } from '@/types';
 import {
@@ -20,6 +21,7 @@ export async function ensureUserDoc(user: User): Promise<UserProfile> {
     dailyTargetHours: 3.5,
     theme: 'light',
     createdAt: today,
+    roadmapVersion: ROADMAP_VERSION,
     showDailyBriefing: true,
     notificationSettings: cachedNotif,
   };
@@ -37,6 +39,7 @@ export async function ensureUserDoc(user: User): Promise<UserProfile> {
       startDate: fallbackProfile.startDate,
       dailyTargetHours: fallbackProfile.dailyTargetHours,
       theme: fallbackProfile.theme,
+      roadmapVersion: ROADMAP_VERSION,
       showDailyBriefing: true,
       notificationSettings: DEFAULT_STREAK_NOTIFICATION_SETTINGS,
       createdAt: serverTimestamp(),
@@ -64,6 +67,7 @@ export async function ensureUserDoc(user: User): Promise<UserProfile> {
       typeof data.dailyTargetHours === 'number' ? data.dailyTargetHours : 3.5,
     theme: data.theme === 'dark' ? 'dark' : 'light',
     createdAt: typeof data.createdAt === 'string' ? data.createdAt : today,
+    roadmapVersion: typeof data.roadmapVersion === 'number' ? data.roadmapVersion : 1,
     lastBriefingDate:
       typeof data.lastBriefingDate === 'string' ? data.lastBriefingDate : undefined,
     showDailyBriefing: data.showDailyBriefing !== false,

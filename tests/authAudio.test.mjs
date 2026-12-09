@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it } from 'node:test';
+import { TASK_COMPLETE_SOUND } from '../src/lib/audio.ts';
 import {
   formatFirebaseAuthErrorCode,
   resolveAuthSoundConfig,
@@ -56,5 +59,12 @@ describe('BUG-07 auth error-code to sound mapping & audio config', () => {
       enabled: true,
       volume: 0.85,
     });
+  });
+
+  it('configures TASK_COMPLETE_SOUND to the existing nuagghhhh-scream_H3TDo14.mp3 asset', () => {
+    assert.equal(TASK_COMPLETE_SOUND.url, '/sounds/nuagghhhh-scream_H3TDo14.mp3');
+    const mp3Path = path.resolve(process.cwd(), 'public', 'sounds', 'nuagghhhh-scream_H3TDo14.mp3');
+    assert.equal(fs.existsSync(mp3Path), true);
+    assert.ok(fs.statSync(mp3Path).size > 1000);
   });
 });

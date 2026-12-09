@@ -17,7 +17,7 @@ import { useIsMobile } from '@/hooks/useResponsive';
 const STATS = [
   { target: 24, suffix: '', label: 'Structured Weeks' },
   { target: 6, suffix: '', label: 'Themed Months' },
-  { target: 144, suffix: '+', label: 'Concrete Tasks' },
+  { target: 170, suffix: '+', label: 'Concrete Tasks' },
   { target: 120, suffix: '+', label: 'DSA Target Qs' },
   { target: 3, suffix: '', label: 'Flagship AI Projects' },
 ];

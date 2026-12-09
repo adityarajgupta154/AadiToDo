@@ -83,6 +83,10 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/__/, /^\/api/, /^\/offline\.html$/],
         runtimeCaching: [
           {
+            urlPattern: /^\/api\/.*/i,
+            handler: 'NetworkOnly',
+          },
+          {
             urlPattern: /\/assets\/.*\.js$/i,
             handler: 'StaleWhileRevalidate',
             options: {

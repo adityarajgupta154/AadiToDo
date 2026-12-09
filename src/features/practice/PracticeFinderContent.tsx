@@ -846,6 +846,58 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
         </>
       )}
 
+      {/* JavaScript Practice & Verified Study Plans */}
+      <Card accent="gold" tinted radius="md" padding="sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-display text-sm font-extrabold text-ink">
+                JavaScript Practice &amp; Study Plans
+              </h3>
+              <Badge variant="yellow">JS · W1–W8</Badge>
+            </div>
+            <p className="mt-0.5 text-[11px] text-ink-muted">
+              Verified official JS practice paths pairing with your Week 1–8 JavaScript tasks.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <a
+              href="https://leetcode.com/studyplan/30-days-of-javascript/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Button size="sm" variant="gold" rightIcon={<ExternalLink className="h-3 w-3" />}>
+                30 Days of JS (LeetCode)
+              </Button>
+            </a>
+            <a href="https://javascript.info/" target="_blank" rel="noopener noreferrer">
+              <Button size="sm" variant="outline" rightIcon={<ExternalLink className="h-3 w-3" />}>
+                JavaScript.info
+              </Button>
+            </a>
+            <a
+              href="https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Button size="sm" variant="outline" rightIcon={<ExternalLink className="h-3 w-3" />}>
+                freeCodeCamp JS
+              </Button>
+            </a>
+            <a
+              href="https://developer.mozilla.org/en-US/docs/Web/JavaScript"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Button size="sm" variant="ghost" rightIcon={<ExternalLink className="h-3 w-3" />}>
+                MDN JS
+              </Button>
+            </a>
+          </div>
+        </div>
+      </Card>
+
       {/* Always-Visible LeetCode Filtered Fallback Row */}
       <Card accent="red" radius="md" padding="sm">
         <div className="flex flex-wrap items-center justify-between gap-3">

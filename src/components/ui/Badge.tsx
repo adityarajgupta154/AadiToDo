@@ -5,6 +5,7 @@ export type BadgeVariant =
   | 'default'
   | 'red'
   | 'gold'
+  | 'yellow'
   | 'success'
   | 'warning'
   | 'danger'
@@ -22,6 +23,8 @@ const VARIANT_CLASSES: Record<BadgeVariant, string> = {
     'bg-gray-100 text-ink border-[1.5px] border-[#1F2430]/20 dark:bg-white/10 dark:text-gray-100 dark:border-white/20',
   red: 'bg-month-1-tint text-brand-red-deep border-[1.5px] border-[#1F2430]/25 dark:border-red-400/45 dark:text-red-200',
   gold: 'bg-month-2-tint text-[#925800] border-[1.5px] border-[#1F2430]/25 dark:border-amber-400/45 dark:text-amber-200',
+  yellow:
+    'bg-[#FEF08A] text-[#713F12] border-[1.5px] border-[#1F2430]/25 dark:bg-yellow-500/20 dark:text-yellow-200 dark:border-yellow-400/50',
   success:
     'bg-month-5-tint text-[#1D6F34] border-[1.5px] border-[#1F2430]/25 dark:border-emerald-400/45 dark:text-emerald-200',
   warning:
