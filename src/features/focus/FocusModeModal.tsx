@@ -22,7 +22,6 @@ import {
   unlockSoundPack,
   type AmbientSoundKind,
 } from '@/lib/soundPack';
-import { WaterfillLogo } from '@/motion';
 import { useGamificationFeedbackStore } from '@/store/useGamificationFeedbackStore';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import type { RewardsProfileDoc } from '@/types';
@@ -513,18 +512,9 @@ export function FocusModeModal() {
           </select>
         </div>
 
-        {/* Hourglass Draining WaterfillLogo + Mascot */}
+        {/* Focused Mascot + Timer Progress */}
         <div className="relative flex flex-col items-center gap-3 rounded-3xl border-2 border-white/15 bg-white/5 px-8 py-6 backdrop-blur-md">
-          <div className="flex items-center justify-center gap-5">
-            <WaterfillLogo
-              progress={progressRatio}
-              size={132}
-              shape="logo"
-              colour={pomodoro.phase === 'break' ? '#34D399' : undefined}
-              accentColour={pomodoro.phase === 'break' ? '#A7F3D0' : undefined}
-              enableTilt
-              label="Focus session hourglass draining progress"
-            />
+          <div className="flex flex-col items-center justify-center gap-3">
             <Mascot
               mood={
                 sessionCompletedSummary
@@ -533,7 +523,7 @@ export function FocusModeModal() {
                     ? 'focused'
                     : 'happy'
               }
-              size="lg"
+              size="xl"
               speech={
                 sessionCompletedSummary
                   ? `Shabash! +${sessionCompletedSummary.xpEarned} XP ⚡`
@@ -543,6 +533,22 @@ export function FocusModeModal() {
               }
               speechPlacement="top"
             />
+            <div
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progressRatio * 100)}
+              aria-label="Focus session progress"
+              className="h-2.5 w-48 overflow-hidden rounded-full border border-white/20 bg-white/10"
+            >
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{
+                  width: `${Math.round(progressRatio * 100)}%`,
+                  backgroundColor: pomodoro.phase === 'break' ? '#34D399' : '#F5B301',
+                }}
+              />
+            </div>
           </div>
 
           {/* Big Countdown */}

@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Mascot } from '@/components/ui/Mascot';
-import { OrbitText, WaterfillLogo } from '@/motion';
 import { PosterBackground } from './HeaderDecorators';
 
 /**
- * Themed branded splash screen displayed while Firebase auth/data resolves,
- * filling the WaterfillLogo smoothly with orbiting mission text.
+ * Themed branded splash screen displayed while Firebase auth/data resolves.
  */
 export function AppSplashScreen({
   label = 'Loading Mission Control...',
@@ -41,26 +39,8 @@ export function AppSplashScreen({
     >
       <PosterBackground />
       <div className="relative z-10 flex flex-col items-center">
-        <div className="comic-sticker flex items-center justify-center rounded-poster-lg bg-white px-5 py-4 dark:bg-[#181d29]">
-          <OrbitText
-            text="INITIALIZING MISSION CONTROL • LOADING ROADMAP"
-            radius={62}
-            speed={16}
-            fontSize={7.5}
-            colour="#D7263D"
-            ariaLabel="Initializing Mission Control and loading roadmap"
-          >
-            <div className="flex flex-col items-center gap-1">
-              <WaterfillLogo
-                progress={activeProgress}
-                size={52}
-                shape="logo"
-                month={1}
-                label={`App loading splash at ${Math.round(activeProgress * 100)}%`}
-              />
-              <Mascot mood="thinking" size={44} animate={false} />
-            </div>
-          </OrbitText>
+        <div className="comic-sticker flex items-center justify-center rounded-poster-lg bg-white px-6 py-5 dark:bg-[#181d29]">
+          <Mascot mood="thinking" size={76} />
         </div>
         <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
           <span className="text-brand-red">AI</span> Roadmap Tracker

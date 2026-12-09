@@ -10,9 +10,9 @@ import {
   Rocket,
   Trophy,
 } from 'lucide-react';
+import { Mascot } from '@/components/ui/Mascot';
 import { useIsMobile } from '@/hooks/useResponsive';
-import { OrbitText, WaterfillLogo, useScrollProgress } from '@/motion';
-import { HeroLogo3D } from '@/three';
+import { useScrollProgress } from '@/motion';
 
 const HERO_PILLS = [
   {
@@ -186,14 +186,8 @@ export function LandingHero() {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Hero Illustration Card (contained box so HeroLogo3D & OrbitText never touch copy) */}
+          {/* RIGHT COLUMN: Hero Illustration Card (contained box) */}
           <div className="relative flex items-center justify-center rounded-3xl bg-poster-pink/40 p-4 dark:bg-white/[0.03] sm:p-6 lg:col-span-6">
-            <div className="absolute left-3 top-3 z-20 sm:left-5 sm:top-5">
-              <HeroLogo3D
-                size={isMobile ? 52 : 68}
-                label="Interactive 3D AI Roadmap Emblem — tap to bounce"
-              />
-            </div>
             {/* Soft radial pink spotlight behind artwork (desktop/tablet full, subtle on mobile) */}
             <div
               aria-hidden="true"
@@ -265,33 +259,12 @@ export function LandingHero() {
               </picture>
             </motion.div>
 
-            {/* Orbiting Motto + Scroll-driven Waterfill Logo badge */}
-            <div className="absolute bottom-3 right-3 z-20 rounded-full border-2 border-[#1F2430]/15 bg-white p-1 shadow-[0_8px_20px_rgba(31,36,48,0.12)] dark:border-amber-400/40 dark:bg-[#141a29] sm:bottom-4 sm:right-4">
-              <OrbitText
-                text="LEARN • BUILD • INNOVATE • GET PLACED"
-                radius={isMobile ? 42 : 52}
-                speed={16}
-                fontSize={isMobile ? 7.5 : 8.5}
-                colour="#D7263D"
-                ariaLabel="Learn, Build, Innovate, Get Placed — hero mission progress"
-                secondaryRing={{
-                  text: '6 MONTHS • 24 WEEKS • AI',
-                  radius: isMobile ? 31 : 38,
-                  speed: 22,
-                  direction: 'ccw',
-                  fontSize: 6.5,
-                  colour: '#D97706',
-                }}
-              >
-                <WaterfillLogo
-                  progress={Math.max(0.22, Math.min(1, heroScroll * 1.45 + 0.22))}
-                  size={isMobile ? 34 : 42}
-                  shape="logo"
-                  month={1}
-                  enableTilt={false}
-                  label={`Hero scroll energy ${Math.round(Math.max(22, Math.min(100, heroScroll * 145 + 22)))}%`}
-                />
-              </OrbitText>
+            {/* Cute Hero Robot Mascot badge (matching user reference; no circle text or 'A' emblem) */}
+            <div
+              data-landing-mascot-badge
+              className="absolute bottom-3 right-3 z-20 rounded-2xl border-2 border-[#1F2430]/15 bg-white p-1.5 shadow-[0_8px_20px_rgba(31,36,48,0.12)] dark:border-amber-400/40 dark:bg-[#141a29] sm:bottom-4 sm:right-4"
+            >
+              <Mascot mood="thinking" size={isMobile ? 54 : 68} />
             </div>
           </div>
         </div>

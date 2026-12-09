@@ -22,7 +22,7 @@ import { useDailyPlan } from '@/hooks/useDailyPlan';
 import { useToggleTask } from '@/hooks/useRoadmapData';
 import { playPraiseSound } from '@/lib/audio';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
-import { OrbitText, PushStack, WaterfillLogo, type PushStackStep } from '@/motion';
+import { PushStack, WaterfillLogo, type PushStackStep } from '@/motion';
 import type { TaskType } from '@/types';
 import { triggerWeekConfetti } from '@/utils/confetti';
 import { loadCachedNotificationSettings } from '@/utils/streakNotifications';
@@ -512,14 +512,7 @@ export function DailyBriefing() {
             </p>
           </div>
 
-          <OrbitText
-            text="KEEP THE STREAK ALIVE"
-            radius={42}
-            speed={Math.max(7, 20 - Math.min(12, plan.streak.currentStreak))}
-            fontSize={7}
-            colour={plan.streak.hasActivityToday ? '#D97706' : '#DC2626'}
-            ariaLabel="Keep the streak alive"
-          >
+          <div className="flex items-center gap-2">
             <WaterfillLogo
               shape="flame"
               progress={hoursPct / 100}
@@ -528,7 +521,11 @@ export function DailyBriefing() {
               accentColour="#FDE047"
               enableTilt={false}
             />
-          </OrbitText>
+            <Mascot
+              mood={plan.streak.hasActivityToday ? 'celebrating' : 'worried'}
+              size="sm"
+            />
+          </div>
         </div>
       ),
     },

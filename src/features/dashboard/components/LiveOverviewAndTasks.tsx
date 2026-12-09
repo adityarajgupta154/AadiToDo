@@ -28,8 +28,7 @@ import {
   useToggleTask,
   useWeeks,
 } from '@/hooks/useRoadmapData';
-import { useGamificationStats } from '@/components/gamification/useGamificationStats';
-import { OrbitText, WaterfillLogo } from '@/motion';
+import { WaterfillLogo } from '@/motion';
 import type { TaskType, WeekStatus } from '@/types';
 import {
   formatDateKey,
@@ -64,16 +63,9 @@ export function LiveOverviewAndTasks() {
     weekProgress,
     weekStatus,
     dsaSolvedCount,
-    projectsByMonth,
     streaks,
     hoursSummary,
   } = useRoadmapMetrics();
-  const { xp } = useGamificationStats();
-  const totalProjectsDone = Object.values(projectsByMonth).reduce((s, p) => s + p.done, 0);
-  const totalProjectsCount = Math.max(
-    3,
-    Object.values(projectsByMonth).reduce((s, p) => s + p.total, 0)
-  );
   const toggleTask = useToggleTask();
   const saveLog = useSaveStudyLog();
   const { report: streakReport } = useStreakNotifications();
@@ -208,21 +200,12 @@ export function LiveOverviewAndTasks() {
             {loading ? (
               <Skeleton variant="circle" className="h-14 w-14 shrink-0" />
             ) : (
-              <OrbitText
-                text={`STREAK ${streaks.currentStreak} • DSA ${dsaSolvedCount}/120 • PROJ ${totalProjectsDone}/${totalProjectsCount} • LVL ${xp.level}`}
-                radius={34}
-                speed={22}
-                fontSize={5.5}
-                colour="#D7263D"
-                ariaLabel={`Streak ${streaks.currentStreak} days, DSA ${dsaSolvedCount} of 120, Projects ${totalProjectsDone} of ${totalProjectsCount}, Level ${xp.level}`}
-              >
-                <ProgressRing
-                  value={overall.percent}
-                  size={48}
-                  strokeWidth={5}
-                  sublabel={`${overall.percent}%`}
-                />
-              </OrbitText>
+              <ProgressRing
+                value={overall.percent}
+                size={52}
+                strokeWidth={5}
+                sublabel={`${overall.percent}%`}
+              />
             )}
             <div className="min-w-0">
               <div className="font-display text-xs font-extrabold text-ink">Roadmap</div>
@@ -240,42 +223,29 @@ export function LiveOverviewAndTasks() {
                 : 'border-[#1F2430]/15 bg-month-1-tint/60 hover:bg-month-1-tint'
             }`}
           >
-            <div className="mx-auto flex items-center justify-center gap-1">
-              <OrbitText
-                text="KEEP THE STREAK ALIVE"
-                radius={28}
-                speed={Math.max(6, 20 - Math.min(13, streaks.currentStreak))}
-                fontSize={5.5}
-                colour={
-                  streakReport.status === 'at_risk' || streakReport.status === 'broken'
-                    ? '#DC2626'
-                    : '#D97706'
-                }
-                ariaLabel="Keep the streak alive"
+            <div className="mx-auto flex items-center justify-center gap-1.5">
+              <PulseFlame
+                active={streaks.currentStreak > 0}
+                streakLength={streaks.currentStreak}
               >
-                <PulseFlame
-                  active={streaks.currentStreak > 0}
-                  streakLength={streaks.currentStreak}
-                >
-                  <WaterfillLogo
-                    shape="flame"
-                    progress={
-                      dailyTargetHours > 0
-                        ? Math.min(1, (existingTodayLog?.hoursStudied ?? 0) / dailyTargetHours)
-                        : 0
-                    }
-                    size={36}
-                    colour={
-                      streakReport.status === 'at_risk' || streakReport.status === 'broken'
-                        ? '#DC2626'
-                        : '#F97316'
-                    }
-                    accentColour="#FDE047"
-                    enableTilt={false}
-                    label={`Today study hours ${(existingTodayLog?.hoursStudied ?? 0).toFixed(1)} of ${dailyTargetHours}h target`}
-                  />
-                </PulseFlame>
-              </OrbitText>
+                <WaterfillLogo
+                  shape="flame"
+                  progress={
+                    dailyTargetHours > 0
+                      ? Math.min(1, (existingTodayLog?.hoursStudied ?? 0) / dailyTargetHours)
+                      : 0
+                  }
+                  size={38}
+                  colour={
+                    streakReport.status === 'at_risk' || streakReport.status === 'broken'
+                      ? '#DC2626'
+                      : '#F97316'
+                  }
+                  accentColour="#FDE047"
+                  enableTilt={false}
+                  label={`Today study hours ${(existingTodayLog?.hoursStudied ?? 0).toFixed(1)} of ${dailyTargetHours}h target`}
+                />
+              </PulseFlame>
               <Mascot
                 mood={
                   streakReport.status === 'safe'

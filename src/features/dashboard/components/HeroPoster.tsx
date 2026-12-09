@@ -1,14 +1,12 @@
+import { useState } from 'react';
 import { Share2 } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { HeroQuote, TaglineMarks, TitleEyebrow } from '@/components/layout';
-import { Mascot, useToast, type MonthNumber } from '@/components/ui';
+import { Mascot, useToast } from '@/components/ui';
 import { useGamificationStats } from '@/components/gamification/useGamificationStats';
 import { HEADER_TEXTS } from '@/data/roadmap';
 import { useAuth } from '@/features/auth/useAuth';
-import { useLeetCode, useRoadmapMetrics, useWeeks } from '@/hooks/useRoadmapData';
-import { useIsMobile } from '@/hooks/useResponsive';
-import { WaterfillLogo } from '@/motion';
-import { HeroLogo3D } from '@/three';
+import { useLeetCode, useRoadmapMetrics } from '@/hooks/useRoadmapData';
 import { shareOrDownloadCardPng } from '@/utils/shareCardPng';
 
 /**
@@ -67,13 +65,12 @@ function HeroSilhouette() {
 
 export function HeroPoster() {
   const reduced = useReducedMotion();
-  const isMobile = useIsMobile();
+  const [showMilestoneBubble, setShowMilestoneBubble] = useState(false);
   const toast = useToast();
   const { profile } = useAuth();
   const { xp } = useGamificationStats();
   const { overall, currentWeekIndex, streaks } = useRoadmapMetrics();
   const { questions } = useLeetCode();
-  const { weeks } = useWeeks();
 
   const handleSharePng = async () => {
     try {
@@ -96,13 +93,11 @@ export function HeroPoster() {
       toast.error(err instanceof Error ? err.message : 'Failed to generate Share Card PNG.');
     }
   };
-  const currentWeek = weeks.find((w) => w.index === currentWeekIndex);
-  const currentMonth = (currentWeek?.month ?? 1) as MonthNumber;
   const nextMilestone = Math.min(100, (Math.floor(overall.percent / 10) + 1) * 10);
   const speechText =
     overall.percent >= 100
       ? '100% Complete! Overflow splash! 🎉'
-      : `${overall.percent}% overall · Next splash at ${nextMilestone}%`;
+      : `${overall.percent}% overall · Next milestone at ${nextMilestone}%`;
 
   return (
     <motion.section
@@ -140,36 +135,41 @@ export function HeroPoster() {
         </button>
 
         <div className="mt-3 flex items-center justify-center gap-3 md:hidden">
-          {isMobile && <HeroLogo3D size={50} label="Interactive 3D Dashboard Emblem" />}
-          <WaterfillLogo
-            progress={overall.percent / 100}
-            size={50}
-            shape="logo"
-            month={currentMonth}
-            interactive
-            speechText={speechText}
-            label={`Overall roadmap progress ${overall.percent}%. Tap for next milestone`}
-          />
-          <Mascot mood="cheering" size="sm" speech="Chalo Hero! ⚡" />
+          <button
+            type="button"
+            onClick={() => setShowMilestoneBubble((v) => !v)}
+            aria-label={`Overall roadmap progress ${overall.percent}%. Tap for next milestone`}
+            className="rounded-2xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+          >
+            <Mascot
+              mood="cheering"
+              size="sm"
+              speech={showMilestoneBubble ? speechText : 'Chalo Hero! ⚡'}
+            />
+          </button>
         </div>
       </div>
 
-      <div className="pointer-events-auto absolute bottom-2 left-3 z-20 hidden items-end gap-2 md:flex">
-        {!isMobile && <HeroLogo3D size={62} label="Interactive 3D Dashboard Emblem" />}
-        <WaterfillLogo
-          progress={overall.percent / 100}
-          size={60}
-          shape="logo"
-          month={currentMonth}
-          interactive
-          speechText={speechText}
-          label={`Overall roadmap progress ${overall.percent}%. Tap for next milestone`}
-        />
+      <div className="pointer-events-auto absolute bottom-2 right-3 z-20 hidden md:block">
+        <button
+          type="button"
+          onClick={() => setShowMilestoneBubble((v) => !v)}
+          aria-label={`Overall roadmap progress ${overall.percent}%. Tap for next milestone`}
+          className="rounded-2xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+        >
+          <Mascot
+            mood="cheering"
+            size="md"
+            speech={showMilestoneBubble ? speechText : undefined}
+            speechPlacement="top"
+          />
+        </button>
       </div>
-
-      <div className="pointer-events-none absolute bottom-2 right-3 hidden md:block">
-        <Mascot mood="cheering" size="md" />
-      </div>
+      {showMilestoneBubble && (
+        <div role="status" className="sr-only">
+          {speechText}
+        </div>
+      )}
     </motion.section>
   );
 }

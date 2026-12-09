@@ -943,18 +943,18 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
         window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
       });
       await page.getByText('Fill Your Career Glass').waitFor({ timeout: 15_000 });
-      const landingOrbitCount = await page.locator('.u3-orbit-ring').count();
-      expect(landingOrbitCount).toBeGreaterThanOrEqual(2);
+      await expect(page.locator('[data-landing-mascot-badge]')).toBeVisible();
+      expect(await page.locator('.u3-orbit-ring').count()).toBe(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
         true
       );
       const landingFps = await measureFps(page, 600, 650);
-      fpsRecords.push({ viewport: vp.name, surface: 'Landing (PushStack+Orbit+Water+Pour)', fps: landingFps });
+      fpsRecords.push({ viewport: vp.name, surface: 'Landing (Mascot+Pour+Sticky)', fps: landingFps });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
         true
       );
 
-      // Verify Off mode turns rings static immediately
+      // Verify Off mode sets data-fun-level="off" and static transitions immediately
       await page.evaluate(() => {
         window.localStorage.setItem('ai-roadmap-animation-pref', 'off');
         window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
@@ -962,11 +962,6 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
       await page.waitForTimeout(100);
       const offAttr = await page.evaluate(() => document.documentElement.getAttribute('data-fun-level'));
       expect(offAttr).toBe('off');
-      const ringAnimInOff = await page
-        .locator('.u3-orbit-ring')
-        .first()
-        .evaluate((el) => getComputedStyle(el).animationName);
-      expect(ringAnimInOff).toBe('none');
 
       // Restore Full for app routes
       await page.evaluate(() => {
@@ -1083,17 +1078,15 @@ test.describe('Task F2: Mobile responsiveness, zero horizontal overflow & screen
         { dist: scrollDist, ms: duration }
       );
 
-    // 2. Landing in Lite mode shows SVG/CSS fallbacks & zero Three canvas
+    // 2. Landing in Lite mode shows clean Mascot badge & zero Three canvas
     await page.evaluate(() => {
       window.localStorage.setItem('ai-roadmap-animation-pref', 'lite');
       window.dispatchEvent(new CustomEvent('ai-roadmap-motion-change'));
     });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('h1', { timeout: 15_000 });
+    await page.waitForSelector('section#home h1', { timeout: 15_000 });
     expect(await page.locator('canvas').count()).toBe(0);
-    await expect(
-      page.locator('button[aria-label*="Interactive 3D AI Roadmap Emblem"]')
-    ).toBeVisible();
+    await expect(page.locator('[data-landing-mascot-badge]')).toBeVisible();
 
     // Switch back to Full mode
     await page.evaluate(() => {

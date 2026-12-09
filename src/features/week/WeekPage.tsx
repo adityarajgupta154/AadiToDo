@@ -57,7 +57,7 @@ import {
   updateWeekMeta,
 } from '@/lib/firestoreService';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
-import { OrbitText, PourScroll, WaterfillLogo } from '@/motion';
+import { PourScroll } from '@/motion';
 import type { RoadmapTaskDoc, TaskType, WeekStatus } from '@/types';
 import { getDeadlineCountdown } from '@/utils';
 import { WeekDsaPanel } from './WeekDsaPanel';
@@ -471,12 +471,11 @@ export function WeekPage() {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
                   <div className="flex shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1 shadow-sm">
-                    <WaterfillLogo
-                      progress={prog.percent / 100}
-                      month={monthNum}
-                      size={46}
-                      enableTilt={false}
-                      label={`Week ${week.index} progress ${prog.percent}%`}
+                    <Mascot
+                      mood={allDone ? 'celebrating' : 'focused'}
+                      size={44}
+                      animate={false}
+                      aria-label={`Week ${week.index} progress ${prog.percent}%`}
                     />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -569,16 +568,7 @@ export function WeekPage() {
                 className="mb-4 flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3">
-                  <OrbitText
-                    text={`WEEK ${week.index} DONE • MISSION COMPLETE`}
-                    radius={40}
-                    speed={14}
-                    fontSize={6.5}
-                    colour={mt.accentHex}
-                    ariaLabel={`Week ${week.index} complete celebration`}
-                  >
-                    <Mascot mood="celebrating" size="sm" />
-                  </OrbitText>
+                  <Mascot mood="celebrating" size="sm" />
                   <div>
                     <div className="font-display text-sm font-black text-ink">
                       Week Warrior! Poora week crush kar diya 🏆
