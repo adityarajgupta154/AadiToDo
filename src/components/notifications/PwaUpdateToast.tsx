@@ -2,9 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { RefreshCw, X } from 'lucide-react';
 import { Button } from '@/components/ui';
 
+interface PwaWindow extends Window {
+  __pendingPwaUpdate?: () => void;
+}
+
 export function PwaUpdateToast() {
-  const [visible, setVisible] = useState(false);
-  const applyRef = useRef<(() => void) | null>(null);
+  const [visible, setVisible] = useState(
+    () => typeof window !== 'undefined' && Boolean((window as PwaWindow).__pendingPwaUpdate)
+  );
+  const applyRef = useRef<(() => void) | null>(
+    typeof window !== 'undefined' ? ((window as PwaWindow).__pendingPwaUpdate ?? null) : null
+  );
 
   useEffect(() => {
     const onUpdateAvailable = (e: Event) => {
@@ -25,7 +33,7 @@ export function PwaUpdateToast() {
     <div
       role="status"
       aria-live="polite"
-      className="toy-speech-bubble fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-4 right-4 z-50 mx-auto max-w-md rounded-2xl bg-white p-3.5 dark:bg-[#181d29] md:bottom-6 md:left-auto md:right-5"
+      className="toy-speech-bubble fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-4 right-4 z-[80] mx-auto max-w-md rounded-2xl bg-white p-3.5 dark:bg-[#181d29] md:bottom-6 md:left-auto md:right-5"
     >
       <div className="flex items-center justify-between gap-2.5">
         <div className="flex min-w-0 items-center gap-2.5">

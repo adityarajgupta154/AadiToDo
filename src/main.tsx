@@ -6,17 +6,48 @@ import App from './App';
 import '@/styles/depth.css';
 import '@/styles/index.css';
 
+interface PwaWindow extends Window {
+  __pendingPwaUpdate?: () => void;
+}
+
 initPwaInstallListeners();
 
-if (import.meta.env.PROD) {
+if (import.meta.env.PROD && typeof window !== 'undefined') {
+  const swContainer = navigator.serviceWorker;
+  const hadController = Boolean(swContainer?.controller);
+  let reloadedForUpdate = false;
+
+  swContainer?.addEventListener('controllerchange', () => {
+    if (!hadController || reloadedForUpdate) return;
+    reloadedForUpdate = true;
+    window.location.reload();
+  });
+
   const updateSW = registerSW({
     immediate: true,
+    onRegisteredSW(_swUrl, registration) {
+      if (!registration) return;
+      const checkForUpdate = () => {
+        if (navigator.onLine) {
+          void registration.update().catch(() => {});
+        }
+      };
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkForUpdate();
+        }
+      });
+      window.setInterval(checkForUpdate, 15 * 60 * 1000);
+    },
     onNeedRefresh() {
+      const apply = () => void updateSW(true);
+      (window as PwaWindow).__pendingPwaUpdate = apply;
       window.dispatchEvent(
         new CustomEvent('pwa-update-available', {
-          detail: { apply: () => void updateSW(true) },
+          detail: { apply },
         })
       );
+      apply();
     },
   });
 }

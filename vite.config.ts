@@ -36,7 +36,7 @@ export default defineConfig({
     servePublicAudioPlugin(),
     react(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       manifest: false,
       includeAssets: [
         'icon.svg',
@@ -47,8 +47,12 @@ export default defineConfig({
         'icons/icon-maskable-512.png',
         'sounds/cidabhi.mp3',
         'sounds/nikal-lavde.mp3',
+        'sounds/nuagghhhh-scream_H3TDo14.mp3',
       ],
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         importScripts: ['/sw-notifications.js'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,avif,webmanifest,mp3}'],
         globIgnores: [
