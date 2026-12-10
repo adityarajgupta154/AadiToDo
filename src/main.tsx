@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import { initPwaInstallListeners } from '@/lib/pwaInstallStore';
+import { triggerOneTimeChunkReload } from '@/utils/lazyWithRetry';
 import App from './App';
 import '@/styles/depth.css';
 import '@/styles/index.css';
@@ -11,6 +12,15 @@ interface PwaWindow extends Window {
 }
 
 initPwaInstallListeners();
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    if (navigator.onLine !== false) {
+      void triggerOneTimeChunkReload();
+    }
+  });
+}
 
 if (import.meta.env.PROD && typeof window !== 'undefined') {
   const swContainer = navigator.serviceWorker;

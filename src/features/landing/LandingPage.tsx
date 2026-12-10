@@ -1,47 +1,48 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { lazyWithRetry } from '@/utils/lazyWithRetry';
 import { ArrowRight, Calendar, Home, Moon, Play, Star, Sun, User } from 'lucide-react';
 import { EmblemA } from '@/components/layout/EmblemA';
 import { InstallPwaBanner } from '@/components/notifications/InstallPwaBanner';
 import { Skeleton } from '@/components/ui';
 import { LandingHero } from '@/features/landing/components/LandingHero';
 
-const PushRevealGoals = lazy(() =>
+const PushRevealGoals = lazyWithRetry(() =>
   import('@/features/landing/components/PushRevealGoals').then((m) => ({
     default: m.PushRevealGoals,
   }))
 );
-const PinnedStorySection = lazy(() =>
+const PinnedStorySection = lazyWithRetry(() =>
   import('@/features/landing/components/PinnedStorySection').then((m) => ({
     default: m.PinnedStorySection,
   }))
 );
-const PinnedMonthsSection = lazy(() =>
+const PinnedMonthsSection = lazyWithRetry(() =>
   import('@/features/landing/components/PinnedMonthsSection').then((m) => ({
     default: m.PinnedMonthsSection,
   }))
 );
-const PourCareerGlassSection = lazy(() =>
+const PourCareerGlassSection = lazyWithRetry(() =>
   import('@/features/landing/components/PourCareerGlassSection').then((m) => ({
     default: m.PourCareerGlassSection,
   }))
 );
-const ScrollDemoSection = lazy(() =>
+const ScrollDemoSection = lazyWithRetry(() =>
   import('@/features/landing/components/ScrollDemoSection').then((m) => ({
     default: m.ScrollDemoSection,
   }))
 );
-const LandingFeaturesSection = lazy(() =>
+const LandingFeaturesSection = lazyWithRetry(() =>
   import('@/features/landing/components/LandingStatsAndFeatures').then((m) => ({
     default: m.LandingFeaturesSection,
   }))
 );
-const HorizontalRoadmapSection = lazy(() =>
+const HorizontalRoadmapSection = lazyWithRetry(() =>
   import('@/features/landing/components/HorizontalRoadmapSection').then((m) => ({
     default: m.HorizontalRoadmapSection,
   }))
 );
-const LandingFinalCtaSection = lazy(() =>
+const LandingFinalCtaSection = lazyWithRetry(() =>
   import('@/features/landing/components/LandingStatsAndFeatures').then((m) => ({
     default: m.LandingFinalCtaSection,
   }))

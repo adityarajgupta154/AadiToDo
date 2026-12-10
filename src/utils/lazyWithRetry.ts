@@ -1,0 +1,79 @@
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+
+const RELOAD_GUARD_KEY = 'ai-roadmap-chunk-reload-at';
+const RELOAD_COOLDOWN_MS = 20_000;
+
+export function isChunkLoadError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err ?? '');
+  return (
+    /Failed to fetch dynamically imported module/i.test(msg) ||
+    /Importing a module script failed/i.test(msg) ||
+    /error loading dynamically imported module/i.test(msg) ||
+    /ChunkLoadError/i.test(msg)
+  );
+}
+
+export async function triggerOneTimeChunkReload(): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = window.sessionStorage.getItem(RELOAD_GUARD_KEY);
+    const last = raw ? Number(raw) : 0;
+    if (Number.isFinite(last) && Date.now() - last < RELOAD_COOLDOWN_MS) {
+      return false;
+    }
+    window.sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
+  } catch {
+    // Ignore storage errors in private browsing
+  }
+
+  if ('caches' in window) {
+    try {
+      const names = await window.caches.keys();
+      await Promise.all(
+        names
+          .filter((name) => name.includes('lazy-chunks') || name.includes('workbox'))
+          .map((name) => window.caches.delete(name))
+      );
+    } catch {
+      // Non-fatal cache clear error
+    }
+  }
+
+  window.location.reload();
+  return true;
+}
+
+/**
+ * Retries transient Vite chunk import failures (e.g. during a PWA Service Worker swap)
+ * and performs a guarded one-time reload to refresh stale index.html manifests.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function lazyWithRetry<T extends ComponentType<any>>(
+  factory: () => Promise<{ default: T }>
+): LazyExoticComponent<T> {
+  return lazy(async (): Promise<{ default: T }> => {
+    const backoffMs = [250, 650];
+    let lastError: unknown;
+
+    for (let attempt = 0; attempt <= backoffMs.length; attempt += 1) {
+      try {
+        return await factory();
+      } catch (err) {
+        lastError = err;
+        if (!isChunkLoadError(err) || attempt === backoffMs.length) {
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, backoffMs[attempt]));
+      }
+    }
+
+    if (isChunkLoadError(lastError) && navigator.onLine !== false) {
+      const reloading = await triggerOneTimeChunkReload();
+      if (reloading) {
+        return new Promise<{ default: T }>(() => {});
+      }
+    }
+
+    throw lastError;
+  });
+}

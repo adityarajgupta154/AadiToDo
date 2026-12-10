@@ -1,12 +1,12 @@
-import { lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MONTH_THEMES, type MonthNumber } from '@/components/ui/monthThemes';
 import { SEED_MONTHS } from '@/data/roadmap';
+import { lazyWithRetry } from '@/utils/lazyWithRetry';
 import type { ProgressCounts } from '@/utils/progress';
 import { MonthTowerFallback3D } from './Fallbacks3D';
 import { LazyThreeGate } from './webglSupport';
 
-const LazyMonthTower3DScene = lazy(() => import('./scenes/MonthTower3DScene'));
+const LazyMonthTower3DScene = lazyWithRetry(() => import('./scenes/MonthTower3DScene'));
 
 export interface MonthTower3DProps {
   monthProgress: Record<MonthNumber, ProgressCounts>;

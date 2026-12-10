@@ -1,13 +1,14 @@
-import { lazy, useState } from 'react';
+import { useState } from 'react';
 import {
   BADGE_CATALOG,
   type GamificationMetricsInput,
 } from '@/utils/gamification';
+import { lazyWithRetry } from '@/utils/lazyWithRetry';
 import type { TrophyMedalItem } from './scenes/TrophyShelf3DScene';
 import { TrophyShelfFallback3D } from './Fallbacks3D';
 import { LazyThreeGate } from './webglSupport';
 
-const LazyTrophyShelf3DScene = lazy(() => import('./scenes/TrophyShelf3DScene'));
+const LazyTrophyShelf3DScene = lazyWithRetry(() => import('./scenes/TrophyShelf3DScene'));
 
 export interface TrophyShelf3DProps {
   stats: GamificationMetricsInput;

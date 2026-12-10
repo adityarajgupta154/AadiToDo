@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppSplashScreen } from '@/components/layout/AppSplashScreen';
 import { CommandPalette } from '@/components/layout/CommandPalette';
@@ -13,16 +13,17 @@ import { PracticeFinderModal } from '@/features/practice/PracticeFinderModal';
 import { StreakNotificationWatcher } from '@/hooks/useStreakNotifications';
 import { needsRoadmapMigration } from '@/lib/roadmapMigration';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
+import { lazyWithRetry } from '@/utils/lazyWithRetry';
 import { formatDateKey } from '@/utils/progress';
 import { useAuth } from './useAuth';
 
-const FocusModeModal = lazy(() =>
+const FocusModeModal = lazyWithRetry(() =>
   import('@/features/focus/FocusModeModal').then((m) => ({ default: m.FocusModeModal }))
 );
-const WeeklyWrapUpModal = lazy(() =>
+const WeeklyWrapUpModal = lazyWithRetry(() =>
   import('@/features/stories/WeeklyWrapUpModal').then((m) => ({ default: m.WeeklyWrapUpModal }))
 );
-const TopicQuizModal = lazy(() =>
+const TopicQuizModal = lazyWithRetry(() =>
   import('@/features/quiz/TopicQuizModal').then((m) => ({ default: m.TopicQuizModal }))
 );
 

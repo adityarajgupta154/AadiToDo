@@ -1,10 +1,11 @@
-import { lazy, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { playUiBounceChime } from '@/lib/audio';
 import { useHaptics, useTilt } from '@/motion';
+import { lazyWithRetry } from '@/utils/lazyWithRetry';
 import { HeroLogoFallback3D } from './Fallbacks3D';
 import { LazyThreeGate } from './webglSupport';
 
-const LazyHeroLogo3DScene = lazy(() => import('./scenes/HeroLogo3DScene'));
+const LazyHeroLogo3DScene = lazyWithRetry(() => import('./scenes/HeroLogo3DScene'));
 
 export interface HeroLogo3DProps {
   size?: number;

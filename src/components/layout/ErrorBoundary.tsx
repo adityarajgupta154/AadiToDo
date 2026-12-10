@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Button, Card } from '@/components/ui';
+import { isChunkLoadError, triggerOneTimeChunkReload } from '@/utils/lazyWithRetry';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -29,7 +30,18 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
             </h1>
             <p className="mt-2 break-words text-xs text-ink-muted">{this.state.message}</p>
             <div className="mt-4 flex justify-center gap-2">
-              <Button variant="primary" onClick={() => window.location.reload()}>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  if (isChunkLoadError(this.state.message)) {
+                    void triggerOneTimeChunkReload().then((didReload) => {
+                      if (!didReload) window.location.reload();
+                    });
+                  } else {
+                    window.location.reload();
+                  }
+                }}
+              >
                 Reload App
               </Button>
             </div>

@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { lazyWithRetry } from '@/utils/lazyWithRetry';
 import { AppSplashScreen } from '@/components/layout/AppSplashScreen';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
 import { PwaUpdateToast } from '@/components/notifications/PwaUpdateToast';
@@ -12,76 +13,76 @@ import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { setHapticsEnabled } from '@/utils/haptics';
 import { applyAccentTheme } from '@/utils/themeEngine';
 
-const LandingPage = lazy(() =>
+const LandingPage = lazyWithRetry(() =>
   import('@/features/landing/LandingPage').then((m) => ({ default: m.LandingPage }))
 );
-const LoginPage = lazy(() =>
+const LoginPage = lazyWithRetry(() =>
   import('@/features/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
 );
-const ProtectedRoute = lazy(() =>
+const ProtectedRoute = lazyWithRetry(() =>
   import('@/features/auth/ProtectedRoute').then((m) => ({ default: m.ProtectedRoute }))
 );
-const DashboardPage = lazy(() =>
+const DashboardPage = lazyWithRetry(() =>
   import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage }))
 );
-const NotFoundPage = lazy(() =>
+const NotFoundPage = lazyWithRetry(() =>
   import('@/features/notfound/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
 
-const RoadmapPage = lazy(() =>
+const RoadmapPage = lazyWithRetry(() =>
   import('@/features/roadmap/RoadmapPage').then((m) => ({ default: m.RoadmapPage }))
 );
-const MonthPage = lazy(() =>
+const MonthPage = lazyWithRetry(() =>
   import('@/features/roadmap/MonthPage').then((m) => ({ default: m.MonthPage }))
 );
-const WeekPage = lazy(() =>
+const WeekPage = lazyWithRetry(() =>
   import('@/features/week/WeekPage').then((m) => ({ default: m.WeekPage }))
 );
-const DsaPage = lazy(() =>
+const DsaPage = lazyWithRetry(() =>
   import('@/features/dsa/DsaPage').then((m) => ({ default: m.DsaPage }))
 );
-const PracticePage = lazy(() =>
+const PracticePage = lazyWithRetry(() =>
   import('@/features/practice/PracticePage').then((m) => ({ default: m.PracticePage }))
 );
-const ProjectsPage = lazy(() =>
+const ProjectsPage = lazyWithRetry(() =>
   import('@/features/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage }))
 );
-const LogPage = lazy(() =>
+const LogPage = lazyWithRetry(() =>
   import('@/features/log/LogPage').then((m) => ({ default: m.LogPage }))
 );
-const AnalyticsPage = lazy(() =>
+const AnalyticsPage = lazyWithRetry(() =>
   import('@/features/analytics/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
 );
-const ResourcesPage = lazy(() =>
+const ResourcesPage = lazyWithRetry(() =>
   import('@/features/resources/ResourcesPage').then((m) => ({ default: m.ResourcesPage }))
 );
-const SettingsPage = lazy(() =>
+const SettingsPage = lazyWithRetry(() =>
   import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage }))
 );
 const StyleGuidePage = import.meta.env.DEV
-  ? lazy(() =>
+  ? lazyWithRetry(() =>
       import('@/features/styleguide/StyleGuidePage').then((m) => ({ default: m.StyleGuidePage }))
     )
   : null;
 const DebugPage = import.meta.env.DEV
-  ? lazy(() => import('@/features/debug/DebugPage').then((m) => ({ default: m.DebugPage })))
+  ? lazyWithRetry(() => import('@/features/debug/DebugPage').then((m) => ({ default: m.DebugPage })))
   : null;
 const ResponsiveTestPage = import.meta.env.DEV
-  ? lazy(() =>
+  ? lazyWithRetry(() =>
       import('@/features/dev/ResponsiveTestPage').then((m) => ({
         default: m.ResponsiveTestPage,
       }))
     )
   : null;
 const MotionLabPage = import.meta.env.DEV
-  ? lazy(() =>
+  ? lazyWithRetry(() =>
       import('@/features/dev/MotionLabPage').then((m) => ({
         default: m.MotionLabPage,
       }))
     )
   : null;
 const DevFpsMeterOverlay = import.meta.env.DEV
-  ? lazy(() =>
+  ? lazyWithRetry(() =>
       import('@/motion/FpsMeterOverlay').then((m) => ({
         default: m.FpsMeterOverlay,
       }))

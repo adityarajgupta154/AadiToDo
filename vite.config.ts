@@ -92,11 +92,11 @@ export default defineConfig({
           },
           {
             urlPattern: /\/assets\/.*\.js$/i,
-            handler: 'StaleWhileRevalidate',
+            handler: 'CacheFirst',
             options: {
               cacheName: 'lazy-chunks-cache',
               cacheableResponse: { statuses: [0, 200] },
-              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
           {
