@@ -9,7 +9,9 @@ import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'fire
 
 const OWNER_UID = 'owner-uid-1';
 const OWNER_EMAIL = 'adityarajguptacahs@gmail.com';
-const OTHER_UID = 'other-uid-2';
+const FRIEND_UID = 'friend-uid-2';
+const FRIEND_EMAIL = 'lex.abhijeet15@gmail.com';
+const OTHER_UID = 'other-uid-3';
 const OTHER_EMAIL = 'intruder@example.com';
 
 const [emulatorHost = '127.0.0.1', emulatorPortStr = '8080'] = (
@@ -39,6 +41,10 @@ after(async () => {
 
 function ownerDb() {
   return testEnv.authenticatedContext(OWNER_UID, { email: OWNER_EMAIL }).firestore();
+}
+
+function friendDb() {
+  return testEnv.authenticatedContext(FRIEND_UID, { email: FRIEND_EMAIL }).firestore();
 }
 
 function unauthDb() {
@@ -500,5 +506,27 @@ describe('firestore.rules security & schema checks', () => {
     await assertFails(
       setDoc(doc(nonOwnerDb(), 'users', OWNER_UID, 'quizCache', VALID_QUIZ_CACHE.cacheKey), VALID_QUIZ_CACHE)
     );
+  });
+
+  it('allows the second allowlisted account (lex.abhijeet15@gmail.com) isolated access to their own uid only', async () => {
+    const db = friendDb();
+
+    await assertSucceeds(
+      setDoc(doc(db, 'users', FRIEND_UID), {
+        ...VALID_USER,
+        displayName: 'Abhijeet',
+        email: FRIEND_EMAIL,
+        createdAt: serverTimestamp(),
+      })
+    );
+    await assertSucceeds(setDoc(doc(db, 'users', FRIEND_UID, 'weeks', 'w1'), VALID_WEEK));
+    await assertSucceeds(setDoc(doc(db, 'users', FRIEND_UID, 'tasks', 't1'), VALID_TASK));
+    await assertSucceeds(
+      updateDoc(doc(db, 'users', FRIEND_UID, 'tasks', 't1'), { done: true, completedAt: serverTimestamp() })
+    );
+
+    // Must never read or write the primary owner's data
+    await assertFails(getDoc(doc(db, 'users', OWNER_UID)));
+    await assertFails(setDoc(doc(db, 'users', OWNER_UID, 'tasks', 't1'), VALID_TASK));
   });
 });

@@ -183,17 +183,20 @@ export function createGenerateQuizHandler(deps: GenerateQuizHandlerDeps = {}) {
       return;
     }
 
-    // Strict owner allowlist enforcement
-    const ownerEmail = (deps.getOwnerEmail?.() ?? process.env.OWNER_EMAIL ?? '').trim().toLowerCase();
+    // Strict allowlist enforcement (supports comma-separated OWNER_EMAIL list)
+    const allowedEmails = (deps.getOwnerEmail?.() ?? process.env.OWNER_EMAIL ?? '')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
     const ownerUid = (deps.getOwnerUid?.() ?? process.env.OWNER_UID ?? '').trim();
     const callerEmail = (decodedUser.email ?? '').trim().toLowerCase();
 
-    if (!ownerEmail && !ownerUid) {
+    if (allowedEmails.length === 0 && !ownerUid) {
       res.status(503).json({ error: 'Server owner policy is not configured.', code: 'SERVER_MISCONFIGURED' });
       return;
     }
     if (
-      (ownerEmail && callerEmail !== ownerEmail) ||
+      (allowedEmails.length > 0 && !allowedEmails.includes(callerEmail)) ||
       (ownerUid && decodedUser.uid !== ownerUid)
     ) {
       res.status(403).json({

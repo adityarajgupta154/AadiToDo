@@ -397,10 +397,47 @@ describe('Task Q2 Serverless AI Quiz API, Sandbox & Security', () => {
         nextGlobalUsage: { dateKey: '2026-12-09', dailyCount: 1, updatedAt: '' },
       }),
       getApiKey: () => 'fake-key-for-test',
-      getOwnerEmail: () => 'owner@example.com',
+      getOwnerEmail: () => 'owner@example.com, lex.abhijeet15@gmail.com',
       getAllowedOrigins: () => ['https://aaditodo.vercel.app'],
       isLocalhostCorsAllowed: () => false,
     });
+
+    const friendHandler = handlerMod.createGenerateQuizHandler({
+      verifyIdToken: async () => ({ uid: 'u-friend', email: 'lex.abhijeet15@gmail.com' }),
+      consumeQuota: async () => ({
+        allowed: true,
+        nextUserUsage: { dateKey: '2026-12-09', minuteBucket: 1, dailyCount: 1, minuteCount: 1, dailyLimit: 20, minuteLimit: 5, updatedAt: '' },
+        nextGlobalUsage: { dateKey: '2026-12-09', dailyCount: 1, updatedAt: '' },
+      }),
+      fetchImpl: async () =>
+        new Response(
+          JSON.stringify(
+            makeFakeGeminiBody({
+              isProgrammingTopic: true,
+              dsaTopics: ['Array'],
+              questions: [
+                { question: 'Q1 concept?', kind: 'concept', options: ['A', 'B', 'C', 'D'], correctIndex: 0, explanation: 'Exp 1 for multi-user check.', difficulty: 'easy' },
+                { question: 'Q2 concept?', kind: 'concept', options: ['A', 'B', 'C', 'D'], correctIndex: 1, explanation: 'Exp 2 for multi-user check.', difficulty: 'easy' },
+                { question: 'Q3 concept?', kind: 'concept', options: ['A', 'B', 'C', 'D'], correctIndex: 2, explanation: 'Exp 3 for multi-user check.', difficulty: 'easy' },
+                { question: 'Q4 concept?', kind: 'concept', options: ['A', 'B', 'C', 'D'], correctIndex: 3, explanation: 'Exp 4 for multi-user check.', difficulty: 'easy' },
+                { question: 'Q5 concept?', kind: 'concept', options: ['A', 'B', 'C', 'D'], correctIndex: 0, explanation: 'Exp 5 for multi-user check.', difficulty: 'easy' },
+              ],
+            })
+          ),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        ),
+      getApiKey: () => 'fake-key-for-test',
+      getOwnerEmail: () => 'owner@example.com, lex.abhijeet15@gmail.com',
+      getAllowedOrigins: () => ['https://aaditodo.vercel.app'],
+      isLocalhostCorsAllowed: () => false,
+    });
+    const friendCall = createMockReqRes({
+      method: 'POST',
+      headers: { origin: 'https://aaditodo.vercel.app', authorization: 'Bearer friend-token' },
+      body: { language: 'java', topic: 'Generics', difficulty: 'mixed' },
+    });
+    await friendHandler(friendCall.req, friendCall.res);
+    assert.equal(friendCall.getStatus(), 200);
 
     // Wrong HTTP method
     const getCall = createMockReqRes({ method: 'GET' });

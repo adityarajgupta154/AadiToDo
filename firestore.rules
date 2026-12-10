@@ -3,12 +3,15 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // =========================================================================
-    // IMPORTANT — EDIT OWNER EMAIL BEFORE DEPLOYING:
-    // Replace the email string below with the single Firebase Auth owner email
-    // allowed to read and write this database.
+    // AUTHORIZED USER EMAILS
+    // Only these Firebase Auth accounts can access their own users/{uid} data.
     // =========================================================================
-    function ownerEmail() {
-      return 'adityarajguptacahs@gmail.com';
+    function isAllowedEmail() {
+      return request.auth != null
+        && request.auth.token.email in [
+          'adityarajguptacahs@gmail.com',
+          'lex.abhijeet15@gmail.com'
+        ];
     }
 
     function isSignedIn() {
@@ -17,12 +20,10 @@ service cloud.firestore {
 
     function isEmailVerifiedIfEnabled() {
       // =======================================================================
-      // IMPORTANT — ENABLE AFTER VERIFYING YOUR EMAIL IN THE APP:
-      // 1. Sign in to the app and click "Resend verification" / verify your
-      //    email using the in-app banner.
-      // 2. Replace `return true;` below with:
-      //    return request.auth.token.email_verified == true;
-      // 3. Re-deploy rules: firebase deploy --only firestore:rules
+      // IMPORTANT — ENABLE AFTER VERIFYING EMAILS IN THE APP:
+      // Replace `return true;` below with:
+      //   return request.auth.token.email_verified == true;
+      // Then re-deploy rules: firebase deploy --only firestore:rules
       // =======================================================================
       return true;
     }
@@ -30,7 +31,7 @@ service cloud.firestore {
     function isOwner(uid) {
       return isSignedIn()
         && request.auth.uid == uid
-        && request.auth.token.email == ownerEmail()
+        && isAllowedEmail()
         && isEmailVerifiedIfEnabled();
     }
 

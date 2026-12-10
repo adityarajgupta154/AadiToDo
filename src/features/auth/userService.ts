@@ -14,8 +14,11 @@ import {
 export async function ensureUserDoc(user: User): Promise<UserProfile> {
   const today = format(new Date(), 'yyyy-MM-dd');
   const cachedNotif = loadCachedNotificationSettings();
+  const rawEmail = (user.email ?? '').toLowerCase();
+  const defaultDisplayName = rawEmail === 'lex.abhijeet15@gmail.com' ? 'Abhijeet' : 'Builder';
+
   const fallbackProfile: UserProfile = {
-    displayName: user.displayName ?? 'Builder',
+    displayName: user.displayName ?? defaultDisplayName,
     email: user.email ?? '',
     startDate: today,
     dailyTargetHours: 3.5,
