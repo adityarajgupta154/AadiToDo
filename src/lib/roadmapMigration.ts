@@ -471,31 +471,8 @@ export async function migrateRoadmap(
   });
 }
 
-const WHATS_NEW_STORAGE_PREFIX = 'ai-roadmap-whats-new-v';
-
-export function markWhatsNewPendingForUid(uid: string, version = ROADMAP_VERSION): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(`${WHATS_NEW_STORAGE_PREFIX}${version}:${uid}`, 'pending');
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
-export function readWhatsNewPendingForUid(uid: string, version = ROADMAP_VERSION): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    return window.localStorage.getItem(`${WHATS_NEW_STORAGE_PREFIX}${version}:${uid}`) === 'pending';
-  } catch {
-    return false;
-  }
-}
-
-export function dismissWhatsNewForUid(uid: string, version = ROADMAP_VERSION): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.removeItem(`${WHATS_NEW_STORAGE_PREFIX}${version}:${uid}`);
-  } catch {
-    // Ignore storage quota errors
-  }
-}
+export {
+  dismissWhatsNewForUid,
+  markWhatsNewPendingForUid,
+  readWhatsNewPendingForUid,
+} from './roadmapMigrationCheck';

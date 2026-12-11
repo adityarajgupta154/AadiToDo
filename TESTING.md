@@ -131,3 +131,19 @@ Run through every section across **`360px` (mobile)**, **`768px` (tablet)**, and
 - [ ] **DSA Spaced Revision & Week Gestures:** Tap `"Revise Today"` `FlipCard3D` cards on `/dsa` to flip front/back and schedule `[1, 3, 7, 14]`-day intervals; on `/week/:n`, test drag-to-reorder handle (`reorderWeekTasks`), swipe-right complete, swipe-left edit, and `"Focus"` launcher.
 - [ ] **Quick Add FAB, Themes & Outfits:** Test `+` FAB menu (`Start Focus`, `Add Task`, `Log DSA`, `Log Hours`); switch all 4 Accent Themes and level-unlocked Mascot outfits in `/settings`.
 - [ ] **PWA, Offline & Performance Matrix:** Verify `npm run check`, `npm run test:mobile` (passing `320px..1280px` + Dark mode + 50-navigation zero-leak check), offline navigation fallback, and Lighthouse Mobile Performance/Accessibility audits.
+
+---
+
+## 11. Task P3: Performance Budgets, Smooth Scroll & Loading UX
+
+- [ ] **Chunk & Precache Budgets (`npm run check:budgets`):**
+  - [ ] `/login` initial static + login JS stays `< 150 KB` gzip and fetches zero dashboard, analytics, A2Z sheet, quiz topics, 3D, or GSAP chunks.
+  - [ ] App shell + Dashboard static JS stays `< 250 KB` gzip; every lazy chunk (except allowlisted `three-vendor`) stays `<= 200 KB` gzip.
+  - [ ] Workbox precache (`dist/sw.js`) stays `< 1.5 MB` raw with runtime `StaleWhileRevalidate` for `/assets/*.js|css` chunks and `CacheFirst` expiration for images/sounds.
+- [ ] **Smooth Scroll, Adaptive FPS & Leak Audits (`npx playwright test tests/perf-p3.spec.ts`):**
+  - [ ] Verify `/roadmap` and `/roadmap/a2z` scroll smoothly on `390×844` under `4x` CPU slowdown in `Full` and `Lite`, `10x` A2Z checkbox ticks average `< 100ms`, and navigating 50 times does not leak intervals, pooled observers, or GSAP `ScrollTrigger`s.
+  - [ ] Verify sustained slow frames (`< 40 FPS` over `2.2s+` scroll burst) under `Auto` switch gracefully to `Lite` (`"Smooth mode turned on"` toast + Settings `"Restore Full"` control).
+- [ ] **Boot Splash, Progress Bar & Route Skeletons (`docs/screenshots/loading/`):**
+  - [ ] Verify `< 2 KB` HTML/CSS boot splash renders before JS execution and fades smoothly (`200ms`) on mount.
+  - [ ] Verify `AppSplashScreen` shows single-wave SVG `WaterfillLogo`, stage progress, rotating Hinglish lines, and `> 3s` **Retry** button on slow loads.
+  - [ ] Verify delayed route transitions (`>= 150ms`) display top `RouteProgressBar` + layout-matching `<RouteSkeletonFallback>` without flashing full-screen spinners.

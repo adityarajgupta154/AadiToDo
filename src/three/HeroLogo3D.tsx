@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { playUiBounceChime } from '@/lib/audio';
-import { useHaptics, useTilt } from '@/motion';
+import { useHaptics, useTilt } from '@/motion/hooks';
 import { lazyWithRetry } from '@/utils/lazyWithRetry';
 import { HeroLogoFallback3D } from './Fallbacks3D';
 import { LazyThreeGate } from './webglSupport';

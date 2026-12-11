@@ -34,7 +34,7 @@ import {
 } from '@/components/ui';
 import { EMPTY_STATE_COPY } from '@/data/copy';
 import { WEEK_DSA_TOPICS } from '@/data/dailyBriefing';
-import { SEED_MONTHS, SEED_WEEKS } from '@/data/roadmap';
+import { SEED_MONTHS, SEED_WEEKS } from '@/data/roadmapMeta';
 import { useAuth } from '@/features/auth/useAuth';
 import { useLeetCode, useRoadmapMetrics } from '@/hooks/useRoadmapData';
 import {

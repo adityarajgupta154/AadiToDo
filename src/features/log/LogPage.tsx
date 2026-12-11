@@ -23,11 +23,11 @@ import {
   useWeeks,
 } from '@/hooks/useRoadmapData';
 import { deleteStudyLog } from '@/lib/firestoreService';
+import { formatDateKey } from '@/utils/progress';
 import {
-  formatDateKey,
   getCompletedTaskTitlesForDate,
   getTimetableForDate,
-} from '@/utils';
+} from '@/utils/studyStats';
 import { ActivityHeatmap } from './components/ActivityHeatmap';
 
 const MOOD_OPTIONS = ['⚡ Energized', '🙂 Good', '😐 Okay', '😴 Tired'];

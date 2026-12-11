@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { subDays } from 'date-fns';
 import {
@@ -10,9 +10,15 @@ import {
   Target,
   Tv,
 } from 'lucide-react';
-import { Button, useToast } from '@/components/ui';
+import { Button, SkeletonCard, useToast } from '@/components/ui';
 import { DailyQuestsCard } from '@/components/gamification/DailyQuestsCard';
 import { TopicQuizCard } from '@/features/quiz/TopicQuizCard';
+
+const TodayA2zSuggestionCard = lazy(() =>
+  import('@/features/a2z/TodayA2zSuggestionCard').then((m) => ({
+    default: m.TodayA2zSuggestionCard,
+  }))
+);
 import { useAuth } from '@/features/auth/useAuth';
 import { useDailyPlan } from '@/hooks/useDailyPlan';
 import { useLeetCode, useRewards, useRoadmapMetrics, useTasks } from '@/hooks/useRoadmapData';
@@ -245,9 +251,12 @@ export function SmartTodaySection() {
         </div>
       </div>
 
-      {/* Right 5 cols: Daily Quests & Topic Quiz */}
+      {/* Right 5 cols: Daily Quests, DSA from A2Z & Topic Quiz */}
       <div className="space-y-4 lg:col-span-5">
         <DailyQuestsCard />
+        <Suspense fallback={<SkeletonCard className="min-h-[96px]" />}>
+          <TodayA2zSuggestionCard weekId={plan.currentWeekId} />
+        </Suspense>
         <TopicQuizCard />
       </div>
     </section>

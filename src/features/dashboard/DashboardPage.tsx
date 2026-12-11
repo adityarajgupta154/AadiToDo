@@ -1,17 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Layers, Sparkles, X } from 'lucide-react';
 import { AppShell } from '@/components/layout';
-import { AchievementsSection } from '@/components/gamification/AchievementsSection';
 import { XpLevelBar } from '@/components/gamification/XpLevelBar';
 import { SundayRevisionBanner } from '@/components/layout/SundayRevisionBanner';
-import { Badge, Button, Card, type MonthNumber } from '@/components/ui';
-import { ROADMAP_VERSION } from '@/data/roadmap';
+import { Badge, Button, Card, SkeletonCard, type MonthNumber } from '@/components/ui';
+
+const AchievementsSection = lazyWithRetry(() =>
+  import('@/components/gamification/AchievementsSection').then((m) => ({
+    default: m.AchievementsSection,
+  }))
+);
+import { ROADMAP_VERSION } from '@/data/roadmapMeta';
 import { useAuth } from '@/features/auth/useAuth';
 import {
   dismissWhatsNewForUid,
   readWhatsNewPendingForUid,
-} from '@/lib/roadmapMigration';
+} from '@/lib/roadmapMigrationCheck';
 import { useDailyPlan } from '@/hooks/useDailyPlan';
 import { useRoadmapMetrics } from '@/hooks/useRoadmapData';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
@@ -21,7 +26,13 @@ import { HeroPoster } from './components/HeroPoster';
 import { LiveOverviewAndTasks } from './components/LiveOverviewAndTasks';
 import { MonthPosterSection } from './components/MonthPosterSection';
 import { PosterBottomGrid } from './components/PosterBottomGrid';
+import { lazyWithRetry } from '@/utils/lazyWithRetry';
+import { scheduleIdlePrefetch } from '@/utils/prefetchRoutes';
 import { SmartTodaySection } from '@/features/today/SmartTodaySection';
+
+const A2zDashboardCard = lazyWithRetry(() =>
+  import('@/features/a2z/A2zDashboardCard').then((m) => ({ default: m.A2zDashboardCard }))
+);
 
 function StickyTodayPlanBar() {
   const plan = useDailyPlan();
@@ -64,6 +75,8 @@ export function DashboardPage() {
   const [towerOpen, setTowerOpen] = useState(true);
   const [whatsNewDismissed, setWhatsNewDismissed] = useState(false);
   const currentMonth = Math.min(6, Math.max(1, Math.ceil(currentWeekIndex / 4))) as MonthNumber;
+
+  useEffect(() => scheduleIdlePrefetch(['/roadmap', '/dsa']), []);
 
   const showWhatsNewCard =
     Boolean(user) &&
@@ -133,6 +146,9 @@ export function DashboardPage() {
       )}
       <XpLevelBar className="mt-4" />
       <SmartTodaySection />
+      <Suspense fallback={null}>
+        <A2zDashboardCard />
+      </Suspense>
       <GoalStrip />
 
       {/* Collapsible 3D Month Tower Journey */}
@@ -170,7 +186,9 @@ export function DashboardPage() {
       />
       <SundayRevisionBanner />
       <LiveOverviewAndTasks />
-      <AchievementsSection />
+      <Suspense fallback={<SkeletonCard className="mt-6" />}>
+        <AchievementsSection />
+      </Suspense>
       <PosterBottomGrid />
     </AppShell>
   );

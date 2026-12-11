@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BookOpen,
@@ -9,13 +9,9 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { Card, ProgressBar, RevealSection, type MonthNumber } from '@/components/ui';
-import {
-  IMPORTANT_RULES,
-  KEY_PROJECTS,
-  LEARNING_RESOURCES,
-  WEEKLY_TIMETABLE,
-} from '@/data/roadmap';
+import { IMPORTANT_RULES, WEEKLY_TIMETABLE } from '@/data/roadmapMeta';
 import { useProjects, useResources } from '@/hooks/useRoadmapData';
+import type { SeedProject, SeedResource } from '@/types';
 import { computeProjectProgress } from '@/utils/progress';
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -84,6 +80,23 @@ function AccordionCardHeader({
 export function PosterBottomGrid() {
   const { projects } = useProjects();
   const { resources } = useResources();
+  const [fallbackSeed, setFallbackSeed] = useState<{
+    projects: SeedProject[];
+    resources: SeedResource[];
+  } | null>(null);
+
+  useEffect(() => {
+    if ((projects.length > 0 && resources.length > 0) || fallbackSeed !== null) return;
+    let cancelled = false;
+    void import('@/data/roadmap').then((mod) => {
+      if (!cancelled) {
+        setFallbackSeed({ projects: mod.KEY_PROJECTS, resources: mod.LEARNING_RESOURCES });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fallbackSeed, projects.length, resources.length]);
 
   // Collapsed by default on mobile except Weekly Timetable (Today's focus)
   const [openCards, setOpenCards] = useState({
@@ -109,7 +122,7 @@ export function PosterBottomGrid() {
           prog: computeProjectProgress(p),
           status: p.status,
         }))
-      : KEY_PROJECTS.map((p) => ({
+      : (fallbackSeed?.projects ?? []).map((p) => ({
           id: p.id,
           order: p.order,
           name: p.name,
@@ -118,7 +131,7 @@ export function PosterBottomGrid() {
           status: 'Not Started' as const,
         }));
 
-  const resourceSource = resources.length > 0 ? resources : LEARNING_RESOURCES;
+  const resourceSource = resources.length > 0 ? resources : (fallbackSeed?.resources ?? []);
   const groupedResources = CATEGORY_ORDER.map((cat) => ({
     category: cat,
     items: resourceSource.filter((r) => r.category === cat),

@@ -1,0 +1,221 @@
+[
+  {
+    "id": "js-type-1",
+    "language": "javascript",
+    "topicId": "js-types-coercion",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `typeof null` historically return in JavaScript?",
+    "code": "console.log(typeof null);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "object",
+    "options": [
+      "\"null\"",
+      "\"undefined\"",
+      "\"object\"",
+      "\"boolean\""
+    ],
+    "correctIndex": 2,
+    "explanation": "Due to a legacy JS v1 spec quirk, `typeof null` returns `\"object\"` even though `null` is a primitive."
+  },
+  {
+    "id": "js-type-2",
+    "language": "javascript",
+    "topicId": "js-types-coercion",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `\"5\" + 2` evaluate to in JavaScript?",
+    "code": "console.log(\"5\" + 2);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "52",
+    "options": [
+      "7",
+      "\"52\"",
+      "NaN",
+      "\"7\""
+    ],
+    "correctIndex": 1,
+    "explanation": "With `+`, when either operand is a string, JS performs string concatenation (`\"5\" + \"2\" === \"52\"`)."
+  },
+  {
+    "id": "js-type-3",
+    "language": "javascript",
+    "topicId": "js-types-coercion",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `\"5\" - 2` evaluate to in JavaScript?",
+    "code": "console.log(\"5\" - 2);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "3",
+    "options": [
+      "\"3\"",
+      "\"52\"",
+      "3",
+      "NaN"
+    ],
+    "correctIndex": 2,
+    "explanation": "Subtraction `-` has no string meaning, so JS coerces `\"5\"` to number `5` and computes `5 - 2 = 3`."
+  },
+  {
+    "id": "js-type-4",
+    "language": "javascript",
+    "topicId": "js-types-coercion",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "How do you reliably check if a value `v` is an Array in JavaScript?",
+    "options": [
+      "typeof v === \"array\"",
+      "Array.isArray(v)",
+      "v instanceof Object",
+      "typeof v === \"object\""
+    ],
+    "correctIndex": 1,
+    "explanation": "`typeof []` returns `\"object\"`; always use `Array.isArray(v)` cleanly."
+  },
+  {
+    "id": "js-type-5",
+    "language": "javascript",
+    "topicId": "js-types-coercion",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What do `Boolean(\"\")` and `Boolean(\"0\")` print?",
+    "code": "console.log(Boolean(\"\") + \" \" + Boolean(\"0\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "false true",
+    "options": [
+      "false false",
+      "true true",
+      "false true",
+      "true false"
+    ],
+    "correctIndex": 2,
+    "explanation": "Only the empty string `\"\"` is falsy; any non-empty string including `\"0\"` or `\"false\"` is truthy."
+  },
+  {
+    "id": "js-type-6",
+    "language": "javascript",
+    "topicId": "js-types-coercion",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which list contains ONLY falsy values in JavaScript?",
+    "options": [
+      "[], {}, \"\"",
+      "0, \"\", null, undefined, NaN, false",
+      "\"0\", null, false",
+      "0, [], undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "All objects/arrays (`[]`, `{}`) and non-empty strings (`\"0\"`) are truthy; the 6 core falsy values are `false, 0, \"\", null, undefined, NaN` (plus `0n`)."
+  },
+  {
+    "id": "js-type-7",
+    "language": "javascript",
+    "topicId": "js-types-coercion",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `Number.isNaN(\"abc\")` return vs `isNaN(\"abc\")`?",
+    "code": "console.log(Number.isNaN(\"abc\") + \" \" + isNaN(\"abc\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "false true",
+    "options": [
+      "true false",
+      "false true",
+      "true true",
+      "false false"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Number.isNaN(\"abc\")` is strict (not coerced -> `false`), while global `isNaN(\"abc\")` coerces first (`NaN` -> `true`)."
+  },
+  {
+    "id": "js-type-8",
+    "language": "javascript",
+    "topicId": "js-types-coercion",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `NaN === NaN` evaluate to?",
+    "code": "console.log(NaN === NaN);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "false",
+    "options": [
+      "true",
+      "false",
+      "undefined",
+      "Throws error"
+    ],
+    "correctIndex": 1,
+    "explanation": "By IEEE-754 specification, `NaN` is never equal to anything, including itself; use `Number.isNaN(x)`."
+  },
+  {
+    "id": "js-type-9",
+    "language": "javascript",
+    "topicId": "js-types-coercion",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `typeof (() => {})` return?",
+    "code": "console.log(typeof (() => {}));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "function",
+    "options": [
+      "\"object\"",
+      "\"arrow\"",
+      "\"function\"",
+      "\"undefined\""
+    ],
+    "correctIndex": 2,
+    "explanation": "Callable functions have a special `typeof` result of `\"function\"`."
+  },
+  {
+    "id": "js-type-10",
+    "language": "javascript",
+    "topicId": "js-types-coercion",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `Number(\" 42 \")` and `Number(\"\")` produce?",
+    "code": "console.log(Number(\" 42 \") + \" \" + Number(\"\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "42 0",
+    "options": [
+      "NaN NaN",
+      "42 NaN",
+      "42 0",
+      "0 0"
+    ],
+    "correctIndex": 2,
+    "explanation": "`Number` trims whitespace (`42`) and coerces an empty string `\"\"` to `0` (whereas non-numeric text becomes `NaN`)."
+  },
+  {
+    "id": "js-type-11",
+    "language": "javascript",
+    "topicId": "js-types-coercion",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What is the conceptual difference between `undefined` and `null`?",
+    "options": [
+      "Identical with ===",
+      "`undefined` usually means a variable/property was never assigned; `null` represents an intentional empty value",
+      "`null` is a syntax error in strict mode",
+      "`undefined` only applies to numbers"
+    ],
+    "correctIndex": 1,
+    "explanation": "JS assigns `undefined` by default for uninitialized bindings; developers set `null` explicitly for \"intentionally empty\"."
+  },
+  {
+    "id": "js-type-12",
+    "language": "javascript",
+    "topicId": "js-types-coercion",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `parseInt(\"12px\", 10)` return?",
+    "code": "console.log(parseInt(\"12px\", 10));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "12",
+    "options": [
+      "NaN",
+      "12",
+      "12px",
+      "0"
+    ],
+    "correctIndex": 1,
+    "explanation": "`parseInt` parses leading base-10 digits cleanly (`12`) and stops at the first non-digit character `p`."
+  }
+]

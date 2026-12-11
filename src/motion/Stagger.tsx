@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useMotion } from './useMotion';
 import { resolveVariantsForLevel, stagger } from './variants';
 
@@ -23,14 +23,14 @@ export function Stagger({
   const step = level === 'lite' ? Math.min(0.02, delayStep * 0.45) : delayStep;
 
   return (
-    <motion.div
+    <m.div
       initial="hidden"
       animate="visible"
       variants={stagger.container(step)}
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -48,8 +48,8 @@ export function StaggerItem({
   }
 
   return (
-    <motion.div variants={resolveVariantsForLevel('staggerItem', level)} className={className}>
+    <m.div variants={resolveVariantsForLevel('staggerItem', level)} className={className}>
       {children}
-    </motion.div>
+    </m.div>
   );
 }

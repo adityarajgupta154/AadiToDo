@@ -1,0 +1,134 @@
+[
+  {
+    "id": "j-poly-1",
+    "language": "java",
+    "topicId": "java-polymorphism",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is the difference between compile-time and runtime polymorphism in Java?",
+    "options": [
+      "Overloading is runtime; overriding is compile-time",
+      "Method overloading resolves at compile time; method overriding resolves dynamically at runtime",
+      "Both happen at compile time",
+      "Both require static methods"
+    ],
+    "correctIndex": 1,
+    "explanation": "Compile time picks overloaded signatures from argument types; runtime dynamic dispatch runs the actual object overridden method."
+  },
+  {
+    "id": "j-poly-2",
+    "language": "java",
+    "topicId": "java-polymorphism",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `Shape s = new Circle(); s.draw();` print if `Circle` overrides `draw()`?",
+    "code": "class Shape { void draw() { System.out.println(\"Shape\"); } }\nclass Circle extends Shape { @Override void draw() { System.out.println(\"Circle\"); } }\nShape s = new Circle();\ns.draw();",
+    "codeLanguage": "java",
+    "options": [
+      "Shape",
+      "Circle",
+      "Both Shape and Circle",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "Dynamic dispatch picks the runtime object type (`Circle`) implementation of overridden instance methods."
+  },
+  {
+    "id": "j-poly-3",
+    "language": "java",
+    "topicId": "java-polymorphism",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Why should overridden methods always carry the `@Override` annotation?",
+    "options": [
+      "Required for JVM execution",
+      "Compiler catches signature typos immediately instead of silently creating a new unrelated method",
+      "Doubles performance",
+      "Makes the method static"
+    ],
+    "correctIndex": 1,
+    "explanation": "`@Override` guarantees compile-time checking that the parent actually has a matching method signature."
+  },
+  {
+    "id": "j-poly-4",
+    "language": "java",
+    "topicId": "java-polymorphism",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "When overriding a parent method, can the subclass method reduce visibility (e.g., `public` -> `private`)?",
+    "options": [
+      "Yes, any modifier is allowed",
+      "No, overriding can maintain or widen access, never restrict it",
+      "Only if abstract",
+      "Only inside static classes"
+    ],
+    "correctIndex": 1,
+    "explanation": "Any caller holding a superclass reference expects at least parent-level visibility (Liskov principle)."
+  },
+  {
+    "id": "j-poly-5",
+    "language": "java",
+    "topicId": "java-polymorphism",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What happens when calling `p.ping()` on `Parent p = new Child();` when `ping` is `static`?",
+    "code": "class Parent { static void ping() { System.out.println(\"P\"); } }\nclass Child extends Parent { static void ping() { System.out.println(\"C\"); } }\nParent p = new Child();\np.ping();",
+    "codeLanguage": "java",
+    "options": [
+      "Prints Child",
+      "Prints Parent (static methods are hidden, not overridden)",
+      "Compilation error",
+      "Throws RuntimeException"
+    ],
+    "correctIndex": 1,
+    "explanation": "Static methods bind at compile time to the reference type (`Parent`), not the runtime object (`Child`)."
+  },
+  {
+    "id": "j-poly-6",
+    "language": "java",
+    "topicId": "java-polymorphism",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Can a method marked `final` in a parent class be overridden in a subclass?",
+    "options": [
+      "Yes with @Override",
+      "No, `final` methods cannot be overridden",
+      "Only if protected",
+      "Only in interfaces"
+    ],
+    "correctIndex": 1,
+    "explanation": "Marking a method `final` locks its behavior cleanly so subclasses cannot alter it."
+  },
+  {
+    "id": "j-poly-7",
+    "language": "java",
+    "topicId": "java-polymorphism",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "With `Animal a = new Dog();`, why does calling a Dog-only method `a.fetch()` fail compilation?",
+    "options": [
+      "Dog cannot add methods",
+      "Compile-time type checking uses the reference type (`Animal`), which does not declare `fetch()`",
+      "Missing import",
+      "Throws ClassCastException"
+    ],
+    "correctIndex": 1,
+    "explanation": "The compiler checks available methods against reference type `Animal`; downcast cleanly with `instanceof` first if needed."
+  },
+  {
+    "id": "j-poly-8",
+    "language": "java",
+    "topicId": "java-polymorphism",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Which pattern safely tests and downcasts an `Animal a` in Java 16+?",
+    "options": [
+      "if (a is Dog) a.fetch();",
+      "if (a instanceof Dog d) { d.fetch(); }",
+      "Dog d = a;",
+      "cast<Dog>(a).fetch()"
+    ],
+    "correctIndex": 1,
+    "explanation": "Pattern matching for `instanceof` checks type safety first and binds `d` cleanly without redundant casts."
+  }
+]

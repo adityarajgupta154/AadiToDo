@@ -1,0 +1,136 @@
+[
+  {
+    "id": "js-scope-1",
+    "language": "javascript",
+    "topicId": "js-scope-hoisting",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "Does JavaScript use static (lexical) scoping or dynamic (call-site) scoping for variables?",
+    "code": "const x = 10;\nfunction logX() { return x; }\nfunction run() { const x = 20; return logX(); }\nconsole.log(run());",
+    "codeLanguage": "javascript",
+    "expectedOutput": "10",
+    "options": [
+      "10",
+      "20",
+      "undefined",
+      "ReferenceError"
+    ],
+    "correctIndex": 0,
+    "explanation": "`logX` looks up `x` where `logX` was DEFINED (outer `x = 10`), NOT where `run()` called it (`x = 20`)."
+  },
+  {
+    "id": "js-scope-2",
+    "language": "javascript",
+    "topicId": "js-scope-hoisting",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does variable shadowing print when inner function declares its own `const msg = \"inner\"`?",
+    "code": "const msg = \"outer\";\nfunction test() { const msg = \"inner\"; return msg; }\nconsole.log(test() + \"-\" + msg);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "inner-outer",
+    "options": [
+      "outer-outer",
+      "inner-outer",
+      "inner-inner",
+      "ReferenceError"
+    ],
+    "correctIndex": 1,
+    "explanation": "The inner `const msg` shadows outer `msg` inside `test()` only, leaving outer `\"outer\"` intact (`\"inner-outer\"`)."
+  },
+  {
+    "id": "js-scope-3",
+    "language": "javascript",
+    "topicId": "js-scope-hoisting",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which kinds of scope exist in modern ES6+ JavaScript?",
+    "options": [
+      "Only global scope",
+      "Global, Module, Function, and Block scope (`let`/`const`)",
+      "Only function scope",
+      "Only class scope"
+    ],
+    "correctIndex": 1,
+    "explanation": "ES6 modules isolate module top-level bindings, and `{}` blocks isolate `let`/`const` bindings."
+  },
+  {
+    "id": "js-scope-4",
+    "language": "javascript",
+    "topicId": "js-scope-hoisting",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "When `function foo()` and `var foo` exist, or `var f` is called before its expression, what error triggers?",
+    "options": [
+      "Prints ok",
+      "Throws TypeError (`f is not a function`) because `var f` hoisted as `undefined`",
+      "Throws ReferenceError",
+      "Returns undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "Trying to invoke `undefined()` throws `TypeError`, whereas reading an uninitialized `let` throws `ReferenceError`."
+  },
+  {
+    "id": "js-scope-5",
+    "language": "javascript",
+    "topicId": "js-scope-hoisting",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "Why does reading a local `let x` INSIDE a function BEFORE `let x = 2` fail even though global `let x = 1` exists?",
+    "options": [
+      "Prints 1",
+      "Prints undefined",
+      "ReferenceError: local `let x` shadows global `x` across the entire function block from line 1 (TDZ)",
+      "SyntaxError"
+    ],
+    "correctIndex": 2,
+    "explanation": "Local `let x` is hoisted as uninitialized to the top of its block, hiding the outer `x = 1` in the TDZ."
+  },
+  {
+    "id": "js-scope-6",
+    "language": "javascript",
+    "topicId": "js-scope-hoisting",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Are ES6 `class Foo {}` declarations hoisted like `function Foo()`?",
+    "options": [
+      "Yes, can run `new Foo()` above `class Foo`",
+      "No — class declarations remain in the TDZ until evaluated, throwing ReferenceError if used earlier",
+      "Class names become undefined",
+      "Classes are global only"
+    ],
+    "correctIndex": 1,
+    "explanation": "Always define classes before instantiating them because `class` declarations obey TDZ rules."
+  },
+  {
+    "id": "js-scope-7",
+    "language": "javascript",
+    "topicId": "js-scope-hoisting",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What is the scope chain order when resolving a variable inside nested functions?",
+    "options": [
+      "Global first, then local",
+      "Innermost local block -> enclosing functions -> module/global",
+      "Alphabetical",
+      "Call stack order"
+    ],
+    "correctIndex": 1,
+    "explanation": "JS searches outward lexically from the current scope frame up to module/global scope."
+  },
+  {
+    "id": "js-scope-8",
+    "language": "javascript",
+    "topicId": "js-scope-hoisting",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why do `let`/`const` top-level declarations inside `<script>` or ES modules NOT attach to `window` like `var`?",
+    "options": [
+      "Saves memory only",
+      "Prevents accidentally clobbering browser `window` globals like `name` or `status`",
+      "Makes them slower",
+      "Allows hoisting values"
+    ],
+    "correctIndex": 1,
+    "explanation": "Top-level `let`/`const` stay cleanly in script/module lexical environment without polluting global object properties."
+  }
+]

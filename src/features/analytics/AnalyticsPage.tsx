@@ -15,9 +15,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { Link } from 'react-router-dom';
 import { CHART_TOOLTIP_STYLE, ChartCard } from '@/components/charts';
 import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
 import { Badge, Button, Card, CountUp, ScrollRow, StaggerGrid, StaggerItem } from '@/components/ui';
+import { computeA2zPaceEstimate } from '@/data/a2z/selectors';
+import { A2Z_SHEET } from '@/data/a2z/sheet';
+import { A2zAnalyticsBlock } from '@/features/a2z/A2zAnalyticsBlock';
+import { useA2zSync } from '@/features/a2z/useA2zStore';
 import { useIsMobile } from '@/hooks/useResponsive';
 import {
   useLeetCode,
@@ -37,7 +42,7 @@ import {
   buildTrackHoursSeries,
   buildWeakTopicsSeries,
   buildWeeklyHoursSeries,
-} from '@/utils';
+} from '@/utils/analytics';
 
 export function AnalyticsPage() {
   const isMobile = useIsMobile();
@@ -49,6 +54,16 @@ export function AnalyticsPage() {
   const quizStats = useQuizStats();
   const quizAttempts = useQuizAttempts();
   const openTopicQuiz = useRoadmapStore((s) => s.openTopicQuiz);
+  const { progressBySection: a2zProgressBySection, settings: a2zSettings } = useA2zSync(0);
+  const a2zPace = useMemo(
+    () =>
+      computeA2zPaceEstimate(
+        A2Z_SHEET,
+        a2zProgressBySection,
+        a2zSettings?.paceTargetPerWeek ?? 15
+      ),
+    [a2zProgressBySection, a2zSettings?.paceTargetPerWeek]
+  );
   const {
     dailyTargetHours,
     currentWeekIndex,
@@ -545,6 +560,29 @@ export function AnalyticsPage() {
         {weakTopicsChart}
         {monthCompletionChart}
         {trackBreakdownChart}
+      </div>
+
+      {/* Striver A2Z Sheet Section Progress + Pace Estimate */}
+      <div className="mt-6 space-y-4" data-testid="analytics-a2z-section">
+        <Card accent="month3" radius="md" className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-base font-extrabold text-ink sm:text-lg">
+              Striver A2Z Pace Estimate
+            </h2>
+            <p className="text-xs font-medium text-ink-muted">
+              {a2zPace.solvedTotal}/{a2zPace.problemsTotal} solved ({a2zPace.percent}%) ·{' '}
+              {a2zPace.projectedDateLabel
+                ? `Projected finish: ${a2zPace.projectedDateLabel} (${a2zPace.weeklyPace}/wk vs ${a2zPace.paceTargetPerWeek}/wk target)`
+                : `Solve A2Z problems to project your completion date (${a2zPace.paceTargetPerWeek}/wk target)`}
+            </p>
+          </div>
+          <Link to="/roadmap/a2z">
+            <Button size="sm" variant="primary">
+              Open A2Z Sheet →
+            </Button>
+          </Link>
+        </Card>
+        <A2zAnalyticsBlock sheet={A2Z_SHEET} progressBySection={a2zProgressBySection} />
       </div>
 
       {/* Topic Quiz Mastery List */}

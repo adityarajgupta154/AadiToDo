@@ -1,14 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { animate, motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useIsMobile } from '@/hooks/useResponsive';
-import {
-  DURATIONS,
-  Reveal as MotionReveal,
-  Stagger as MotionStagger,
-  StaggerItem as MotionStaggerItem,
-  useInView,
-  useMotion,
-} from '@/motion';
+import { useInView } from '@/motion/hooks';
+import { Reveal as MotionReveal } from '@/motion/Reveal';
+import { Stagger as MotionStagger, StaggerItem as MotionStaggerItem } from '@/motion/Stagger';
+import { DURATIONS } from '@/motion/tokens';
+import { useMotion } from '@/motion/useMotion';
 
 export function Reveal({
   children,
@@ -83,7 +80,7 @@ export function CountUp({
   duration?: number;
   className?: string;
 }) {
-  const { level, isLite } = useMotion();
+  const { level, isLite, isTabHidden } = useMotion();
   const reduced = level === 'off';
   const ref = useRef<HTMLSpanElement>(null);
   const prevRef = useRef(reduced ? value : 0);
@@ -95,26 +92,34 @@ export function CountUp({
     const format = (num: number) =>
       `${prefix}${decimals > 0 ? num.toFixed(decimals) : Math.round(num)}${suffix}`;
 
-    if (reduced) {
+    if (reduced || isTabHidden) {
       el.textContent = format(value);
       prevRef.current = value;
       return;
     }
 
     const from = prevRef.current;
-    const controls = animate(from, value, {
-      duration: isLite ? Math.min(0.28, duration * 0.5) : duration,
-      ease: 'easeOut',
-      onUpdate: (latest) => {
-        el.textContent = format(latest);
-      },
-      onComplete: () => {
-        prevRef.current = value;
-      },
-    });
+    const durationMs = Math.max(120, Math.round((isLite ? Math.min(0.28, duration * 0.5) : duration) * 1000));
+    const startMs = performance.now();
+    let rafId = 0;
 
-    return () => controls.stop();
-  }, [value, decimals, prefix, suffix, duration, reduced, isLite]);
+    const step = (now: number) => {
+      const t = Math.min(1, (now - startMs) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const latest = from + (value - from) * eased;
+      el.textContent = format(latest);
+      if (t < 1) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        prevRef.current = value;
+      }
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [value, decimals, prefix, suffix, duration, reduced, isLite, isTabHidden]);
 
   return (
     <span ref={ref} className={`tabular-nums ${className}`}>
@@ -157,7 +162,7 @@ export function PulseFlame({
   const pulsePeak = isMobile || level === 'lite' ? baseScale * 1.07 : baseScale * 1.15;
 
   return (
-    <motion.span
+    <m.span
       ref={wrapRef}
       animate={{
         scale: [baseScale, pulsePeak, baseScale * 0.96, baseScale],
@@ -167,6 +172,6 @@ export function PulseFlame({
       className={`inline-flex ${className}`}
     >
       {children}
-    </motion.span>
+    </m.span>
   );
 }

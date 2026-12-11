@@ -1,6 +1,5 @@
-import { useEffect, useState, type FocusEvent, type FormEvent } from 'react';
+import { useState, type FocusEvent, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -26,10 +25,12 @@ import {
   TitleEyebrow,
 } from '@/components/layout/HeaderDecorators';
 import { EmblemA } from '@/components/layout/EmblemA';
-import { Badge, Button, Card, ToastContainer } from '@/components/ui';
-import { HEADER_TEXTS } from '@/data/roadmap';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { ToastContainer } from '@/components/ui/Toast';
+import { HEADER_TEXTS } from '@/data/roadmapMeta';
 import { useAppMode } from '@/hooks/useAppMode';
-import { preloadSignInSound, unlockAuthSounds } from '@/lib/audio';
 import { useAuth } from './useAuth';
 
 const HIGHLIGHTS = [
@@ -51,7 +52,6 @@ const HIGHLIGHTS = [
 ];
 
 export function LoginPage() {
-  const reduced = useReducedMotion();
   const isAppMode = useAppMode();
   const { user, loading, signingIn, isConfigured, signInWithEmail, resetPassword } =
     useAuth();
@@ -70,10 +70,6 @@ export function LoginPage() {
   const fallbackRoute = isAppMode ? '/app' : '/';
   const redirectTo =
     (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? fallbackRoute;
-
-  useEffect(() => {
-    preloadSignInSound();
-  }, []);
 
   if (loading) {
     return <AppSplashScreen label="Checking authentication..." />;
@@ -101,12 +97,14 @@ export function LoginPage() {
       window.setTimeout(() => setShakeForm(false), 400);
       return;
     }
-    unlockAuthSounds();
+    void import('@/lib/audio').then((m) => m.unlockAuthSounds());
     void signInWithEmail(email, password);
   };
 
   const handleFieldFocus = (e: FocusEvent<HTMLInputElement>) => {
+    void import('@/lib/audio').then((m) => m.preloadSignInSound());
     const field = e.currentTarget;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const behavior: ScrollBehavior = reduced ? 'auto' : 'smooth';
     window.setTimeout(() => {
       field.scrollIntoView({ behavior, block: 'center' });
@@ -169,12 +167,7 @@ export function LoginPage() {
             </h1>
           </div>
 
-          <motion.div
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0.1 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden flex-col items-center text-center md:flex"
-          >
+          <div className="hidden flex-col items-center text-center md:flex">
             <TitleEyebrow>{HEADER_TEXTS.eyebrow}</TitleEyebrow>
 
             <h1 className="mt-2 font-display text-3xl font-black italic tracking-tight text-ink sm:text-5xl">
@@ -183,18 +176,9 @@ export function LoginPage() {
             </h1>
 
             <TaglineMarks className="mt-2.5">{HEADER_TEXTS.tagline}</TaglineMarks>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{
-              duration: reduced ? 0.1 : 0.42,
-              delay: reduced ? 0 : 0.08,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="mx-auto max-w-4xl md:mt-7"
-          >
+          <div className="mx-auto max-w-4xl md:mt-7">
             <Card
               padding="none"
               accent="red"
@@ -203,16 +187,13 @@ export function LoginPage() {
             >
               {/* Crimson Avengers Showcase Panel (compact & collapsible below form on mobile, left column on md+) */}
               <div className="order-2 relative flex flex-col justify-between overflow-hidden bg-ribbon-red p-4 text-white sm:p-7 md:order-1 md:col-span-5">
-                {/* Decorative glowing orb & diagonal sheen */}
-                <motion.div
+                <div
                   aria-hidden="true"
-                  animate={reduced ? undefined : { scale: [1, 1.12, 1], opacity: [0.22, 0.35, 0.22] }}
-                  transition={{ repeat: Infinity, duration: 4.5, ease: 'easeInOut' }}
-                  className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-[#F5B301]/35 blur-2xl"
+                  className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-[#F5B301]/25"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-white/15 blur-2xl"
+                  className="pointer-events-none absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-white/15"
                 />
 
                 <div className="relative z-10">
@@ -251,13 +232,10 @@ export function LoginPage() {
                     </p>
 
                     <ul className="mt-4 space-y-2.5 sm:mt-5">
-                      {HIGHLIGHTS.map(({ Icon, title, desc }, idx) => (
-                        <motion.li
+                      {HIGHLIGHTS.map(({ Icon, title, desc }) => (
+                        <li
                           key={title}
-                          initial={reduced ? false : { opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: reduced ? 0 : 0.16 + idx * 0.08, duration: 0.3 }}
-                          className="flex items-start gap-2.5 rounded-xl bg-black/15 px-3 py-2 backdrop-blur-sm"
+                          className="flex items-start gap-2.5 rounded-xl bg-black/15 px-3 py-2"
                         >
                           <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#FFE484]" aria-hidden="true" />
                           <div className="min-w-0">
@@ -268,7 +246,7 @@ export function LoginPage() {
                               {desc}
                             </div>
                           </div>
-                        </motion.li>
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -418,7 +396,7 @@ export function LoginPage() {
                 </div>
               </div>
             </Card>
-          </motion.div>
+          </div>
         </div>
 
         <FooterBanner line1={HEADER_TEXTS.footerLine1} line2={HEADER_TEXTS.footerLine2} />

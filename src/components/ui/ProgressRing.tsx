@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { m as motion, useReducedMotion } from 'framer-motion';
 import { CountUp } from './MotionPrimitives';
 import { MONTH_THEMES, type MonthNumber } from './monthThemes';
 

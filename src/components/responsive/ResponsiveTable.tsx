@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 
 export interface ResponsiveColumn<T> {
   key: string;
@@ -17,9 +17,69 @@ export interface ResponsiveTableProps<T> {
   className?: string;
 }
 
+const DesktopTableRow = memo(function DesktopTableRow<T>({
+  item,
+  columns,
+}: {
+  item: T;
+  columns: ResponsiveColumn<T>[];
+}) {
+  return (
+    <tr
+      style={{ contain: 'layout style' }}
+      className="transition-colors hover:bg-poster-pink/40 dark:hover:bg-white/5"
+    >
+      {columns.map((col) => (
+        <td
+          key={col.key}
+          className={`py-3 pr-3 align-top ${col.align === 'right' ? 'text-right' : 'text-left'}`}
+        >
+          {col.cell(item)}
+        </td>
+      ))}
+    </tr>
+  );
+}) as <T>(props: { item: T; columns: ResponsiveColumn<T>[] }) => ReactNode;
+
+const MobileStackedCard = memo(function MobileStackedCard<T>({
+  item,
+  columns,
+  renderMobileCard,
+  virtualize,
+}: {
+  item: T;
+  columns: ResponsiveColumn<T>[];
+  renderMobileCard?: (item: T) => ReactNode;
+  virtualize: boolean;
+}) {
+  const rowCls = virtualize ? 'perf-virtual-row' : '';
+  if (renderMobileCard) {
+    return <div className={rowCls}>{renderMobileCard(item)}</div>;
+  }
+  return (
+    <div
+      className={`${rowCls} space-y-2 rounded-poster-sm border border-poster-border/70 bg-poster-pink/35 p-3.5 text-sm dark:border-white/10 dark:bg-white/5`}
+    >
+      {columns
+        .filter((col) => !col.hideOnMobileCard)
+        .map((col) => (
+          <div key={col.key} className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-bold uppercase tracking-wider text-ink-muted">{col.header}</span>
+            <div className="font-semibold text-ink">{col.cell(item)}</div>
+          </div>
+        ))}
+    </div>
+  );
+}) as <T>(props: {
+  item: T;
+  columns: ResponsiveColumn<T>[];
+  renderMobileCard?: (item: T) => ReactNode;
+  virtualize: boolean;
+}) => ReactNode;
+
 /**
  * Renders a semantic structured table on md+ viewports and stacked cards on < md mobile viewports,
- * eliminating horizontal table overflow on narrow screens.
+ * eliminating horizontal table overflow and virtualising long lists (`> 40` rows) via `content-visibility: auto`.
  */
 export function ResponsiveTable<T>({
   data,
@@ -32,6 +92,8 @@ export function ResponsiveTable<T>({
   if (data.length === 0) {
     return emptyState ? <>{emptyState}</> : null;
   }
+
+  const virtualizeLongList = data.length > 40;
 
   return (
     <div className={className}>
@@ -52,21 +114,7 @@ export function ResponsiveTable<T>({
           </thead>
           <tbody className="divide-y divide-black/5 dark:divide-white/10">
             {data.map((item) => (
-              <tr
-                key={keyExtractor(item)}
-                className="transition-colors hover:bg-poster-pink/40 dark:hover:bg-white/5"
-              >
-                {columns.map((col) => (
-                  <td
-                    key={col.key}
-                    className={`py-3 pr-3 align-top ${
-                      col.align === 'right' ? 'text-right' : 'text-left'
-                    }`}
-                  >
-                    {col.cell(item)}
-                  </td>
-                ))}
-              </tr>
+              <DesktopTableRow key={keyExtractor(item)} item={item} columns={columns} />
             ))}
           </tbody>
         </table>
@@ -74,32 +122,15 @@ export function ResponsiveTable<T>({
 
       {/* Mobile Stacked Cards (< md) */}
       <div className="space-y-3 md:hidden">
-        {data.map((item) => {
-          const key = keyExtractor(item);
-          if (renderMobileCard) {
-            return <div key={key}>{renderMobileCard(item)}</div>;
-          }
-          return (
-            <div
-              key={key}
-              className="space-y-2 rounded-poster-sm border border-poster-border/70 bg-poster-pink/35 p-3.5 text-sm dark:border-white/10 dark:bg-white/5"
-            >
-              {columns
-                .filter((col) => !col.hideOnMobileCard)
-                .map((col) => (
-                  <div
-                    key={col.key}
-                    className="flex flex-wrap items-center justify-between gap-2 text-xs"
-                  >
-                    <span className="font-bold uppercase tracking-wider text-ink-muted">
-                      {col.header}
-                    </span>
-                    <div className="font-semibold text-ink">{col.cell(item)}</div>
-                  </div>
-                ))}
-            </div>
-          );
-        })}
+        {data.map((item) => (
+          <MobileStackedCard
+            key={keyExtractor(item)}
+            item={item}
+            columns={columns}
+            renderMobileCard={renderMobileCard}
+            virtualize={virtualizeLongList}
+          />
+        ))}
       </div>
     </div>
   );

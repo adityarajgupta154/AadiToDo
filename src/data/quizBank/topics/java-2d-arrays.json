@@ -1,0 +1,202 @@
+[
+  {
+    "id": "j-2d-1",
+    "language": "java",
+    "topicId": "java-2d-arrays",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "Given `int[][] m = new int[3][4];`, what do `m.length` and `m[0].length` print?",
+    "code": "int[][] m = new int[3][4];\nSystem.out.println(m.length + \" \" + m[0].length);",
+    "codeLanguage": "java",
+    "options": [
+      "4 3",
+      "3 4",
+      "12 4",
+      "3 12"
+    ],
+    "correctIndex": 1,
+    "explanation": "`m.length` gives the number of rows (3) and `m[0].length` gives the number of columns in row 0 (4)."
+  },
+  {
+    "id": "j-2d-2",
+    "language": "java",
+    "topicId": "java-2d-arrays",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What value does `grid[1][0]` print?",
+    "code": "int[][] grid = {{1, 2}, {3, 4}};\nSystem.out.println(grid[1][0]);",
+    "codeLanguage": "java",
+    "options": [
+      "2",
+      "3",
+      "1",
+      "4"
+    ],
+    "correctIndex": 1,
+    "explanation": "Row index 1 is `{3, 4}`, and column index 0 within that row is `3`."
+  },
+  {
+    "id": "j-2d-3",
+    "language": "java",
+    "topicId": "java-2d-arrays",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Are jagged arrays (rows with different column lengths) valid in Java?",
+    "options": [
+      "No, every row must have equal length",
+      "Yes, because a 2D array is an array of independent 1D array references",
+      "Only if initialized with final",
+      "Only for String[][]"
+    ],
+    "correctIndex": 1,
+    "explanation": "In Java, `int[][]` is an array of `int[]` references, so each row can be allocated with its own size."
+  },
+  {
+    "id": "j-2d-4",
+    "language": "java",
+    "topicId": "java-2d-arrays",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which condition selects elements on the main (top-left to bottom-right) diagonal of an `n x n` square matrix?",
+    "options": [
+      "r + c == n",
+      "r == c",
+      "r == 0 || c == n - 1",
+      "r > c"
+    ],
+    "correctIndex": 1,
+    "explanation": "Main diagonal cells always have identical row and column indices: `r == c`."
+  },
+  {
+    "id": "j-2d-5",
+    "language": "java",
+    "topicId": "java-2d-arrays",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which condition identifies the anti-diagonal (top-right to bottom-left) in an `n x n` matrix?",
+    "options": [
+      "r + c == n - 1",
+      "r - c == n",
+      "r == c + 1",
+      "r * c == n"
+    ],
+    "correctIndex": 0,
+    "explanation": "From `(0, n-1)` down to `(n-1, 0)`, row + column always sums to `n - 1`."
+  },
+  {
+    "id": "j-2d-6",
+    "language": "java",
+    "topicId": "java-2d-arrays",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this row-major loop print?",
+    "code": "int[][] mat = {{1, 2, 3}, {4, 5, 6}};\nfor (int[] row : mat) {\n  for (int v : row) System.out.print(v + \" \");\n}",
+    "codeLanguage": "java",
+    "options": [
+      "1 4 2 5 3 6",
+      "1 2 3 4 5 6",
+      "6 5 4 3 2 1",
+      "1 3 5 2 4 6"
+    ],
+    "correctIndex": 1,
+    "explanation": "The outer loop iterates row by row (`r`) and the inner loop prints columns (`c`) left to right: 1 2 3 4 5 6."
+  },
+  {
+    "id": "j-2d-7",
+    "language": "java",
+    "topicId": "java-2d-arrays",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why does iterating columns using `c < mat[0].length` fail on a jagged array?",
+    "options": [
+      "Columns start at 1",
+      "Row `r` might have a different length than `mat[0]`, causing ArrayIndexOutOfBoundsException or missed elements; use `mat[r].length`",
+      "Enhanced loops cannot iterate 2D arrays",
+      "Java stores matrices column-major only"
+    ],
+    "correctIndex": 1,
+    "explanation": "Always use `c < mat[r].length` so each row uses its own actual length."
+  },
+  {
+    "id": "j-2d-8",
+    "language": "java",
+    "topicId": "java-2d-arrays",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What bug occurs if you transpose an `n x n` matrix in-place with `for (int i=0; i<n; i++) for (int j=0; j<n; j++)` swapping `m[i][j]` and `m[j][i]`?",
+    "options": [
+      "Compilation error",
+      "Every non-diagonal pair gets swapped twice, returning the matrix unchanged!",
+      "Diagonal elements turn into zeros",
+      "Rows get reversed"
+    ],
+    "correctIndex": 1,
+    "explanation": "To transpose in-place, only iterate the upper triangle (`for (int j = i + 1; j < n; j++)`) so each pair swaps once."
+  },
+  {
+    "id": "j-2d-9",
+    "language": "java",
+    "topicId": "java-2d-arrays",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does this column-sum calculation print for column `1`?",
+    "code": "int[][] m = {{1, 2}, {3, 4}};\nint sum = 0;\nfor (int r = 0; r < m.length; r++) sum += m[r][1];\nSystem.out.println(sum);",
+    "codeLanguage": "java",
+    "options": [
+      "3",
+      "6",
+      "5",
+      "9"
+    ],
+    "correctIndex": 1,
+    "explanation": "Column 1 elements are `m[0][1] = 2` and `m[1][1] = 4`, so `sum` prints `2 + 4 = 6`."
+  },
+  {
+    "id": "j-2d-10",
+    "language": "java",
+    "topicId": "java-2d-arrays",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "In a `rows x cols` grid, what is the standard `Arrays` method to print the full 2D matrix cleanly?",
+    "options": [
+      "Arrays.toString(mat)",
+      "Arrays.deepToString(mat)",
+      "mat.toString()",
+      "System.out.println(mat)"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Arrays.deepToString(mat)` recursively formats nested arrays like `[[1, 2], [3, 4]]`."
+  },
+  {
+    "id": "j-2d-11",
+    "language": "java",
+    "topicId": "java-2d-arrays",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "To rotate an `n x n` square matrix 90 degrees clockwise in-place, which two steps work cleanly?",
+    "options": [
+      "Reverse each column, then double values",
+      "Transpose across main diagonal, then reverse each row",
+      "Swap row 0 and row 1 only",
+      "Sort each row ascending"
+    ],
+    "correctIndex": 1,
+    "explanation": "Transposing `(i,j) <-> (j,i)` and then reversing every row rotates any square matrix 90 degrees clockwise in O(1) extra space."
+  },
+  {
+    "id": "j-2d-12",
+    "language": "java",
+    "topicId": "java-2d-arrays",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "If a method accepts `int[][] mat`, what must you check BEFORE reading `mat[0].length`?",
+    "options": [
+      "mat.length > 0",
+      "mat[0][0] != 0",
+      "mat.length % 2 == 0",
+      "No check is needed"
+    ],
+    "correctIndex": 0,
+    "explanation": "If `mat` is empty (`mat.length == 0`), accessing `mat[0].length` immediately throws `ArrayIndexOutOfBoundsException`."
+  }
+]

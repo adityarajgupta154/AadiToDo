@@ -12,7 +12,7 @@ import {
   TiltCard,
   type MonthNumber,
 } from '@/components/ui';
-import { HEADER_TEXTS, SEED_MONTHS } from '@/data/roadmap';
+import { HEADER_TEXTS, SEED_MONTHS } from '@/data/roadmapMeta';
 import { PourScroll, PushStack, useMotion } from '@/motion';
 import type { ProgressCounts } from '@/utils/progress';
 

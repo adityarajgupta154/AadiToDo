@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Card } from '@/components/ui';
 import { usePrefersReducedMotion } from '@/hooks/useResponsive';
-import { build24WeekHeatmap, type DayActivity, type HeatmapCell } from '@/utils';
+import { build24WeekHeatmap, type DayActivity, type HeatmapCell } from '@/utils/studyStats';
 
 interface ActivityHeatmapProps {
   startDate: string;

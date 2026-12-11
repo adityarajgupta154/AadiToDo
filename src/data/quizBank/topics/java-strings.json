@@ -1,0 +1,208 @@
+[
+  {
+    "id": "j-str-1",
+    "language": "java",
+    "topicId": "java-strings",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `s` print after calling `s.toUpperCase()` without assigning the result?",
+    "code": "String s = \"hello\";\ns.toUpperCase();\nSystem.out.println(s);",
+    "codeLanguage": "java",
+    "options": [
+      "HELLO",
+      "hello",
+      "Hello",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "Strings in Java are immutable: `s.toUpperCase()` returns a new String and leaves `s` unchanged."
+  },
+  {
+    "id": "j-str-2",
+    "language": "java",
+    "topicId": "java-strings",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `s == t` vs `s.equals(t)` print?",
+    "code": "String s = \"java\";\nString t = new String(\"java\");\nSystem.out.println((s == t) + \" \" + s.equals(t));",
+    "codeLanguage": "java",
+    "options": [
+      "true true",
+      "false true",
+      "true false",
+      "false false"
+    ],
+    "correctIndex": 1,
+    "explanation": "`new String(\"java\")` creates a distinct heap object so `==` (reference equality) is false, while `.equals()` checks content (true)."
+  },
+  {
+    "id": "j-str-3",
+    "language": "java",
+    "topicId": "java-strings",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `\"coding\".substring(1, 4)` return?",
+    "code": "System.out.println(\"coding\".substring(1, 4));",
+    "codeLanguage": "java",
+    "options": [
+      "codi",
+      "odi",
+      "odin",
+      "od"
+    ],
+    "correctIndex": 1,
+    "explanation": "`substring(start, end)` includes `start` (index 1 = 'o') and excludes `end` (index 4 = 'n'), returning `\"odi\"`."
+  },
+  {
+    "id": "j-str-4",
+    "language": "java",
+    "topicId": "java-strings",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What does `s.charAt(2)` return for `String s = \"Java\"`?",
+    "options": [
+      "J",
+      "a",
+      "v",
+      "StringIndexOutOfBoundsException"
+    ],
+    "correctIndex": 2,
+    "explanation": "0-based indices are 0:'J', 1:'a', 2:'v', 3:'a', so `charAt(2)` is `'v'`."
+  },
+  {
+    "id": "j-str-5",
+    "language": "java",
+    "topicId": "java-strings",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `\"apple\".indexOf(\"z\")` return?",
+    "options": [
+      "0",
+      "null",
+      "-1",
+      "Throws NoSuchElementException"
+    ],
+    "correctIndex": 2,
+    "explanation": "`indexOf` returns `-1` whenever the target character or substring is absent."
+  },
+  {
+    "id": "j-str-6",
+    "language": "java",
+    "topicId": "java-strings",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Why is `StringBuilder` preferred over `+=` when building strings inside a loop?",
+    "options": [
+      "StringBuilder supports null characters only",
+      "`+=` allocates a new String copy each iteration (O(n^2)), whereas StringBuilder appends in amortized O(1)",
+      "`+=` fails to compile in loops",
+      "StringBuilder is immutable"
+    ],
+    "correctIndex": 1,
+    "explanation": "Concatenating Strings in a loop copies all prior characters on every step (O(n^2)); StringBuilder builds in O(n)."
+  },
+  {
+    "id": "j-str-7",
+    "language": "java",
+    "topicId": "java-strings",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does this `StringBuilder` snippet print?",
+    "code": "StringBuilder sb = new StringBuilder(\"a\");\nsb.append(\"b\").append(\"cd\");\nsb.deleteCharAt(3);\nSystem.out.println(sb.reverse().toString());",
+    "codeLanguage": "java",
+    "options": [
+      "dcba",
+      "abc",
+      "cba",
+      "abdc"
+    ],
+    "correctIndex": 2,
+    "explanation": "Appends `a`, `b`, `cd`, deletes char at index 3 (`d`), leaving `\"abc\"`, then `.reverse()` yields `\"cba\"`."
+  },
+  {
+    "id": "j-str-8",
+    "language": "java",
+    "topicId": "java-strings",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `\" a,b ,c \".trim().split(\",\").length` evaluate to?",
+    "code": "String[] parts = \" a,b ,c \".trim().split(\",\");\nSystem.out.println(parts.length);",
+    "codeLanguage": "java",
+    "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "correctIndex": 2,
+    "explanation": "`.trim()` strips outer whitespace -> `\"a,b ,c\"`, and `.split(\",\")` yields 3 tokens: `[\"a\", \"b \", \"c\"]`."
+  },
+  {
+    "id": "j-str-9",
+    "language": "java",
+    "topicId": "java-strings",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens when you split by a dot using `\"1.2.3\".split(\".\")`?",
+    "options": [
+      "Returns [\"1\", \"2\", \"3\"]",
+      "`.` is a regex wildcard matching every character, returning an empty array!",
+      "Throws SyntaxException",
+      "Returns [\"1.2.3\"]"
+    ],
+    "correctIndex": 1,
+    "explanation": "`String.split` takes a regex where `.` matches any character; escape it as `split(\"\\\\.\")`."
+  },
+  {
+    "id": "j-str-10",
+    "language": "java",
+    "topicId": "java-strings",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does this palindrome check return for `\"racecar\"`?",
+    "code": "String s = \"racecar\";\nint l = 0, r = s.length() - 1;\nboolean ok = true;\nwhile (l < r) {\n  if (s.charAt(l++) != s.charAt(r--)) ok = false;\n}\nSystem.out.println(ok);",
+    "codeLanguage": "java",
+    "options": [
+      "true",
+      "false",
+      "Throws StringIndexOutOfBoundsException",
+      "Compilation error"
+    ],
+    "correctIndex": 0,
+    "explanation": "Two pointers move inward (`l++`, `r--`), comparing matching chars `r==r`, `a==a`, `c==c` and return `true`."
+  },
+  {
+    "id": "j-str-11",
+    "language": "java",
+    "topicId": "java-strings",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "How do you convert a `String` `s = \"123\"` to a primitive `int`?",
+    "options": [
+      "(int) s",
+      "Integer.parseInt(s)",
+      "s.toInt()",
+      "Int.fromString(s)"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Integer.parseInt(s)` parses digits into a primitive `int` (throwing `NumberFormatException` if invalid)."
+  },
+  {
+    "id": "j-str-12",
+    "language": "java",
+    "topicId": "java-strings",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "In Java String Pool optimization, what does `a == b` evaluate to when both use string literals?",
+    "code": "String a = \"hero\";\nString b = \"hero\";\nSystem.out.println(a == b);",
+    "codeLanguage": "java",
+    "options": [
+      "false",
+      "true",
+      "Depends on GC",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "Compile-time string literals with identical content share the same pooled String instance, so `a == b` is true."
+  }
+]

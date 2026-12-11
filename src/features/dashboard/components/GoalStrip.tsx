@@ -1,6 +1,6 @@
 import { Cpu, Rocket, Target, Trophy } from 'lucide-react';
 import { RevealSection } from '@/components/ui';
-import { GOAL_STRIP } from '@/data/roadmap';
+import { GOAL_STRIP } from '@/data/roadmapMeta';
 import type { GoalStripItem } from '@/types';
 
 const ICON_CONFIG: Record<

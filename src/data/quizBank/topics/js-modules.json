@@ -1,0 +1,130 @@
+[
+  {
+    "id": "js-mod-1",
+    "language": "javascript",
+    "topicId": "js-modules",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "How do named exports differ from a default export when importing?",
+    "options": [
+      "Named imports require exact `{ name }` braces matching exported names; default imports pick any local name without braces",
+      "Default exports allow 10 per file",
+      "Named exports cannot be renamed",
+      "No difference"
+    ],
+    "correctIndex": 0,
+    "explanation": "Use `import { sum, avg } from \"./math\"` (or `as`) for named exports, and `import App from \"./App\"` for the single default export."
+  },
+  {
+    "id": "js-mod-2",
+    "language": "javascript",
+    "topicId": "js-modules",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "How many `export default` statements can a single ES module file contain?",
+    "options": [
+      "Unlimited",
+      "At most 1",
+      "At least 1 required",
+      "Zero in strict mode"
+    ],
+    "correctIndex": 1,
+    "explanation": "A module can export many named bindings cleanly, plus at most one `export default`."
+  },
+  {
+    "id": "js-mod-3",
+    "language": "javascript",
+    "topicId": "js-modules",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "How do you alias a named import to avoid a naming collision?",
+    "options": [
+      "import { helper -> cleanHelper }",
+      "import { helper as cleanHelper } from \"./utils\"",
+      "import helper = cleanHelper",
+      "rename { helper }"
+    ],
+    "correctIndex": 1,
+    "explanation": "Use `as` cleanly (`import { helper as cleanHelper } ...`)."
+  },
+  {
+    "id": "js-mod-4",
+    "language": "javascript",
+    "topicId": "js-modules",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Are ES modules in `\"use strict\"` mode automatically?",
+    "options": [
+      "Only if `\"use strict\"` is typed on line 1",
+      "Yes, every ES module runs in strict mode automatically",
+      "No, never",
+      "Only in Node.js"
+    ],
+    "correctIndex": 1,
+    "explanation": "All ES module code runs strictly scoped and in strict mode automatically."
+  },
+  {
+    "id": "js-mod-5",
+    "language": "javascript",
+    "topicId": "js-modules",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "If two files import the same `./config.js` module, how many times does `./config.js` top-level code execute?",
+    "options": [
+      "Twice (once per import)",
+      "Once — module evaluation is cached and the exported instance is shared",
+      "Once per function call",
+      "Every 5 seconds"
+    ],
+    "correctIndex": 1,
+    "explanation": "ES module loaders evaluate each module once and share live read-only bindings across importers."
+  },
+  {
+    "id": "js-mod-6",
+    "language": "javascript",
+    "topicId": "js-modules",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What does dynamic `import(\"./heavyModal\")` return and why is it useful in Vite/React?",
+    "options": [
+      "Imports synchronously blocking main thread",
+      "Returns a Promise resolving to the module on demand, enabling code-splitting & smaller initial JS bundles",
+      "Only works in Node CommonJS",
+      "Deletes unused CSS"
+    ],
+    "correctIndex": 1,
+    "explanation": "Dynamic `import()` splits heavy modules (like Three.js scenes or Focus Mode) out of the startup bundle cleanly."
+  },
+  {
+    "id": "js-mod-7",
+    "language": "javascript",
+    "topicId": "js-modules",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why does writing `if (flag) { import { x } from \"./a.js\"; }` fail to compile?",
+    "options": [
+      "Braces are optional",
+      "Static `import` declarations must live at top-level so bundlers can analyze dependencies/tree-shake; use `await import(\"./a.js\")` conditionally",
+      "Named imports cannot be conditional",
+      "File extension .js is banned"
+    ],
+    "correctIndex": 1,
+    "explanation": "Static `import` is hoisted and statically analyzed; conditional/lazy loading uses function-like `import(...)`."
+  },
+  {
+    "id": "js-mod-8",
+    "language": "javascript",
+    "topicId": "js-modules",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why do named exports generally help tree-shaking and AI/IDE refactoring more than `export default { ... }` giant objects?",
+    "options": [
+      "Default exports cannot run in browsers",
+      "Bundlers cleanly eliminate unused named exports while default objects bundle all keys together; names stay uniform across files",
+      "Named exports skip minification",
+      "Default exports break React"
+    ],
+    "correctIndex": 1,
+    "explanation": "Named exports enforce consistent symbol names across imports and maximize dead-code elimination."
+  }
+]

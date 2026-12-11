@@ -26,7 +26,15 @@ export {
 } from './MotionPrimitives';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { ProgressRing, type ProgressRingProps } from './ProgressRing';
-export { Skeleton, type SkeletonProps } from './Skeleton';
+export {
+  RouteSkeletonFallback,
+  Skeleton,
+  SkeletonCard,
+  SkeletonChart,
+  SkeletonRow,
+  SkeletonStats,
+  type SkeletonProps,
+} from './Skeleton';
 export { Switch, type SwitchProps } from './Switch';
 export { ToastContainer, useToast, useToastStore, type ToastItem, type ToastType } from './Toast';
 export {

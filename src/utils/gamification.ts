@@ -4,6 +4,7 @@ export interface GamificationMetricsInput {
   dsaEasy?: number;
   dsaMedium?: number;
   dsaHard?: number;
+  a2zXp?: number;
   bonusXp?: number;
   currentStreak: number;
   longestStreak: number;
@@ -64,6 +65,7 @@ export function calculateXpStats(input: GamificationMetricsInput): XpStats {
     0,
     input.tasksDone * 25 +
       dsaXp +
+      (input.a2zXp ?? 0) +
       streakDays * 15 +
       input.projectsDone * 100 +
       input.weeksDone * 75 +

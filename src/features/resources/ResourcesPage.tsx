@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { BookOpen, ChevronDown, ExternalLink, Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react';
 import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
 import { Badge, Button, Card, Modal, Skeleton, StaggerGrid, StaggerItem, TouchTarget, useToast } from '@/components/ui';
-import { IMPORTANT_RULES } from '@/data/roadmap';
+import { IMPORTANT_RULES } from '@/data/roadmapMeta';
 import { useAuth } from '@/features/auth/useAuth';
 import { useResources } from '@/hooks/useRoadmapData';
 import {

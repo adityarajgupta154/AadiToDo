@@ -1,0 +1,227 @@
+[
+  {
+    "id": "js-str-1",
+    "language": "javascript",
+    "topicId": "js-strings",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `\"JavaScript\".slice(0, 4)` return?",
+    "code": "console.log(\"JavaScript\".slice(0, 4));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "Java",
+    "options": [
+      "JavaS",
+      "Java",
+      "ava",
+      "Script"
+    ],
+    "correctIndex": 1,
+    "explanation": "`.slice(0, 4)` takes indices `0, 1, 2, 3` (\"Java\"), stopping before index `4`."
+  },
+  {
+    "id": "js-str-2",
+    "language": "javascript",
+    "topicId": "js-strings",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does negative slicing `\"roadmap\".slice(-3)` return?",
+    "code": "console.log(\"roadmap\".slice(-3));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "map",
+    "options": [
+      "roa",
+      "map",
+      "dma",
+      "SyntaxError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Negative indices in `.slice()` count backward from the end (`-3` starts at `m`, returning `\"map\"`)."
+  },
+  {
+    "id": "js-str-3",
+    "language": "javascript",
+    "topicId": "js-strings",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this template literal expression log?",
+    "code": "const w = 1;\nconsole.log(`Week ${w + 1}`);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "Week 2",
+    "options": [
+      "Week w + 1",
+      "Week 2",
+      "Week 11",
+      "SyntaxError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Backtick template literals evaluate `${w + 1}` inline and interpolate `\"Week 2\"`."
+  },
+  {
+    "id": "js-str-4",
+    "language": "javascript",
+    "topicId": "js-strings",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `\"hello\".replace(\"l\", \"x\")` return?",
+    "code": "console.log(\"hello\".replace(\"l\", \"x\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "hexlo",
+    "options": [
+      "hexxo",
+      "hexlo",
+      "hello",
+      "heox"
+    ],
+    "correctIndex": 1,
+    "explanation": "`.replace()` with a plain string replaces ONLY the FIRST match (`\"hexlo\"`); use `.replaceAll(\"l\", \"x\")` for all matches."
+  },
+  {
+    "id": "js-str-5",
+    "language": "javascript",
+    "topicId": "js-strings",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `\"  aadi  \".trim().toUpperCase()` log?",
+    "code": "console.log(\"  aadi  \".trim().toUpperCase());",
+    "codeLanguage": "javascript",
+    "expectedOutput": "AADI",
+    "options": [
+      "\"  AADI  \"",
+      "\"AADI\"",
+      "\"aadi\"",
+      "\"AADI  \""
+    ],
+    "correctIndex": 1,
+    "explanation": "`.trim()` strips leading/trailing spaces and `.toUpperCase()` returns `\"AADI\"`."
+  },
+  {
+    "id": "js-str-6",
+    "language": "javascript",
+    "topicId": "js-strings",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "Because JS strings are immutable primitives, what does `s` still log after attempting `s[0] = \"J\"`?",
+    "code": "const s = \"java\";\ns[0] = \"J\";\nconsole.log(s);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "java",
+    "options": [
+      "Java",
+      "java",
+      "J",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "Strings are immutable primitives; assigning `s[0] = \"J\"` does nothing in non-strict mode (or throws in strict mode), leaving `\"java\"`. Build a new string like `\"J\" + s.slice(1)` instead."
+  },
+  {
+    "id": "js-str-7",
+    "language": "javascript",
+    "topicId": "js-strings",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `\"a,b,c\".split(\",\").reverse().join(\"-\")` print?",
+    "code": "console.log(\"a,b,c\".split(\",\").reverse().join(\"-\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "c-b-a",
+    "options": [
+      "a-b-c",
+      "c-b-a",
+      "cba",
+      "c,b,a"
+    ],
+    "correctIndex": 1,
+    "explanation": "Splits into `[\"a\", \"b\", \"c\"]`, reverses to `[\"c\", \"b\", \"a\"]`, and joins with `\"-\"` (`\"c-b-a\"`)."
+  },
+  {
+    "id": "js-str-8",
+    "language": "javascript",
+    "topicId": "js-strings",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What do `.includes()` and `.startsWith()` return here?",
+    "code": "const path = \"/week/1\";\nconsole.log(path.includes(\"week\") + \" \" + path.startsWith(\"/\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "true true",
+    "options": [
+      "true false",
+      "true true",
+      "false true",
+      "false false"
+    ],
+    "correctIndex": 1,
+    "explanation": "Both check case-sensitive substring matches and return booleans cleanly without needing `indexOf(...) !== -1`."
+  },
+  {
+    "id": "js-str-9",
+    "language": "javascript",
+    "topicId": "js-strings",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `\"5\".padStart(3, \"0\")` output?",
+    "code": "console.log(\"5\".padStart(3, \"0\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "005",
+    "options": [
+      "500",
+      "005",
+      "05",
+      "50"
+    ],
+    "correctIndex": 1,
+    "explanation": "`.padStart(targetLength, padChar)` pads the left until length 3 (`\"005\"`), ideal for clocks and dates."
+  },
+  {
+    "id": "js-str-10",
+    "language": "javascript",
+    "topicId": "js-strings",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "When splitting an empty string `\"\".split(\",\")`, what does JavaScript return?",
+    "options": [
+      "[] (empty array)",
+      "[\"\"] (array containing one empty string)",
+      "null",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "`\"\".split(\",\")` returns `[\"\"]` (`length === 1`); guard with `str.trim() ? str.split(\",\") : []` when parsing lists."
+  },
+  {
+    "id": "js-str-11",
+    "language": "javascript",
+    "topicId": "js-strings",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `Tag` interpolation evaluate when converting booleans/numbers inside `` `${...}` ``?",
+    "code": "const pct = 100;\nconsole.log(`${pct}% ${pct === 100 ? \"done\" : \"open\"}`);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "100% done",
+    "options": [
+      "100% done",
+      "SyntaxError",
+      "NaN",
+      "done 100"
+    ],
+    "correctIndex": 0,
+    "explanation": "Expressions inside `${}` coerce cleanly via `String(...)`."
+  },
+  {
+    "id": "js-str-12",
+    "language": "javascript",
+    "topicId": "js-strings",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `\"a-b-c\".replaceAll(\"-\", \"_\")` output?",
+    "code": "console.log(\"a-b-c\".replaceAll(\"-\", \"_\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "a_b_c",
+    "options": [
+      "a_b-c",
+      "a_b_c",
+      "a-b_c",
+      "abc"
+    ],
+    "correctIndex": 1,
+    "explanation": "ES2021 `.replaceAll()` replaces every literal substring occurrence without needing regex flags."
+  }
+]

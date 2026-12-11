@@ -1,0 +1,200 @@
+[
+  {
+    "id": "j-arr-1",
+    "language": "java",
+    "topicId": "java-arrays",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `new int[3]` initialize its elements to by default?",
+    "code": "int[] arr = new int[3];\nSystem.out.println(arr[1]);",
+    "codeLanguage": "java",
+    "options": [
+      "null",
+      "garbage values",
+      "0",
+      "-1"
+    ],
+    "correctIndex": 2,
+    "explanation": "Numeric primitive arrays in Java automatically default all elements to 0 (false for boolean, null for objects)."
+  },
+  {
+    "id": "j-arr-2",
+    "language": "java",
+    "topicId": "java-arrays",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "How do you get the length of a Java array `nums`?",
+    "options": [
+      "nums.length()",
+      "nums.size()",
+      "nums.length",
+      "len(nums)"
+    ],
+    "correctIndex": 2,
+    "explanation": "Arrays use the `.length` property (no parentheses), whereas Strings use `.length()` and Lists use `.size()`."
+  },
+  {
+    "id": "j-arr-3",
+    "language": "java",
+    "topicId": "java-arrays",
+    "difficulty": "easy",
+    "kind": "bug",
+    "question": "What error occurs when accessing `nums[nums.length]`?",
+    "options": [
+      "Returns 0",
+      "ArrayIndexOutOfBoundsException",
+      "NullPointerException",
+      "Returns last element"
+    ],
+    "correctIndex": 1,
+    "explanation": "Valid indices span 0 to `nums.length - 1`, so index `nums.length` throws `ArrayIndexOutOfBoundsException`."
+  },
+  {
+    "id": "j-arr-4",
+    "language": "java",
+    "topicId": "java-arrays",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What is printed when this prefix-sum loop builds `pref` for `{2, 3, 5}`?",
+    "code": "int[] a = {2, 3, 5};\nint[] pref = new int[a.length];\npref[0] = a[0];\nfor (int i = 1; i < a.length; i++) pref[i] = pref[i - 1] + a[i];\nSystem.out.println(pref[2]);",
+    "codeLanguage": "java",
+    "options": [
+      "5",
+      "8",
+      "10",
+      "2"
+    ],
+    "correctIndex": 2,
+    "explanation": "pref becomes `[2, 5, 10]`, so `pref[2]` holds the total sum `2 + 3 + 5 = 10`."
+  },
+  {
+    "id": "j-arr-5",
+    "language": "java",
+    "topicId": "java-arrays",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which utility method formats an `int[]` array nicely like `[1, 2, 3]`?",
+    "options": [
+      "arr.toString()",
+      "Arrays.toString(arr)",
+      "String.valueOf(arr)",
+      "System.out.printArray(arr)"
+    ],
+    "correctIndex": 1,
+    "explanation": "Calling `arr.toString()` prints class/hash like `[I@1b6d3586`; `Arrays.toString(arr)` prints element values cleanly."
+  },
+  {
+    "id": "j-arr-6",
+    "language": "java",
+    "topicId": "java-arrays",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `a[0]` print after copying `b = a` and setting `b[0] = 99`?",
+    "code": "int[] a = {10, 20};\nint[] b = a;\nb[0] = 99;\nSystem.out.println(a[0]);",
+    "codeLanguage": "java",
+    "options": [
+      "10",
+      "99",
+      "0",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "`int[] b = a;` copies the reference, not the array data. Both variables point to the same heap array."
+  },
+  {
+    "id": "j-arr-7",
+    "language": "java",
+    "topicId": "java-arrays",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What is the loop condition to reverse an array `a` of length `n` in-place using index `i` and `n - 1 - i`?",
+    "options": [
+      "i < n",
+      "i <= n",
+      "i < n / 2",
+      "i < n - 1"
+    ],
+    "correctIndex": 2,
+    "explanation": "Stopping at `i < n / 2` swaps the first half with the second half once; going all the way to `n` swaps back to original!"
+  },
+  {
+    "id": "j-arr-8",
+    "language": "java",
+    "topicId": "java-arrays",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "If all numbers in `arr` are negative (e.g., `{-9, -3, -5}`), what bug occurs if `int max = 0;` is used?",
+    "options": [
+      "Correctly finds -3",
+      "Returns 0 even though 0 is not in the array",
+      "Throws IndexOutOfBoundsException",
+      "Returns -9"
+    ],
+    "correctIndex": 1,
+    "explanation": "Initializing `max = 0` fails on all-negative inputs; initialize `max = arr[0]` or `Integer.MIN_VALUE` instead."
+  },
+  {
+    "id": "j-arr-9",
+    "language": "java",
+    "topicId": "java-arrays",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What is the time complexity of `Arrays.sort(int[] a)` in Java and indexing `a[k]`?",
+    "options": [
+      "Sort O(n), Read O(n)",
+      "Sort O(n log n), Read O(1)",
+      "Sort O(n^2), Read O(1)",
+      "Sort O(log n), Read O(1)"
+    ],
+    "correctIndex": 1,
+    "explanation": "Dual-pivot Quicksort sorts primitive arrays in average O(n log n) time, and random access by index is O(1)."
+  },
+  {
+    "id": "j-arr-10",
+    "language": "java",
+    "topicId": "java-arrays",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "How do you compute subarray sum from index `l` to `r` (inclusive) using 0-indexed prefix sum `pref`?",
+    "options": [
+      "pref[r] - pref[l]",
+      "l == 0 ? pref[r] : pref[r] - pref[l - 1]",
+      "pref[r - l]",
+      "pref[r] + pref[l]"
+    ],
+    "correctIndex": 1,
+    "explanation": "Subtracting `pref[l - 1]` removes elements before index `l`; when `l == 0`, no subtraction is needed."
+  },
+  {
+    "id": "j-arr-11",
+    "language": "java",
+    "topicId": "java-arrays",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Which statement creates an independent shallow copy of `int[] src` of the same length?",
+    "options": [
+      "int[] dst = src;",
+      "int[] dst = Arrays.copyOf(src, src.length);",
+      "int[] dst = new int[src];",
+      "src.slice()"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Arrays.copyOf(src, src.length)` or `src.clone()` allocates a brand-new array with copied elements."
+  },
+  {
+    "id": "j-arr-12",
+    "language": "java",
+    "topicId": "java-arrays",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why can a binary search midpoint `int mid = (low + high) / 2;` fail on huge arrays?",
+    "options": [
+      "Division by 2 rounds up",
+      "`low + high` can overflow `Integer.MAX_VALUE` into negative; use `low + (high - low) / 2`",
+      "Arrays require double indices",
+      "It skips index 0"
+    ],
+    "correctIndex": 1,
+    "explanation": "If `low + high > Integer.MAX_VALUE`, integer overflow yields a negative index! `low + (high - low) / 2` avoids overflow."
+  }
+]

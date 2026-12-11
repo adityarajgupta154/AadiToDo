@@ -1,14 +1,17 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { lazyWithRetry } from '@/utils/lazyWithRetry';
 import { AppSplashScreen } from '@/components/layout/AppSplashScreen';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
+import { RouteProgressBar } from '@/components/layout/RouteProgressBar';
 import { PwaUpdateToast } from '@/components/notifications/PwaUpdateToast';
+import { RouteSkeletonFallback } from '@/components/ui/Skeleton';
 import { AuthProvider } from '@/features/auth/AuthContext';
 import { useAuth } from '@/features/auth/useAuth';
 import { useAppMode, useAppModeClassSync } from '@/hooks/useAppMode';
 import { useKeyboardViewportSetup } from '@/hooks/useKeyboardViewport';
-import { MotionProvider, useMotion } from '@/motion';
+import { MotionProvider } from '@/motion/MotionProvider';
+import { useMotion } from '@/motion/useMotion';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { setHapticsEnabled } from '@/utils/haptics';
 import { applyAccentTheme } from '@/utils/themeEngine';
@@ -31,6 +34,9 @@ const NotFoundPage = lazyWithRetry(() =>
 
 const RoadmapPage = lazyWithRetry(() =>
   import('@/features/roadmap/RoadmapPage').then((m) => ({ default: m.RoadmapPage }))
+);
+const A2zSheetPage = lazyWithRetry(() =>
+  import('@/features/a2z/A2zSheetPage').then((m) => ({ default: m.A2zSheetPage }))
 );
 const MonthPage = lazyWithRetry(() =>
   import('@/features/roadmap/MonthPage').then((m) => ({ default: m.MonthPage }))
@@ -121,7 +127,19 @@ function MotionProfileSync() {
 function HomeGate({ appEntry = false }: { appEntry?: boolean }) {
   const { user, loading } = useAuth();
   const isAppMode = useAppMode();
-  if (loading) return <AppSplashScreen />;
+  // Hold an active splash briefly (min 300ms) so fast cache restores don't flicker sub-100ms.
+  const [hadBootLoading] = useState(() => loading);
+  const [minElapsed, setMinElapsed] = useState(!loading);
+
+  useEffect(() => {
+    if (!hadBootLoading) return;
+    const minId = window.setTimeout(() => setMinElapsed(true), 300);
+    return () => window.clearTimeout(minId);
+  }, [hadBootLoading]);
+
+  if (loading || (hadBootLoading && !minElapsed)) {
+    return <AppSplashScreen phase={loading ? 'auth' : 'data'} progress={loading ? 0.6 : 1} />;
+  }
   if (user) {
     return (
       <ProtectedRoute>
@@ -139,13 +157,24 @@ export function App() {
   useKeyboardViewportSetup();
   useAppModeClassSync();
 
+  useEffect(() => {
+    const splash = document.getElementById('app-boot-splash');
+    if (!splash) return;
+    splash.classList.add('is-done');
+    const removeId = window.setTimeout(() => {
+      splash.remove();
+    }, 220);
+    return () => window.clearTimeout(removeId);
+  }, []);
+
   return (
     <ErrorBoundary>
       <MotionProvider>
         <BrowserRouter>
           <AuthProvider>
             <MotionProfileSync />
-            <Suspense fallback={<AppSplashScreen label="Loading view..." />}>
+            <RouteProgressBar />
+            <Suspense fallback={<RouteSkeletonFallback />}>
               <Routes>
                 <Route path="/" element={<HomeGate />} />
                 <Route path="/app" element={<HomeGate appEntry />} />
@@ -166,6 +195,7 @@ export function App() {
 
                 <Route element={<ProtectedRoute />}>
                   <Route path="/roadmap" element={<RoadmapPage />} />
+                  <Route path="/roadmap/a2z" element={<A2zSheetPage />} />
                   <Route path="/month/:n" element={<MonthPage />} />
                   <Route path="/week/:n" element={<WeekPage />} />
                   <Route path="/dsa" element={<DsaPage />} />

@@ -1,3 +1,4 @@
+import type { A2zProgressSectionDoc, A2zSettingsDoc } from '@/data/a2z/types';
 import type { RoadmapBackupPayload } from '@/lib/backupImport';
 import type {
   LeetCodeQuestionDoc,
@@ -20,9 +21,17 @@ export interface BackupExportInput {
   projects: ProjectDoc[];
   logs: StudyLogDoc[];
   resources: ResourceDoc[];
+  a2zProgress?: Record<string, A2zProgressSectionDoc | undefined>;
+  a2zSettings?: A2zSettingsDoc | null;
 }
 
 export function buildUserBackupPayload(input: BackupExportInput): RoadmapBackupPayload {
+  const cleanA2zProgress: Record<string, A2zProgressSectionDoc> = {};
+  if (input.a2zProgress) {
+    for (const [secId, secDoc] of Object.entries(input.a2zProgress)) {
+      if (secDoc) cleanA2zProgress[secId] = secDoc;
+    }
+  }
   return {
     version: 1,
     exportedAt: new Date().toISOString(),
@@ -37,6 +46,8 @@ export function buildUserBackupPayload(input: BackupExportInput): RoadmapBackupP
     projects: input.projects,
     logs: input.logs,
     resources: input.resources,
+    a2zProgress: cleanA2zProgress,
+    ...(input.a2zSettings ? { a2zSettings: input.a2zSettings } : {}),
   };
 }
 

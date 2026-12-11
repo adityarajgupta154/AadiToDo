@@ -1,4 +1,5 @@
-import { addDays, differenceInCalendarDays, format, isValid, parseISO } from 'date-fns';
+import { addDays, differenceInCalendarDays, isValid, parseISO } from 'date-fns';
+import { formatYmd } from './dateYmd';
 import type {
   LeetCodeQuestionDoc,
   MonthNumber,
@@ -26,15 +27,17 @@ export function parseLocalDate(dateStr: string): Date {
   return isValid(parsed) ? parsed : new Date();
 }
 
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 export function formatDateKey(date: Date): string {
-  return format(date, 'yyyy-MM-dd');
+  return formatYmd(date);
 }
 
 export function formatShortDateRange(startIso: string, endIso: string): string {
   const s = parseISO(startIso);
   const e = parseISO(endIso);
   if (!isValid(s) || !isValid(e)) return `${startIso} → ${endIso}`;
-  return `${format(s, 'd MMM')} → ${format(e, 'd MMM')}`;
+  return `${s.getDate()} ${SHORT_MONTHS[s.getMonth()]} → ${e.getDate()} ${SHORT_MONTHS[e.getMonth()]}`;
 }
 
 export function computeWeekDates(

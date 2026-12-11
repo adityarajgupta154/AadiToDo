@@ -1,7 +1,7 @@
 import { Award, Check, Lock } from 'lucide-react';
 import { EmblemA } from '@/components/layout/EmblemA';
 import { MONTH_THEMES, type MonthNumber } from '@/components/ui/monthThemes';
-import { SEED_MONTHS } from '@/data/roadmap';
+import { SEED_MONTHS } from '@/data/roadmapMeta';
 import { BADGE_CATALOG, type GamificationMetricsInput } from '@/utils/gamification';
 import type { ProgressCounts } from '@/utils/progress';
 

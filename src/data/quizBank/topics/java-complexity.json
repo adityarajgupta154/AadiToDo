@@ -1,0 +1,164 @@
+[
+  {
+    "id": "j-cx-1",
+    "language": "java",
+    "topicId": "java-complexity",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is the Big-O time complexity of Binary Search on a sorted array of size `n`?",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)"
+    ],
+    "correctIndex": 1,
+    "explanation": "Each comparison cuts the remaining search range in half, finishing in at most log2(n) steps."
+  },
+  {
+    "id": "j-cx-2",
+    "language": "java",
+    "topicId": "java-complexity",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "How does Big-O simplify `3n^2 + 50n + 100`?",
+    "options": [
+      "O(n)",
+      "O(n^2)",
+      "O(n^3)",
+      "O(1)"
+    ],
+    "correctIndex": 1,
+    "explanation": "Big-O drops constant multipliers (`3`) and lower-order terms (`50n + 100`), keeping the dominant `O(n^2)` term."
+  },
+  {
+    "id": "j-cx-3",
+    "language": "java",
+    "topicId": "java-complexity",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What is the time complexity of two consecutive non-nested loops of length `n`?",
+    "options": [
+      "O(n^2)",
+      "O(2^n)",
+      "O(n)",
+      "O(log n)"
+    ],
+    "correctIndex": 2,
+    "explanation": "Running `n` steps followed by `n` steps gives `2n`, which simplifies cleanly to `O(n)`."
+  },
+  {
+    "id": "j-cx-4",
+    "language": "java",
+    "topicId": "java-complexity",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is the time and auxiliary space complexity of sorting an array using Merge Sort?",
+    "options": [
+      "Time O(n log n), Space O(n)",
+      "Time O(n^2), Space O(1)",
+      "Time O(n), Space O(1)",
+      "Time O(log n), Space O(log n)"
+    ],
+    "correctIndex": 0,
+    "explanation": "Merge sort splits log n levels doing O(n) merging work per level, using O(n) temporary merge space."
+  },
+  {
+    "id": "j-cx-5",
+    "language": "java",
+    "topicId": "java-complexity",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "When a DSA problem guarantees `n <= 10^5` and 1-second limit (~10^8 ops), which time complexity usually passes comfortably?",
+    "options": [
+      "O(n^2)",
+      "O(2^n)",
+      "O(n log n) or O(n)",
+      "O(n!)"
+    ],
+    "correctIndex": 2,
+    "explanation": "`10^5 log(10^5)` is roughly `1.7 x 10^6` operations (safe!), whereas `n^2 = 10^10` triggers TLE."
+  },
+  {
+    "id": "j-cx-6",
+    "language": "java",
+    "topicId": "java-complexity",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What is the time complexity of this halving loop?",
+    "code": "for (int i = 1; i < n; i *= 2) {\n  sum += i;\n}",
+    "codeLanguage": "java",
+    "options": [
+      "O(n)",
+      "O(log n)",
+      "O(n log n)",
+      "O(sqrt(n))"
+    ],
+    "correctIndex": 1,
+    "explanation": "`i` doubles each iteration (`1, 2, 4, 8...`), reaching `n` in `O(log n)` steps."
+  },
+  {
+    "id": "j-cx-7",
+    "language": "java",
+    "topicId": "java-complexity",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "If two nested loops run `i` from `0` to `n-1` and `j` from `i` to `n-1`, what is the time complexity?",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n^2)",
+      "O(n^3)"
+    ],
+    "correctIndex": 2,
+    "explanation": "`n + (n-1) + ... + 1 = n(n+1)/2`, which is quadratic `O(n^2)`."
+  },
+  {
+    "id": "j-cx-8",
+    "language": "java",
+    "topicId": "java-complexity",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What does \"auxiliary space complexity\" measure?",
+    "options": [
+      "Input array size only",
+      "Extra memory allocated by the algorithm beyond the input (data structures + call stack)",
+      "Disk space of the JAR file",
+      "CPU cache size"
+    ],
+    "correctIndex": 1,
+    "explanation": "Auxiliary space excludes input storage and counts extra arrays, hash maps, and recursion frames."
+  },
+  {
+    "id": "j-cx-9",
+    "language": "java",
+    "topicId": "java-complexity",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why is Two Sum faster with a `HashMap` than nested loops?",
+    "options": [
+      "Trades O(n) extra space to drop time complexity from O(n^2) down to O(n)",
+      "HashMap uses O(1) space and O(n^2) time",
+      "Nested loops fail on negative integers",
+      "HashMap sorts inputs in O(1)"
+    ],
+    "correctIndex": 0,
+    "explanation": "Storing seen elements in a HashMap buys O(1) complement lookups per item, trading O(n) space for O(n) time."
+  },
+  {
+    "id": "j-cx-10",
+    "language": "java",
+    "topicId": "java-complexity",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "For two independent inputs: `n` nodes in list A and `m` edges/items in list B, how do you express nested work across both?",
+    "options": [
+      "O(n^2)",
+      "O(n + m)",
+      "O(n * m)",
+      "O(log n)"
+    ],
+    "correctIndex": 2,
+    "explanation": "Keep separate variables `O(n * m)` whenever `m` does not depend on `n`."
+  }
+]

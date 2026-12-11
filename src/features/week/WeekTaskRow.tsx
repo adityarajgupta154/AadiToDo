@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties, type HTMLAttributes } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from 'framer-motion';
 import {
   ChevronDown,
   Clock,

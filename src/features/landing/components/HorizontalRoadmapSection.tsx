@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MONTH_THEMES } from '@/components/ui';
 import { AA_LANDING_MONTH_HEX } from './aaMonthColors';
-import { SEED_WEEKS } from '@/data/roadmap';
+import { SEED_WEEKS } from '@/data/roadmapMeta';
 import { useIsMobile } from '@/hooks/useResponsive';
 import { useMotion, useScrollProgress } from '@/motion';
 

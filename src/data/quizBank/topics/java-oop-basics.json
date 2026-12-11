@@ -1,0 +1,202 @@
+[
+  {
+    "id": "j-oop-1",
+    "language": "java",
+    "topicId": "java-oop-basics",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is the difference between a class and an object in Java?",
+    "options": [
+      "A class is an instance in memory; an object is a file",
+      "A class is the blueprint; an object is a concrete instance allocated with `new`",
+      "Objects cannot have methods",
+      "Classes exist only at runtime"
+    ],
+    "correctIndex": 1,
+    "explanation": "A class defines fields and behaviors (blueprint); `new ClassName()` creates objects (instances) on the heap."
+  },
+  {
+    "id": "j-oop-2",
+    "language": "java",
+    "topicId": "java-oop-basics",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `this.age` do inside a setter/method?",
+    "code": "void setAge(int age) {\n  this.age = age;\n}",
+    "codeLanguage": "java",
+    "options": [
+      "Refers to the static class age",
+      "Disambiguates the current object field `age` from the parameter `age`",
+      "Creates a new object",
+      "Deletes the local parameter"
+    ],
+    "correctIndex": 1,
+    "explanation": "`this` refers to the invoking object, resolving shadowing when a parameter shares the field name."
+  },
+  {
+    "id": "j-oop-3",
+    "language": "java",
+    "topicId": "java-oop-basics",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which access modifier restricts a field so ONLY code inside the exact same class can access it?",
+    "options": [
+      "public",
+      "protected",
+      "default (package-private)",
+      "private"
+    ],
+    "correctIndex": 3,
+    "explanation": "`private` restricts visibility strictly to the declaring class."
+  },
+  {
+    "id": "j-oop-4",
+    "language": "java",
+    "topicId": "java-oop-basics",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "How many `static` copies of `count` exist across 5 `User` objects?",
+    "code": "class User {\n  static int count = 0;\n  User() { count++; }\n}",
+    "codeLanguage": "java",
+    "options": [
+      "5",
+      "1 shared copy on the class",
+      "0",
+      "2"
+    ],
+    "correctIndex": 1,
+    "explanation": "`static` members belong to the class itself rather than individual objects, so all 5 objects share one `count`."
+  },
+  {
+    "id": "j-oop-5",
+    "language": "java",
+    "topicId": "java-oop-basics",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What prints when creating two objects in this snippet?",
+    "code": "class Box { int val = 10; }\nBox a = new Box();\nBox b = new Box();\na.val = 99;\nSystem.out.println(a.val + \" \" + b.val);",
+    "codeLanguage": "java",
+    "options": [
+      "10 10",
+      "99 10",
+      "99 99",
+      "10 99"
+    ],
+    "correctIndex": 1,
+    "explanation": "Because `b` is a separate `new Box()` instance, updating `a.val` leaves `b.val` untouched at `10`."
+  },
+  {
+    "id": "j-oop-6",
+    "language": "java",
+    "topicId": "java-oop-basics",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which exception is thrown if you call a method on an object reference whose value is `null`?",
+    "options": [
+      "IllegalArgumentException",
+      "NullPointerException",
+      "ClassNotFoundException",
+      "ArrayIndexOutOfBoundsException"
+    ],
+    "correctIndex": 1,
+    "explanation": "Dereferencing `null` (e.g., `acct.deposit(10)` when `acct == null`) throws `NullPointerException`."
+  },
+  {
+    "id": "j-oop-7",
+    "language": "java",
+    "topicId": "java-oop-basics",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `a.x` print because `b = a` copies the reference?",
+    "code": "Node a = new Node(1);\nNode b = a;\nb.x = 5;\nSystem.out.println(a.x);",
+    "codeLanguage": "java",
+    "options": [
+      "1",
+      "5",
+      "0",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "`a` and `b` point to the exact same `Node` instance on the heap, so `b.x = 5` changes `a.x` too."
+  },
+  {
+    "id": "j-oop-8",
+    "language": "java",
+    "topicId": "java-oop-basics",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why does `static void show() { System.out.println(name); }` fail to compile if `name` is an instance field?",
+    "options": [
+      "Strings cannot be static",
+      "A static method cannot access non-static field `name` without an object reference",
+      "void methods cannot print fields",
+      "private is required"
+    ],
+    "correctIndex": 1,
+    "explanation": "`static` methods have no `this` object, so accessing instance field `name` directly is illegal at compile time."
+  },
+  {
+    "id": "j-oop-9",
+    "language": "java",
+    "topicId": "java-oop-basics",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Which access modifier allows access inside the same package AND in subclasses across packages?",
+    "options": [
+      "private",
+      "protected",
+      "package-private",
+      "final"
+    ],
+    "correctIndex": 1,
+    "explanation": "`protected` grants visibility to same-package classes plus subclasses in other packages."
+  },
+  {
+    "id": "j-oop-10",
+    "language": "java",
+    "topicId": "java-oop-basics",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What default value does an uninitialized instance field `String title;` hold on a new object?",
+    "options": [
+      "\"\" (empty string)",
+      "\"null\"",
+      "null",
+      "Compilation error"
+    ],
+    "correctIndex": 2,
+    "explanation": "Uninitialized object reference fields automatically default to `null` (primitives default to 0 / false)."
+  },
+  {
+    "id": "j-oop-11",
+    "language": "java",
+    "topicId": "java-oop-basics",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why override `@Override public String toString()` in classes like `Student`?",
+    "options": [
+      "To print readable field values instead of `ClassName@hexHash` when debugging/printing",
+      "To enable garbage collection",
+      "To convert private fields to public",
+      "Java requires it on every class"
+    ],
+    "correctIndex": 0,
+    "explanation": "`Object.toString()` prints class name + hex hashCode; overriding it gives clean human-readable output."
+  },
+  {
+    "id": "j-oop-12",
+    "language": "java",
+    "topicId": "java-oop-basics",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What is the purpose of overriding `equals()` and `hashCode()` together on value classes?",
+    "options": [
+      "To sort arrays faster",
+      "So HashSet and HashMap compare objects by logical content instead of object address",
+      "To prevent inheritance",
+      "To allow static fields inside interfaces"
+    ],
+    "correctIndex": 1,
+    "explanation": "`HashMap`/`HashSet` use `hashCode()` to pick a bucket and `equals()` to match keys by logical value."
+  }
+]

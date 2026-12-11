@@ -1,0 +1,130 @@
+[
+  {
+    "id": "j-inh-1",
+    "language": "java",
+    "topicId": "java-inheritance",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which keyword declares class inheritance in Java?",
+    "options": [
+      "implements",
+      "inherits",
+      "extends",
+      "super"
+    ],
+    "correctIndex": 2,
+    "explanation": "`class Car extends Vehicle` establishes an IS-A inheritance relationship."
+  },
+  {
+    "id": "j-inh-2",
+    "language": "java",
+    "topicId": "java-inheritance",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "How many direct parent classes can a Java class `extend`?",
+    "options": [
+      "Any number",
+      "At most 2",
+      "At most 1 (single class inheritance)",
+      "Zero"
+    ],
+    "correctIndex": 2,
+    "explanation": "Java supports single inheritance for classes (`extends` one parent) to avoid multiple-inheritance ambiguity, while allowing multiple interfaces."
+  },
+  {
+    "id": "j-inh-3",
+    "language": "java",
+    "topicId": "java-inheritance",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is the implicit root superclass of every class in Java?",
+    "options": [
+      "System",
+      "Base",
+      "java.lang.Object",
+      "Class"
+    ],
+    "correctIndex": 2,
+    "explanation": "Every Java class without an explicit `extends` clause implicitly extends `java.lang.Object`."
+  },
+  {
+    "id": "j-inh-4",
+    "language": "java",
+    "topicId": "java-inheritance",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "How does a subclass call a method defined in its immediate superclass?",
+    "options": [
+      "parent.method()",
+      "super.method()",
+      "base.method()",
+      "this.parent.method()"
+    ],
+    "correctIndex": 1,
+    "explanation": "`super.method()` explicitly dispatches to the parent class implementation."
+  },
+  {
+    "id": "j-inh-5",
+    "language": "java",
+    "topicId": "java-inheritance",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Are `private` fields of a superclass directly accessible by name in a subclass?",
+    "options": [
+      "Yes, always",
+      "No, subclasses inherit them inside objects but must access them via getters/protected methods",
+      "Only inside static blocks",
+      "Only if the subclass is in the same package"
+    ],
+    "correctIndex": 1,
+    "explanation": "`private` members stay encapsulated to the declaring class; subclasses use `protected` or `public` methods to read/update them."
+  },
+  {
+    "id": "j-inh-6",
+    "language": "java",
+    "topicId": "java-inheritance",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What does adding `final` to a class declaration (`public final class Config`) prevent?",
+    "options": [
+      "Creating any instance",
+      "Extending / subclassing that class",
+      "Adding methods",
+      "Using fields"
+    ],
+    "correctIndex": 1,
+    "explanation": "`final` on a class (like `java.lang.String`) prevents any class from inheriting from it."
+  },
+  {
+    "id": "j-inh-7",
+    "language": "java",
+    "topicId": "java-inheritance",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "If parent `Shape` ONLY defines constructor `Shape(String color)`, why does `class Circle extends Shape {}` fail?",
+    "options": [
+      "Circle needs abstract",
+      "Implicit `super()` fails because `Shape` has no no-arg constructor; Circle must explicitly call `super(color)`",
+      "Strings cannot be inherited",
+      "Circle cannot have fields"
+    ],
+    "correctIndex": 1,
+    "explanation": "When a superclass has no no-arg constructor, subclasses must explicitly call a matching `super(...)` constructor."
+  },
+  {
+    "id": "j-inh-8",
+    "language": "java",
+    "topicId": "java-inheritance",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "When should you prefer Composition (`has-a`) over Inheritance (`is-a`)?",
+    "options": [
+      "Always use inheritance for every helper",
+      "When a class merely uses behavior of another class (e.g., Car has an Engine) to avoid fragile hierarchies",
+      "Inheritance is faster by 10x",
+      "Composition cannot use private fields"
+    ],
+    "correctIndex": 1,
+    "explanation": "Composition avoids tight coupling when two concepts are not a true IS-A specialization."
+  }
+]

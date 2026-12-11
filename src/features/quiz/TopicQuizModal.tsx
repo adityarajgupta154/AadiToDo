@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,7 +18,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Badge, Button, FlipCard3D, Mascot, useToast } from '@/components/ui';
-import { getTopicsForLanguage, QUIZ_QUESTIONS_BY_ID, QUIZ_TOPICS_BY_ID } from '@/data/quizBank';
+import { getTopicsForLanguage, QUIZ_TOPICS_BY_ID } from '@/data/quizBank/catalog';
+import { loadQuizQuestionsByIds, preloadAllQuizTopics } from '@/data/quizBank/loader';
 import type { QuizDifficultyMode, QuizLanguage, QuizQuestion, QuizTopicMeta } from '@/data/quizBank/types';
 import { useAuth } from '@/features/auth/useAuth';
 import {
@@ -48,7 +49,7 @@ import { triggerWeekConfetti, triggerXpGainParticles } from '@/utils/confetti';
 import { triggerHaptic } from '@/utils/haptics';
 import { formatDateKey } from '@/utils/progress';
 import {
-  buildPresentedFromQuestionIds,
+  buildPresentedFromQuestionIdsAsync,
   buildTopicStatsUpdate,
   calculateQuizReward,
   findNearbyTopics,
@@ -59,13 +60,16 @@ import {
   presentQuestionsBatch,
   scoreQuizAnswers,
   searchTopicsFuzzy,
-  selectQuizQuestions,
+  selectQuizQuestionsAsync,
   tokenizeCodeLine,
   type CodeTokenKind,
   type PresentedQuizQuestion,
   type QuizRewardResult,
 } from '@/utils/topicQuiz';
-import { TopicQuizResultView } from './TopicQuizResultView';
+
+const TopicQuizResultView = lazy(() =>
+  import('./TopicQuizResultView').then((m) => ({ default: m.TopicQuizResultView }))
+);
 
 type WizardStep = 'language' | 'topic' | 'difficulty' | 'ai-loading' | 'quiz' | 'result' | 'revise-wrong';
 
@@ -77,6 +81,7 @@ interface StoredQuizDraft {
   topicId: string;
   difficultyMode: QuizDifficultyMode;
   questionIds: string[];
+  bankQuestions?: QuizQuestion[];
   aiQuestions?: QuizQuestion[];
   quizSource?: 'bank' | 'ai';
   aiCustomTopicLabel?: string;
@@ -219,9 +224,9 @@ function buildInitialModalState(
     const ordered =
       draft.aiQuestions && draft.aiQuestions.length > 0
         ? presentQuestionsBatch(draft.aiQuestions.map((q) => ({ ...q, aiGenerated: true })))
-        : draft.questionIds
-            .map((id) => buildPresentedFromQuestionIds(draft.questionIds).find((p) => p.question.id === id))
-            .filter((p): p is PresentedQuizQuestion => Boolean(p));
+        : draft.bankQuestions && draft.bankQuestions.length > 0
+          ? presentQuestionsBatch(draft.bankQuestions)
+          : [];
 
     if (ordered.length > 0) {
       return {
@@ -355,6 +360,8 @@ function TopicQuizModalInner({
 
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
   const [savingResult, setSavingResult] = useState(false);
+  const [loadingBankQuiz, setLoadingBankQuiz] = useState(false);
+  const [sampleRevisionQuestions, setSampleRevisionQuestions] = useState<Record<string, QuizQuestion>>({});
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const dueRevisions = useMemo(() => getDueQuizRevisions(quizStats), [quizStats]);
@@ -399,6 +406,7 @@ function TopicQuizModalInner({
         quizSource: next.quizSource,
         aiCustomTopicLabel: next.aiCustomTopicLabel,
         aiDsaTopics: next.aiDsaTopics,
+        bankQuestions: next.quizSource === 'bank' ? next.presented.map((p) => p.question) : undefined,
         aiQuestions: next.quizSource === 'ai' ? next.presented.map((p) => p.question) : undefined,
         questionIds: next.presented.map((p) => p.question.id),
         currentIndex: next.currentIndex,
@@ -481,8 +489,58 @@ function TopicQuizModalInner({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [confirmLeaveOpen, requestClose]);
 
+  // Warm built-in offline topic bank chunks once modal opens while online
+  useEffect(() => {
+    void preloadAllQuizTopics();
+  }, []);
+
+  // Legacy draft fallback: if draft was saved before bankQuestions inline snapshot existed, hydrate via lazy ID lookup
+  useEffect(() => {
+    if (presented.length > 0 || preselect?.startMode || preselect?.language) return;
+    const draft = loadDraft(uid);
+    if (!draft || draft.aiQuestions?.length || draft.bankQuestions?.length || draft.questionIds.length === 0) return;
+    let cancelled = false;
+    void buildPresentedFromQuestionIdsAsync(draft.questionIds).then((loaded) => {
+      if (cancelled || loaded.length === 0) return;
+      setLanguage(draft.language);
+      setTopicId(draft.topicId);
+      setDifficultyMode(draft.difficultyMode);
+      setQuizSource('bank');
+      setPresented(loaded);
+      setCurrentIndex(Math.min(draft.currentIndex, loaded.length - 1));
+      setCanonicalAnswers(draft.canonicalAnswers);
+      setCheckedFlags(draft.checkedFlags);
+      setIsRetryWrongOnly(draft.isRetryWrongOnly);
+      setStartedAt(draft.startedAt);
+      setElapsedSecBeforePause(draft.elapsedSecBeforePause);
+      setStep('quiz');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [preselect, presented.length, uid]);
+
+  // Lazy load sample prompts only when viewing the revise-wrong deck
+  useEffect(() => {
+    if (step !== 'revise-wrong' || dueRevisions.length === 0) return;
+    const firstWrongIds = dueRevisions
+      .map((s) => s.wrongQuestionIds[0])
+      .filter((id): id is string => Boolean(id));
+    if (firstWrongIds.length === 0) return;
+    let cancelled = false;
+    void loadQuizQuestionsByIds(firstWrongIds).then((qs) => {
+      if (cancelled) return;
+      const next: Record<string, QuizQuestion> = {};
+      for (const q of qs) next[q.id] = q;
+      setSampleRevisionQuestions(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [dueRevisions, step]);
+
   const startQuiz = useCallback(
-    (opts?: {
+    async (opts?: {
       targetTopicId?: string;
       targetLanguage?: QuizLanguage;
       targetDifficulty?: QuizDifficultyMode;
@@ -497,14 +555,23 @@ function TopicQuizModalInner({
       const diff = opts?.targetDifficulty ?? difficultyMode;
       const recentIds = quizStats[tId]?.recentQuestionIds ?? [];
 
-      const picked = opts?.retryIds
-        ? buildPresentedFromQuestionIds(opts.retryIds)
-        : selectQuizQuestions({
-            topicId: tId,
-            difficulty: diff,
-            recentQuestionIds: recentIds,
-            count: 5,
-          });
+      setLoadingBankQuiz(true);
+      let picked: PresentedQuizQuestion[];
+      try {
+        picked = opts?.retryIds
+          ? await buildPresentedFromQuestionIdsAsync(opts.retryIds)
+          : await selectQuizQuestionsAsync({
+              topicId: tId,
+              difficulty: diff,
+              recentQuestionIds: recentIds,
+              count: 5,
+            });
+      } catch {
+        toast.info('Is topic ka offline bank load nahi ho paaya — internet on karke dubara try karo!');
+        return;
+      } finally {
+        setLoadingBankQuiz(false);
+      }
 
       if (picked.length === 0) {
         toast.info('Is topic mein abhi questions nahi hain — ek aur topic chuno!');
@@ -1943,7 +2010,14 @@ function TopicQuizModalInner({
 
           {/* STEP 5: RESULT SCREEN */}
           {step === 'result' && (
-            <TopicQuizResultView
+            <Suspense
+              fallback={
+                <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 text-xs font-semibold text-ink-muted">
+                  Loading results &amp; related DSA...
+                </div>
+              }
+            >
+              <TopicQuizResultView
               language={language}
               topicId={topicId}
               topicName={aiCustomTopicLabel || activeTopicMeta?.name || topicId}
@@ -1980,14 +2054,15 @@ function TopicQuizModalInner({
                       .filter((q) => lastWrongIds.includes(q.id));
                     startRetryInlineQuestions(wrongQs);
                   } else {
-                    startQuiz({ retryIds: lastWrongIds });
+                    void startQuiz({ retryIds: lastWrongIds });
                   }
                 }
               }}
               onNewQuiz={() => setStep('language')}
               onBackToPlan={closeTopicQuiz}
               onReviseTopic={() => setStep('topic')}
-            />
+              />
+            </Suspense>
           )}
 
           {/* SPACED REVISION: REVISE WRONG QUESTIONS DECK */}
@@ -2016,7 +2091,7 @@ function TopicQuizModalInner({
                   {dueRevisions.map((stat) => {
                     const todayKey = formatDateKey(new Date());
                     const sampleQ = stat.wrongQuestionIds
-                      .map((id) => QUIZ_QUESTIONS_BY_ID.get(id))
+                      .map((id) => sampleRevisionQuestions[id])
                       .find(Boolean);
                     return (
                       <div
@@ -2045,7 +2120,7 @@ function TopicQuizModalInner({
                               variant="primary"
                               size="sm"
                               onClick={() =>
-                                startQuiz({
+                                void startQuiz({
                                   targetLanguage: stat.language,
                                   targetTopicId: stat.topicId,
                                   retryIds: stat.wrongQuestionIds.slice(0, 5),
@@ -2111,13 +2186,18 @@ function TopicQuizModalInner({
                       forceFresh: freshAiToggle,
                     });
                   } else {
-                    startQuiz();
+                    void startQuiz();
                   }
                 }}
+                disabled={loadingBankQuiz}
                 rightIcon={<Sparkles className="h-4 w-4" />}
                 data-testid="quiz-begin-btn"
               >
-                {quizSource === 'ai' ? 'Generate 5 AI Questions' : 'Start 5-Question Quiz'}
+                {loadingBankQuiz
+                  ? 'Loading questions...'
+                  : quizSource === 'ai'
+                    ? 'Generate 5 AI Questions'
+                    : 'Start 5-Question Quiz'}
               </Button>
             </div>
           </footer>

@@ -1,0 +1,212 @@
+[
+  {
+    "id": "js-var-1",
+    "language": "javascript",
+    "topicId": "js-variables",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this `const` object property update print?",
+    "code": "const user = { score: 10 };\nuser.score = 42;\nconsole.log(user.score);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "42",
+    "options": [
+      "10",
+      "42",
+      "TypeError",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "`const` prevents reassigning the binding (`user = ...`), NOT mutating properties inside an object."
+  },
+  {
+    "id": "js-var-2",
+    "language": "javascript",
+    "topicId": "js-variables",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `console.log(x)` print when declared with `let` inside an `if` block?",
+    "code": "let x = 5;\nif (true) {\n  let x = 2;\n}\nconsole.log(x);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "5",
+    "options": [
+      "5",
+      "2",
+      "undefined",
+      "ReferenceError"
+    ],
+    "correctIndex": 0,
+    "explanation": "`let` is block-scoped, so the inner `let x = 2` is separate from the outer `x = 5`."
+  },
+  {
+    "id": "js-var-3",
+    "language": "javascript",
+    "topicId": "js-variables",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `var` log after overwriting `x` inside an `if` block?",
+    "code": "var x = 1;\nif (true) {\n  var x = 9;\n}\nconsole.log(x);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "9",
+    "options": [
+      "1",
+      "9",
+      "undefined",
+      "ReferenceError"
+    ],
+    "correctIndex": 1,
+    "explanation": "`var` ignores block `{}` boundaries and stays function/global-scoped, overwriting `x` to `9`."
+  },
+  {
+    "id": "js-var-4",
+    "language": "javascript",
+    "topicId": "js-variables",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which modern rule is best practice when declaring variables in JavaScript?",
+    "options": [
+      "Use var everywhere for speed",
+      "Default to `const`, use `let` only when reassignment is needed, and avoid `var`",
+      "Never use const with arrays",
+      "Omit keywords to declare variables"
+    ],
+    "correctIndex": 1,
+    "explanation": "Defaulting to `const` prevents accidental reassignments while signaling intent clearly."
+  },
+  {
+    "id": "js-var-5",
+    "language": "javascript",
+    "topicId": "js-variables",
+    "difficulty": "easy",
+    "kind": "bug",
+    "question": "What happens when you try `const pi = 3.14; pi = 3.1415;`?",
+    "options": [
+      "pi becomes 3.1415",
+      "Silently ignored",
+      "Throws TypeError: Assignment to constant variable",
+      "Prints NaN"
+    ],
+    "correctIndex": 2,
+    "explanation": "Reassigning a `const` variable throws a `TypeError` at runtime (in strict and sloppy mode)."
+  },
+  {
+    "id": "js-var-6",
+    "language": "javascript",
+    "topicId": "js-variables",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What is the initial value of a `let count;` variable declared without an initializer?",
+    "code": "let count;\nconsole.log(count);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "undefined",
+    "options": [
+      "null",
+      "0",
+      "undefined",
+      "empty string"
+    ],
+    "correctIndex": 2,
+    "explanation": "Any `let` or `var` declared without a value automatically starts as `undefined`."
+  },
+  {
+    "id": "js-var-7",
+    "language": "javascript",
+    "topicId": "js-variables",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens when reading a `let` variable BEFORE its declaration line inside the same scope?",
+    "options": [
+      "Prints undefined cleanly",
+      "Throws ReferenceError because of the Temporal Dead Zone (TDZ)",
+      "Prints null",
+      "Creates a global variable"
+    ],
+    "correctIndex": 1,
+    "explanation": "`let` and `const` stay uninitialized in the Temporal Dead Zone from scope entry until their declaration evaluates."
+  },
+  {
+    "id": "js-var-8",
+    "language": "javascript",
+    "topicId": "js-variables",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `arr.length` print after pushing to a `const` array?",
+    "code": "const arr = [\"a\"];\narr.push(\"b\");\nconsole.log(arr.length);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "2",
+    "options": [
+      "1",
+      "2",
+      "TypeError",
+      "0"
+    ],
+    "correctIndex": 1,
+    "explanation": "Mutating contents via `arr.push(\"b\")` is allowed on `const` arrays; only `arr = [...]` throws."
+  },
+  {
+    "id": "js-var-9",
+    "language": "javascript",
+    "topicId": "js-variables",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does accessing `a` before `var a = 7;` print?",
+    "code": "console.log(a);\nvar a = 7;",
+    "codeLanguage": "javascript",
+    "expectedOutput": "undefined",
+    "options": [
+      "ReferenceError",
+      "7",
+      "undefined",
+      "null"
+    ],
+    "correctIndex": 2,
+    "explanation": "`var` declarations hoist and initialize to `undefined`, whereas assignment `= 7` stays on the later line."
+  },
+  {
+    "id": "js-var-10",
+    "language": "javascript",
+    "topicId": "js-variables",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why does `for (var i = 0; i < 3; i++) fns.push(() => i);` print `3, 3, 3` while `let` prints `0, 1, 2`?",
+    "options": [
+      "Arrow functions forbid var",
+      "`var` creates one shared binding across all iterations whereas `let` creates a fresh per-iteration binding",
+      "let pauses loops",
+      "var skips i = 0"
+    ],
+    "correctIndex": 1,
+    "explanation": "Block-scoped `let` binds a fresh `i` per loop iteration so each closure captures its own number."
+  },
+  {
+    "id": "js-var-11",
+    "language": "javascript",
+    "topicId": "js-variables",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Which declaration is illegal in JavaScript?",
+    "options": [
+      "let x;",
+      "var y;",
+      "const z;",
+      "let a = 1, b = 2;"
+    ],
+    "correctIndex": 2,
+    "explanation": "`const` requires an immediate initializer (`const z = ...`) and throws a SyntaxError if omitted."
+  },
+  {
+    "id": "js-var-12",
+    "language": "javascript",
+    "topicId": "js-variables",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why does writing `total = 10` without `let`, `const`, or `var` fail in `\"use strict\"` ES modules?",
+    "options": [
+      "Throws ReferenceError instead of accidentally leaking a global property on `window`/`globalThis`",
+      "Strict mode bans numbers",
+      "Converts total to string",
+      "Forces const automatically"
+    ],
+    "correctIndex": 0,
+    "explanation": "Strict mode / ES modules reject undeclared assignments to eliminate accidental global pollution bugs."
+  }
+]

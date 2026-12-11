@@ -49,12 +49,12 @@ import type {
 } from '@/types';
 import { getCurrentWeekKey } from '@/utils/gamification';
 import { triggerHaptic } from '@/utils/haptics';
+import { formatDateKey } from '@/utils/progress';
 import {
-  formatDateKey,
   triggerFireworksCelebration,
   triggerMonthConfetti,
   triggerWeekConfetti,
-} from '@/utils';
+} from '@/utils/confetti';
 import { loadCachedNotificationSettings } from '@/utils/streakNotifications';
 
 export { useRoadmapMetrics } from '@/contexts/RoadmapMetricsContext';
@@ -122,7 +122,7 @@ export function useRoadmapSync() {
 
     const todayKey = formatDateKey(new Date());
 
-    const unsubs = [
+    const coreUnsubs = [
       subscribeWeeks(
         uid,
         (items) => {
@@ -158,16 +158,6 @@ export function useRoadmapSync() {
         (items) => !cancelled && useRoadmapStore.getState().setLogs(items),
         handleErr
       ),
-      subscribeResources(
-        uid,
-        (items) => !cancelled && useRoadmapStore.getState().setResources(items),
-        handleErr
-      ),
-      subscribeBadges(
-        uid,
-        (items) => !cancelled && useRoadmapStore.getState().setBadges(items),
-        handleErr
-      ),
       subscribeTodayQuests(
         uid,
         todayKey,
@@ -179,11 +169,6 @@ export function useRoadmapSync() {
         (docData) => !cancelled && useRoadmapStore.getState().setRewards(docData),
         handleErr
       ),
-      subscribeRecentFocusSessions(
-        uid,
-        (items) => !cancelled && useRoadmapStore.getState().setFocusSessions(items),
-        handleErr
-      ),
       subscribeAppPreferences(
         uid,
         (prefs) => {
@@ -193,29 +178,57 @@ export function useRoadmapSync() {
         },
         handleErr
       ),
-      subscribeQuizAttempts(
-        uid,
-        (attempts) => !cancelled && useRoadmapStore.getState().setQuizAttempts(attempts),
-        handleErr
-      ),
-      subscribeQuizStats(
-        uid,
-        (stats) => !cancelled && useRoadmapStore.getState().setQuizStats(stats),
-        handleErr
-      ),
-      subscribeQuizUsage(
-        uid,
-        (usage) => !cancelled && useRoadmapStore.getState().setQuizUsage(usage),
-        handleErr
-      ),
     ];
 
-    activeRoadmapListenerCount += unsubs.length;
+    const secondaryUnsubs: Array<() => void> = [];
+    activeRoadmapListenerCount += coreUnsubs.length;
+
+    // Defer secondary listeners until after initial dashboard paint to cut mount work
+    const secondaryTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      const attached = [
+        subscribeResources(
+          uid,
+          (items) => !cancelled && useRoadmapStore.getState().setResources(items),
+          handleErr
+        ),
+        subscribeBadges(
+          uid,
+          (items) => !cancelled && useRoadmapStore.getState().setBadges(items),
+          handleErr
+        ),
+        subscribeRecentFocusSessions(
+          uid,
+          (items) => !cancelled && useRoadmapStore.getState().setFocusSessions(items),
+          handleErr
+        ),
+        subscribeQuizAttempts(
+          uid,
+          (attempts) => !cancelled && useRoadmapStore.getState().setQuizAttempts(attempts),
+          handleErr
+        ),
+        subscribeQuizStats(
+          uid,
+          (stats) => !cancelled && useRoadmapStore.getState().setQuizStats(stats),
+          handleErr
+        ),
+        subscribeQuizUsage(
+          uid,
+          (usage) => !cancelled && useRoadmapStore.getState().setQuizUsage(usage),
+          handleErr
+        ),
+      ];
+      secondaryUnsubs.push(...attached);
+      activeRoadmapListenerCount += attached.length;
+    }, 450);
 
     return () => {
       cancelled = true;
-      activeRoadmapListenerCount = Math.max(0, activeRoadmapListenerCount - unsubs.length);
-      unsubs.forEach((unsub) => unsub());
+      window.clearTimeout(secondaryTimer);
+      const total = coreUnsubs.length + secondaryUnsubs.length;
+      activeRoadmapListenerCount = Math.max(0, activeRoadmapListenerCount - total);
+      coreUnsubs.forEach((unsub) => unsub());
+      secondaryUnsubs.forEach((unsub) => unsub());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.uid, profileReady]);

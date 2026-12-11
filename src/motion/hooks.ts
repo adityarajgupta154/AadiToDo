@@ -15,8 +15,81 @@ export interface UseInViewOptions {
   once?: boolean;
 }
 
+interface PooledObserverEntry {
+  observer: IntersectionObserver;
+  listeners: Map<Element, (isIntersecting: boolean) => void>;
+}
+
+const OBSERVER_POOL = new Map<string, PooledObserverEntry>();
+let activeRafLoops = 0;
+
+export function incrementRafLoopCount(): void {
+  activeRafLoops += 1;
+}
+
+export function decrementRafLoopCount(): void {
+  activeRafLoops = Math.max(0, activeRafLoops - 1);
+}
+
+export function getRafLoopCount(): number {
+  return activeRafLoops;
+}
+
+export function getObserverTelemetry(): { poolBuckets: number; observedElements: number } {
+  let observedElements = 0;
+  for (const entry of OBSERVER_POOL.values()) {
+    observedElements += entry.listeners.size;
+  }
+  return {
+    poolBuckets: OBSERVER_POOL.size,
+    observedElements,
+  };
+}
+
+export function observeIntersectionPooled(
+  el: Element,
+  threshold: number | number[],
+  rootMargin: string,
+  onChange: (isIntersecting: boolean) => void
+): () => void {
+  const tKey = Array.isArray(threshold) ? threshold.join(',') : String(threshold);
+  const key = `${tKey}|${rootMargin}`;
+
+  let entry = OBSERVER_POOL.get(key);
+  if (!entry) {
+    const listeners = new Map<Element, (isIntersecting: boolean) => void>();
+    const observer = new IntersectionObserver(
+      (records) => {
+        for (const rec of records) {
+          const cb = listeners.get(rec.target);
+          if (cb) cb(rec.isIntersecting);
+        }
+      },
+      { threshold, rootMargin }
+    );
+    entry = { observer, listeners };
+    OBSERVER_POOL.set(key, entry);
+  }
+
+  entry.listeners.set(el, onChange);
+  entry.observer.observe(el);
+
+  return () => {
+    const current = OBSERVER_POOL.get(key);
+    if (!current) return;
+    current.listeners.delete(el);
+    current.observer.unobserve(el);
+    if (current.listeners.size === 0) {
+      current.observer.disconnect();
+      OBSERVER_POOL.delete(key);
+    }
+  };
+}
+
 /**
  * Tracks whether an element intersects the viewport and whether the page tab is active.
+ * Reuses a shared IntersectionObserver per (threshold, rootMargin) pair so scrolling across
+ * hundreds of elements never creates per-node observers or leaks observers on unmount.
  */
 export function useInView<T extends HTMLElement = HTMLElement>(
   ref: RefObject<T | null>,
@@ -26,6 +99,8 @@ export function useInView<T extends HTMLElement = HTMLElement>(
   const { isTabHidden } = useMotion();
   const [isInView, setIsInView] = useState(false);
 
+  const thresholdKey = Array.isArray(threshold) ? threshold.join(',') : String(threshold);
+
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
@@ -33,23 +108,25 @@ export function useInView<T extends HTMLElement = HTMLElement>(
       return () => window.clearTimeout(id);
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          if (once) observer.disconnect();
-        } else if (!once) {
-          setIsInView(false);
+    let unobserve: (() => void) | null = null;
+    unobserve = observeIntersectionPooled(el, threshold, rootMargin, (intersecting) => {
+      if (intersecting) {
+        setIsInView(true);
+        if (once && unobserve) {
+          unobserve();
+          unobserve = null;
         }
-      },
-      { threshold, rootMargin }
-    );
+      } else if (!once) {
+        setIsInView(false);
+      }
+    });
 
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [once, ref, rootMargin, threshold]);
+    return () => {
+      unobserve?.();
+      unobserve = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [once, ref, rootMargin, thresholdKey]);
 
   return {
     isInView,
@@ -381,7 +458,11 @@ export function useAnimationLoop<T extends HTMLElement = HTMLElement>(
       rafId = window.requestAnimationFrame(frame);
     };
 
+    incrementRafLoopCount();
     rafId = window.requestAnimationFrame(frame);
-    return () => window.cancelAnimationFrame(rafId);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      decrementRafLoopCount();
+    };
   }, [enabled, fullFps, isTabHidden, level, liteFps, visible]);
 }

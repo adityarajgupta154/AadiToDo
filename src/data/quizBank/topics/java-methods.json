@@ -1,0 +1,210 @@
+[
+  {
+    "id": "j-meth-1",
+    "language": "java",
+    "topicId": "java-methods",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `x` print after calling `inc(x)`?",
+    "code": "static void inc(int n) { n++; }\n// Inside main:\nint x = 5;\ninc(x);\nSystem.out.println(x);",
+    "codeLanguage": "java",
+    "options": [
+      "6",
+      "5",
+      "0",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "Java passes primitive arguments by value, so modifying parameter `n` inside `inc` never changes caller `x`."
+  },
+  {
+    "id": "j-meth-2",
+    "language": "java",
+    "topicId": "java-methods",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which return type indicates that a Java method returns no value?",
+    "options": [
+      "null",
+      "none",
+      "void",
+      "empty"
+    ],
+    "correctIndex": 2,
+    "explanation": "Methods that perform an action without returning a result declare `void` as their return type."
+  },
+  {
+    "id": "j-meth-3",
+    "language": "java",
+    "topicId": "java-methods",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What makes method overloading valid in Java?",
+    "options": [
+      "Changing only the return type",
+      "Using the same method name with different parameter counts or types",
+      "Using different local variable names",
+      "Declaring the method private"
+    ],
+    "correctIndex": 1,
+    "explanation": "Overloaded methods share a name within the same class and differ in parameter list (count, types, or order)."
+  },
+  {
+    "id": "j-meth-4",
+    "language": "java",
+    "topicId": "java-methods",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this method print?",
+    "code": "static void greet(boolean early) {\n  System.out.println(\"Hello\");\n  if (early) return;\n  System.out.println(\"Bye\");\n}\n// greet(true);",
+    "codeLanguage": "java",
+    "options": [
+      "Hello\nBye",
+      "Hello",
+      "Bye",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "If flag is true, `return;` exits the `void` method immediately before reaching the second print."
+  },
+  {
+    "id": "j-meth-5",
+    "language": "java",
+    "topicId": "java-methods",
+    "difficulty": "easy",
+    "kind": "bug",
+    "question": "Why does this non-void method fail to compile?",
+    "code": "int max(int a, int b) {\n  if (a > b) return a;\n}",
+    "codeLanguage": "java",
+    "options": [
+      "int max must be static",
+      "When a <= b, no return statement is guaranteed on all paths",
+      "Two return statements are illegal",
+      "Missing break keyword"
+    ],
+    "correctIndex": 1,
+    "explanation": "A method returning `int` must return a value along every possible execution branch."
+  },
+  {
+    "id": "j-meth-6",
+    "language": "java",
+    "topicId": "java-methods",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "From inside `public static void main`, how can you invoke a non-static helper method `helper()` in the same class?",
+    "options": [
+      "Call helper() directly",
+      "Create an instance first (`new App().helper()`) or make `helper` static",
+      "Prefix with this.helper()",
+      "Non-static methods cannot be called at all"
+    ],
+    "correctIndex": 1,
+    "explanation": "Static contexts lack a `this` instance, so non-static methods require an object instance or the `static` modifier."
+  },
+  {
+    "id": "j-meth-7",
+    "language": "java",
+    "topicId": "java-methods",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `nums[0]` print after calling `change(nums)`?",
+    "code": "static void change(int[] a) { a[0] = 99; }\n// main:\nint[] nums = {1, 2};\nchange(nums);\nSystem.out.println(nums[0]);",
+    "codeLanguage": "java",
+    "options": [
+      "1",
+      "99",
+      "0",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "Java passes the object reference by value: `a` points to the same array, so `a[0] = 99` mutates the caller array."
+  },
+  {
+    "id": "j-meth-8",
+    "language": "java",
+    "topicId": "java-methods",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `nums[0]` print after `reassign(nums)`?",
+    "code": "static void reassign(int[] a) { a = new int[]{99, 2}; }\n// main:\nint[] nums = {1, 2};\nreassign(nums);\nSystem.out.println(nums[0]);",
+    "codeLanguage": "java",
+    "options": [
+      "99",
+      "1",
+      "0",
+      "NullPointerException"
+    ],
+    "correctIndex": 1,
+    "explanation": "Reassigning parameter `a = new int[]{99, 2}` only repoints the local parameter copy; caller `nums` still sees `{1, 2}`."
+  },
+  {
+    "id": "j-meth-9",
+    "language": "java",
+    "topicId": "java-methods",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why do these two overloaded methods fail to compile together?",
+    "code": "int calc(int x) { return x; }\ndouble calc(int x) { return x * 1.0; }",
+    "codeLanguage": "java",
+    "options": [
+      "Method names must start with uppercase",
+      "Return type alone cannot distinguish overloaded methods with identical parameter lists",
+      "double cannot be returned by calc",
+      "Parameters must be final"
+    ],
+    "correctIndex": 1,
+    "explanation": "Java overload resolution inspects method name + parameter signature only, not return type."
+  },
+  {
+    "id": "j-meth-10",
+    "language": "java",
+    "topicId": "java-methods",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does this varargs helper print when called as `sum(2, 4, 6)`?",
+    "code": "static int sum(int... nums) {\n  int t = 0;\n  for (int v : nums) t += v;\n  return t;\n}\nSystem.out.println(sum(2, 4, 6));",
+    "codeLanguage": "java",
+    "options": [
+      "2",
+      "6",
+      "12",
+      "Compilation error"
+    ],
+    "correctIndex": 2,
+    "explanation": "`int... nums` packs the variable arguments into an `int[]` array `{2, 4, 6}`, summing to 12."
+  },
+  {
+    "id": "j-meth-11",
+    "language": "java",
+    "topicId": "java-methods",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "Which overloaded method is invoked for `printVal(5)`?",
+    "code": "static void printVal(int a) { System.out.println(\"int\"); }\nstatic void printVal(double a) { System.out.println(\"double\"); }",
+    "codeLanguage": "java",
+    "options": [
+      "printVal(long)",
+      "printVal(double)",
+      "printVal(int)",
+      "Compilation error"
+    ],
+    "correctIndex": 2,
+    "explanation": "Exact parameter match `int` always wins over widening matches like `long` or `double`."
+  },
+  {
+    "id": "j-meth-12",
+    "language": "java",
+    "topicId": "java-methods",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "In Java memory, where do local primitive variables and method call frames live?",
+    "options": [
+      "Heap",
+      "Call Stack (thread stack)",
+      "Method Area string pool",
+      "Disk swap"
+    ],
+    "correctIndex": 1,
+    "explanation": "Each method call pushes a stack frame holding local primitives/references onto the thread Stack and pops it on return."
+  }
+]

@@ -30,11 +30,11 @@ import {
 } from '@/hooks/useRoadmapData';
 import { WaterfillLogo } from '@/motion';
 import type { TaskType, WeekStatus } from '@/types';
+import { formatDateKey } from '@/utils/progress';
 import {
-  formatDateKey,
   getCompletedTaskTitlesForDate,
   getTimetableForDate,
-} from '@/utils';
+} from '@/utils/studyStats';
 
 const TYPE_BADGE: Record<TaskType, 'info' | 'warning' | 'gold' | 'success'> = {
   study: 'info',

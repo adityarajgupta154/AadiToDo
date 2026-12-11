@@ -1,0 +1,216 @@
+[
+  {
+    "id": "j-loop-1",
+    "language": "java",
+    "topicId": "java-loops",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "How many times does this for loop print \"*\"?",
+    "code": "for (int i = 0; i < 5; i++) {\n  System.out.print(\"*\");\n}",
+    "codeLanguage": "java",
+    "options": [
+      "4",
+      "5",
+      "6",
+      "Infinite loop"
+    ],
+    "correctIndex": 1,
+    "explanation": "i takes values 0, 1, 2, 3, and 4 (5 iterations total) before i < 5 becomes false."
+  },
+  {
+    "id": "j-loop-2",
+    "language": "java",
+    "topicId": "java-loops",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this do-while loop output even though `n < 0` is false?",
+    "code": "int n = 0;\ndo {\n  System.out.println(n);\n} while (n < 0);",
+    "codeLanguage": "java",
+    "options": [
+      "Nothing",
+      "0",
+      "1",
+      "Infinite loop"
+    ],
+    "correctIndex": 1,
+    "explanation": "A do-while loop checks its condition after running the body once, so it prints 0 then stops."
+  },
+  {
+    "id": "j-loop-3",
+    "language": "java",
+    "topicId": "java-loops",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What is printed when `continue` runs?",
+    "code": "for (int i = 0; i < 5; i++) {\n  if (i == 2) continue;\n  System.out.print(i);\n}",
+    "codeLanguage": "java",
+    "options": [
+      "01234",
+      "0134",
+      "01",
+      "012"
+    ],
+    "correctIndex": 1,
+    "explanation": "When i == 2, continue skips `print(i)` and jumps to the `i++` update, printing 0134."
+  },
+  {
+    "id": "j-loop-4",
+    "language": "java",
+    "topicId": "java-loops",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What is printed when `break` runs?",
+    "code": "for (int i = 0; i < 5; i++) {\n  if (i == 2) break;\n  System.out.print(i);\n}",
+    "codeLanguage": "java",
+    "options": [
+      "01234",
+      "0134",
+      "01",
+      "012"
+    ],
+    "correctIndex": 2,
+    "explanation": "When i == 2, break exits the loop immediately before printing 2, leaving 01."
+  },
+  {
+    "id": "j-loop-5",
+    "language": "java",
+    "topicId": "java-loops",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "How many \"#\" characters does this nested loop print?",
+    "code": "for (int r = 0; r < 3; r++) {\n  for (int c = 0; c < 2; c++) {\n    System.out.print(\"#\");\n  }\n}",
+    "codeLanguage": "java",
+    "options": [
+      "5",
+      "6",
+      "9",
+      "3"
+    ],
+    "correctIndex": 1,
+    "explanation": "Outer loop runs 3 times and inner loop runs 2 times per outer pass, printing 3 x 2 = 6 times."
+  },
+  {
+    "id": "j-loop-6",
+    "language": "java",
+    "topicId": "java-loops",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which loop is best when you do NOT know the exact number of iterations beforehand (e.g., reading until sentinel)?",
+    "options": [
+      "for",
+      "while",
+      "switch",
+      "enhanced for-each"
+    ],
+    "correctIndex": 1,
+    "explanation": "A while loop expresses an open-ended condition (\"keep going while condition holds\") cleanly."
+  },
+  {
+    "id": "j-loop-7",
+    "language": "java",
+    "topicId": "java-loops",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens when this while loop executes?",
+    "code": "int i = 0;\nwhile (i < 5) {\n  if (i == 2) continue;\n  System.out.print(i);\n  i++;\n}",
+    "codeLanguage": "java",
+    "options": [
+      "Prints 0134",
+      "Prints 012",
+      "Infinite loop stuck at i == 2",
+      "Prints 01"
+    ],
+    "correctIndex": 2,
+    "explanation": "In a while loop, `continue` skips `i++` at the bottom, leaving i == 2 forever."
+  },
+  {
+    "id": "j-loop-8",
+    "language": "java",
+    "topicId": "java-loops",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `nums[0]` equal after this enhanced for-each loop?",
+    "code": "int[] nums = {1, 2, 3};\nfor (int v : nums) {\n  v = v * 2;\n}\nSystem.out.println(nums[0]);",
+    "codeLanguage": "java",
+    "options": [
+      "10",
+      "20",
+      "1",
+      "0"
+    ],
+    "correctIndex": 2,
+    "explanation": "The enhanced for-each variable `v` is a copy of each primitive element; assigning `v = v * 2` does not mutate `nums`."
+  },
+  {
+    "id": "j-loop-9",
+    "language": "java",
+    "topicId": "java-loops",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What is the final value of `sum` after this triangular nested loop?",
+    "code": "int sum = 0;\nfor (int i = 1; i <= 3; i++) {\n  for (int j = 0; j < i; j++) sum++;\n}\nSystem.out.println(sum);",
+    "codeLanguage": "java",
+    "options": [
+      "3",
+      "6",
+      "9",
+      "4"
+    ],
+    "correctIndex": 1,
+    "explanation": "Inner loop runs 1 time (i=1), then 2 (i=2), then 3 (i=3), summing 1 + 2 + 3 = 6 iterations."
+  },
+  {
+    "id": "j-loop-10",
+    "language": "java",
+    "topicId": "java-loops",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `sum` become with the classic digit-extraction while loop on `n = 123`?",
+    "code": "int n = 123, sum = 0;\nwhile (n > 0) {\n  sum += n % 10;\n  n /= 10;\n}\nSystem.out.println(sum);",
+    "codeLanguage": "java",
+    "options": [
+      "3",
+      "6",
+      "123",
+      "321"
+    ],
+    "correctIndex": 1,
+    "explanation": "Each iteration extracts `n % 10` (3, then 2, then 1) and chops the last digit via `n /= 10`, summing to 6."
+  },
+  {
+    "id": "j-loop-11",
+    "language": "java",
+    "topicId": "java-loops",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "When `break` executes in the inner loop, what does this print?",
+    "code": "for (int i = 0; i < 3; i++) {\n  for (int j = 0; j < 3; j++) {\n    if (j == 1) break;\n    System.out.print(j);\n  }\n}",
+    "codeLanguage": "java",
+    "options": [
+      "000",
+      "012",
+      "0",
+      "Compilation error"
+    ],
+    "correctIndex": 0,
+    "explanation": "`break` without a label exits only the inner loop (`j`). The outer loop runs 3 times and prints `0` once each time."
+  },
+  {
+    "id": "j-loop-12",
+    "language": "java",
+    "topicId": "java-loops",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why does checking `i <= 5` vs `i < 5` cause a prime loop bug or infinite error?",
+    "code": "for (int i = 0; i * i <= n; i++) {\n  if (n % i == 0) return false;\n}",
+    "codeLanguage": "java",
+    "options": [
+      "Primality only checks divisors from 2 up to i <= n / i (or Math.sqrt(n))",
+      "Wait: in `for (int i = 2; i < 1; i++)` n=2 fails to check 1",
+      "Checking `n % i == 0` up to `i * i <= n` misses composite numbers",
+      "Setting `i = 0` throws ArithmeticException (/ by zero) on `n % i`"
+    ],
+    "correctIndex": 3,
+    "explanation": "Starting divisor loop at `i = 0` computes `n % 0`, which throws ArithmeticException: / by zero."
+  }
+]

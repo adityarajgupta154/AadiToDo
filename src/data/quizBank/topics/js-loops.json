@@ -1,0 +1,221 @@
+[
+  {
+    "id": "js-loop-1",
+    "language": "javascript",
+    "topicId": "js-loops",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What sum does `for...of` log when iterating element values `[10, 20, 30]`?",
+    "code": "let sum = 0;\nfor (const v of [10, 20, 30]) sum += v;\nconsole.log(sum);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "60",
+    "options": [
+      "3",
+      "60",
+      "102030",
+      "6"
+    ],
+    "correctIndex": 1,
+    "explanation": "`for...of` yields iterable element **values** (`10, 20, 30`), summing to `60`."
+  },
+  {
+    "id": "js-loop-2",
+    "language": "javascript",
+    "topicId": "js-loops",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this `for` loop with `continue` output?",
+    "code": "let s = \"\";\nfor (let i = 0; i < 5; i++) {\n  if (i === 2) continue;\n  s += i;\n}\nconsole.log(s);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "0134",
+    "options": [
+      "01234",
+      "0134",
+      "01",
+      "2"
+    ],
+    "correctIndex": 1,
+    "explanation": "When `i === 2`, `continue` skips adding `\"2\"` and advances to `i = 3`."
+  },
+  {
+    "id": "js-loop-3",
+    "language": "javascript",
+    "topicId": "js-loops",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `do...while` print when `n = 5` and condition is `n < 5`?",
+    "code": "let n = 5;\nlet res = \"\";\ndo {\n  res += n;\n} while (n < 5);\nconsole.log(res);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "5",
+    "options": [
+      "Nothing",
+      "5",
+      "4",
+      "0"
+    ],
+    "correctIndex": 1,
+    "explanation": "`do...while` runs the body once before checking `n < 5`."
+  },
+  {
+    "id": "js-loop-4",
+    "language": "javascript",
+    "topicId": "js-loops",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Why is `for...in` discouraged when iterating an Array?",
+    "options": [
+      "It fails on numbers",
+      "It iterates string keys in arbitrary/prototype order rather than clean numeric values (`for...of` or `.forEach`)",
+      "It skips index 0",
+      "It reverses the array"
+    ],
+    "correctIndex": 1,
+    "explanation": "Use `for...of` or standard indexed `for` / array methods for arrays; reserve `for...in` for plain object keys (with `Object.keys` preferred)."
+  },
+  {
+    "id": "js-loop-5",
+    "language": "javascript",
+    "topicId": "js-loops",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `break` output when ending this `while` loop at `n === 3`?",
+    "code": "let n = 1;\nlet s = \"\";\nwhile (n <= 5) {\n  if (n === 3) break;\n  s += n;\n  n++;\n}\nconsole.log(s);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "12",
+    "options": [
+      "123",
+      "12",
+      "1",
+      "12345"
+    ],
+    "correctIndex": 1,
+    "explanation": "`break` stops the loop once `n === 3`, outputting `\"12\"`."
+  },
+  {
+    "id": "js-loop-6",
+    "language": "javascript",
+    "topicId": "js-loops",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does iterating characters of a string with `for...of` produce?",
+    "code": "let out = \"\";\nfor (const ch of \"abc\") out += ch + \"-\";\nconsole.log(out);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "a-b-c-",
+    "options": [
+      "3",
+      "a-b-c-",
+      "abc",
+      "012"
+    ],
+    "correctIndex": 1,
+    "explanation": "Strings are iterable by Unicode character in `for...of`."
+  },
+  {
+    "id": "js-loop-7",
+    "language": "javascript",
+    "topicId": "js-loops",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why is `[1, 2, 3].forEach(n => { if (n === 2) break; })` invalid?",
+    "options": [
+      "forEach skips index 1",
+      "`break` and `continue` are illegal inside `.forEach()` callback functions (`return` only acts like `continue`)",
+      "forEach only works on strings",
+      "forEach returns a new array"
+    ],
+    "correctIndex": 1,
+    "explanation": "To stop early (`break`), use a standard `for` / `for...of` loop or `.some()` / `.find()`."
+  },
+  {
+    "id": "js-loop-8",
+    "language": "javascript",
+    "topicId": "js-loops",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `Object.entries({ a: 1, b: 2 })` yield inside `for (const [k, v] of ...)`?",
+    "code": "const pairs = [];\nfor (const [k, v] of Object.entries({ a: 1, b: 2 })) pairs.push(k + \":\" + v);\nconsole.log(pairs.join(\",\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "a:1,b:2",
+    "options": [
+      "a:1,b:2",
+      "0:a,1:b",
+      "1,2",
+      "a,b"
+    ],
+    "correctIndex": 0,
+    "explanation": "`Object.entries` returns `[key, value]` pairs ideal for destructuring in `for...of`."
+  },
+  {
+    "id": "js-loop-9",
+    "language": "javascript",
+    "topicId": "js-loops",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "With `for (let i = 0; i < 3; i++)`, what do stored closures print?",
+    "code": "const fns = [];\nfor (let i = 0; i < 3; i++) fns.push(() => i);\nconsole.log(fns.map((f) => f()).join(\",\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "0,1,2",
+    "options": [
+      "3,3,3",
+      "0,1,2",
+      "2,2,2",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "`let i` creates a separate per-iteration lexical binding, so closures return `0,1,2`."
+  },
+  {
+    "id": "js-loop-10",
+    "language": "javascript",
+    "topicId": "js-loops",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "How many inner steps execute before labeled `break outer` exits both loops?",
+    "code": "let count = 0;\nouter: for (let i = 0; i < 3; i++) {\n  for (let j = 0; j < 3; j++) {\n    count++;\n    if (j === 1) break outer;\n  }\n}\nconsole.log(count);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "2",
+    "options": [
+      "1",
+      "2",
+      "4",
+      "9"
+    ],
+    "correctIndex": 1,
+    "explanation": "For `i=0`, `j=0` (`count=1`), `j=1` (`count=2`), then `break outer` exits BOTH loops immediately."
+  },
+  {
+    "id": "js-loop-11",
+    "language": "javascript",
+    "topicId": "js-loops",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens when you mutate an array with `arr.splice(i, 1)` while looping forward `for (let i = 0; i < arr.length; i++)`?",
+    "options": [
+      "Deletes safely",
+      "Shifting shrinks indices left, causing the next element to be skipped unless index adjusts or `.filter()` is used",
+      "Infinite loop",
+      "Throws ConcurrentModificationException like Java"
+    ],
+    "correctIndex": 1,
+    "explanation": "Prefer `.filter()` (non-mutating) or iterate backward when deleting elements in-place."
+  },
+  {
+    "id": "js-loop-12",
+    "language": "javascript",
+    "topicId": "js-loops",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does reversing an integer’s digits via `while (n > 0)` produce for `n = 407`?",
+    "code": "let n = 407, rev = 0;\nwhile (n > 0) {\n  rev = rev * 10 + (n % 10);\n  n = Math.floor(n / 10);\n}\nconsole.log(rev);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "704",
+    "options": [
+      "74",
+      "704",
+      "407",
+      "11"
+    ],
+    "correctIndex": 1,
+    "explanation": "Extracts `7`, then `0`, then `4` via `rev = rev * 10 + (n % 10)`, yielding `704`."
+  }
+]

@@ -1,0 +1,130 @@
+[
+  {
+    "id": "js-async-1",
+    "language": "javascript",
+    "topicId": "js-async-fetch",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What does an `async` function ALWAYS return?",
+    "options": [
+      "The literal return type synchronously",
+      "A `Promise` wrapping its returned value (or rejected if it throws)",
+      "undefined",
+      "An EventEmitter"
+    ],
+    "correctIndex": 1,
+    "explanation": "Declaring `async function f()` guarantees the caller receives a `Promise` cleanly."
+  },
+  {
+    "id": "js-async-2",
+    "language": "javascript",
+    "topicId": "js-async-fetch",
+    "difficulty": "easy",
+    "kind": "bug",
+    "question": "In `fetch(url)`, why do HTTP 404 or 500 responses NOT jump into your `catch (err)` block automatically?",
+    "options": [
+      "`fetch` throws on all HTTP errors",
+      "`fetch` only rejects on network/CORS failures; check `if (!res.ok) throw new Error(...)` before `await res.json()`!",
+      "JSON parsing catches 404",
+      "404 is treated as 200"
+    ],
+    "correctIndex": 1,
+    "explanation": "Always inspect `res.ok` (status 200–299) explicitly when working with `fetch()`."
+  },
+  {
+    "id": "js-async-3",
+    "language": "javascript",
+    "topicId": "js-async-fetch",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "How should errors from `await fetchData()` be caught cleanly inside an `async` function?",
+    "options": [
+      "Wrap awaits in `try { ... } catch (err) { ... }`",
+      "Check `err` globally",
+      "Use `if (await failed)`",
+      "Async skips errors"
+    ],
+    "correctIndex": 0,
+    "explanation": "`try / catch / finally` works seamlessly with rejected `await` expressions."
+  },
+  {
+    "id": "js-async-4",
+    "language": "javascript",
+    "topicId": "js-async-fetch",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "If `getUser()` and `getPosts()` are independent requests, why is `await Promise.all([getUser(), getPosts()])` better than two sequential `await` lines?",
+    "options": [
+      "Avoids needing try/catch",
+      "Runs both requests concurrently instead of making the second wait unnecessarily for the first to finish",
+      "Makes HTTP cache infinite",
+      "Retires failed calls automatically"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sequential `await` turns parallel I/O into serial waterfalls; `Promise.all` launches independent awaits simultaneously."
+  },
+  {
+    "id": "js-async-5",
+    "language": "javascript",
+    "topicId": "js-async-fetch",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens when you do `[1, 2, 3].forEach(async (id) => { await save(id); })` expecting sequential completion before the next line?",
+    "options": [
+      "Waits for all 3 saves before continuing",
+      "`.forEach` ignores returned Promises and continues immediately! Use `for...of` (sequential) or `Promise.all(arr.map(...))` (parallel)",
+      "Throws SyntaxError",
+      "Saves only index 0"
+    ],
+    "correctIndex": 1,
+    "explanation": "Never expect `.forEach(async ...)` to wait; use `for...of` for serial awaits or `Promise.all(ids.map(...))` for concurrent awaits."
+  },
+  {
+    "id": "js-async-6",
+    "language": "javascript",
+    "topicId": "js-async-fetch",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "How do you cancel an in-flight `fetch` request (e.g., when a React component unmounts or search query changes)?",
+    "options": [
+      "Set `fetch = null`",
+      "Pass `signal: controller.signal` from `new AbortController()` and call `controller.abort()`",
+      "Call `res.stop()`",
+      "Use `return false` inside catch"
+    ],
+    "correctIndex": 1,
+    "explanation": "`AbortController` cleanly aborts stale requests to save bandwidth and prevent race-condition stale overwrites."
+  },
+  {
+    "id": "js-async-7",
+    "language": "javascript",
+    "topicId": "js-async-fetch",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What mistake happens if you write `const data = fetch(url).json();` forgetting `await`?",
+    "options": [
+      "Automatically waits synchronously",
+      "TypeError: `fetch()` returns a `Promise<Response>`, which has no `.json()` method until awaited",
+      "Returns raw string",
+      "Caches old response"
+    ],
+    "correctIndex": 1,
+    "explanation": "You need two awaits with fetch: `const res = await fetch(url); const data = await res.json();`."
+  },
+  {
+    "id": "js-async-8",
+    "language": "javascript",
+    "topicId": "js-async-fetch",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why do `return await promise` inside a `try { ... } catch` block differ from bare `return promise`?",
+    "options": [
+      "Identical always",
+      "Without `await`, rejections escape the function BEFORE the local `catch` block can intercept them!",
+      "`return await` blocks the UI thread",
+      "Forbidden in strict JS"
+    ],
+    "correctIndex": 1,
+    "explanation": "Inside `try/catch`, `return await` ensures rejected promises are caught locally rather than bypassing `catch`."
+  }
+]

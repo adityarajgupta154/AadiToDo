@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   BarChart3,
   BookOpen,
@@ -24,9 +23,9 @@ import {
 import { BottomSheet } from '@/components/ui';
 import { useAuth } from '@/features/auth/useAuth';
 import { useInstallPrompt } from '@/hooks/usePwaInstall';
-import { usePrefersReducedMotion } from '@/hooks/useResponsive';
 import { updateUserSettings } from '@/lib/firestoreService';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
+import { prefetchRoute } from '@/utils/prefetchRoutes';
 
 const MAIN_TABS = [
   { to: '/', label: 'Home', icon: Home, end: true },
@@ -55,7 +54,6 @@ function isTextInputElement(el: EventTarget | null): boolean {
 }
 
 export function BottomTabBar() {
-  const reduced = usePrefersReducedMotion();
   const [moreOpen, setMoreOpen] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [hiddenPath, setHiddenPath] = useState<string | null>(null);
@@ -202,6 +200,9 @@ export function BottomTabBar() {
               <NavLink
                 key={to}
                 to={to}
+                onMouseEnter={() => prefetchRoute(to)}
+                onFocus={() => prefetchRoute(to)}
+                onTouchStart={() => prefetchRoute(to)}
                 onClick={() => setMoreOpen(false)}
                 className={({ isActive }) =>
                   `flex min-h-[48px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
@@ -268,6 +269,9 @@ export function BottomTabBar() {
               key={to}
               to={to}
               end={end}
+              onMouseEnter={() => prefetchRoute(to)}
+              onFocus={() => prefetchRoute(to)}
+              onTouchStart={() => prefetchRoute(to)}
               onClick={() => setMoreOpen(false)}
               className={({ isActive }) => {
                 const active = isActive || (to === '/' && isHomeRoute);
@@ -281,14 +285,8 @@ export function BottomTabBar() {
                 return (
                   <>
                     {active && !moreOpen && (
-                      <motion.span
-                        layoutId="bottom-tab-pill"
-                        transition={
-                          reduced
-                            ? { duration: 0 }
-                            : { type: 'spring', stiffness: 420, damping: 32 }
-                        }
-                        className="absolute inset-x-1 inset-y-1 rounded-xl border-2 border-[#1F2430] bg-ribbon-red shadow-[inset_0_1.5px_0_rgba(255,255,255,0.42),0_3px_0_#8E0D22] dark:border-amber-400/75 dark:shadow-[inset_0_1.5px_0_rgba(255,255,255,0.22),0_3px_0_#070b16]"
+                      <span
+                        className="toy-nav-pill-enter absolute inset-x-1 inset-y-1 rounded-xl border-2 border-[#1F2430] bg-ribbon-red shadow-[inset_0_1.5px_0_rgba(255,255,255,0.42),0_3px_0_#8E0D22] dark:border-amber-400/75 dark:shadow-[inset_0_1.5px_0_rgba(255,255,255,0.22),0_3px_0_#070b16]"
                         aria-hidden="true"
                       />
                     )}
@@ -309,14 +307,8 @@ export function BottomTabBar() {
             }`}
           >
             {(moreOpen || isMoreActive) && (
-              <motion.span
-                layoutId="bottom-tab-pill"
-                transition={
-                  reduced
-                    ? { duration: 0 }
-                    : { type: 'spring', stiffness: 420, damping: 32 }
-                }
-                className="absolute inset-x-1 inset-y-1 rounded-xl border-2 border-[#1F2430] bg-ribbon-red shadow-[inset_0_1.5px_0_rgba(255,255,255,0.42),0_3px_0_#8E0D22] dark:border-amber-400/75 dark:shadow-[inset_0_1.5px_0_rgba(255,255,255,0.22),0_3px_0_#070b16]"
+              <span
+                className="toy-nav-pill-enter absolute inset-x-1 inset-y-1 rounded-xl border-2 border-[#1F2430] bg-ribbon-red shadow-[inset_0_1.5px_0_rgba(255,255,255,0.42),0_3px_0_#8E0D22] dark:border-amber-400/75 dark:shadow-[inset_0_1.5px_0_rgba(255,255,255,0.22),0_3px_0_#070b16]"
                 aria-hidden="true"
               />
             )}

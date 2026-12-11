@@ -1,5 +1,5 @@
 import { addDays, differenceInCalendarDays, subDays } from 'date-fns';
-import { WEEKLY_TIMETABLE } from '@/data/roadmap';
+import { WEEKLY_TIMETABLE } from '@/data/roadmapMeta';
 import type {
   LeetCodeQuestionDoc,
   RoadmapTaskDoc,
@@ -64,15 +64,58 @@ function scoreToLevel(
   return 1;
 }
 
+function parseA2zDoneDateKey(doneAt: unknown): string | null {
+  if (!doneAt) return null;
+  if (doneAt instanceof Date) {
+    return Number.isNaN(doneAt.getTime()) ? null : formatDateKey(doneAt);
+  }
+  if (typeof doneAt === 'string') {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(doneAt)) return doneAt;
+    const d = new Date(doneAt);
+    return Number.isNaN(d.getTime()) ? null : formatDateKey(d);
+  }
+  if (typeof doneAt === 'number') {
+    const d = new Date(doneAt);
+    return Number.isNaN(d.getTime()) ? null : formatDateKey(d);
+  }
+  if (typeof doneAt === 'object') {
+    const maybe = doneAt as { toDate?: () => Date; seconds?: number };
+    if (typeof maybe.toDate === 'function') {
+      const d = maybe.toDate();
+      return Number.isNaN(d.getTime()) ? null : formatDateKey(d);
+    }
+    if (typeof maybe.seconds === 'number') {
+      const d = new Date(maybe.seconds * 1000);
+      return Number.isNaN(d.getTime()) ? null : formatDateKey(d);
+    }
+  }
+  return null;
+}
+
+export interface MinimalA2zProgressSectionMap {
+  [sectionId: string]:
+    | {
+        items?: Record<
+          string,
+          { done?: boolean; doneAt?: unknown; loggedQuestionId?: string }
+        >;
+      }
+    | undefined;
+}
+
 export function buildActivityMap(
   tasks: RoadmapTaskDoc[],
   questions: LeetCodeQuestionDoc[],
-  logs: StudyLogDoc[]
+  logs: StudyLogDoc[],
+  a2zProgressBySection?: MinimalA2zProgressSectionMap
 ): Map<string, DayActivity> {
   const hoursMap = new Map<string, number>();
   const tasksMap = new Map<string, number>();
   const dsaMap = new Map<string, number>();
   const allDates = new Set<string>();
+  const solvedQuestionIds = new Set(
+    questions.filter((q) => q.status === 'Solved').map((q) => q.id)
+  );
 
   for (const log of logs) {
     if (log.hoursStudied > 0) {
@@ -94,6 +137,24 @@ export function buildActivityMap(
     if (q.status === 'Solved' && q.solvedAt) {
       dsaMap.set(q.solvedAt, (dsaMap.get(q.solvedAt) ?? 0) + 1);
       allDates.add(q.solvedAt);
+    }
+  }
+
+  if (a2zProgressBySection) {
+    for (const secDoc of Object.values(a2zProgressBySection)) {
+      if (!secDoc?.items) continue;
+      for (const entry of Object.values(secDoc.items)) {
+        if (!entry?.done) continue;
+        // Skip already-counted DSA tracker link so streaks/counts never double-count
+        if (entry.loggedQuestionId && solvedQuestionIds.has(entry.loggedQuestionId)) {
+          continue;
+        }
+        const key = parseA2zDoneDateKey(entry.doneAt);
+        if (key) {
+          dsaMap.set(key, (dsaMap.get(key) ?? 0) + 1);
+          allDates.add(key);
+        }
+      }
     }
   }
 

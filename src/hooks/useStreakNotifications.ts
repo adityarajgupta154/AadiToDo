@@ -14,6 +14,7 @@ import {
   playPraiseSound,
   preloadStreakAudio,
 } from '@/lib/audio';
+import { subscribe60s } from '@/lib/scheduler';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { formatDateKey } from '@/utils/progress';
 import type { StreakStatusKind } from '@/utils/streakNotifications';
@@ -34,28 +35,19 @@ export function StreakNotificationWatcher() {
   const loadedForUid = useRef<string | null>(null);
   const prevLiveStatusRef = useRef<StreakStatusKind | null>(null);
 
-  // Preload audio & set 60s timer + visibility listener
+  // Preload audio & subscribe to shared 60s scheduler (auto-pauses when tab is hidden)
   useEffect(() => {
     if (!user) return;
     void preloadStreakAudio();
 
-    const intervalId = window.setInterval(() => {
+    const unsub60s = subscribe60s(() => {
       bumpNowTick();
-    }, 60_000);
-
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') {
-        bumpNowTick();
-      }
-    };
+    });
     const onFocus = () => bumpNowTick();
-
-    document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onFocus);
 
     return () => {
-      window.clearInterval(intervalId);
-      document.removeEventListener('visibilitychange', onVisible);
+      unsub60s();
       window.removeEventListener('focus', onFocus);
     };
   }, [bumpNowTick, user]);

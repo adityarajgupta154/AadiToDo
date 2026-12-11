@@ -1,0 +1,798 @@
+{
+  "generatedAt": "2026-12-11T17:09:21.863Z",
+  "distSummary": {
+    "totalChunks": 110,
+    "topChunks": [
+      {
+        "file": "three-vendor-DJ44C0Yz.js",
+        "rawKB": 820.66,
+        "gzipKB": 220.99
+      },
+      {
+        "file": "firebase-firestore-CafoCUmM.js",
+        "rawKB": 631.23,
+        "gzipKB": 159.42
+      },
+      {
+        "file": "charts-DggsRUXu.js",
+        "rawKB": 425.32,
+        "gzipKB": 113.9
+      },
+      {
+        "file": "react-vendor-ByTawkFp.js",
+        "rawKB": 183.65,
+        "gzipKB": 60.74
+      },
+      {
+        "file": "topicQuiz-CGT0mNho.js",
+        "rawKB": 158.73,
+        "gzipKB": 52.35
+      },
+      {
+        "file": "gsap-1JRPuN9Y.js",
+        "rawKB": 136.47,
+        "gzipKB": 50.94
+      },
+      {
+        "file": "index-DfQ6MUpw.js",
+        "rawKB": 150.16,
+        "gzipKB": 48.24
+      },
+      {
+        "file": "motion-SUbIdaOQ.js",
+        "rawKB": 116.54,
+        "gzipKB": 38.86
+      },
+      {
+        "file": "firebase-auth-2j_4jhJz.js",
+        "rawKB": 194.68,
+        "gzipKB": 38.84
+      },
+      {
+        "file": "StreakContext-y28B0mTG.js",
+        "rawKB": 128.54,
+        "gzipKB": 38.15
+      },
+      {
+        "file": "firebase-core-BNCWnEcd.js",
+        "rawKB": 95.9,
+        "gzipKB": 28.97
+      },
+      {
+        "file": "sheet-D0NcvtID.js",
+        "rawKB": 233.41,
+        "gzipKB": 25.54
+      },
+      {
+        "file": "index-Bl4B8UwQ.css",
+        "rawKB": 153.38,
+        "gzipKB": 25.23
+      },
+      {
+        "file": "WeekPage-CN0zMOJC.js",
+        "rawKB": 80.77,
+        "gzipKB": 25.09
+      },
+      {
+        "file": "TopicQuizModal-Du4QQS9m.js",
+        "rawKB": 65.37,
+        "gzipKB": 17.99
+      },
+      {
+        "file": "DashboardPage-VJ5v2iOb.js",
+        "rawKB": 62.32,
+        "gzipKB": 17.77
+      },
+      {
+        "file": "A2zSheetPage-Sv_8Dl1i.js",
+        "rawKB": 64.59,
+        "gzipKB": 16.78
+      },
+      {
+        "file": "SettingsPage-B51BLl5t.js",
+        "rawKB": 63.05,
+        "gzipKB": 16.55
+      },
+      {
+        "file": "ProtectedRoute-Bq9NJd6j.js",
+        "rawKB": 53.86,
+        "gzipKB": 16.51
+      },
+      {
+        "file": "AppShell-Cy783xu9.js",
+        "rawKB": 48.59,
+        "gzipKB": 12.49
+      },
+      {
+        "file": "useGamificationStats-C-ZyJAu8.js",
+        "rawKB": 30.63,
+        "gzipKB": 9
+      },
+      {
+        "file": "DsaPage-gUFuWOYX.js",
+        "rawKB": 32.45,
+        "gzipKB": 8.73
+      }
+    ],
+    "entryJs": [
+      {
+        "file": "index-DfQ6MUpw.js",
+        "rawKB": 150.16,
+        "gzipKB": 48.24
+      }
+    ],
+    "entryCss": [
+      {
+        "file": "index-Bl4B8UwQ.css",
+        "rawKB": 153.38,
+        "gzipKB": 25.23
+      }
+    ],
+    "precacheCount": 112,
+    "precacheKB": 2910.4
+  },
+  "routes": {
+    "prodLogin": {
+      "name": "login (prod 4x CPU + Slow 4G)",
+      "url": "http://127.0.0.1:4173/login",
+      "loadMs": 5389,
+      "requestsCount": 26,
+      "transferredKB": 1076.4,
+      "jsTransferredKB": 767.4,
+      "jsFilesSample": [
+        "motion-SUbIdaOQ.js",
+        "index-DfQ6MUpw.js",
+        "react-vendor-ByTawkFp.js",
+        "EmblemA-DdoP6rwM.js",
+        "keyboard-B82MQR_R.js",
+        "arrow-left-BsGQeWtw.js",
+        "workbox-window.prod.es5-BBnX5xw4.js",
+        "sun-DJnuSi_E.js",
+        "FooterBanner-BTibkU-v.js",
+        "chevron-down-DhzHM8VB.js",
+        "flame-CPsAHj3v.js",
+        "Badge-DcuAVASC.js",
+        "volume-2-v7SfNr4C.js",
+        "LoginPage-M9ZS93zR.js",
+        "lock-DSPTc6_9.js",
+        "arrow-right-BTVNiZA4.js",
+        "shield-check-HdSliTjE.js",
+        "firebase-core-BNCWnEcd.js",
+        "firebase-auth-2j_4jhJz.js"
+      ],
+      "trace": {
+        "scriptingMs": 722.8,
+        "renderingMs": 444.1,
+        "paintingMs": 62.5,
+        "forcedLayouts": 0,
+        "longTaskCountOver50": 11,
+        "longTaskOver100Count": 6,
+        "maxLongTaskMs": 621,
+        "tbtMs": 1305.8
+      },
+      "topFunctions": [
+        {
+          "fn": "vt @ index-DfQ6MUpw.js",
+          "selfMs": 616.6,
+          "pct": 15.2
+        },
+        {
+          "fn": "(anonymous) @ index-DfQ6MUpw.js",
+          "selfMs": 52.6,
+          "pct": 1.3
+        },
+        {
+          "fn": "Md @ react-vendor-ByTawkFp.js",
+          "selfMs": 36.6,
+          "pct": 0.9
+        },
+        {
+          "fn": "cu @ react-vendor-ByTawkFp.js",
+          "selfMs": 36,
+          "pct": 0.9
+        },
+        {
+          "fn": "(anonymous) @ motion-SUbIdaOQ.js",
+          "selfMs": 32.2,
+          "pct": 0.8
+        },
+        {
+          "fn": "(anonymous) @ react-vendor-ByTawkFp.js",
+          "selfMs": 31.4,
+          "pct": 0.8
+        },
+        {
+          "fn": "J @ react-vendor-ByTawkFp.js",
+          "selfMs": 30.7,
+          "pct": 0.8
+        },
+        {
+          "fn": "appendChild @ native",
+          "selfMs": 24.2,
+          "pct": 0.6
+        },
+        {
+          "fn": "createElement @ native",
+          "selfMs": 20.8,
+          "pct": 0.5
+        },
+        {
+          "fn": "(anonymous) @ firebase-auth-2j_4jhJz.js",
+          "selfMs": 18.2,
+          "pct": 0.4
+        }
+      ],
+      "runtime": {
+        "fcpMs": 3552,
+        "lcpMs": 3592,
+        "cls": 0,
+        "domLongTasks": [
+          82,
+          252,
+          620,
+          144
+        ],
+        "activeIntervals": 2,
+        "activeTimeouts": 0,
+        "activeRafs": 1,
+        "activeObservers": 0,
+        "eventListeners": 189,
+        "gsapTriggers": 0,
+        "domNodes": 205,
+        "heapMB": 5.69
+      },
+      "scrollStats": null
+    },
+    "prodLanding": {
+      "name": "landing (prod 4x CPU + Slow 4G)",
+      "url": "http://127.0.0.1:4173/",
+      "loadMs": 2922,
+      "requestsCount": 32,
+      "transferredKB": 735,
+      "jsTransferredKB": 534.7,
+      "jsFilesSample": [
+        "motion-SUbIdaOQ.js",
+        "index-DfQ6MUpw.js",
+        "react-vendor-ByTawkFp.js",
+        "EmblemA-DdoP6rwM.js",
+        "workbox-window.prod.es5-BBnX5xw4.js",
+        "arrow-right-BTVNiZA4.js",
+        "star-BwSNrs5h.js",
+        "Skeleton-DuabdRTB.js",
+        "InstallPwaBanner-D3iLsq7L.js",
+        "LandingPage-DWAyWoOE.js",
+        "trophy-DzeNxGoG.js",
+        "calendar-CewwZF7P.js",
+        "sun-DJnuSi_E.js",
+        "aaMonthColors-Cqq4ST4x.js",
+        "PinnedStorySection-DymGAS7L.js",
+        "check-BGLxOEwq.js",
+        "PushRevealGoals-Yo2-it1I.js",
+        "PinnedMonthsSection-D8Op2axR.js",
+        "target-BWA32Yud.js",
+        "PourCareerGlassSection-Bl-WQ8Jt.js",
+        "PourScroll-250wq3il.js",
+        "Badge-DcuAVASC.js",
+        "ScrollDemoSection-D4wyrBux.js",
+        "Checkbox-CrD9jd2f.js",
+        "ProgressBar-BIxfZnW9.js",
+        "ProgressRing-CPSe69Wu.js",
+        "MotionPrimitives-BHCaXkp6.js"
+      ],
+      "trace": {
+        "scriptingMs": 901.7,
+        "renderingMs": 311.5,
+        "paintingMs": 72.4,
+        "forcedLayouts": 0,
+        "longTaskCountOver50": 3,
+        "longTaskOver100Count": 2,
+        "maxLongTaskMs": 190.2,
+        "tbtMs": 230.4
+      },
+      "topFunctions": [
+        {
+          "fn": "(anonymous) @ index-DfQ6MUpw.js",
+          "selfMs": 52.3,
+          "pct": 1.7
+        },
+        {
+          "fn": "(anonymous) @ react-vendor-ByTawkFp.js",
+          "selfMs": 49.8,
+          "pct": 1.7
+        },
+        {
+          "fn": "J @ react-vendor-ByTawkFp.js",
+          "selfMs": 49.4,
+          "pct": 1.6
+        },
+        {
+          "fn": "Md @ react-vendor-ByTawkFp.js",
+          "selfMs": 43.2,
+          "pct": 1.4
+        },
+        {
+          "fn": "appendChild @ native",
+          "selfMs": 37.5,
+          "pct": 1.2
+        },
+        {
+          "fn": "cu @ react-vendor-ByTawkFp.js",
+          "selfMs": 36.6,
+          "pct": 1.2
+        },
+        {
+          "fn": "Vc @ react-vendor-ByTawkFp.js",
+          "selfMs": 29.3,
+          "pct": 1
+        },
+        {
+          "fn": "oc @ react-vendor-ByTawkFp.js",
+          "selfMs": 14.7,
+          "pct": 0.5
+        },
+        {
+          "fn": "nc @ react-vendor-ByTawkFp.js",
+          "selfMs": 14.7,
+          "pct": 0.5
+        },
+        {
+          "fn": "(garbage collector) @ native",
+          "selfMs": 14.2,
+          "pct": 0.5
+        }
+      ],
+      "runtime": {
+        "fcpMs": 1700,
+        "lcpMs": 1700,
+        "cls": 0,
+        "domLongTasks": [
+          59,
+          188
+        ],
+        "activeIntervals": 1,
+        "activeTimeouts": 0,
+        "activeRafs": 1,
+        "activeObservers": 2,
+        "eventListeners": 189,
+        "gsapTriggers": 0,
+        "domNodes": 266,
+        "heapMB": 6.64
+      },
+      "scrollStats": null
+    },
+    "authDashboard": {
+      "name": "dashboard (auth 4x CPU)",
+      "url": "http://127.0.0.1:4181/dashboard",
+      "loadMs": 2685,
+      "requestsCount": 190,
+      "transferredKB": 11673.1,
+      "jsTransferredKB": 11668.6,
+      "jsFilesSample": [
+        "main.tsx",
+        "client",
+        "@react-refresh",
+        "react-dom_client.js",
+        "react_jsx-dev-runtime.js",
+        "react.js",
+        "virtual:pwa-register",
+        "pwaInstallStore.ts",
+        "lazyWithRetry.ts",
+        "depth.css",
+        "App.tsx",
+        "env.mjs",
+        "index.css",
+        "chunk-GPG6DDUL.js",
+        "chunk-DC5AMYBS.js",
+        "chunk-RLJ2RCJQ.js",
+        "chunk-KDCVS43I.js",
+        "AppSplashScreen.tsx",
+        "ErrorBoundary.tsx",
+        "useAuth.ts",
+        "PwaUpdateToast.tsx",
+        "AuthContext.tsx",
+        "useAppMode.ts",
+        "useKeyboardViewport.ts",
+        "haptics.ts",
+        "index.ts",
+        "useRoadmapStore.ts",
+        "themeEngine.ts",
+        "react-router-dom.js",
+        "Mascot.tsx",
+        "HeaderDecorators.tsx",
+        "index.ts",
+        "firebase.ts",
+        "authErrors.ts",
+        "streakNotifications.ts"
+      ],
+      "trace": {
+        "scriptingMs": 878.4,
+        "renderingMs": 221.7,
+        "paintingMs": 39.5,
+        "forcedLayouts": 0,
+        "longTaskCountOver50": 5,
+        "longTaskOver100Count": 3,
+        "maxLongTaskMs": 269.1,
+        "tbtMs": 470.4
+      },
+      "topFunctions": [
+        {
+          "fn": "renderWithHooks @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 72.7,
+          "pct": 2.4
+        },
+        {
+          "fn": "XpLevelBar @ XpLevelBar.tsx",
+          "selfMs": 67.3,
+          "pct": 2.2
+        },
+        {
+          "fn": "updateStyle @ client",
+          "selfMs": 40,
+          "pct": 1.3
+        },
+        {
+          "fn": "validateProperty$1 @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 22.7,
+          "pct": 0.7
+        },
+        {
+          "fn": "exports.unstable_now @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 22.5,
+          "pct": 0.7
+        },
+        {
+          "fn": "ReactElement @ react_jsx-dev-runtime.js?v=3b0910bd",
+          "selfMs": 21.8,
+          "pct": 0.7
+        },
+        {
+          "fn": "(garbage collector) @ native",
+          "selfMs": 21.6,
+          "pct": 0.7
+        },
+        {
+          "fn": "(anonymous) @ framer-motion.js?v=b657d382",
+          "selfMs": 20.2,
+          "pct": 0.7
+        },
+        {
+          "fn": "__require @ chunk-DC5AMYBS.js?v=e7962004",
+          "selfMs": 19.2,
+          "pct": 0.6
+        },
+        {
+          "fn": "setValueForProperty @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 18.8,
+          "pct": 0.6
+        }
+      ],
+      "runtime": {
+        "fcpMs": 956,
+        "lcpMs": 956,
+        "cls": 0,
+        "domLongTasks": [
+          214,
+          268,
+          62,
+          53,
+          70
+        ],
+        "activeIntervals": 2,
+        "activeTimeouts": 0,
+        "activeRafs": 0,
+        "activeObservers": 1,
+        "eventListeners": 304,
+        "gsapTriggers": 0,
+        "domNodes": 112,
+        "heapMB": 26.81
+      },
+      "scrollStats": null
+    },
+    "authRoadmap": {
+      "name": "roadmap (auth 4x CPU + 5s scroll)",
+      "url": "http://127.0.0.1:4181/roadmap",
+      "loadMs": 3474,
+      "requestsCount": 202,
+      "transferredKB": 19598.5,
+      "jsTransferredKB": 18388.6,
+      "jsFilesSample": [
+        "client",
+        "main.tsx",
+        "@react-refresh",
+        "env.mjs",
+        "react.js",
+        "react_jsx-dev-runtime.js",
+        "react-dom_client.js",
+        "virtual:pwa-register",
+        "lazyWithRetry.ts",
+        "pwaInstallStore.ts",
+        "depth.css",
+        "App.tsx",
+        "index.css",
+        "chunk-DC5AMYBS.js",
+        "chunk-RLJ2RCJQ.js",
+        "chunk-GPG6DDUL.js",
+        "useAuth.ts",
+        "AppSplashScreen.tsx",
+        "ErrorBoundary.tsx",
+        "useAppMode.ts",
+        "PwaUpdateToast.tsx",
+        "useKeyboardViewport.ts",
+        "index.ts",
+        "AuthContext.tsx",
+        "haptics.ts",
+        "themeEngine.ts",
+        "useRoadmapStore.ts",
+        "react-router-dom.js",
+        "chunk-KDCVS43I.js",
+        "index.ts",
+        "HeaderDecorators.tsx",
+        "Mascot.tsx",
+        "lucide-react.js",
+        "tokens.ts",
+        "variants.ts"
+      ],
+      "trace": {
+        "scriptingMs": 4460.4,
+        "renderingMs": 1147.2,
+        "paintingMs": 332.2,
+        "forcedLayouts": 0,
+        "longTaskCountOver50": 22,
+        "longTaskOver100Count": 7,
+        "maxLongTaskMs": 781.8,
+        "tbtMs": 2072.5
+      },
+      "topFunctions": [
+        {
+          "fn": "measureScroll @ framer-motion.js?v=b657d382",
+          "selfMs": 722.1,
+          "pct": 7.9
+        },
+        {
+          "fn": "ReactElement @ react_jsx-dev-runtime.js?v=3b0910bd",
+          "selfMs": 200,
+          "pct": 2.2
+        },
+        {
+          "fn": "renderWithHooks @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 142.4,
+          "pct": 1.6
+        },
+        {
+          "fn": "(anonymous) @ @react-three_drei.js?v=ede4314c",
+          "selfMs": 99.1,
+          "pct": 1.1
+        },
+        {
+          "fn": "(garbage collector) @ native",
+          "selfMs": 94.1,
+          "pct": 1
+        },
+        {
+          "fn": "validateProperty$1 @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 91.2,
+          "pct": 1
+        },
+        {
+          "fn": "jsxDEV @ react_jsx-dev-runtime.js?v=3b0910bd",
+          "selfMs": 81.9,
+          "pct": 0.9
+        },
+        {
+          "fn": "exports.unstable_now @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 75.5,
+          "pct": 0.8
+        },
+        {
+          "fn": "propagateContextChange_eager @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 63.4,
+          "pct": 0.7
+        },
+        {
+          "fn": "jsxWithValidation @ react_jsx-dev-runtime.js?v=3b0910bd",
+          "selfMs": 57.5,
+          "pct": 0.6
+        }
+      ],
+      "runtime": {
+        "fcpMs": 940,
+        "lcpMs": 4528,
+        "cls": 0.0095,
+        "domLongTasks": [
+          238,
+          238,
+          62,
+          63,
+          781,
+          56,
+          167,
+          61,
+          194,
+          51,
+          94,
+          52,
+          54,
+          282,
+          79,
+          93,
+          254,
+          81,
+          51
+        ],
+        "activeIntervals": 3,
+        "activeTimeouts": 0,
+        "activeRafs": 1,
+        "activeObservers": 2,
+        "eventListeners": 381,
+        "gsapTriggers": 0,
+        "domNodes": 1223,
+        "heapMB": 42.87
+      },
+      "scrollStats": {
+        "avgFps": 21,
+        "frameCount": 103,
+        "droppedFrames": 48
+      }
+    },
+    "authA2z": {
+      "name": "a2z (auth 4x CPU + 5s scroll)",
+      "url": "http://127.0.0.1:4181/roadmap/a2z",
+      "loadMs": 2446,
+      "requestsCount": 194,
+      "transferredKB": 12831.9,
+      "jsTransferredKB": 11622,
+      "jsFilesSample": [
+        "main.tsx",
+        "client",
+        "@react-refresh",
+        "env.mjs",
+        "react.js",
+        "react_jsx-dev-runtime.js",
+        "react-dom_client.js",
+        "virtual:pwa-register",
+        "pwaInstallStore.ts",
+        "lazyWithRetry.ts",
+        "depth.css",
+        "App.tsx",
+        "index.css",
+        "chunk-RLJ2RCJQ.js",
+        "chunk-DC5AMYBS.js",
+        "chunk-GPG6DDUL.js",
+        "AppSplashScreen.tsx",
+        "ErrorBoundary.tsx",
+        "useAuth.ts",
+        "PwaUpdateToast.tsx",
+        "AuthContext.tsx",
+        "useAppMode.ts",
+        "useKeyboardViewport.ts",
+        "index.ts",
+        "haptics.ts",
+        "themeEngine.ts",
+        "useRoadmapStore.ts",
+        "react-router-dom.js",
+        "chunk-KDCVS43I.js",
+        "index.ts",
+        "HeaderDecorators.tsx",
+        "Mascot.tsx",
+        "audio.ts",
+        "firebase.ts",
+        "authErrors.ts"
+      ],
+      "trace": {
+        "scriptingMs": 3965.9,
+        "renderingMs": 1300.6,
+        "paintingMs": 263.1,
+        "forcedLayouts": 0,
+        "longTaskCountOver50": 18,
+        "longTaskOver100Count": 7,
+        "maxLongTaskMs": 874.3,
+        "tbtMs": 1779.9
+      },
+      "topFunctions": [
+        {
+          "fn": "measureScroll @ framer-motion.js?v=b657d382",
+          "selfMs": 800.1,
+          "pct": 9.7
+        },
+        {
+          "fn": "renderWithHooks @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 169.8,
+          "pct": 2.1
+        },
+        {
+          "fn": "ReactElement @ react_jsx-dev-runtime.js?v=3b0910bd",
+          "selfMs": 82.4,
+          "pct": 1
+        },
+        {
+          "fn": "setValueForProperty @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 81.5,
+          "pct": 1
+        },
+        {
+          "fn": "exports.unstable_now @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 63.9,
+          "pct": 0.8
+        },
+        {
+          "fn": "validateProperty$1 @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 62.4,
+          "pct": 0.8
+        },
+        {
+          "fn": "(garbage collector) @ native",
+          "selfMs": 48.8,
+          "pct": 0.6
+        },
+        {
+          "fn": "(anonymous) @ framer-motion.js?v=b657d382",
+          "selfMs": 46.9,
+          "pct": 0.6
+        },
+        {
+          "fn": "diffProperties @ chunk-KDCVS43I.js?v=e7962004",
+          "selfMs": 41.8,
+          "pct": 0.5
+        },
+        {
+          "fn": "jsxDEV @ react_jsx-dev-runtime.js?v=3b0910bd",
+          "selfMs": 40.9,
+          "pct": 0.5
+        }
+      ],
+      "runtime": {
+        "fcpMs": 856,
+        "lcpMs": 5184,
+        "cls": 0.0061,
+        "domLongTasks": [
+          192,
+          206,
+          53,
+          75,
+          874,
+          59,
+          293,
+          59,
+          104,
+          137,
+          56,
+          58,
+          88,
+          97,
+          79,
+          106
+        ],
+        "activeIntervals": 3,
+        "activeTimeouts": 0,
+        "activeRafs": 1,
+        "activeObservers": 2,
+        "eventListeners": 401,
+        "gsapTriggers": 0,
+        "domNodes": 2897,
+        "heapMB": 31.51
+      },
+      "scrollStats": {
+        "avgFps": 49,
+        "frameCount": 255,
+        "droppedFrames": 19
+      }
+    }
+  },
+  "leakAudit": {
+    "before": {
+      "heapMB": 47.43,
+      "intervals": 2,
+      "observers": 1,
+      "listeners": 307,
+      "domNodes": 112
+    },
+    "after": {
+      "heapMB": 44.32,
+      "intervals": 4,
+      "observers": 9,
+      "listeners": 553,
+      "domNodes": 1981
+    },
+    "navCount": 50
+  }
+}

@@ -1,0 +1,138 @@
+[
+  {
+    "id": "j-rec-1",
+    "language": "java",
+    "topicId": "java-recursion",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What happens if a recursive method is missing a reachable base case?",
+    "options": [
+      "Returns 0 automatically",
+      "Recurses until the JVM call stack overflows (`StackOverflowError`)",
+      "Converts into a while loop",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "Without a terminating base case, stack frames keep pushing until `StackOverflowError` crashes the thread."
+  },
+  {
+    "id": "j-rec-2",
+    "language": "java",
+    "topicId": "java-recursion",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `countDown(3)` print?",
+    "code": "static void countDown(int n) {\n  if (n <= 0) return;\n  System.out.print(n + \" \");\n  countDown(n - 1);\n}",
+    "codeLanguage": "java",
+    "options": [
+      "1 2 3",
+      "3 2 1",
+      "3 2 1 0",
+      "3"
+    ],
+    "correctIndex": 1,
+    "explanation": "Prints `n` BEFORE the recursive call, so `3`, then `2`, then `1`, stopping at `n <= 0`."
+  },
+  {
+    "id": "j-rec-3",
+    "language": "java",
+    "topicId": "java-recursion",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does moving `print` AFTER the recursive call print for `countUp(3)`?",
+    "code": "static void countUp(int n) {\n  if (n <= 0) return;\n  countUp(n - 1);\n  System.out.print(n + \" \");\n}",
+    "codeLanguage": "java",
+    "options": [
+      "3 2 1",
+      "1 2 3",
+      "1",
+      "0 1 2 3"
+    ],
+    "correctIndex": 1,
+    "explanation": "Recursion unwinds after hitting `n == 0`, printing as stack frames return: `1 2 3`."
+  },
+  {
+    "id": "j-rec-4",
+    "language": "java",
+    "topicId": "java-recursion",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `fact(4)` return?",
+    "code": "static int fact(int n) {\n  if (n <= 1) return 1;\n  return n * fact(n - 1);\n}",
+    "codeLanguage": "java",
+    "options": [
+      "10",
+      "16",
+      "24",
+      "120"
+    ],
+    "correctIndex": 2,
+    "explanation": "4 * fact(3) = 4 * 3 * 2 * 1 = 24."
+  },
+  {
+    "id": "j-rec-5",
+    "language": "java",
+    "topicId": "java-recursion",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why is naive recursive Fibonacci `fib(n-1) + fib(n-2)` slow (O(2^n))?",
+    "options": [
+      "Addition takes O(n)",
+      "It recomputes identical overlapping subproblems exponentially unless memoized",
+      "int overflows at n = 5",
+      "Java disallows two recursive calls"
+    ],
+    "correctIndex": 1,
+    "explanation": "The recursion tree branches twice per call and repeats `fib(k)` calls massively; memoization/DP cuts it to O(n)."
+  },
+  {
+    "id": "j-rec-6",
+    "language": "java",
+    "topicId": "java-recursion",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What is the space complexity of recursive depth `h` (e.g., DFS on a binary tree of height `h`)?",
+    "options": [
+      "O(1)",
+      "O(h) due to call stack frames",
+      "O(n^2)",
+      "O(log log n)"
+    ],
+    "correctIndex": 1,
+    "explanation": "At most `h` active frames reside simultaneously on the call stack (O(log n) for balanced trees, O(n) skewed)."
+  },
+  {
+    "id": "j-rec-7",
+    "language": "java",
+    "topicId": "java-recursion",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `pow(2, 5)` return using fast divide-and-conquer recursion?",
+    "code": "static int pow(int x, int n) {\n  if (n == 0) return 1;\n  int half = pow(x, n / 2);\n  return (n % 2 == 0) ? half * half : x * half * half;\n}",
+    "codeLanguage": "java",
+    "options": [
+      "16",
+      "25",
+      "32",
+      "64"
+    ],
+    "correctIndex": 2,
+    "explanation": "`half = pow(2, 2) = 4`; since exponent 5 is odd, returns `2 * 4 * 4 = 32` in O(log n) steps."
+  },
+  {
+    "id": "j-rec-8",
+    "language": "java",
+    "topicId": "java-recursion",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens when you write `fact(n--)` instead of `fact(n - 1)` in recursion?",
+    "options": [
+      "Faster execution",
+      "Passes original `n` before decrementing, causing infinite recursion / StackOverflowError!",
+      "Prints negative numbers",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "Postfix `n--` passes the unchanged value `n` into every recursive frame, never approaching the base case."
+  }
+]

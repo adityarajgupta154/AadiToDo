@@ -369,19 +369,52 @@ function RoadmapTubePour({
   className = '',
 }: PourScrollProps) {
   const tubeRef = useRef<HTMLDivElement | null>(null);
+  const liquidRef = useRef<HTMLDivElement | null>(null);
+  const weekBadgeRef = useRef<HTMLSpanElement | null>(null);
   const { level, reduced, isTabHidden } = useMotion();
   const isOff = reduced || level === 'off';
-  const [scrollRatio, setScrollRatio] = useState(controlledProgress ?? 0);
+  const initialRatio = clamp01(controlledProgress ?? 0);
+  const initialIdx =
+    markers.length > 0
+      ? Math.min(markers.length - 1, Math.floor(initialRatio * markers.length))
+      : 0;
 
   useEffect(() => {
-    if (controlledProgress !== undefined || isOff) return;
+    const liquidEl = liquidRef.current;
+    const badgeEl = weekBadgeRef.current;
+    if (!liquidEl) return;
+
+    const paint = (ratio: number) => {
+      const clampedRatio = clamp01(ratio);
+      const idx =
+        markers.length > 0
+          ? Math.min(markers.length - 1, Math.floor(clampedRatio * markers.length))
+          : 0;
+      const nextColour = markers[idx]?.colour ?? colour;
+      liquidEl.style.transform = `scaleY(${Math.max(0.06, clampedRatio).toFixed(4)})`;
+      liquidEl.style.backgroundColor = nextColour;
+      if (badgeEl) {
+        badgeEl.textContent = `W${Math.min(24, Math.max(1, idx + 1))}`;
+      }
+      if (tubeRef.current) {
+        tubeRef.current.setAttribute(
+          'aria-label',
+          `Roadmap scroll progress tube: ${Math.round(clampedRatio * 100)}%`
+        );
+      }
+    };
+
+    if (controlledProgress !== undefined || isOff) {
+      paint(controlledProgress ?? 0);
+      return;
+    }
+
     let raf = 0;
     const update = () => {
       raf = 0;
       const doc = document.documentElement;
       const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const ratio = clamp01(window.scrollY / maxScroll);
-      setScrollRatio(ratio);
+      paint(window.scrollY / maxScroll);
     };
     const onScroll = () => {
       if (!raf) raf = window.requestAnimationFrame(update);
@@ -392,28 +425,22 @@ function RoadmapTubePour({
       if (raf) window.cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
     };
-  }, [controlledProgress, isOff]);
-
-  const effective = clamp01(controlledProgress ?? scrollRatio);
-  const activeIdx =
-    markers.length > 0
-      ? Math.min(markers.length - 1, Math.floor(effective * markers.length))
-      : 0;
-  const activeColour = markers[activeIdx]?.colour ?? colour;
+  }, [colour, controlledProgress, isOff, markers]);
 
   return (
     <aside
       ref={tubeRef}
-      aria-label={`Roadmap scroll progress tube: ${Math.round(effective * 100)}%`}
+      aria-label={`Roadmap scroll progress tube: ${Math.round(initialRatio * 100)}%`}
       className={`pointer-events-none fixed left-0.5 top-24 z-30 flex flex-col items-center gap-1 sm:left-2.5 sm:gap-1.5 ${className}`}
     >
       <div className="relative h-48 w-3.5 overflow-hidden rounded-full border-2 border-[#1F2430] bg-white/90 shadow-sticker-sm dark:border-amber-400/70 dark:bg-[#141a29]/90 sm:h-64 sm:w-5">
-        {/* Liquid column filling from top to bottom as user scrolls down 24 weeks */}
+        {/* GPU-composited liquid column scaling from top without triggering React re-renders or layout */}
         <div
-          className="absolute inset-x-0 top-0 rounded-b-full transition-[height,background-color] duration-200"
+          ref={liquidRef}
+          className="absolute inset-0 origin-top rounded-b-full transition-colors duration-200 will-change-transform"
           style={{
-            height: `${Math.max(6, Math.round(effective * 100))}%`,
-            backgroundColor: activeColour,
+            transform: `scaleY(${Math.max(0.06, initialRatio).toFixed(4)})`,
+            backgroundColor: markers[initialIdx]?.colour ?? colour,
           }}
         />
         {/* 24 week tick notches */}
@@ -432,8 +459,11 @@ function RoadmapTubePour({
           ))}
         </div>
       </div>
-      <span className="rounded-md border border-[#1F2430]/20 bg-white/95 px-1 py-0.5 text-[9px] font-black tabular-nums text-ink shadow-sm dark:border-white/15 dark:bg-[#141a29]">
-        W{Math.min(24, Math.max(1, activeIdx + 1))}
+      <span
+        ref={weekBadgeRef}
+        className="rounded-md border border-[#1F2430]/20 bg-white/95 px-1 py-0.5 text-[9px] font-black tabular-nums text-ink shadow-sm dark:border-white/15 dark:bg-[#141a29]"
+      >
+        W{Math.min(24, Math.max(1, initialIdx + 1))}
       </span>
     </aside>
   );

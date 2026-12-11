@@ -14,10 +14,11 @@ import {
   Skeleton,
   type MonthNumber,
 } from '@/components/ui';
-import { SEED_MONTHS } from '@/data/roadmap';
+import { SEED_MONTHS } from '@/data/roadmapMeta';
 import { useRoadmapMetrics, useWeeks } from '@/hooks/useRoadmapData';
 import { PourScroll, type PourMarker } from '@/motion';
 import { MonthTower3D } from '@/three';
+import { RoadmapModeSwitch } from '@/features/a2z/RoadmapModeSwitch';
 import type { WeekStatus } from '@/types';
 
 type ViewMode = 'timeline' | 'grid';
@@ -117,6 +118,7 @@ export function RoadmapPage() {
       <PourScroll variant="roadmap-tube" markers={tubeMarkers} />
       <div className="min-w-0 pl-5 sm:pl-7">
       <Breadcrumbs items={[{ label: 'Roadmap' }]} />
+      <RoadmapModeSwitch />
       <div className="mb-6">
         <RibbonBanner title="6 Months · 24-Week Career Roadmap" />
       </div>
@@ -357,7 +359,7 @@ export function RoadmapPage() {
                             key={w.id}
                             ref={isCurrent ? currentWeekRef : undefined}
                             to={`/week/${w.index}`}
-                            className={`group relative block w-full rounded-poster-sm border p-3.5 transition-all hover:-translate-y-0.5 sm:p-4 ${
+                            className={`perf-virtual-card group relative block w-full rounded-poster-sm border p-3.5 transition-all hover:-translate-y-0.5 sm:p-4 ${
                               isCurrent
                                 ? 'border-brand-red bg-month-1-tint/60 ring-2 ring-brand-red/35 shadow-[0_0_24px_rgba(215,38,61,0.18)]'
                                 : `${mt.tintClass} ${mt.borderClass} hover:shadow-md`
@@ -423,7 +425,7 @@ export function RoadmapPage() {
                             key={w.id}
                             ref={isCurrent ? currentWeekRef : undefined}
                             to={`/week/${w.index}`}
-                            className={`group flex w-full min-w-0 max-w-full flex-col justify-between gap-3 overflow-hidden rounded-poster-sm border p-3.5 transition-all hover:-translate-y-0.5 ${
+                            className={`perf-virtual-card group flex w-full min-w-0 max-w-full flex-col justify-between gap-3 overflow-hidden rounded-poster-sm border p-3.5 transition-all hover:-translate-y-0.5 ${
                               isCurrent
                                 ? 'border-brand-red bg-month-1-tint/60 ring-2 ring-brand-red/35 shadow-[0_0_24px_rgba(215,38,61,0.18)]'
                                 : `${mt.tintClass} ${mt.borderClass} hover:shadow-md`

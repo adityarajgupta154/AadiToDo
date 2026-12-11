@@ -5,9 +5,53 @@ import type {
   RoadmapTaskDoc,
   StudyLogDoc,
 } from '@/types';
-import { getTaskCompletedDateKey } from './studyStats';
+import { formatDateKey } from './progress';
+import { getTaskCompletedDateKey, type MinimalA2zProgressSectionMap } from './studyStats';
 
 export const BONUS_CHEST_XP = 75;
+
+function parseDoneAtDateKey(doneAt: unknown): string | null {
+  if (!doneAt) return null;
+  if (doneAt instanceof Date) return Number.isNaN(doneAt.getTime()) ? null : formatDateKey(doneAt);
+  if (typeof doneAt === 'string') {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(doneAt)) return doneAt;
+    const d = new Date(doneAt);
+    return Number.isNaN(d.getTime()) ? null : formatDateKey(d);
+  }
+  if (typeof doneAt === 'number') {
+    const d = new Date(doneAt);
+    return Number.isNaN(d.getTime()) ? null : formatDateKey(d);
+  }
+  if (typeof doneAt === 'object') {
+    const maybe = doneAt as { toDate?: () => Date; seconds?: number };
+    if (typeof maybe.toDate === 'function') {
+      const d = maybe.toDate();
+      return Number.isNaN(d.getTime()) ? null : formatDateKey(d);
+    }
+    if (typeof maybe.seconds === 'number') {
+      const d = new Date(maybe.seconds * 1000);
+      return Number.isNaN(d.getTime()) ? null : formatDateKey(d);
+    }
+  }
+  return null;
+}
+
+export function countA2zDoneOnDate(
+  a2zProgressBySection: MinimalA2zProgressSectionMap | undefined,
+  dateKey: string
+): number {
+  if (!a2zProgressBySection) return 0;
+  let count = 0;
+  for (const secDoc of Object.values(a2zProgressBySection)) {
+    if (!secDoc?.items) continue;
+    for (const entry of Object.values(secDoc.items)) {
+      if (entry?.done && parseDoneAtDateKey(entry.doneAt) === dateKey) {
+        count += 1;
+      }
+    }
+  }
+  return count;
+}
 
 /**
  * Deterministically generate 3 tailored daily quests for a dateKey.
@@ -17,6 +61,7 @@ export function generateDailyQuests(input: {
   currentWeekId: string;
   tasks: RoadmapTaskDoc[];
   questions: LeetCodeQuestionDoc[];
+  includeA2zQuest?: boolean;
 }): Omit<DailyQuestsDoc, 'id'> {
   const pendingWeekTasks = input.tasks.filter(
     (t) => !t.done && t.weekId === input.currentWeekId
@@ -28,6 +73,9 @@ export function generateDailyQuests(input: {
   const dsaTitle =
     solvedCount >= 20 ? 'Solve 1 Medium or Hard DSA problem' : 'Solve 1 DSA practice problem';
 
+  const dayOfMonth = Number.parseInt(input.dateKey.slice(8, 10), 10) || 1;
+  const useA2zSecondQuest = Boolean(input.includeA2zQuest && dayOfMonth % 2 === 1);
+
   const quests: DailyQuestItem[] = [
     {
       id: `${input.dateKey}-q1-tasks`,
@@ -38,15 +86,25 @@ export function generateDailyQuests(input: {
       xpReward: 40,
       completed: false,
     },
-    {
-      id: `${input.dateKey}-q2-dsa`,
-      title: dsaTitle,
-      kind: 'dsa',
-      target: 1,
-      progress: 0,
-      xpReward: 45,
-      completed: false,
-    },
+    useA2zSecondQuest
+      ? {
+          id: `${input.dateKey}-q2-a2z`,
+          title: 'Solve 2 A2Z problems',
+          kind: 'a2z',
+          target: 2,
+          progress: 0,
+          xpReward: 45,
+          completed: false,
+        }
+      : {
+          id: `${input.dateKey}-q2-dsa`,
+          title: dsaTitle,
+          kind: 'dsa',
+          target: 1,
+          progress: 0,
+          xpReward: 45,
+          completed: false,
+        },
     {
       id: `${input.dateKey}-q3-minutes`,
       title: 'Study 60 focused minutes',
@@ -67,7 +125,7 @@ export function generateDailyQuests(input: {
 }
 
 /**
- * Recompute real-time progress for today's 3 quests from completed tasks, solved DSA & logs.
+ * Recompute real-time progress for today's 3 quests from completed tasks, solved DSA, A2Z ticks & logs.
  */
 export function evaluateDailyQuestsProgress(
   docData: DailyQuestsDoc | Omit<DailyQuestsDoc, 'id'>,
@@ -76,6 +134,7 @@ export function evaluateDailyQuestsProgress(
     tasks: RoadmapTaskDoc[];
     questions: LeetCodeQuestionDoc[];
     logs: StudyLogDoc[];
+    a2zProgressBySection?: MinimalA2zProgressSectionMap;
   }
 ): { nextDoc: Omit<DailyQuestsDoc, 'id'>; changed: boolean; completedCount: number; allDone: boolean } {
   const tasksDoneToday = input.tasks.filter(
@@ -85,6 +144,8 @@ export function evaluateDailyQuestsProgress(
   const dsaSolvedToday = input.questions.filter(
     (q) => q.status === 'Solved' && q.solvedAt === input.dateKey
   ).length;
+
+  const a2zDoneToday = countA2zDoneOnDate(input.a2zProgressBySection, input.dateKey);
 
   const todayLog = input.logs.find((l) => l.date === input.dateKey);
   const minutesToday = Math.round((todayLog?.hoursStudied ?? 0) * 60);
@@ -96,7 +157,9 @@ export function evaluateDailyQuestsProgress(
         ? tasksDoneToday
         : q.kind === 'dsa'
           ? dsaSolvedToday
-          : minutesToday;
+          : q.kind === 'a2z'
+            ? Math.max(a2zDoneToday, dsaSolvedToday)
+            : minutesToday;
     const progress = Math.min(q.target, Math.max(0, raw));
     const completed = progress >= q.target;
     if (progress !== q.progress || completed !== q.completed) {

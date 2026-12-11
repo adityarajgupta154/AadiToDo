@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Share2 } from 'lucide-react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { m as motion, useReducedMotion } from 'framer-motion';
 import { HeroQuote, TaglineMarks, TitleEyebrow } from '@/components/layout';
 import { Mascot, useToast } from '@/components/ui';
 import { useGamificationStats } from '@/components/gamification/useGamificationStats';
-import { HEADER_TEXTS } from '@/data/roadmap';
+import { HEADER_TEXTS } from '@/data/roadmapMeta';
 import { useAuth } from '@/features/auth/useAuth';
 import { useLeetCode, useRoadmapMetrics } from '@/hooks/useRoadmapData';
 import { shareOrDownloadCardPng } from '@/utils/shareCardPng';

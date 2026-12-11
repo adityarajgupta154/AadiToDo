@@ -1,0 +1,224 @@
+[
+  {
+    "id": "js-des-1",
+    "language": "javascript",
+    "topicId": "js-destructuring-spread",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does array destructuring assign to `second` here?",
+    "code": "const [first, second] = [10, 20, 30];\nconsole.log(second);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "20",
+    "options": [
+      "10",
+      "20",
+      "30",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "Positional destructuring skips or matches array indices left to right: `first=10, second=20`."
+  },
+  {
+    "id": "js-des-2",
+    "language": "javascript",
+    "topicId": "js-destructuring-spread",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "When renaming `{ title: taskName }` during destructuring, what does `console.log(taskName)` print?",
+    "code": "const item = { title: \"Loops\" };\nconst { title: taskName } = item;\nconsole.log(taskName);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "Loops",
+    "options": [
+      "Loops",
+      "title",
+      "taskName",
+      "undefined"
+    ],
+    "correctIndex": 0,
+    "explanation": "`{ title: taskName }` extracts `item.title` (\"Loops\") into local variable `taskName`."
+  },
+  {
+    "id": "js-des-3",
+    "language": "javascript",
+    "topicId": "js-destructuring-spread",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does skipping an element `[a, , c]` assign?",
+    "code": "const [a, , c] = [1, 2, 3];\nconsole.log(a + \":\" + c);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "1:3",
+    "options": [
+      "1:2",
+      "1:3",
+      "1:undefined",
+      "SyntaxError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Leaving an empty slot between commas skips index 1 (`2`), binding `c = 3`."
+  },
+  {
+    "id": "js-des-4",
+    "language": "javascript",
+    "topicId": "js-destructuring-spread",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does spreading `[...a, 3, ...b]` produce?",
+    "code": "const a = [1, 2], b = [4];\nconsole.log([...a, 3, ...b].join(\",\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "1,2,3,4",
+    "options": [
+      "1,2,3,4",
+      "[[1,2],3,[4]]",
+      "4",
+      "TypeError"
+    ],
+    "correctIndex": 0,
+    "explanation": "Spread `...` unpacks iterable elements cleanly into a new flat array without mutating `a` or `b`."
+  },
+  {
+    "id": "js-des-5",
+    "language": "javascript",
+    "topicId": "js-destructuring-spread",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "When merging `{ ...a, theme: \"dark\" }`, later properties override earlier ones. What does this print?",
+    "code": "const a = { theme: \"light\", xp: 10 };\nconst merged = { ...a, theme: \"dark\" };\nconsole.log(merged.theme + \":\" + merged.xp);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "dark:10",
+    "options": [
+      "light:10",
+      "dark:10",
+      "dark:undefined",
+      "TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Object spread copies left-to-right, so `theme: \"dark\"` overwrites `\"light\"` while keeping `xp: 10`."
+  },
+  {
+    "id": "js-des-6",
+    "language": "javascript",
+    "topicId": "js-destructuring-spread",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "How does destructuring swap two variables cleanly without a temporary variable?",
+    "code": "let a = 1, b = 2;\n[a, b] = [b, a];\nconsole.log(a + \" \" + b);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "2 1",
+    "options": [
+      "1 2",
+      "2 1",
+      "1 1",
+      "SyntaxError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Array destructuring evaluates `[b, a]` before assigning back to `[a, b]`."
+  },
+  {
+    "id": "js-des-7",
+    "language": "javascript",
+    "topicId": "js-destructuring-spread",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "Destructuring defaults (`= \"mixed\"`) only activate for `undefined`. What does `mode` equal when passed `{ mode: null }`?",
+    "code": "const { mode = \"mixed\" } = { mode: null };\nconsole.log(mode);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "null",
+    "options": [
+      "null",
+      "mixed",
+      "undefined",
+      "TypeError"
+    ],
+    "correctIndex": 0,
+    "explanation": "Default values in destructuring trigger strictly for `undefined`, leaving explicit `null` unchanged."
+  },
+  {
+    "id": "js-des-8",
+    "language": "javascript",
+    "topicId": "js-destructuring-spread",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What remaining keys stay in `rest` after `const { id, ...rest } = user`?",
+    "code": "const user = { id: 1, name: \"Adi\", role: \"dev\" };\nconst { id, ...rest } = user;\nconsole.log(Object.keys(rest).join(\",\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "name,role",
+    "options": [
+      "id,name,role",
+      "name,role",
+      "id",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "Object rest syntax extracts a shallow copy omitting `id`, leaving `name,role`."
+  },
+  {
+    "id": "js-des-9",
+    "language": "javascript",
+    "topicId": "js-destructuring-spread",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens when calling `const { a } = obj;` if `obj` is `null` or `undefined`?",
+    "options": [
+      "Sets a = undefined",
+      "Throws TypeError (use `{ a } = obj ?? {}`)",
+      "Sets a = null",
+      "SyntaxError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Destructuring null/undefined throws `TypeError`; fallback cleanly with `const { a } = obj ?? {};`."
+  },
+  {
+    "id": "js-des-10",
+    "language": "javascript",
+    "topicId": "js-destructuring-spread",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does spreading a string `[...\"abc\"]` evaluate to?",
+    "code": "console.log([...\"abc\"].join(\"-\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "a-b-c",
+    "options": [
+      "3",
+      "[\"abc\"]",
+      "a-b-c",
+      "TypeError"
+    ],
+    "correctIndex": 2,
+    "explanation": "Strings implement the iterable protocol, so spreading unpacks characters cleanly."
+  },
+  {
+    "id": "js-des-11",
+    "language": "javascript",
+    "topicId": "js-destructuring-spread",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does nested destructuring extract cleanly here?",
+    "code": "const data = { stats: { xp: 90 } };\nconst { stats: { xp } } = data;\nconsole.log(xp);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "90",
+    "options": [
+      "90",
+      "user",
+      "stats",
+      "undefined"
+    ],
+    "correctIndex": 0,
+    "explanation": "Nested destructuring reaches directly into `stats.xp` while binding only `xp`."
+  },
+  {
+    "id": "js-des-12",
+    "language": "javascript",
+    "topicId": "js-destructuring-spread",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Where must a rest element (`...rest`) appear inside array destructuring `[first, ...rest]`?",
+    "options": [
+      "Anywhere",
+      "Always as the LAST element",
+      "Always first",
+      "Only with objects"
+    ],
+    "correctIndex": 1,
+    "explanation": "Writing `[...head, last]` throws a SyntaxError because rest must be the final element."
+  }
+]

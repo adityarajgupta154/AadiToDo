@@ -1,0 +1,134 @@
+[
+  {
+    "id": "j-exc-1",
+    "language": "java",
+    "topicId": "java-exceptions",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which block ALWAYS runs after `try`/`catch` (whether an exception occurred or not, unless JVM exits)?",
+    "options": [
+      "else",
+      "cleanup",
+      "finally",
+      "ensure"
+    ],
+    "correctIndex": 2,
+    "explanation": "`finally` executes reliably after `try`/`catch` exits so resources or cleanup run cleanly."
+  },
+  {
+    "id": "j-exc-2",
+    "language": "java",
+    "topicId": "java-exceptions",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which exception type MUST be either caught with `try/catch` or declared with `throws`?",
+    "options": [
+      "Unchecked RuntimeException (like NullPointerException)",
+      "Checked exceptions (like IOException)",
+      "OutOfMemoryError",
+      "StackOverflowError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Checked exceptions subclass `Exception` (excluding `RuntimeException`) and are verified by the compiler."
+  },
+  {
+    "id": "j-exc-3",
+    "language": "java",
+    "topicId": "java-exceptions",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this `try/catch/finally` block print?",
+    "code": "try {\n  System.out.print(\"T \");\n  int a = 1 / 0;\n} catch (ArithmeticException e) {\n  System.out.print(\"C \");\n} finally {\n  System.out.print(\"F\");\n}",
+    "codeLanguage": "java",
+    "options": [
+      "T",
+      "T C",
+      "T C F",
+      "T F"
+    ],
+    "correctIndex": 2,
+    "explanation": "`try` prints T and throws, `catch` catches ArithmeticException and prints C, then `finally` prints F."
+  },
+  {
+    "id": "j-exc-4",
+    "language": "java",
+    "topicId": "java-exceptions",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is the difference between `throw` and `throws`?",
+    "options": [
+      "Identical keywords",
+      "`throw` triggers an exception object right now; `throws` declares possible exceptions in a method signature",
+      "`throws` catches exceptions",
+      "`throw` works only inside finally"
+    ],
+    "correctIndex": 1,
+    "explanation": "`throw new IllegalArgumentException()` throws at runtime; `void read() throws IOException` declares propagation."
+  },
+  {
+    "id": "j-exc-5",
+    "language": "java",
+    "topicId": "java-exceptions",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why does catching `Exception` BEFORE `NumberFormatException` fail to compile?",
+    "code": "try { Integer.parseInt(\"abc\"); }\ncatch (Exception e) {}\ncatch (NumberFormatException nfe) {}",
+    "codeLanguage": "java",
+    "options": [
+      "NumberFormatException is checked",
+      "More general catch `(Exception e)` catches everything first, leaving the specific catch unreachable",
+      "Try supports only one catch",
+      "Catch blocks require finally"
+    ],
+    "correctIndex": 1,
+    "explanation": "Always order catch blocks from most specific subclass to most general parent (`Exception`)."
+  },
+  {
+    "id": "j-exc-6",
+    "language": "java",
+    "topicId": "java-exceptions",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What does `try (Scanner sc = new Scanner(...))` (try-with-resources) guarantee?",
+    "options": [
+      "Suppresses every RuntimeException silently",
+      "Automatically closes `AutoCloseable` resources when the try block finishes or throws",
+      "Retries file reads 3 times",
+      "Prevents NullPointerException"
+    ],
+    "correctIndex": 1,
+    "explanation": "Try-with-resources eliminates manual `finally { sc.close(); }` boilerplate cleanly."
+  },
+  {
+    "id": "j-exc-7",
+    "language": "java",
+    "topicId": "java-exceptions",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why is swallowing exceptions with an empty `catch (Exception e) {}` dangerous?",
+    "options": [
+      "Fails compilation",
+      "Hides real bugs/failures silently, making state corruption and debugging hard",
+      "Causes stack overflow",
+      "Memory doubles"
+    ],
+    "correctIndex": 1,
+    "explanation": "Silent catches mask root errors; log clearly, recover meaningfully, or rethrow."
+  },
+  {
+    "id": "j-exc-8",
+    "language": "java",
+    "topicId": "java-exceptions",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Which exception occurs on invalid string-to-int parsing like `Integer.parseInt(\"hello\")`?",
+    "options": [
+      "ArithmeticException",
+      "InputMismatchException",
+      "NumberFormatException",
+      "ParseError"
+    ],
+    "correctIndex": 2,
+    "explanation": "`Integer.parseInt` throws `NumberFormatException` (an unchecked `IllegalArgumentException`) on non-numeric strings."
+  }
+]

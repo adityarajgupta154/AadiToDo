@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from 'framer-motion';
 import { Volume2, VolumeX, X } from 'lucide-react';
 import { Badge, Button, Mascot, TouchTarget } from '@/components/ui';
 import { usePrefersReducedMotion } from '@/hooks/useResponsive';

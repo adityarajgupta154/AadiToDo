@@ -1,0 +1,132 @@
+[
+  {
+    "id": "j-ctor-1",
+    "language": "java",
+    "topicId": "java-constructors",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which two rules define a valid constructor in Java?",
+    "options": [
+      "Must return void and start with new",
+      "Must match the exact class name and declare NO return type (not even void)",
+      "Must be static and public",
+      "Can only have zero parameters"
+    ],
+    "correctIndex": 1,
+    "explanation": "Constructors share the class name and have zero return type (adding `void` turns it into a normal method!)."
+  },
+  {
+    "id": "j-ctor-2",
+    "language": "java",
+    "topicId": "java-constructors",
+    "difficulty": "easy",
+    "kind": "bug",
+    "question": "If you define `Student(String name)`, why does `new Student()` stop compiling?",
+    "options": [
+      "Constructors cannot take Strings",
+      "Java only generates the implicit no-arg constructor when NO constructors are explicitly defined",
+      "You must mark new Student() static",
+      "The heap is full"
+    ],
+    "correctIndex": 1,
+    "explanation": "Once you write any parameterized constructor, the compiler stops supplying the default no-arg constructor."
+  },
+  {
+    "id": "j-ctor-3",
+    "language": "java",
+    "topicId": "java-constructors",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "How does a constructor delegate to another overloaded constructor in the SAME class?",
+    "options": [
+      "self(...)",
+      "this(...)",
+      "super.this(...)",
+      "new(...)"
+    ],
+    "correctIndex": 1,
+    "explanation": "`this(...)` calls an overloaded constructor in the same class and must be the very first statement."
+  },
+  {
+    "id": "j-ctor-4",
+    "language": "java",
+    "topicId": "java-constructors",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Where must `this(...)` or `super(...)` appear inside a constructor body?",
+    "options": [
+      "Anywhere",
+      "As the first executable statement",
+      "Right before return",
+      "Only inside private constructors"
+    ],
+    "correctIndex": 1,
+    "explanation": "Java requires explicit `this(...)` or `super(...)` delegation on line 1 of the constructor."
+  },
+  {
+    "id": "j-ctor-5",
+    "language": "java",
+    "topicId": "java-constructors",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "In inheritance, what order do constructors print when creating `new Dog()`?",
+    "code": "class Animal { Animal() { System.out.print(\"A\"); } }\nclass Dog extends Animal { Dog() { System.out.print(\"D\"); } }\nnew Dog();",
+    "codeLanguage": "java",
+    "options": [
+      "Dog then Animal",
+      "Animal then Dog",
+      "Dog only",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "Subclass constructors implicitly invoke `super()` first, so the parent constructor finishes before the child body."
+  },
+  {
+    "id": "j-ctor-6",
+    "language": "java",
+    "topicId": "java-constructors",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What is a copy constructor in Java used for?",
+    "options": [
+      "Printing stack traces",
+      "Creating a new independent object initialized from another object of the same class",
+      "Destroying old objects",
+      "Compiling generics"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Hero(Hero other)` copies field values into a fresh instance without aliasing the original object."
+  },
+  {
+    "id": "j-ctor-7",
+    "language": "java",
+    "topicId": "java-constructors",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why does adding `void` before a constructor name (`void Item() {}`) cause a subtle bug?",
+    "options": [
+      "Throws IllegalStateException",
+      "Java treats it as a regular method named `Item`, not a constructor, so initialization never runs on `new Item()`",
+      "It triggers infinite recursion",
+      "It prevents creating arrays of Item"
+    ],
+    "correctIndex": 1,
+    "explanation": "A return type (`void`) makes `Item()` a regular method rather than a constructor."
+  },
+  {
+    "id": "j-ctor-8",
+    "language": "java",
+    "topicId": "java-constructors",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why would a class declare a `private` constructor?",
+    "options": [
+      "To cause a syntax error",
+      "For Singleton pattern or static utility classes like `Math` to block external `new` calls",
+      "So subclasses override it",
+      "To bypass final fields"
+    ],
+    "correctIndex": 1,
+    "explanation": "Private constructors restrict instantiation to factory methods or prevent instantiation in utility classes."
+  }
+]

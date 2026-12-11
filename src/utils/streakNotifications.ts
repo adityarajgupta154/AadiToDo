@@ -1,13 +1,28 @@
 import { differenceInCalendarDays, subDays } from 'date-fns';
-import { SEED_MONTHS } from '@/data/roadmap';
+import { SEED_MONTHS } from '@/data/roadmapMeta';
 import type {
   RoadmapTaskDoc,
   RoadmapWeekDoc,
   StreakNotificationSettings,
   StudyLogDoc,
 } from '@/types';
+import {
+  DEFAULT_STREAK_NOTIFICATION_SETTINGS,
+  STREAK_NOTIFICATION_CACHE_KEY,
+  loadCachedNotificationSettings,
+  parseNotificationSettings,
+  saveCachedNotificationSettings,
+} from './notificationSettingsStorage';
 import { formatDateKey, parseLocalDate, type ProgressCounts } from './progress';
 import { getTaskCompletedDateKey, type DayActivity } from './studyStats';
+
+export {
+  DEFAULT_STREAK_NOTIFICATION_SETTINGS,
+  STREAK_NOTIFICATION_CACHE_KEY,
+  loadCachedNotificationSettings,
+  parseNotificationSettings,
+  saveCachedNotificationSettings,
+};
 
 export type StreakStatusKind = 'safe' | 'at_risk' | 'broken' | 'none';
 
@@ -32,18 +47,7 @@ export interface StreakStatusReport {
   dailyTargetHours: number;
 }
 
-export const DEFAULT_STREAK_NOTIFICATION_SETTINGS: StreakNotificationSettings = {
-  enabled: true,
-  playSound: true,
-  showReport: true,
-  warnAfterTime: '21:00',
-  volume: 0.75,
-  browserNotify: false,
-  soundMode: 'shuffle_daily',
-  selectedSoundId: 'cidabhi',
-  snoozeDate: null,
-  snoozedUntil: null,
-};
+// Default settings constants moved to `./notificationSettingsStorage`
 
 /**
  * Parses HH:mm string safely and checks if `now` in local time has reached/passed that time today.
@@ -232,63 +236,7 @@ export function getStreakMessage(report: StreakStatusReport): {
   }
 }
 
-export const STREAK_NOTIFICATION_CACHE_KEY = 'ai-roadmap-notification-settings';
-
-export function parseNotificationSettings(raw: unknown): StreakNotificationSettings {
-  if (!raw || typeof raw !== 'object') {
-    return { ...DEFAULT_STREAK_NOTIFICATION_SETTINGS };
-  }
-  const obj = raw as Record<string, unknown>;
-  const timeStr =
-    typeof obj.warnAfterTime === 'string' && /^\d{1,2}:\d{2}$/.test(obj.warnAfterTime)
-      ? obj.warnAfterTime
-      : DEFAULT_STREAK_NOTIFICATION_SETTINGS.warnAfterTime;
-  const volRaw = typeof obj.volume === 'number' ? obj.volume : DEFAULT_STREAK_NOTIFICATION_SETTINGS.volume;
-  const volume = Math.min(1, Math.max(0, Number.isNaN(volRaw) ? 0.75 : volRaw));
-
-  const soundMode =
-    obj.soundMode === 'random' || obj.soundMode === 'fixed' || obj.soundMode === 'shuffle_daily'
-      ? obj.soundMode
-      : 'shuffle_daily';
-
-  return {
-    enabled: obj.enabled !== false,
-    playSound: obj.playSound !== false,
-    showReport: obj.showReport !== false,
-    warnAfterTime: timeStr,
-    volume,
-    browserNotify: obj.browserNotify === true,
-    soundMode,
-    selectedSoundId:
-      typeof obj.selectedSoundId === 'string' && obj.selectedSoundId.trim()
-        ? obj.selectedSoundId
-        : 'cidabhi',
-    snoozeDate: typeof obj.snoozeDate === 'string' ? obj.snoozeDate : null,
-    snoozedUntil: typeof obj.snoozedUntil === 'number' ? obj.snoozedUntil : null,
-  };
-}
-
-export function loadCachedNotificationSettings(): StreakNotificationSettings {
-  if (typeof window === 'undefined') {
-    return { ...DEFAULT_STREAK_NOTIFICATION_SETTINGS };
-  }
-  try {
-    const raw = window.localStorage.getItem(STREAK_NOTIFICATION_CACHE_KEY);
-    if (!raw) return { ...DEFAULT_STREAK_NOTIFICATION_SETTINGS };
-    return parseNotificationSettings(JSON.parse(raw));
-  } catch {
-    return { ...DEFAULT_STREAK_NOTIFICATION_SETTINGS };
-  }
-}
-
-export function saveCachedNotificationSettings(settings: StreakNotificationSettings): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(STREAK_NOTIFICATION_CACHE_KEY, JSON.stringify(settings));
-  } catch {
-    // Ignore storage quota or private browsing errors
-  }
-}
+// Storage helpers re-exported from `./notificationSettingsStorage` above
 
 export function isNotificationSnoozedToday(
   settings: StreakNotificationSettings,

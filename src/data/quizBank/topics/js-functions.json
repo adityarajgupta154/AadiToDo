@@ -1,0 +1,215 @@
+[
+  {
+    "id": "js-fn-1",
+    "language": "javascript",
+    "topicId": "js-functions",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does an arrow function with `{}` braces without an explicit `return` return?",
+    "code": "const double = (x) => { x * 2; };\nconsole.log(double(4));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "undefined",
+    "options": [
+      "The last evaluated expression",
+      "null",
+      "undefined",
+      "SyntaxError"
+    ],
+    "correctIndex": 2,
+    "explanation": "Curly braces `{}` create a block body requiring explicit `return`; omit `{}` (`x => x * 2`) for concise implicit return."
+  },
+  {
+    "id": "js-fn-2",
+    "language": "javascript",
+    "topicId": "js-functions",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "How do default parameters handle `undefined` vs `null`?",
+    "code": "function f(b = 10) { return b; }\nconsole.log(f(undefined) + \" \" + f(null));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "10 null",
+    "options": [
+      "10 10",
+      "10 null",
+      "undefined null",
+      "10 0"
+    ],
+    "correctIndex": 1,
+    "explanation": "Default parameter `b = 10` triggers ONLY when `b === undefined`, preserving `null` as an explicit argument."
+  },
+  {
+    "id": "js-fn-3",
+    "language": "javascript",
+    "topicId": "js-functions",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "Wrapping an arrow return object in parentheses `() => ({ x })` prevents `{` from being parsed as a block. What does this print?",
+    "code": "const make = (x) => ({ x });\nconsole.log(make(3).x);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "3",
+    "options": [
+      "3",
+      "undefined",
+      "x",
+      "SyntaxError"
+    ],
+    "correctIndex": 0,
+    "explanation": "Parentheses disambiguate an object literal expression from an empty arrow function block, returning `{ x: 3 }`."
+  },
+  {
+    "id": "js-fn-4",
+    "language": "javascript",
+    "topicId": "js-functions",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What are \"first-class functions\" in JavaScript?",
+    "options": [
+      "Functions written on line 1",
+      "Functions treated like any other value: stored in variables, passed as arguments, and returned from functions",
+      "Functions with zero parameters",
+      "Async functions only"
+    ],
+    "correctIndex": 1,
+    "explanation": "Treating functions as values powers callbacks, `.map()`, closures, and middleware patterns."
+  },
+  {
+    "id": "js-fn-5",
+    "language": "javascript",
+    "topicId": "js-functions",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "Rest syntax `(...nums)` collects trailing arguments into a real Array. What does `sum(1, 2, 3, 4)` log?",
+    "code": "function sum(...nums) {\n  return nums.reduce((a, b) => a + b, 0);\n}\nconsole.log(sum(1, 2, 3, 4));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "10",
+    "options": [
+      "4",
+      "7",
+      "10",
+      "undefined"
+    ],
+    "correctIndex": 2,
+    "explanation": "Rest parameters gather all arguments into a true `Array` instance supporting `.reduce()`, outputting `1 + 2 + 3 + 4 = 10`."
+  },
+  {
+    "id": "js-fn-6",
+    "language": "javascript",
+    "topicId": "js-functions",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "Can a hoisted `function hi()` declaration be called BEFORE its line of definition?",
+    "code": "console.log(hi());\nfunction hi() { return \"Hi\"; }",
+    "codeLanguage": "javascript",
+    "expectedOutput": "Hi",
+    "options": [
+      "ReferenceError",
+      "Hi",
+      "undefined",
+      "TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Standard `function` declarations hoist both their name and body cleanly (`hi()` logs `\"Hi\"`)."
+  },
+  {
+    "id": "js-fn-7",
+    "language": "javascript",
+    "topicId": "js-functions",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why does calling `add(2, 3)` before `const add = (a, b) => a + b;` throw an error?",
+    "options": [
+      "Arrow functions lack arguments",
+      "`const add` stays in the TDZ (and `var add` would be `undefined`, throwing TypeError)",
+      "Parameters must have defaults",
+      "JS forbids calling expressions"
+    ],
+    "correctIndex": 1,
+    "explanation": "Function expressions assigned to `const`/`let` do not hoist their initialization."
+  },
+  {
+    "id": "js-fn-8",
+    "language": "javascript",
+    "topicId": "js-functions",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "When fewer arguments are passed than declared parameters, what does `pair(\"x\")` print?",
+    "code": "function pair(a, b) { return a + \":\" + b; }\nconsole.log(pair(\"x\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "x:undefined",
+    "options": [
+      "x:null",
+      "x:undefined",
+      "x:0",
+      "ArgumentError"
+    ],
+    "correctIndex": 1,
+    "explanation": "JavaScript never errors on missing args; omitted parameter `b` stays `undefined`, logging `\"x:undefined\"`."
+  },
+  {
+    "id": "js-fn-9",
+    "language": "javascript",
+    "topicId": "js-functions",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "How does `fn.length` behave on `function demo(a, b = 1, ...rest) {}`?",
+    "options": [
+      "Returns 3",
+      "Returns 1 (parameters before the first default or rest parameter)",
+      "Returns 2",
+      "Throws TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Function.length` counts required parameters prior to the first parameter with a default value or rest syntax."
+  },
+  {
+    "id": "js-fn-10",
+    "language": "javascript",
+    "topicId": "js-functions",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does a higher-order function `twice(fn, x)` return?",
+    "code": "const twice = (fn, x) => fn(fn(x));\nconsole.log(twice((n) => n * 2, 3));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "12",
+    "options": [
+      "6",
+      "8",
+      "12",
+      "10"
+    ],
+    "correctIndex": 2,
+    "explanation": "`fn(3)` is `6`, then `fn(6)` is `12`."
+  },
+  {
+    "id": "js-fn-11",
+    "language": "javascript",
+    "topicId": "js-functions",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Do arrow functions have their own `arguments` object or constructor (`new`) support?",
+    "options": [
+      "Yes, identical to regular functions",
+      "No, arrow functions inherit `this`/`arguments` lexically and cannot be constructed with `new`",
+      "Only when async",
+      "Only if wrapped in parens"
+    ],
+    "correctIndex": 1,
+    "explanation": "Arrow functions use rest params `(...args)` instead of `arguments` and use enclosing lexical `this`."
+  },
+  {
+    "id": "js-fn-12",
+    "language": "javascript",
+    "topicId": "js-functions",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What defines a \"pure function\" in JS/React state code?",
+    "options": [
+      "Uses only var declarations",
+      "Returns the same output for the same inputs with zero external side effects or input mutations",
+      "Contains async/await",
+      "Takes zero parameters"
+    ],
+    "correctIndex": 1,
+    "explanation": "Pure functions never mutate inputs or global state, making React rendering predictable and testable."
+  }
+]

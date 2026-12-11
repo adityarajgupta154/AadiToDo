@@ -1,4 +1,11 @@
 import type {
+  A2zAutoLogMode,
+  A2zLinkOverride,
+  A2zProgressItemEntry,
+  A2zProgressSectionDoc,
+  A2zSettingsDoc,
+} from '@/data/a2z/types';
+import type {
   LeetCodeQuestionDoc,
   ProjectDoc,
   ResourceDoc,
@@ -35,6 +42,8 @@ export interface RoadmapBackupPayload {
   projects: ProjectDoc[];
   logs: StudyLogDoc[];
   resources: ResourceDoc[];
+  a2zProgress?: Record<string, A2zProgressSectionDoc>;
+  a2zSettings?: A2zSettingsDoc | null;
 }
 
 export interface BackupImportPlan {
@@ -63,7 +72,12 @@ export interface ImportJournalRecord {
 
 export type ImportWriteOp =
   | { kind: 'updateProfile'; data: RoadmapBackupPayload['profile'] }
-  | { kind: 'set'; subcollection: BackupSubcollection; id: string; data: Record<string, unknown> }
+  | {
+      kind: 'set';
+      subcollection: BackupSubcollection | 'a2zProgress' | 'a2zSettings';
+      id: string;
+      data: Record<string, unknown>;
+    }
   | { kind: 'delete'; subcollection: BackupSubcollection; id: string };
 
 export interface ImportProgress {
@@ -130,6 +144,39 @@ function assertStrArray(v: unknown, label: string, maxItems = 200, maxItemLen = 
   if (!Array.isArray(v)) throw new Error(`${label} must be an array.`);
   if (v.length > maxItems) throw new Error(`${label} exceeds ${maxItems} items.`);
   return v.map((item, idx) => assertStr(item, `${label}[${idx}]`, maxItemLen));
+}
+
+const ALLOWED_BACKUP_OVERRIDE_HOSTS = [
+  'leetcode.com',
+  'takeuforward.org',
+  'geeksforgeeks.org',
+  'codingninjas.com',
+  'youtube.com',
+  'github.com',
+];
+
+function validateA2zOverrideUrlStrict(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.length > 500) {
+    throw new Error('Override URL must be non-empty and <= 500 chars.');
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error('Override URL is not valid.');
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error('Override URL must use https://.');
+  }
+  const lower = parsed.hostname.toLowerCase();
+  const ok = ALLOWED_BACKUP_OVERRIDE_HOSTS.some(
+    (h) => lower === h || lower === `www.${h}` || lower.endsWith(`.${h}`)
+  );
+  if (!ok) {
+    throw new Error(`Host "${parsed.hostname}" is not allowlisted for A2Z link overrides.`);
+  }
+  return parsed.toString();
 }
 
 function assertUniqueIds(ids: string[], collectionName: string): void {
@@ -363,6 +410,151 @@ export function validateRoadmapBackup(raw: unknown): RoadmapBackupPayload {
     'resources'
   );
 
+  let a2zProgress: Record<string, A2zProgressSectionDoc> | undefined;
+  if (raw.a2zProgress !== undefined) {
+    if (!isPlainObject(raw.a2zProgress)) {
+      throw new Error('a2zProgress must be an object keyed by sectionId.');
+    }
+    const entries = Object.entries(raw.a2zProgress);
+    if (entries.length > 40) {
+      throw new Error('a2zProgress exceeds 40 sections.');
+    }
+    a2zProgress = {};
+    for (const [sectionId, secRaw] of entries) {
+      assertStr(sectionId, 'a2zProgress sectionId', 80, 1);
+      if (!isPlainObject(secRaw) || !isPlainObject(secRaw.items)) {
+        throw new Error(`a2zProgress.${sectionId}.items must be an object.`);
+      }
+      const itemEntries = Object.entries(secRaw.items);
+      if (itemEntries.length > 100) {
+        throw new Error(`a2zProgress.${sectionId}.items exceeds 100 entries.`);
+      }
+      const cleanItems: Record<string, A2zProgressItemEntry> = {};
+      for (const [itemId, itemRaw] of itemEntries) {
+        assertStr(itemId, `a2zProgress.${sectionId}.items key`, 160, 1);
+        if (!isPlainObject(itemRaw)) {
+          throw new Error(`a2zProgress.${sectionId}.items["${itemId}"] must be an object.`);
+        }
+        const entry: A2zProgressItemEntry = {
+          done: Boolean(itemRaw.done),
+        };
+        if (typeof itemRaw.doneAt === 'string') {
+          entry.doneAt = assertStr(itemRaw.doneAt, `${itemId}.doneAt`, 64);
+        }
+        if (typeof itemRaw.bookmarked === 'boolean') {
+          entry.bookmarked = itemRaw.bookmarked;
+        }
+        if (itemRaw.note !== undefined) {
+          entry.note = assertStr(itemRaw.note, `${itemId}.note`, 2000);
+        }
+        if (itemRaw.attempts !== undefined) {
+          entry.attempts = assertNum(itemRaw.attempts, `${itemId}.attempts`, 0, 10000, true);
+        }
+        if (itemRaw.loggedQuestionId !== undefined) {
+          entry.loggedQuestionId = assertStr(
+            itemRaw.loggedQuestionId,
+            `${itemId}.loggedQuestionId`,
+            128
+          );
+        }
+        cleanItems[itemId] = entry;
+      }
+      a2zProgress[sectionId] = {
+        ...(typeof secRaw.updatedAt === 'string'
+          ? { updatedAt: assertStr(secRaw.updatedAt, `${sectionId}.updatedAt`, 64) }
+          : {}),
+        items: cleanItems,
+      };
+    }
+  }
+
+  let a2zSettings: A2zSettingsDoc | undefined;
+  if (raw.a2zSettings !== undefined && raw.a2zSettings !== null) {
+    if (!isPlainObject(raw.a2zSettings)) {
+      throw new Error('a2zSettings must be an object.');
+    }
+    const sRaw = raw.a2zSettings;
+    const cleanSettings: A2zSettingsDoc = {};
+    if (sRaw.startedAt !== undefined) {
+      cleanSettings.startedAt = assertStr(sRaw.startedAt, 'a2zSettings.startedAt', 64);
+    }
+    if (sRaw.paceTargetPerWeek !== undefined) {
+      cleanSettings.paceTargetPerWeek = assertNum(
+        sRaw.paceTargetPerWeek,
+        'a2zSettings.paceTargetPerWeek',
+        1,
+        200,
+        true
+      );
+    }
+    if (sRaw.collapsedGroups !== undefined) {
+      cleanSettings.collapsedGroups = assertStrArray(
+        sRaw.collapsedGroups,
+        'a2zSettings.collapsedGroups',
+        120,
+        160
+      );
+    }
+    if (sRaw.lastOpenedItemId !== undefined) {
+      cleanSettings.lastOpenedItemId = assertStr(
+        sRaw.lastOpenedItemId,
+        'a2zSettings.lastOpenedItemId',
+        160
+      );
+    }
+    if (sRaw.autoLogMode !== undefined) {
+      if (
+        sRaw.autoLogMode !== 'ask' &&
+        sRaw.autoLogMode !== 'always' &&
+        sRaw.autoLogMode !== 'never'
+      ) {
+        throw new Error('a2zSettings.autoLogMode must be "ask", "always", or "never".');
+      }
+      cleanSettings.autoLogMode = sRaw.autoLogMode as A2zAutoLogMode;
+    }
+    if (sRaw.syncFromTracker !== undefined) {
+      if (typeof sRaw.syncFromTracker !== 'boolean') {
+        throw new Error('a2zSettings.syncFromTracker must be a boolean.');
+      }
+      cleanSettings.syncFromTracker = sRaw.syncFromTracker;
+    }
+    if (sRaw.linkOverrides !== undefined) {
+      if (!isPlainObject(sRaw.linkOverrides)) {
+        throw new Error('a2zSettings.linkOverrides must be an object.');
+      }
+      const cleanOverrides: Record<string, A2zLinkOverride> = {};
+      for (const [ovId, ovRaw] of Object.entries(sRaw.linkOverrides)) {
+        assertStr(ovId, 'a2zSettings.linkOverrides key', 160, 1);
+        if (!isPlainObject(ovRaw)) {
+          throw new Error(`a2zSettings.linkOverrides["${ovId}"] must be an object.`);
+        }
+        const entry: A2zLinkOverride = {};
+        if (ovRaw.leetcode !== undefined) {
+          entry.leetcode = validateA2zOverrideUrlStrict(
+            assertStr(ovRaw.leetcode, `${ovId}.leetcode`, 500)
+          );
+        }
+        if (ovRaw.tuf !== undefined) {
+          entry.tuf = validateA2zOverrideUrlStrict(assertStr(ovRaw.tuf, `${ovId}.tuf`, 500));
+        }
+        cleanOverrides[ovId] = entry;
+      }
+      cleanSettings.linkOverrides = cleanOverrides;
+    }
+    if (sRaw.weekMapOverrides !== undefined) {
+      if (!isPlainObject(sRaw.weekMapOverrides)) {
+        throw new Error('a2zSettings.weekMapOverrides must be an object.');
+      }
+      const cleanMap: Record<string, string[]> = {};
+      for (const [wkKey, grpList] of Object.entries(sRaw.weekMapOverrides)) {
+        assertStr(wkKey, 'weekMapOverrides key', 16, 1);
+        cleanMap[wkKey] = assertStrArray(grpList, `weekMapOverrides.${wkKey}`, 30, 160);
+      }
+      cleanSettings.weekMapOverrides = cleanMap;
+    }
+    a2zSettings = cleanSettings;
+  }
+
   return {
     version,
     exportedAt,
@@ -378,6 +570,8 @@ export function validateRoadmapBackup(raw: unknown): RoadmapBackupPayload {
     projects,
     logs,
     resources,
+    ...(a2zProgress !== undefined ? { a2zProgress } : {}),
+    ...(a2zSettings !== undefined ? { a2zSettings } : {}),
   };
 }
 
@@ -472,6 +666,24 @@ export function buildDeterministicWriteOps(backup: RoadmapBackupPayload): Import
   for (const r of backup.resources) {
     const { id, ...rest } = r;
     ops.push({ kind: 'set', subcollection: 'resources', id, data: rest });
+  }
+  if (backup.a2zProgress) {
+    for (const [sectionId, secDoc] of Object.entries(backup.a2zProgress)) {
+      ops.push({
+        kind: 'set',
+        subcollection: 'a2zProgress',
+        id: sectionId,
+        data: { updatedAt: secDoc.updatedAt ?? new Date().toISOString(), items: secDoc.items },
+      });
+    }
+  }
+  if (backup.a2zSettings) {
+    ops.push({
+      kind: 'set',
+      subcollection: 'a2zSettings',
+      id: 'main',
+      data: backup.a2zSettings as Record<string, unknown>,
+    });
   }
 
   return ops;

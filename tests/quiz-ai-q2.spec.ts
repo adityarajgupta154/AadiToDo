@@ -176,7 +176,7 @@ async function installAiQuizMockRoutes(page: Page) {
     body = body.replace(
       getAuthFn,
       (m) =>
-        `${m}\n  if (typeof window !== 'undefined' && window.__q2MockAuthUser) return { currentUser: window.__q2MockAuthUser };`
+        `${m}\n  if (typeof window !== 'undefined' && window.__q2MockAuthUser) return { currentUser: window.__q2MockAuthUser, onAuthStateChanged: () => () => {} };`
     );
     await route.fulfill({
       status: response.status(),

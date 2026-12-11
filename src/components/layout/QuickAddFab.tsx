@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from 'framer-motion';
 import { Clock, Code2, ListPlus, Play, Plus, X } from 'lucide-react';
 import { Button, Modal, useToast } from '@/components/ui';
 import { useAuth } from '@/features/auth/useAuth';

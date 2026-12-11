@@ -1,0 +1,136 @@
+[
+  {
+    "id": "j-col-1",
+    "language": "java",
+    "topicId": "java-collections",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is the main difference between `ArrayList` and `HashSet`?",
+    "options": [
+      "ArrayList disallows duplicates; HashSet is indexed",
+      "ArrayList preserves insertion order & duplicates with index access; HashSet stores unique items without index order",
+      "HashSet sorts elements automatically",
+      "ArrayList cannot grow dynamically"
+    ],
+    "correctIndex": 1,
+    "explanation": "Use `ArrayList` for ordered lists (O(1) get by index); `HashSet` for O(1) uniqueness membership checks."
+  },
+  {
+    "id": "j-col-2",
+    "language": "java",
+    "topicId": "java-collections",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `map.getOrDefault(\"js\", 0)` return if `\"js\"` is absent from `HashMap`?",
+    "code": "Map<String, Integer> map = new HashMap<>();\nSystem.out.println(map.getOrDefault(\"js\", 0));",
+    "codeLanguage": "java",
+    "options": [
+      "null",
+      "Throws KeyNotFoundException",
+      "0",
+      "-1"
+    ],
+    "correctIndex": 2,
+    "explanation": "`getOrDefault` safely returns your fallback `0` instead of `null` when counting frequencies."
+  },
+  {
+    "id": "j-col-3",
+    "language": "java",
+    "topicId": "java-collections",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `set.size()` print after adding `\"A\"`, `\"B\"`, and `\"A\"` again to a `HashSet<String>`?",
+    "code": "Set<String> set = new HashSet<>();\nset.add(\"A\");\nset.add(\"B\");\nset.add(\"A\");\nSystem.out.println(set.size());",
+    "codeLanguage": "java",
+    "options": [
+      "3",
+      "2",
+      "1",
+      "0"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sets ignore duplicate elements, so `\"A\"` is stored only once and size is 2."
+  },
+  {
+    "id": "j-col-4",
+    "language": "java",
+    "topicId": "java-collections",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Why must you write `ArrayList<Integer>` instead of `ArrayList<int>`?",
+    "options": [
+      "Java generics work only with reference/wrapper types, not primitives",
+      "int is deprecated",
+      "Integer uses less memory",
+      "ArrayList accepts only doubles"
+    ],
+    "correctIndex": 0,
+    "explanation": "Generic type parameters erase to `Object` and require wrapper classes (`Integer`, `Long`, `Character`)."
+  },
+  {
+    "id": "j-col-5",
+    "language": "java",
+    "topicId": "java-collections",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens when you remove items directly using `list.remove(x)` inside a `for (Integer x : list)` loop?",
+    "options": [
+      "Succeeds cleanly",
+      "Throws ConcurrentModificationException",
+      "Silently doubles items",
+      "Deletes the whole list"
+    ],
+    "correctIndex": 1,
+    "explanation": "Structurally modifying a collection while iterating via `for-each` throws `ConcurrentModificationException`; use `list.removeIf(...)` or an `Iterator`."
+  },
+  {
+    "id": "j-col-6",
+    "language": "java",
+    "topicId": "java-collections",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What subtle bug occurs with `list.remove(2)` on an `ArrayList<Integer>` holding `[10, 20, 30]`?",
+    "options": [
+      "Removes 10",
+      "Calls `remove(int index)`, removing 30 at index 2 rather than Integer value 2!",
+      "Throws ClassCastException",
+      "Removes all elements"
+    ],
+    "correctIndex": 1,
+    "explanation": "`List` has both `remove(int index)` and `remove(Object o)`. Pass `Integer.valueOf(2)` to remove by value."
+  },
+  {
+    "id": "j-col-7",
+    "language": "java",
+    "topicId": "java-collections",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What is printed by `list` after `map.merge(k, 1, Integer::sum)` twice on key `\"a\"`?",
+    "code": "Map<String, Integer> map = new HashMap<>();\nmap.merge(\"a\", 1, Integer::sum);\nmap.merge(\"a\", 1, Integer::sum);\nSystem.out.println(map.get(\"a\"));",
+    "codeLanguage": "java",
+    "options": [
+      "1",
+      "2",
+      "null",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "First `merge` inserts 1; second `merge` combines old 1 + 1 via `Integer::sum`, storing `2`."
+  },
+  {
+    "id": "j-col-8",
+    "language": "java",
+    "topicId": "java-collections",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What is the average time complexity of `HashMap.get(key)` and `HashSet.contains(item)`?",
+    "options": [
+      "O(n)",
+      "O(log n)",
+      "O(1)",
+      "O(n log n)"
+    ],
+    "correctIndex": 2,
+    "explanation": "Hash tables achieve O(1) expected lookup via key hashing (compared to O(log n) in `TreeMap`/`TreeSet`)."
+  }
+]

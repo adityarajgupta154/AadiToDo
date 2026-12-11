@@ -349,3 +349,7 @@ export const QUIZ_TOPICS: QuizTopicMeta[] = [
 ];
 
 export const QUIZ_TOPICS_BY_ID = new Map(QUIZ_TOPICS.map((t) => [t.id, t]));
+
+export function getTopicsForLanguage(language: QuizTopicMeta['language']): QuizTopicMeta[] {
+  return QUIZ_TOPICS.filter((t) => t.language === language);
+}

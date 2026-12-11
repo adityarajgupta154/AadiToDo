@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, format, getDayOfYear } from 'date-fns';
+import { differenceInCalendarDays, getDayOfYear } from 'date-fns';
 import {
   DAILY_TIMETABLE,
   HINGLISH_MOTIVATIONAL_LINES,
@@ -116,7 +116,9 @@ export function computeDailyPlan({
   now?: Date;
 }) {
   const todayKey = formatDateKey(now);
-  const todayDateLabel = format(now, 'EEEE, d MMM yyyy');
+  const DAYS_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const todayDateLabel = `${DAYS_FULL[now.getDay()]}, ${now.getDate()} ${MONTHS_SHORT[now.getMonth()]} ${now.getFullYear()}`;
   const firstName = displayName.split(/\s+/)[0] || 'Builder';
   const greeting = getTimeOfDayGreeting(firstName, now);
   const timetable = getTodayTimetableConfig(now);

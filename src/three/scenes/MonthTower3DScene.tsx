@@ -3,7 +3,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { MONTH_THEMES, type MonthNumber } from '@/components/ui/monthThemes';
-import { SEED_MONTHS } from '@/data/roadmap';
+import { SEED_MONTHS } from '@/data/roadmapMeta';
 import { useAnimationLoop } from '@/motion';
 import type { ProgressCounts } from '@/utils/progress';
 

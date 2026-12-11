@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { MONTH_THEMES, type MonthNumber } from '@/components/ui/monthThemes';
-import { SEED_MONTHS } from '@/data/roadmap';
+import { SEED_MONTHS } from '@/data/roadmapMeta';
 import { lazyWithRetry } from '@/utils/lazyWithRetry';
 import type { ProgressCounts } from '@/utils/progress';
 import { MonthTowerFallback3D } from './Fallbacks3D';

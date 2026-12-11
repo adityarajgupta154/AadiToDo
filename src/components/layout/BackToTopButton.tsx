@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { usePrefersReducedMotion } from '@/hooks/useResponsive';
 import { useRoadmapStore } from '@/store/useRoadmapStore';

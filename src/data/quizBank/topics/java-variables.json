@@ -1,0 +1,208 @@
+[
+  {
+    "id": "j-var-1",
+    "language": "java",
+    "topicId": "java-variables",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this Java snippet print?",
+    "code": "int result = 7 / 2;\nSystem.out.println(result);",
+    "codeLanguage": "java",
+    "options": [
+      "3",
+      "3.5",
+      "3.0",
+      "Compilation error"
+    ],
+    "correctIndex": 0,
+    "explanation": "7 and 2 are both ints, so integer division computes 3 and discards the decimal remainder."
+  },
+  {
+    "id": "j-var-2",
+    "language": "java",
+    "topicId": "java-variables",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which primitive type in Java stores true or false values?",
+    "options": [
+      "bool",
+      "boolean",
+      "BooleanBit",
+      "tinyint"
+    ],
+    "correctIndex": 1,
+    "explanation": "Java uses the lowercase keyword boolean for true/false primitives (Boolean is the wrapper class)."
+  },
+  {
+    "id": "j-var-3",
+    "language": "java",
+    "topicId": "java-variables",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What is printed by this casting snippet?",
+    "code": "double price = 9.8;\nint whole = (int) price;\nSystem.out.println(whole);",
+    "codeLanguage": "java",
+    "options": [
+      "9.8",
+      "10",
+      "9",
+      "Compilation error"
+    ],
+    "correctIndex": 2,
+    "explanation": "Narrowing cast (int) truncates the fractional part of 9.8 directly to 9 without rounding."
+  },
+  {
+    "id": "j-var-4",
+    "language": "java",
+    "topicId": "java-variables",
+    "difficulty": "easy",
+    "kind": "bug",
+    "question": "Why does this Java code fail to compile?",
+    "code": "float pi = 3.14;",
+    "codeLanguage": "java",
+    "options": [
+      "float needs quotes around 3.14",
+      "Decimal literals default to double; write 3.14f",
+      "Float cannot store decimals",
+      "Variable name pi is reserved"
+    ],
+    "correctIndex": 1,
+    "explanation": "In Java, floating-point literals like 3.14 are double by default and need an f suffix for float."
+  },
+  {
+    "id": "j-var-5",
+    "language": "java",
+    "topicId": "java-variables",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which literal syntax is valid for a char variable in Java?",
+    "options": [
+      "char grade = \"A\";",
+      "char grade = 'A';",
+      "char grade = 'AB';",
+      "char grade = (char) \"A\";"
+    ],
+    "correctIndex": 1,
+    "explanation": "Single characters use single quotes (e.g., 'A'). Double quotes create a String object."
+  },
+  {
+    "id": "j-var-6",
+    "language": "java",
+    "topicId": "java-variables",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which keyword prevents a variable from being reassigned after initialization?",
+    "options": [
+      "const",
+      "static",
+      "final",
+      "immutable"
+    ],
+    "correctIndex": 2,
+    "explanation": "Java reserves const but uses final to declare constants whose value/reference cannot be reassigned."
+  },
+  {
+    "id": "j-var-7",
+    "language": "java",
+    "topicId": "java-variables",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does this widening + arithmetic snippet output?",
+    "code": "double ans = 5 / 2;\nSystem.out.println(ans);",
+    "codeLanguage": "java",
+    "options": [
+      "2.0",
+      "2.5",
+      "2",
+      "Compilation error"
+    ],
+    "correctIndex": 0,
+    "explanation": "5 / 2 runs integer division first (producing 2), then widens that 2 to double 2.0 on assignment."
+  },
+  {
+    "id": "j-var-8",
+    "language": "java",
+    "topicId": "java-variables",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does this char casting snippet print?",
+    "code": "char ch = 'A';\nSystem.out.println((char) (ch + 1));",
+    "codeLanguage": "java",
+    "options": [
+      "A1",
+      "B",
+      "66",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "'A' (Unicode 65) + 1 becomes 66 (int), and casting (char) 66 turns it back into 'B'."
+  },
+  {
+    "id": "j-var-9",
+    "language": "java",
+    "topicId": "java-variables",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens when you compile a method containing an uninitialized local int?",
+    "code": "void demo() {\n  int count;\n  System.out.println(count);\n}",
+    "codeLanguage": "java",
+    "options": [
+      "It defaults to 0 automatically",
+      "It prints null",
+      "Compilation error: variable might not have been initialized",
+      "Throws NullPointerException at runtime"
+    ],
+    "correctIndex": 2,
+    "explanation": "Unlike class fields, local variables inside Java methods have no default value and must be assigned before reading."
+  },
+  {
+    "id": "j-var-10",
+    "language": "java",
+    "topicId": "java-variables",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "How do you declare a 64-bit integer literal larger than int max in Java?",
+    "options": [
+      "long n = 3000000000;",
+      "long n = 3000000000L;",
+      "int64 n = 3000000000;",
+      "big n = 3000000000;"
+    ],
+    "correctIndex": 1,
+    "explanation": "Whole numbers default to 32-bit int; appending L (e.g., 3000000000L) makes it a 64-bit long literal."
+  },
+  {
+    "id": "j-var-11",
+    "language": "java",
+    "topicId": "java-variables",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does System.out.println print for this String + int expression?",
+    "code": "System.out.println(\"Sum: \" + 3 + 4);",
+    "codeLanguage": "java",
+    "options": [
+      "Sum: 7",
+      "Sum: 34",
+      "7Sum:",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "Evaluation runs left to right: \"Sum: \" + 3 produces \"Sum: 3\", then + 4 concatenates \"Sum: 34\"."
+  },
+  {
+    "id": "j-var-12",
+    "language": "java",
+    "topicId": "java-variables",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Which conversion in Java does NOT require an explicit cast?",
+    "options": [
+      "double to int",
+      "long to int",
+      "int to double",
+      "int to byte"
+    ],
+    "correctIndex": 2,
+    "explanation": "Widening conversions from smaller types (int) to larger types (double) happen automatically without data loss."
+  }
+]

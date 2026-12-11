@@ -1,0 +1,130 @@
+[
+  {
+    "id": "j-intf-1",
+    "language": "java",
+    "topicId": "java-interfaces",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Can you instantiate an `abstract class` or `interface` directly using `new AbstractClass()`?",
+    "options": [
+      "Yes, always",
+      "No, you must instantiate a concrete subclass implementing all abstract methods (or an anonymous class)",
+      "Only for interfaces",
+      "Only if it has zero constructors"
+    ],
+    "correctIndex": 1,
+    "explanation": "Abstract types represent incomplete contracts and cannot be instantiated directly without concrete implementation."
+  },
+  {
+    "id": "j-intf-2",
+    "language": "java",
+    "topicId": "java-interfaces",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which keyword connects a concrete class to an `interface`?",
+    "options": [
+      "extends",
+      "inherits",
+      "implements",
+      "uses"
+    ],
+    "correctIndex": 2,
+    "explanation": "Classes `extend` at most one parent class and `implement` one or more interfaces."
+  },
+  {
+    "id": "j-intf-3",
+    "language": "java",
+    "topicId": "java-interfaces",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is the visibility of fields declared inside a Java interface (e.g., `int MAX = 10;`)?",
+    "options": [
+      "private",
+      "public static final (constants)",
+      "protected mutable",
+      "package-private"
+    ],
+    "correctIndex": 1,
+    "explanation": "Every variable in a Java interface is implicitly `public static final`."
+  },
+  {
+    "id": "j-intf-4",
+    "language": "java",
+    "topicId": "java-interfaces",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "When should you choose an `abstract class` over an `interface`?",
+    "options": [
+      "Whenever you need multiple inheritance of types",
+      "When subclasses share common instance state/fields and constructor initialization",
+      "When there are no methods",
+      "When writing lambdas"
+    ],
+    "correctIndex": 1,
+    "explanation": "Abstract classes hold instance fields/state and constructors; interfaces excel at capability contracts and multiple implementation."
+  },
+  {
+    "id": "j-intf-5",
+    "language": "java",
+    "topicId": "java-interfaces",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What did Java 8 `default` methods inside interfaces solve?",
+    "options": [
+      "Eliminated classes altogether",
+      "Allowed adding new helper methods (like `List.sort`) to interfaces without breaking existing implementations",
+      "Made fields mutable in interfaces",
+      "Replaced try/catch blocks"
+    ],
+    "correctIndex": 1,
+    "explanation": "Interface `default` methods supply backward-compatible implementations while `static` methods add utility helpers."
+  },
+  {
+    "id": "j-intf-6",
+    "language": "java",
+    "topicId": "java-interfaces",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What defines a `@FunctionalInterface` like `Runnable` or `Comparator`?",
+    "options": [
+      "It has zero methods",
+      "It has exactly one abstract method and can be implemented via lambda expressions",
+      "It extends Thread",
+      "It cannot have default methods"
+    ],
+    "correctIndex": 1,
+    "explanation": "A single abstract method lets Java bind concise lambdas `() -> ...` cleanly (any number of `default`/`static` methods is allowed)."
+  },
+  {
+    "id": "j-intf-7",
+    "language": "java",
+    "topicId": "java-interfaces",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens if a class implements two interfaces that define identical `default void log()` methods without overriding it?",
+    "options": [
+      "Picks the first interface silently",
+      "Compilation error: unrelated defaults conflict; the class must override `log()` explicitly",
+      "Runs both sequentially",
+      "Throws AbstractMethodError at runtime"
+    ],
+    "correctIndex": 1,
+    "explanation": "Java resolves diamond conflicts explicitly at compile time by requiring an override in the implementing class."
+  },
+  {
+    "id": "j-intf-8",
+    "language": "java",
+    "topicId": "java-interfaces",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What happens if a concrete class omits implementing one method from an implemented interface?",
+    "options": [
+      "Method returns null automatically",
+      "Compilation error unless the class is declared `abstract`",
+      "Only fails if called at runtime",
+      "JVM fills in a stub"
+    ],
+    "correctIndex": 1,
+    "explanation": "Non-abstract classes must fulfill every abstract method in their implemented interfaces."
+  }
+]

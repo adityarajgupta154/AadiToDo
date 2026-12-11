@@ -1,18 +1,32 @@
 import type {
-  GoalStripItem,
-  HeaderTexts,
   MonthNumber,
-  SeedMonth,
   SeedProject,
   SeedResource,
   SeedTask,
-  SeedWeek,
   TaskTrack,
   TaskType,
-  TimetableEntry,
 } from '@/types';
+import {
+  GOAL_STRIP,
+  HEADER_TEXTS,
+  IMPORTANT_RULES,
+  ROADMAP_VERSION,
+  SEED_MONTHS,
+  SEED_WEEKS,
+  WEEKLY_TIMETABLE,
+  getWeeksByMonth,
+} from './roadmapMeta';
 
-export const ROADMAP_VERSION = 2;
+export {
+  GOAL_STRIP,
+  HEADER_TEXTS,
+  IMPORTANT_RULES,
+  ROADMAP_VERSION,
+  SEED_MONTHS,
+  SEED_WEEKS,
+  WEEKLY_TIMETABLE,
+  getWeeksByMonth,
+};
 
 type TaskTuple =
   | [title: string, type: TaskType, estMinutes: number, track: TaskTrack]
@@ -37,392 +51,8 @@ function createTasks(weekId: string, entries: TaskTuple[]): SeedTask[] {
   });
 }
 
-export const HEADER_TEXTS: HeaderTexts = {
-  eyebrow: 'B.TECH CSE • 6 MONTH CAREER ROADMAP',
-  titlePrefix: 'AI',
-  titleRest: 'Engineering & Applied AI',
-  tagline: 'Learn • Build • Innovate • Get Placed',
-  quote: ['Dream Big...', 'Build Better...', 'Achieve More...'],
-  ribbonTitle: '6 Months Roadmap (24 Weeks) – Step by Step Plan',
-  footerLine1: 'Consistent Effort Today =',
-  footerLine2: 'A Dream Career Tomorrow',
-};
-
-export const GOAL_STRIP: GoalStripItem[] = [
-  {
-    id: 'goal',
-    label: 'Your Goal',
-    primary: 'High-Package Job',
-    secondary: '(Top Product Company)',
-  },
-  {
-    id: 'direction',
-    label: 'Your Career Direction',
-    primary: 'AI Engineer + Software Engineer',
-    secondary: '(with DSA Strong)',
-  },
-  {
-    id: 'stack',
-    label: 'Your Tech Stack',
-    primary: 'Java | Python | JavaScript | React',
-    secondary: 'DSA | ML | LLM | RAG | FastAPI',
-  },
-  {
-    id: 'vision',
-    label: 'Long-Term Vision',
-    primary: 'Work on Cutting-Edge AI Products',
-  },
-];
-
-export const WEEKLY_TIMETABLE: TimetableEntry[] = [
-  { day: 'Monday', shortDay: 'Mon', focus: 'Java + DSA + JS', hours: 3.5 },
-  { day: 'Tuesday', shortDay: 'Tue', focus: 'DSA + Python (+ JS practice)', hours: 3.5 },
-  { day: 'Wednesday', shortDay: 'Wed', focus: 'JS + React/Projects', hours: 3.5 },
-  { day: 'Thursday', shortDay: 'Thu', focus: 'DSA + ML', hours: 3.5 },
-  { day: 'Friday', shortDay: 'Fri', focus: 'AI / LLM + Dev', hours: 3.5 },
-  { day: 'Saturday', shortDay: 'Sat', focus: 'Practice + Project (+ JS build)', hours: 3.5 },
-  { day: 'Sunday', shortDay: 'Sun', focus: 'Revision + Mock Test', hours: 3 },
-];
-
-export const SEED_MONTHS: SeedMonth[] = [
-  {
-    month: 1,
-    title: 'Month 1',
-    weeksRange: 'Weeks 1–4',
-    weekIds: ['w1', 'w2', 'w3', 'w4'],
-    theme: 'Programming Foundation',
-    colourName: 'Red',
-    emoji: '💻',
-    targetText: '25–30 DSA Qs, 15–20 Java programs, JS W4 To-Do/Quiz app',
-    dsaTargetCumulative: 30,
-    highlights: [
-      { title: 'Java Fundamentals', subtitle: '(Variables, Loops, OOP)' },
-      { title: 'DSA Basics', subtitle: '(Arrays, Strings, Complexity)' },
-      { title: 'JavaScript from Week 1', subtitle: '(ES6, DOM, async)' },
-    ],
-  },
-  {
-    month: 2,
-    title: 'Month 2',
-    weeksRange: 'Weeks 5–8',
-    weekIds: ['w5', 'w6', 'w7', 'w8'],
-    theme: 'DSA + JS/React + Python',
-    colourName: 'Gold/Orange',
-    emoji: '🐍',
-    targetText: '50–65 DSA Qs, 1 React project + JS W4–W8 mini apps',
-    dsaTargetCumulative: 65,
-    projectTargetCount: 1,
-    highlights: [
-      { title: 'Linked List, Stack, Queue' },
-      { title: 'Binary Search, Trees' },
-      { title: 'JS Async, Event Loop & React' },
-      { title: 'Python Basics' },
-    ],
-  },
-  {
-    month: 3,
-    title: 'Month 3',
-    weeksRange: 'Weeks 9–12',
-    weekIds: ['w9', 'w10', 'w11', 'w12'],
-    theme: 'AI & ML Foundation',
-    colourName: 'Blue',
-    emoji: '🧠',
-    targetText: '1 ML project',
-    projectTargetCount: 1,
-    highlights: [
-      { title: 'NumPy, Pandas' },
-      { title: 'Statistics & ML Basics' },
-      { title: 'Supervised/Unsupervised Learning' },
-      { title: 'Data Visualization' },
-    ],
-  },
-  {
-    month: 4,
-    title: 'Month 4',
-    weeksRange: 'Weeks 13–16',
-    weekIds: ['w13', 'w14', 'w15', 'w16'],
-    theme: 'Practical Machine Learning',
-    colourName: 'Purple',
-    emoji: '📈',
-    targetText: '2 ML projects, 120+ DSA Qs',
-    dsaTargetCumulative: 120,
-    projectTargetCount: 2,
-    highlights: [
-      { title: 'Regression, Classification' },
-      { title: 'Decision Trees, RF' },
-      { title: 'Clustering, KNN' },
-      { title: 'FastAPI' },
-    ],
-  },
-  {
-    month: 5,
-    title: 'Month 5',
-    weeksRange: 'Weeks 17–20',
-    weekIds: ['w17', 'w18', 'w19', 'w20'],
-    theme: 'Generative AI & LLM',
-    colourName: 'Green',
-    emoji: '🌀',
-    targetText: '1 RAG project',
-    projectTargetCount: 1,
-    highlights: [
-      { title: 'Transformers, LLMs' },
-      { title: 'Embeddings, Vector DB' },
-      { title: 'RAG' },
-      { title: 'Prompt Engineering' },
-    ],
-  },
-  {
-    month: 6,
-    title: 'Month 6',
-    weeksRange: 'Weeks 21–24',
-    weekIds: ['w21', 'w22', 'w23', 'w24'],
-    theme: 'AI Agents + Deployment',
-    colourName: 'Cyan',
-    emoji: '🤖',
-    targetText: '1 deployed AI app, portfolio ready',
-    projectTargetCount: 1,
-    highlights: [
-      { title: 'AI Agents, Tool Calling' },
-      { title: 'Multi-step Workflows' },
-      { title: 'Docker & Deployment' },
-      { title: 'Final Project' },
-    ],
-  },
-];
-
-export const SEED_WEEKS: SeedWeek[] = [
-  // Month 1
-  {
-    id: 'w1',
-    index: 1,
-    month: 1,
-    title: 'Week 1: Java + JS Basics & Control Flow',
-    theme: 'Java & JS fundamentals, conditionals, loops & starter DSA',
-    summary:
-      'Java basics (variables, operators, loops), JS setup (Node/console, let/const, ===, conditionals/loops), 5 programs in Java & JS',
-    dsaTargetCount: 6,
-  },
-  {
-    id: 'w2',
-    index: 2,
-    month: 1,
-    title: 'Week 2: Methods, Arrays, Strings & JS Functions',
-    theme: 'Java + JS arrays/strings/functions & DSA arrays foundation',
-    summary:
-      'Java methods/arrays/strings; JS functions, arrow fns & array/string methods; 6 beginner JS array/string problems + DSA arrays',
-    dsaTargetCount: 8,
-  },
-  {
-    id: 'w3',
-    index: 3,
-    month: 1,
-    title: 'Week 3: Java OOP, JS Objects/ES6 & DSA Strings',
-    theme: 'OOP vs JS classes, ES6 modules/closures & string algorithms',
-    summary:
-      'Java OOP pillars; JS objects, destructuring, spread/rest, closures, classes vs Java OOP, console Student Record Manager; DSA strings',
-    dsaTargetCount: 8,
-  },
-  {
-    id: 'w4',
-    index: 4,
-    month: 1,
-    title: 'Week 4: Big-O, DOM, Async JS & Mini App',
-    theme: 'Complexity analysis, DOM/Async JS, localStorage app & Month 1 mock',
-    summary:
-      'Time and space complexity (Big-O); DOM manipulation, events, JSON, Promises & Fetch; Vanilla JS To-Do/Quiz app + mock test',
-    dsaTargetCount: 8,
-  },
-
-  // Month 2
-  {
-    id: 'w5',
-    index: 5,
-    month: 2,
-    title: 'Week 5: Linked Lists, Python Basics & Async JS',
-    theme: 'Pointer manipulation, Python syntax & Fetch/async JS',
-    summary: 'Linked List; Python basics (syntax, data structures); deep async/await, Fetch error handling & API page',
-    dsaTargetCount: 8,
-  },
-  {
-    id: 'w6',
-    index: 6,
-    month: 2,
-    title: 'Week 6: Stacks, Queues, JS Event Loop & React',
-    theme: 'Linear ADTs, this/prototypes/Event Loop & React UI components',
-    summary: 'Stack, Queue; JS this, call/apply/bind, prototypes & event loop; React components and props',
-    dsaTargetCount: 9,
-  },
-  {
-    id: 'w7',
-    index: 7,
-    month: 2,
-    title: 'Week 7: Binary Search, Python OOP, Immutable JS & React',
-    theme: 'Search reduction, Python OOP, React patterns & module refactoring',
-    summary: 'Binary Search; Python OOP & file handling; ES modules, immutability & React state patterns',
-    dsaTargetCount: 9,
-  },
-  {
-    id: 'w8',
-    index: 8,
-    month: 2,
-    title: 'Week 8: Trees, React Hooks, JS Helpers & React App',
-    theme: 'Binary trees/BST, JS in React hooks & shipping 1 React app',
-    summary: 'Trees (traversals, BST); JS inside React hooks + async utils; build 1 React project & JS revision quiz',
-    dsaTargetCount: 9,
-  },
-
-  // Month 3
-  {
-    id: 'w9',
-    index: 9,
-    month: 3,
-    title: 'Week 9: NumPy & Vectorized Computing',
-    theme: 'Arrays, broadcasting & linear algebra in NumPy',
-    summary: 'NumPy',
-    dsaTargetCount: 6,
-  },
-  {
-    id: 'w10',
-    index: 10,
-    month: 3,
-    title: 'Week 10: Pandas Data Wrangling',
-    theme: 'DataFrames, cleaning, joins & exploratory analysis',
-    summary: 'Pandas',
-    dsaTargetCount: 6,
-  },
-  {
-    id: 'w11',
-    index: 11,
-    month: 3,
-    title: 'Week 11: Statistics & ML Foundations',
-    theme: 'Probability, distributions, metrics & train/test splits',
-    summary: 'Statistics and ML basics',
-    dsaTargetCount: 6,
-  },
-  {
-    id: 'w12',
-    index: 12,
-    month: 3,
-    title: 'Week 12: ML Paradigms, Visualization & 1st ML Project',
-    theme: 'Supervised/unsupervised overview + Matplotlib/Seaborn + ML build',
-    summary: 'Supervised vs unsupervised learning; data visualization; build 1 ML project',
-    dsaTargetCount: 6,
-  },
-
-  // Month 4
-  {
-    id: 'w13',
-    index: 13,
-    month: 4,
-    title: 'Week 13: Linear & Regularized Regression',
-    theme: 'Predictive modeling, gradient descent, Ridge/Lasso',
-    summary: 'Regression',
-    dsaTargetCount: 8,
-  },
-  {
-    id: 'w14',
-    index: 14,
-    month: 4,
-    title: 'Week 14: Classification & Decision Trees',
-    theme: 'Logistic regression, ROC/AUC, Gini/Entropy trees',
-    summary: 'Classification; Decision Trees',
-    dsaTargetCount: 8,
-  },
-  {
-    id: 'w15',
-    index: 15,
-    month: 4,
-    title: 'Week 15: Ensembles, Clustering & KNN',
-    theme: 'Random Forest, K-Means, KNN & hyperparameter tuning',
-    summary: 'Random Forest; Clustering; KNN',
-    dsaTargetCount: 8,
-  },
-  {
-    id: 'w16',
-    index: 16,
-    month: 4,
-    title: 'Week 16: FastAPI & 2nd ML Project',
-    theme: 'Serving ML models via REST endpoints in FastAPI',
-    summary: 'FastAPI; build 2nd ML project (serve model via API)',
-    dsaTargetCount: 8,
-  },
-
-  // Month 5
-  {
-    id: 'w17',
-    index: 17,
-    month: 5,
-    title: 'Week 17: Transformers & LLM Internals',
-    theme: 'Self-attention, tokenization, context windows & LLM APIs',
-    summary: 'Transformers, LLMs',
-    dsaTargetCount: 5,
-  },
-  {
-    id: 'w18',
-    index: 18,
-    month: 5,
-    title: 'Week 18: Embeddings & Vector Databases',
-    theme: 'Dense vectors, cosine similarity, Chroma/FAISS/Pinecone',
-    summary: 'Embeddings, Vector DB',
-    dsaTargetCount: 5,
-  },
-  {
-    id: 'w19',
-    index: 19,
-    month: 5,
-    title: 'Week 19: End-to-End RAG Pipeline',
-    theme: 'Document chunking, hybrid retrieval & grounded generation',
-    summary: 'RAG pipeline',
-    dsaTargetCount: 5,
-  },
-  {
-    id: 'w20',
-    index: 20,
-    month: 5,
-    title: 'Week 20: Prompt Engineering & RAG Project Build',
-    theme: 'Structured outputs, few-shot prompts & shipping RAG app',
-    summary: 'Prompt engineering; build RAG project',
-    dsaTargetCount: 5,
-  },
-
-  // Month 6
-  {
-    id: 'w21',
-    index: 21,
-    month: 6,
-    title: 'Week 21: AI Agents & Tool Calling',
-    theme: 'ReAct loops, function/tool schemas & agent memory',
-    summary: 'AI agents, tool calling',
-    dsaTargetCount: 5,
-  },
-  {
-    id: 'w22',
-    index: 22,
-    month: 6,
-    title: 'Week 22: Multi-Step Agentic Workflows',
-    theme: 'LangGraph/stateful orchestration, retries & evals',
-    summary: 'Multi-step workflows',
-    dsaTargetCount: 5,
-  },
-  {
-    id: 'w23',
-    index: 23,
-    month: 6,
-    title: 'Week 23: Docker & Cloud Deployment',
-    theme: 'Containerizing FastAPI/React + deploying live AI services',
-    summary: 'Docker and deployment',
-    dsaTargetCount: 5,
-  },
-  {
-    id: 'w24',
-    index: 24,
-    month: 6,
-    title: 'Week 24: Capstone Polish & Interview Readiness',
-    theme: 'Final deployed AI app, READMEs, portfolio & mock interviews',
-    summary: 'Final project, portfolio polish',
-    dsaTargetCount: 5,
-  },
-];
+// Metadata constants (HEADER_TEXTS, GOAL_STRIP, WEEKLY_TIMETABLE, SEED_MONTHS, SEED_WEEKS)
+// now live in `./roadmapMeta` so UI routes avoid bundling 170+ seed tasks upfront.
 
 export const SEED_TASKS: SeedTask[] = [
   // Month 1
@@ -796,18 +426,6 @@ export const LEARNING_RESOURCES: SeedResource[] = [
     url: 'https://www.geeksforgeeks.org/system-design-tutorial/',
   },
 ];
-
-export const IMPORTANT_RULES: string[] = [
-  'Consistency > Everything',
-  "Practice, don't just watch",
-  'Build real projects',
-  'Revise regularly',
-  'Learn with AI, not copy',
-];
-
-export function getWeeksByMonth(month: MonthNumber): SeedWeek[] {
-  return SEED_WEEKS.filter((w) => w.month === month);
-}
 
 export function getTasksByWeek(weekId: string): SeedTask[] {
   return SEED_TASKS.filter((t) => t.weekId === weekId);

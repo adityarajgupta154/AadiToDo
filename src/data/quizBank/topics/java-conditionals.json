@@ -1,0 +1,212 @@
+[
+  {
+    "id": "j-cond-1",
+    "language": "java",
+    "topicId": "java-conditionals",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this if / else-if chain print?",
+    "code": "int marks = 85;\nif (marks >= 90) System.out.println(\"A\");\nelse if (marks >= 80) System.out.println(\"B\");\nelse System.out.println(\"C\");",
+    "codeLanguage": "java",
+    "options": [
+      "A",
+      "B",
+      "C",
+      "A and B"
+    ],
+    "correctIndex": 1,
+    "explanation": "85 >= 90 is false, so it checks else if (85 >= 80), which is true and prints B then skips remaining branches."
+  },
+  {
+    "id": "j-cond-2",
+    "language": "java",
+    "topicId": "java-conditionals",
+    "difficulty": "easy",
+    "kind": "bug",
+    "question": "Why does this code fail to compile in Java?",
+    "code": "int x = 1;\nif (x = 5) {\n  System.out.println(\"yes\");\n}",
+    "codeLanguage": "java",
+    "options": [
+      "Missing parentheses",
+      "if requires a boolean, and x = 5 returns int",
+      "x cannot be changed inside if",
+      "switch must be used for numbers"
+    ],
+    "correctIndex": 1,
+    "explanation": "Unlike C, Java rejects assignment `x = 5` inside `if (...)` when x is int because an int is not a boolean."
+  },
+  {
+    "id": "j-cond-3",
+    "language": "java",
+    "topicId": "java-conditionals",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this switch statement print when break is omitted in case 2?",
+    "code": "int n = 2;\nswitch (n) {\n  case 1: System.out.print(\"One\"); break;\n  case 2: System.out.print(\"Two\");\n  case 3: System.out.print(\"Three\"); break;\n  default: System.out.print(\"Other\");\n}",
+    "codeLanguage": "java",
+    "options": [
+      "Two",
+      "Three",
+      "TwoThree",
+      "TwoThreeOther"
+    ],
+    "correctIndex": 2,
+    "explanation": "Without a break in case 2, execution matches case 2 (\"Two\") and falls through into case 3 (\"Three\") until break."
+  },
+  {
+    "id": "j-cond-4",
+    "language": "java",
+    "topicId": "java-conditionals",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which data types are allowed in a traditional Java switch statement?",
+    "options": [
+      "double and boolean",
+      "int, char, String, and enum",
+      "any Object",
+      "float and double"
+    ],
+    "correctIndex": 1,
+    "explanation": "Java switch supports byte, short, char, int, their wrappers, enums, and String (not boolean or float/double)."
+  },
+  {
+    "id": "j-cond-5",
+    "language": "java",
+    "topicId": "java-conditionals",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this default branch print?",
+    "code": "String day = \"Fri\";\nswitch (day) {\n  case \"Mon\": System.out.println(\"Mon\"); break;\n  default: System.out.println(\"Other\");\n}",
+    "codeLanguage": "java",
+    "options": [
+      "Mon",
+      "Other",
+      "Nothing is printed",
+      "Compilation error"
+    ],
+    "correctIndex": 1,
+    "explanation": "None of the cases match \"Fri\", so the default branch runs and prints Other."
+  },
+  {
+    "id": "j-cond-6",
+    "language": "java",
+    "topicId": "java-conditionals",
+    "difficulty": "easy",
+    "kind": "bug",
+    "question": "What is the bug in checking whether score is outside 0..100?",
+    "code": "if (score < 0 && score > 100) {\n  System.out.println(\"Invalid\");\n}",
+    "codeLanguage": "java",
+    "options": [
+      "Needs double instead of int",
+      "AND (&&) should be OR (||); a number cannot be < 0 AND > 100 at once",
+      "Parentheses are required around 100",
+      "score == 0 is missed"
+    ],
+    "correctIndex": 1,
+    "explanation": "No number can simultaneously be less than 0 and greater than 100; use || for outside-range checks."
+  },
+  {
+    "id": "j-cond-7",
+    "language": "java",
+    "topicId": "java-conditionals",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "With braces omitted, which if does the else bind to?",
+    "code": "boolean a = false, b = true;\nif (a)\n  if (b) System.out.println(\"A\");\n  else System.out.println(\"B\");",
+    "codeLanguage": "java",
+    "options": [
+      "Nothing is printed",
+      "B",
+      "AB",
+      "Compilation error"
+    ],
+    "correctIndex": 0,
+    "explanation": "In Java, else binds to the nearest unmatched if (the inner `if (b)`). Because `a` is false, the outer block never runs."
+  },
+  {
+    "id": "j-cond-8",
+    "language": "java",
+    "topicId": "java-conditionals",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What subtle bug occurs because of a trailing semicolon after `if`?",
+    "code": "int age = 12;\nif (age >= 18);\n{\n  System.out.println(\"Adult\");\n}",
+    "codeLanguage": "java",
+    "options": [
+      "Compilation error",
+      "\"Adult\" always prints regardless of age",
+      "\"Adult\" never prints",
+      "age resets to 0"
+    ],
+    "correctIndex": 1,
+    "explanation": "The semicolon terminates the `if` statement with an empty body, so the block `{ ... }` runs unconditionally."
+  },
+  {
+    "id": "j-cond-9",
+    "language": "java",
+    "topicId": "java-conditionals",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does this Java switch expression (Java 14+) assign to label?",
+    "code": "int d = 6;\nString label = switch (d) {\n  case 6, 7 -> \"Weekend\";\n  default -> \"Weekday\";\n};\nSystem.out.println(label);",
+    "codeLanguage": "java",
+    "options": [
+      "Weekend",
+      "Weekday",
+      "Invalid",
+      "Compilation error"
+    ],
+    "correctIndex": 0,
+    "explanation": "Arrow case labels (->) in switch expressions automatically yield values without needing break or fallthrough."
+  },
+  {
+    "id": "j-cond-10",
+    "language": "java",
+    "topicId": "java-conditionals",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why should you prefer `if (\"ok\".equals(status))` over `if (status.equals(\"ok\"))`?",
+    "options": [
+      "It runs 10x faster",
+      "It safely returns false instead of throwing NullPointerException if status is null",
+      "status.equals modifies status",
+      "String literals cannot be on the right side"
+    ],
+    "correctIndex": 1,
+    "explanation": "Calling `.equals` on a non-null literal guarantees no NullPointerException when `status` happens to be null."
+  },
+  {
+    "id": "j-cond-11",
+    "language": "java",
+    "topicId": "java-conditionals",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What prints when x = 15?",
+    "code": "int x = 15;\nif (x % 3 == 0) System.out.println(\"Fizz\");\nelse if (x % 5 == 0) System.out.println(\"Buzz\");\nelse if (x % 15 == 0) System.out.println(\"FizzBuzz\");",
+    "codeLanguage": "java",
+    "options": [
+      "Fizz",
+      "Buzz",
+      "FizzBuzz",
+      "15"
+    ],
+    "correctIndex": 0,
+    "explanation": "Because `x % 3 == 0` appears first and matches 15, only \"Fizz\" runs! Put `x % 15 == 0` first for FizzBuzz."
+  },
+  {
+    "id": "j-cond-12",
+    "language": "java",
+    "topicId": "java-conditionals",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "In a guard clause pattern inside a method, why write `if (n <= 0) return;` early?",
+    "options": [
+      "Java forbids else blocks inside methods",
+      "It avoids deep nesting and handles invalid edge cases upfront cleanly",
+      "return pauses the loop instead of exiting",
+      "It allocates variables on the heap"
+    ],
+    "correctIndex": 1,
+    "explanation": "Early return guard clauses keep the main happy path unindented and handle base/invalid inputs right away."
+  }
+]

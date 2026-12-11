@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowRight,
@@ -19,6 +19,7 @@ import { Badge, Button, Checkbox, Mascot, useToast, type MonthNumber } from '@/c
 import { HERO_GREETINGS } from '@/data/copy';
 import { usePrefersReducedMotion } from '@/hooks/useResponsive';
 import { useDailyPlan } from '@/hooks/useDailyPlan';
+import { TodayA2zSuggestionCard } from '@/features/a2z/TodayA2zSuggestionCard';
 import { TopicQuizCard } from '@/features/quiz/TopicQuizCard';
 import { useToggleTask } from '@/hooks/useRoadmapData';
 import { playPraiseSound } from '@/lib/audio';
@@ -527,6 +528,10 @@ export function DailyBriefing() {
                 ))}
               </ul>
             )}
+          </div>
+
+          <div className="sm:col-span-2">
+            <TodayA2zSuggestionCard weekId={plan.currentWeekId} onNavigate={handleClose} />
           </div>
         </div>
       ),

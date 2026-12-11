@@ -2,7 +2,9 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
+  FieldPath,
   getDoc,
   getDocs,
   limit,
@@ -19,23 +21,8 @@ import {
   type Unsubscribe,
   type WriteBatch,
 } from 'firebase/firestore';
-import { KEY_PROJECTS, LEARNING_RESOURCES, ROADMAP_VERSION, SEED_TASKS, SEED_WEEKS } from '@/data/roadmap';
-import { migrateRoadmap } from '@/lib/roadmapMigration';
+import { ROADMAP_VERSION, SEED_WEEKS } from '@/data/roadmapMeta';
 import { resolveTaskTrack } from '@/utils/taskTrack';
-import {
-  BACKUP_SUBCOLLECTIONS,
-  computeBackupImportPlan,
-  runSafeBackupImport,
-  validateRoadmapBackup,
-  type BackupImportPlan,
-  type BackupSubcollection,
-  type ImportJournalRecord,
-  type ImportProgress,
-  type ImportStoreAdapter,
-  type ImportWriteOp,
-  type RoadmapBackupPayload,
-  type SafeImportOptions,
-} from '@/lib/backupImport';
 import { getFirestoreDb } from '@/lib/firebaseDb';
 
 async function requireDb(): Promise<Firestore> {
@@ -45,6 +32,13 @@ async function requireDb(): Promise<Firestore> {
 }
 import type { QuizQuestion } from '@/data/quizBank/types';
 import type { AllowedDsaTopic } from '@/utils/aiQuizShared';
+import { validateA2zOverrideUrl } from '@/data/a2z/linkOverrides';
+import type {
+  A2zLinkOverride,
+  A2zProgressItemEntry,
+  A2zProgressSectionDoc,
+  A2zSettingsDoc,
+} from '@/data/a2z/types';
 import type {
   AccentTheme,
   DailyQuestsDoc,
@@ -125,86 +119,90 @@ export async function seedUserRoadmapIfEmpty(
 
     const ops: BatchOp[] = [];
 
-    if (weeksEmpty) {
-      for (const week of SEED_WEEKS) {
-        const { startDate, endDate } = computeWeekDates(userStartDate, week.index);
-        const weekRef = doc(firestore, 'users', uid, 'weeks', week.id);
+    if (weeksEmpty || projectsEmpty || resourcesEmpty) {
+      const { KEY_PROJECTS, LEARNING_RESOURCES, SEED_TASKS } = await import('@/data/roadmap');
+
+      if (weeksEmpty) {
+        for (const week of SEED_WEEKS) {
+          const { startDate, endDate } = computeWeekDates(userStartDate, week.index);
+          const weekRef = doc(firestore, 'users', uid, 'weeks', week.id);
+          ops.push((batch) =>
+            batch.set(weekRef, {
+              index: week.index,
+              month: week.month,
+              title: week.title,
+              theme: week.theme,
+              startDate,
+              endDate,
+              status: week.index === 1 ? 'In Progress' : 'Upcoming',
+              reflection: '',
+            })
+          );
+        }
+
+        const tasksEmpty = await isCollectionEmpty(firestore, uid, 'tasks');
+        if (tasksEmpty) {
+          for (const t of SEED_TASKS) {
+            const taskRef = doc(firestore, 'users', uid, 'tasks', t.id);
+            ops.push((batch) =>
+              batch.set(taskRef, {
+                weekId: t.weekId,
+                title: t.title,
+                type: t.type,
+                estMinutes: t.estMinutes,
+                order: t.order,
+                done: false,
+                completedAt: null,
+                notes: '',
+                timeSpentMin: 0,
+                resourceLink: '',
+                track: t.track ?? resolveTaskTrack(t),
+                isCustom: false,
+                userEdited: false,
+                legacy: false,
+              })
+            );
+          }
+        }
+        const userRef = doc(firestore, 'users', uid);
         ops.push((batch) =>
-          batch.set(weekRef, {
-            index: week.index,
-            month: week.month,
-            title: week.title,
-            theme: week.theme,
-            startDate,
-            endDate,
-            status: week.index === 1 ? 'In Progress' : 'Upcoming',
-            reflection: '',
-          })
+          batch.set(userRef, { roadmapVersion: ROADMAP_VERSION }, { merge: true })
         );
       }
 
-      const tasksEmpty = await isCollectionEmpty(firestore, uid, 'tasks');
-      if (tasksEmpty) {
-        for (const t of SEED_TASKS) {
-          const taskRef = doc(firestore, 'users', uid, 'tasks', t.id);
+      if (projectsEmpty) {
+        for (const proj of KEY_PROJECTS) {
+          const projRef = doc(firestore, 'users', uid, 'projects', proj.id);
           ops.push((batch) =>
-            batch.set(taskRef, {
-              weekId: t.weekId,
-              title: t.title,
-              type: t.type,
-              estMinutes: t.estMinutes,
-              order: t.order,
-              done: false,
-              completedAt: null,
-              notes: '',
-              timeSpentMin: 0,
-              resourceLink: '',
-              track: t.track ?? resolveTaskTrack(t),
-              isCustom: false,
-              userEdited: false,
-              legacy: false,
+            batch.set(projRef, {
+              name: proj.name,
+              description: proj.description,
+              techUsed: proj.techUsed,
+              githubLink: '',
+              liveLink: '',
+              status: 'Not Started',
+              milestones: proj.defaultMilestones.map((title, idx) => ({
+                id: `${proj.id}-m${idx + 1}`,
+                title,
+                done: false,
+              })),
+              month: proj.month,
             })
           );
         }
       }
-      const userRef = doc(firestore, 'users', uid);
-      ops.push((batch) =>
-        batch.set(userRef, { roadmapVersion: ROADMAP_VERSION }, { merge: true })
-      );
-    }
 
-    if (projectsEmpty) {
-      for (const proj of KEY_PROJECTS) {
-        const projRef = doc(firestore, 'users', uid, 'projects', proj.id);
-        ops.push((batch) =>
-          batch.set(projRef, {
-            name: proj.name,
-            description: proj.description,
-            techUsed: proj.techUsed,
-            githubLink: '',
-            liveLink: '',
-            status: 'Not Started',
-            milestones: proj.defaultMilestones.map((title, idx) => ({
-              id: `${proj.id}-m${idx + 1}`,
-              title,
-              done: false,
-            })),
-            month: proj.month,
-          })
-        );
-      }
-    }
-
-    if (resourcesEmpty) {
-      for (const res of LEARNING_RESOURCES) {
-        const resRef = doc(firestore, 'users', uid, 'resources', res.id);
-        ops.push((batch) =>
-          batch.set(resRef, {
-            category: res.category,
-            title: res.title,
-            url: res.url,
-          })
-        );
+      if (resourcesEmpty) {
+        for (const res of LEARNING_RESOURCES) {
+          const resRef = doc(firestore, 'users', uid, 'resources', res.id);
+          ops.push((batch) =>
+            batch.set(resRef, {
+              category: res.category,
+              title: res.title,
+              url: res.url,
+            })
+          );
+        }
       }
     }
 
@@ -588,6 +586,7 @@ export async function resetRoadmapToDefault(
   uid: string,
   userStartDate: string
 ): Promise<void> {
+  const { migrateRoadmap } = await import('@/lib/roadmapMigration');
   await migrateRoadmap(uid, {
     startDate: userStartDate,
     forceEvenIfCurrent: true,
@@ -615,84 +614,7 @@ export async function updateUserSettings(
   await updateDoc(userRef, patch);
 }
 
-export type {
-  BackupImportPlan,
-  ImportJournalRecord,
-  ImportProgress,
-  RoadmapBackupPayload,
-  SafeImportOptions,
-};
-export { validateRoadmapBackup };
-
-function createFirestoreImportAdapter(firestore: Firestore, uid: string): ImportStoreAdapter {
-  const journalRef = doc(firestore, 'users', uid, 'meta', 'import');
-
-  return {
-    async listExistingIds() {
-      const snaps = await Promise.all(
-        BACKUP_SUBCOLLECTIONS.map((sub) => getDocs(collection(firestore, 'users', uid, sub)))
-      );
-      const out = {} as Record<BackupSubcollection, string[]>;
-      BACKUP_SUBCOLLECTIONS.forEach((sub, idx) => {
-        out[sub] = snaps[idx].docs.map((d) => d.id);
-      });
-      return out;
-    },
-    async commitChunk(ops: ImportWriteOp[]) {
-      const batchOps: BatchOp[] = ops.map((op) => {
-        if (op.kind === 'updateProfile') {
-          const userRef = doc(firestore, 'users', uid);
-          return (batch) => batch.update(userRef, op.data);
-        }
-        const ref = doc(firestore, 'users', uid, op.subcollection, op.id);
-        if (op.kind === 'set') {
-          return (batch) => batch.set(ref, op.data);
-        }
-        return (batch) => batch.delete(ref);
-      });
-      await commitInChunks(firestore, batchOps);
-    },
-    async readJournal() {
-      const snap = await getDoc(journalRef);
-      if (!snap.exists()) return null;
-      return snap.data() as ImportJournalRecord;
-    },
-    async writeJournal(journal: ImportJournalRecord) {
-      await setDoc(journalRef, journal);
-    },
-  };
-}
-
-export async function getPendingImportJournal(uid: string): Promise<ImportJournalRecord | null> {
-  const firestore = await getFirestoreDb();
-  if (!firestore) return null;
-  const adapter = createFirestoreImportAdapter(firestore, uid);
-  return adapter.readJournal();
-}
-
-export async function previewUserBackupImport(
-  uid: string,
-  rawBackup: unknown
-): Promise<{ backup: RoadmapBackupPayload; plan: BackupImportPlan }> {
-  const db = await requireDb();
-  const backup = validateRoadmapBackup(rawBackup);
-  const adapter = createFirestoreImportAdapter(db, uid);
-  const existingIds = await adapter.listExistingIds();
-  return {
-    backup,
-    plan: computeBackupImportPlan(existingIds, backup),
-  };
-}
-
-export async function importUserBackup(
-  uid: string,
-  rawBackup: unknown,
-  options: SafeImportOptions = {}
-): Promise<BackupImportPlan> {
-  const db = await requireDb();
-  const adapter = createFirestoreImportAdapter(db, uid);
-  return runSafeBackupImport(adapter, rawBackup, options);
-}
+// Backup import helpers moved to `@/lib/backupImportService` so startup shell excludes backup validation logic.
 
 function subscribeSubcollection<T>(
   uid: string,
@@ -1593,4 +1515,262 @@ export async function submitQuizQuestionReport(
     createdAt: new Date().toISOString(),
   });
   return ref.id;
+}
+
+// === Striver's A2Z DSA Sheet Firestore Persistence ===
+
+export function subscribeA2zProgress(
+  uid: string,
+  onData: (bySection: Record<string, A2zProgressSectionDoc>) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  let cancelled = false;
+  let unsubscribeImpl: Unsubscribe | null = null;
+
+  void requireDb()
+    .then((firestore) => {
+      if (cancelled) return;
+      const colRef = collection(firestore, 'users', uid, 'a2zProgress');
+      unsubscribeImpl = onSnapshot(
+        colRef,
+        (snap) => {
+          const map: Record<string, A2zProgressSectionDoc> = {};
+          snap.forEach((docSnap) => {
+            const raw = docSnap.data() as DocumentData;
+            const items =
+              raw && typeof raw.items === 'object' && raw.items !== null
+                ? (raw.items as Record<string, A2zProgressItemEntry>)
+                : {};
+            map[docSnap.id] = {
+              updatedAt: raw?.updatedAt,
+              items,
+            };
+          });
+          onData(map);
+        },
+        onError
+      );
+    })
+    .catch(onError);
+
+  return () => {
+    cancelled = true;
+    unsubscribeImpl?.();
+  };
+}
+
+/**
+ * Merges per-item A2Z progress updates using Firestore `FieldPath` (`items.<id>.<field>`)
+ * so concurrent edits to different items inside the same section document never overwrite
+ * each other. Creates the section document cleanly if it does not exist yet.
+ */
+export async function updateA2zItemProgress(
+  uid: string,
+  sectionId: string,
+  itemId: string,
+  patch: Partial<A2zProgressItemEntry> & { clearDoneAt?: boolean; clearLoggedQuestionId?: boolean }
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'a2zProgress', sectionId);
+  const args: unknown[] = [new FieldPath('updatedAt'), serverTimestamp()];
+
+  if (patch.done !== undefined) {
+    args.push(new FieldPath('items', itemId, 'done'), patch.done);
+  }
+  if (patch.clearDoneAt) {
+    args.push(new FieldPath('items', itemId, 'doneAt'), deleteField());
+  } else if (patch.doneAt !== undefined) {
+    args.push(new FieldPath('items', itemId, 'doneAt'), patch.doneAt);
+  } else if (patch.done === true) {
+    args.push(new FieldPath('items', itemId, 'doneAt'), serverTimestamp());
+  } else if (patch.done === false) {
+    args.push(new FieldPath('items', itemId, 'doneAt'), deleteField());
+  }
+
+  if (patch.bookmarked !== undefined) {
+    args.push(new FieldPath('items', itemId, 'bookmarked'), patch.bookmarked);
+  }
+  if (patch.note !== undefined) {
+    args.push(new FieldPath('items', itemId, 'note'), patch.note.slice(0, 2000));
+  }
+  if (patch.attempts !== undefined) {
+    args.push(new FieldPath('items', itemId, 'attempts'), Math.max(0, Math.min(10000, Math.round(patch.attempts))));
+  }
+  if (patch.clearLoggedQuestionId) {
+    args.push(new FieldPath('items', itemId, 'loggedQuestionId'), deleteField());
+  } else if (patch.loggedQuestionId !== undefined) {
+    args.push(new FieldPath('items', itemId, 'loggedQuestionId'), patch.loggedQuestionId.slice(0, 128));
+  }
+
+  try {
+    await updateDoc(ref, ...(args as [FieldPath, unknown, ...unknown[]]));
+  } catch (err) {
+    const code = (err as { code?: string })?.code ?? '';
+    if (code === 'not-found') {
+      const initialEntry: Record<string, unknown> = {};
+      if (patch.done !== undefined) initialEntry.done = patch.done;
+      if (patch.done === true && !patch.clearDoneAt) {
+        initialEntry.doneAt = patch.doneAt ?? serverTimestamp();
+      }
+      if (patch.bookmarked !== undefined) initialEntry.bookmarked = patch.bookmarked;
+      if (patch.note !== undefined) initialEntry.note = patch.note.slice(0, 2000);
+      if (patch.attempts !== undefined) initialEntry.attempts = Math.max(0, Math.min(10000, Math.round(patch.attempts)));
+      if (patch.loggedQuestionId !== undefined) initialEntry.loggedQuestionId = patch.loggedQuestionId.slice(0, 128);
+      await setDoc(ref, {
+        updatedAt: serverTimestamp(),
+        items: { [itemId]: initialEntry },
+      });
+      return;
+    }
+    throw err;
+  }
+}
+
+export async function removeA2zItemProgress(
+  uid: string,
+  sectionId: string,
+  itemId: string
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'a2zProgress', sectionId);
+  await updateDoc(
+    ref,
+    new FieldPath('updatedAt'),
+    serverTimestamp(),
+    new FieldPath('items', itemId),
+    deleteField()
+  );
+}
+
+export function subscribeA2zSettings(
+  uid: string,
+  onData: (settings: A2zSettingsDoc | null) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  return subscribeSingleDoc<A2zSettingsDoc>(
+    uid,
+    'a2zSettings',
+    'main',
+    (_id, raw) => ({
+      startedAt: typeof raw.startedAt === 'string' ? raw.startedAt : undefined,
+      paceTargetPerWeek: typeof raw.paceTargetPerWeek === 'number' ? raw.paceTargetPerWeek : undefined,
+      linkOverrides:
+        raw.linkOverrides && typeof raw.linkOverrides === 'object'
+          ? (raw.linkOverrides as Record<string, A2zLinkOverride>)
+          : undefined,
+      collapsedGroups: Array.isArray(raw.collapsedGroups)
+        ? (raw.collapsedGroups as string[])
+        : undefined,
+      lastOpenedItemId:
+        typeof raw.lastOpenedItemId === 'string' ? raw.lastOpenedItemId : undefined,
+      autoLogMode:
+        raw.autoLogMode === 'ask' || raw.autoLogMode === 'always' || raw.autoLogMode === 'never'
+          ? raw.autoLogMode
+          : undefined,
+      syncFromTracker:
+        typeof raw.syncFromTracker === 'boolean' ? raw.syncFromTracker : undefined,
+      weekMapOverrides:
+        raw.weekMapOverrides && typeof raw.weekMapOverrides === 'object'
+          ? (raw.weekMapOverrides as Record<string, string[]>)
+          : undefined,
+    }),
+    onData,
+    onError
+  );
+}
+
+export async function updateA2zSettings(
+  uid: string,
+  patch: Partial<A2zSettingsDoc>
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'a2zSettings', 'main');
+  const cleanPatch: Record<string, unknown> = {};
+  if (patch.startedAt !== undefined) cleanPatch.startedAt = patch.startedAt.slice(0, 64);
+  if (patch.paceTargetPerWeek !== undefined) {
+    cleanPatch.paceTargetPerWeek = Math.max(1, Math.min(200, Math.round(patch.paceTargetPerWeek)));
+  }
+  if (patch.collapsedGroups !== undefined) {
+    cleanPatch.collapsedGroups = patch.collapsedGroups.slice(0, 120);
+  }
+  if (patch.lastOpenedItemId !== undefined) {
+    cleanPatch.lastOpenedItemId = patch.lastOpenedItemId.slice(0, 160);
+  }
+  if (patch.linkOverrides !== undefined) {
+    cleanPatch.linkOverrides = patch.linkOverrides;
+  }
+  if (patch.autoLogMode !== undefined) {
+    cleanPatch.autoLogMode = patch.autoLogMode;
+  }
+  if (patch.syncFromTracker !== undefined) {
+    cleanPatch.syncFromTracker = Boolean(patch.syncFromTracker);
+  }
+  if (patch.weekMapOverrides !== undefined) {
+    cleanPatch.weekMapOverrides = patch.weekMapOverrides;
+  }
+  await setDoc(ref, cleanPatch, { merge: true });
+}
+
+export async function resetAllA2zProgress(uid: string): Promise<number> {
+  const firestore = await requireDb();
+  const colRef = collection(firestore, 'users', uid, 'a2zProgress');
+  const snap = await getDocs(colRef);
+  let deleted = 0;
+  let batch: WriteBatch = writeBatch(firestore);
+  let count = 0;
+
+  for (const d of snap.docs) {
+    batch.delete(d.ref);
+    count += 1;
+    deleted += 1;
+    if (count >= 400) {
+      await batch.commit();
+      batch = writeBatch(firestore);
+      count = 0;
+    }
+  }
+  if (count > 0) {
+    await batch.commit();
+  }
+  await setDoc(
+    doc(firestore, 'users', uid, 'a2zSettings', 'main'),
+    { lastOpenedItemId: '' },
+    { merge: true }
+  );
+  return deleted;
+}
+
+export async function setA2zLinkOverride(
+  uid: string,
+  itemId: string,
+  override: A2zLinkOverride
+): Promise<void> {
+  const clean: Record<string, unknown> = {};
+  if (override.leetcode !== undefined) {
+    const check = validateA2zOverrideUrl(override.leetcode);
+    if (!check.valid || !check.normalized) {
+      throw new Error(check.reason ?? 'Invalid LeetCode override URL');
+    }
+    clean.leetcode = check.normalized;
+  }
+  if (override.tuf !== undefined) {
+    const check = validateA2zOverrideUrl(override.tuf);
+    if (!check.valid || !check.normalized) {
+      throw new Error(check.reason ?? 'Invalid takeUforward override URL');
+    }
+    clean.tuf = check.normalized;
+  }
+
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'a2zSettings', 'main');
+  try {
+    await updateDoc(ref, new FieldPath('linkOverrides', itemId), clean);
+  } catch (err) {
+    const code = (err as { code?: string })?.code ?? '';
+    if (code === 'not-found') {
+      await setDoc(ref, { linkOverrides: { [itemId]: clean } });
+      return;
+    }
+    throw err;
+  }
 }

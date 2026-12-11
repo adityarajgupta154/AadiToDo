@@ -1,5 +1,5 @@
 import { MONTH_THEMES, type MonthNumber } from '@/components/ui/monthThemes';
-import { SEED_MONTHS } from '@/data/roadmap';
+import { SEED_MONTHS } from '@/data/roadmapMeta';
 import type { LeetCodeQuestionDoc, RoadmapTaskDoc, RoadmapWeekDoc, StudyLogDoc } from '@/types';
 import type { ProgressCounts } from './progress';
 import { resolveTaskTrack, TRACK_META } from './taskTrack';

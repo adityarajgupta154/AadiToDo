@@ -1,18 +1,18 @@
-import { format } from 'date-fns';
 import type { User } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { ROADMAP_VERSION } from '@/data/roadmap';
+import { ROADMAP_VERSION } from '@/data/roadmapMeta';
 import { getFirestoreDb } from '@/lib/firebaseDb';
 import type { UserProfile } from '@/types';
+import { formatYmd } from '@/utils/dateYmd';
 import {
   DEFAULT_STREAK_NOTIFICATION_SETTINGS,
   loadCachedNotificationSettings,
   parseNotificationSettings,
   saveCachedNotificationSettings,
-} from '@/utils/streakNotifications';
+} from '@/utils/notificationSettingsStorage';
 
 export async function ensureUserDoc(user: User): Promise<UserProfile> {
-  const today = format(new Date(), 'yyyy-MM-dd');
+  const today = formatYmd(new Date());
   const cachedNotif = loadCachedNotificationSettings();
   const rawEmail = (user.email ?? '').toLowerCase();
   const defaultDisplayName = rawEmail === 'lex.abhijeet15@gmail.com' ? 'Abhijeet' : 'Builder';

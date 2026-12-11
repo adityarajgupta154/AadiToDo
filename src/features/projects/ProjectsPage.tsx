@@ -17,7 +17,7 @@ import {
   useToast,
 } from '@/components/ui';
 import { EMPTY_STATE_COPY } from '@/data/copy';
-import { SEED_MONTHS } from '@/data/roadmap';
+import { SEED_MONTHS } from '@/data/roadmapMeta';
 import { useAuth } from '@/features/auth/useAuth';
 import {
   useProjects,

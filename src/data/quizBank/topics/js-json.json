@@ -1,0 +1,212 @@
+[
+  {
+    "id": "js-json-1",
+    "language": "javascript",
+    "topicId": "js-json",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What do `JSON.stringify({ a: 1 })` and `JSON.parse('{\"a\":1}').a` demonstrate?",
+    "code": "const txt = JSON.stringify({ a: 1 });\nconsole.log(JSON.parse(txt).a);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "1",
+    "options": [
+      "1",
+      "\"1\"",
+      "undefined",
+      "SyntaxError"
+    ],
+    "correctIndex": 0,
+    "explanation": "`JSON.stringify` serializes objects to JSON text; `JSON.parse` restores them into live JS values (`1`)."
+  },
+  {
+    "id": "js-json-2",
+    "language": "javascript",
+    "topicId": "js-json",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which syntax is valid inside a standard JSON file?",
+    "options": [
+      "{ 'name': 'Aadi', // comment }",
+      "{\"name\": \"Aadi\", \"done\": false, \"tags\": [\"js\"]}",
+      "{ name: \"Aadi\", }",
+      "{\"fn\": () => 1}"
+    ],
+    "correctIndex": 1,
+    "explanation": "Strict JSON requires double-quoted keys/strings, NO trailing commas, NO comments, and NO functions or `undefined`."
+  },
+  {
+    "id": "js-json-3",
+    "language": "javascript",
+    "topicId": "js-json",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What JSON string does `JSON.stringify` output when an object contains `undefined` and function properties?",
+    "code": "console.log(JSON.stringify({ a: 1, b: undefined, fn: () => {} }));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "{\"a\":1}",
+    "options": [
+      "{\"a\":1,\"b\":null}",
+      "{\"a\":1}",
+      "{\"a\":1,\"b\":\"undefined\",\"fn\":\"() => {}\"}",
+      "TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "`JSON.stringify` strips object properties with `undefined`, `Function`, or `Symbol` values cleanly."
+  },
+  {
+    "id": "js-json-4",
+    "language": "javascript",
+    "topicId": "js-json",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What does passing `, 2` as the third argument `JSON.stringify(obj, null, 2)` do?",
+    "options": [
+      "Limits depth to 2",
+      "Pretty-prints the JSON string with 2-space indentation",
+      "Parses 2 keys only",
+      "Rounds decimals to 2 places"
+    ],
+    "correctIndex": 1,
+    "explanation": "The optional third space argument formats readable indented JSON (used for exporting backups!)."
+  },
+  {
+    "id": "js-json-5",
+    "language": "javascript",
+    "topicId": "js-json",
+    "difficulty": "easy",
+    "kind": "bug",
+    "question": "What happens when `JSON.parse(\"not valid json\")` executes without `try/catch`?",
+    "options": [
+      "Returns null",
+      "Throws `SyntaxError` and crashes the calling function",
+      "Returns empty object {}",
+      "Logs warning quietly"
+    ],
+    "correctIndex": 1,
+    "explanation": "Always wrap `JSON.parse()` on external/localStorage/user input inside `try / catch`."
+  },
+  {
+    "id": "js-json-6",
+    "language": "javascript",
+    "topicId": "js-json",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "Unlike object keys, how does `JSON.stringify([1, undefined, 3])` serialize `undefined` inside an array?",
+    "code": "console.log(JSON.stringify([1, undefined, 3]));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "[1,null,3]",
+    "options": [
+      "[1,3]",
+      "[1,null,3]",
+      "[1,\"undefined\",3]",
+      "TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "To preserve array indices, `JSON.stringify` converts array slots with `undefined`, functions, or `NaN` into `null`."
+  },
+  {
+    "id": "js-json-7",
+    "language": "javascript",
+    "topicId": "js-json",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What JSON string does `JSON.stringify({ score: NaN })` emit?",
+    "code": "console.log(JSON.stringify({ score: NaN }));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "{\"score\":null}",
+    "options": [
+      "{\"score\":NaN}",
+      "{\"score\":null}",
+      "{}",
+      "TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "JSON has no `NaN` or `Infinity` literal, so `JSON.stringify` serializes them as `null`."
+  },
+  {
+    "id": "js-json-8",
+    "language": "javascript",
+    "topicId": "js-json",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "How do `Date` objects survive `JSON.stringify` -> `JSON.parse` round-trip?",
+    "options": [
+      "Returns live Date object automatically",
+      "Serializes to an ISO-8601 string and parses back as a string (not a `Date` instance unless revived)",
+      "Turns into null",
+      "Throws Error"
+    ],
+    "correctIndex": 1,
+    "explanation": "Dates become ISO strings via `.toJSON()`; pass a reviver or `new Date(iso)` when restoring."
+  },
+  {
+    "id": "js-json-9",
+    "language": "javascript",
+    "topicId": "js-json",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "Passing key whitelist `[\"id\"]` as the 2nd arg of `JSON.stringify`, what string does this log?",
+    "code": "console.log(JSON.stringify({ id: 1, secret: \"x\" }, [\"id\"]));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "{\"id\":1}",
+    "options": [
+      "{\"id\":1,\"secret\":\"x\"}",
+      "{\"id\":1}",
+      "{\"secret\":\"x\"}",
+      "[]"
+    ],
+    "correctIndex": 1,
+    "explanation": "Passing a `replacer` array includes ONLY the whitelisted keys (`{\"id\":1}`)."
+  },
+  {
+    "id": "js-json-10",
+    "language": "javascript",
+    "topicId": "js-json",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens when you call `JSON.stringify(obj)` on an object with a circular reference (`obj.self = obj`)?",
+    "options": [
+      "Prints \"[Circular]\"",
+      "Throws `TypeError: Converting circular structure to JSON`",
+      "Stops after 10 levels",
+      "Returns \"{}\""
+    ],
+    "correctIndex": 1,
+    "explanation": "JSON is strictly a tree format; cyclic references throw a `TypeError`."
+  },
+  {
+    "id": "js-json-11",
+    "language": "javascript",
+    "topicId": "js-json",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "When validating parsed backup JSON from a user file, what should happen right after `JSON.parse`?",
+    "options": [
+      "Trust TypeScript `as Backup` blindly at runtime",
+      "Run explicit runtime type/bounds checks (plain object, arrays, enums, string length) before writing data",
+      "Use eval()",
+      "Mutate window directly"
+    ],
+    "correctIndex": 1,
+    "explanation": "TypeScript types vanish at runtime; schema guards like `validateRoadmapBackup` prevent malformed/oversized data."
+  },
+  {
+    "id": "js-json-12",
+    "language": "javascript",
+    "topicId": "js-json",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `JSON.parse('{\"ok\":true,\"n\":4}').ok` evaluate to?",
+    "code": "console.log(JSON.parse('{\"ok\":true,\"n\":4}').ok);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "true",
+    "options": [
+      "\"true\"",
+      "true",
+      "1",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "JSON booleans parse back into native JS boolean primitives (`true`)."
+  }
+]

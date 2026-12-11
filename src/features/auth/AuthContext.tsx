@@ -5,16 +5,15 @@ import {
 } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { User } from 'firebase/auth';
-import { useToast } from '@/components/ui';
+import { useToast } from '@/components/ui/Toast';
 import { detectAppMode } from '@/hooks/useAppMode';
-import { playSignInSound, playWrongPasswordSound } from '@/lib/audio';
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase';
 import type { UserProfile } from '@/types';
 import {
   loadCachedNotificationSettings,
   parseNotificationSettings,
   saveCachedNotificationSettings,
-} from '@/utils/streakNotifications';
+} from '@/utils/notificationSettingsStorage';
 import { AuthContext } from './useAuth';
 import {
   formatFirebaseAuthErrorCode,
@@ -61,7 +60,7 @@ function formatAuthError(err: unknown): string {
 
 function shouldDeferAuthInit(pathname: string): boolean {
   return (
-    pathname === '/' &&
+    (pathname === '/' || pathname === '/login') &&
     !detectAppMode() &&
     !hasAuthSessionHint()
   );
@@ -76,8 +75,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [signingIn, setSigningIn] = useState(false);
   const [emailVerified, setEmailVerified] = useState(false);
   const [authInitialized, setAuthInitialized] = useState(false);
-  const authDeferred = !authInitialized && shouldDeferAuthInit(pathname);
+  const [authWoken, setAuthWoken] = useState(false);
+  const authDeferred = !authInitialized && !authWoken && shouldDeferAuthInit(pathname);
   const effectiveLoading = isFirebaseConfigured && !authDeferred && loading;
+
+  // On first-time /login visit (no cached auth session), render login form immediately
+  // and wake Firebase Auth only on user interaction or idle (so LCP/TBT stay ultra-low).
+  useEffect(() => {
+    if (!authDeferred || pathname !== '/login' || typeof window === 'undefined') return;
+    const wake = () => setAuthWoken(true);
+    const timer = window.setTimeout(wake, 2400);
+    window.addEventListener('pointerdown', wake, { once: true, passive: true });
+    window.addEventListener('keydown', wake, { once: true, passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', wake);
+      window.removeEventListener('keydown', wake);
+    };
+  }, [authDeferred, pathname]);
 
   useEffect(() => {
     const cachedTheme = window.localStorage.getItem('ai-roadmap-theme');
@@ -229,13 +244,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await signInWithEmailAndPassword(auth, cleanEmail, password);
       setAuthSessionHint(true);
       if (soundCfg.enabled) {
-        void playSignInSound(soundCfg.volume);
+        void import('@/lib/audio').then((m) => m.playSignInSound(soundCfg.volume)).catch(() => {});
       }
       toast.success('Signed in! Welcome back.');
     } catch (err) {
       const code = getFirebaseErrorCode(err);
       if (shouldPlayWrongPasswordSound(code) && soundCfg.enabled) {
-        void playWrongPasswordSound(soundCfg.volume);
+        void import('@/lib/audio').then((m) => m.playWrongPasswordSound(soundCfg.volume)).catch(() => {});
       }
       toast.error(formatAuthError(err));
     } finally {

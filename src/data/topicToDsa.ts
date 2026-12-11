@@ -4,7 +4,8 @@ import {
   toLeetCodeTopicSlug,
   type CuratedProblem,
 } from '@/data/leetcodeProblems';
-import { QUIZ_TOPICS_BY_ID, type QuizDifficultyMode, type QuizLanguage } from '@/data/quizBank';
+import { QUIZ_TOPICS_BY_ID } from '@/data/quizBank/catalog';
+import type { QuizDifficultyMode, QuizLanguage } from '@/data/quizBank/types';
 import type { LeetCodeQuestionDoc } from '@/types';
 import { filterAllowedDsaTopics } from '@/utils/aiQuizShared';
 import { findTrackedMatch } from '@/utils/practiceFinder';

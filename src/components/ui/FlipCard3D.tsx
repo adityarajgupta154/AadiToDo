@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { motion } from 'framer-motion';
-import { SPRINGS, useMotion } from '@/motion';
+import { m } from 'framer-motion';
+import { SPRINGS } from '@/motion/tokens';
+import { useMotion } from '@/motion/useMotion';
 
 export interface FlipCard3DProps {
   front: ReactNode;
@@ -30,7 +31,7 @@ export function FlipCard3D({
       className={`relative min-w-0 max-w-full ${className}`}
       style={{ perspective: '1100px' }}
     >
-      <motion.div
+      <m.div
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={level === 'lite' ? { duration: 0.22, ease: 'easeOut' } : SPRINGS.snappy}
         style={{ transformStyle: 'preserve-3d' }}
@@ -57,7 +58,7 @@ export function FlipCard3D({
         >
           {back}
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }

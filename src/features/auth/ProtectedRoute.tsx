@@ -1,22 +1,50 @@
 import { Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppSplashScreen } from '@/components/layout/AppSplashScreen';
-import { CommandPalette } from '@/components/layout/CommandPalette';
-import { NotificationPanel } from '@/components/notifications/NotificationPanel';
-import { BadgeSyncWatcher } from '@/components/gamification/BadgeSyncWatcher';
-import { GamificationEffectsLayer } from '@/components/gamification/GamificationEffectsLayer';
 import { RoadmapMetricsProvider } from '@/contexts/RoadmapMetricsContext';
 import { StreakProvider } from '@/contexts/StreakContext';
-import { DailyBriefing } from '@/features/briefing/DailyBriefing';
-import { RoadmapMigrationModal } from '@/features/migration/RoadmapMigrationModal';
-import { PracticeFinderModal } from '@/features/practice/PracticeFinderModal';
-import { StreakNotificationWatcher } from '@/hooks/useStreakNotifications';
-import { needsRoadmapMigration } from '@/lib/roadmapMigration';
+import { needsRoadmapMigration } from '@/lib/roadmapMigrationCheck';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { lazyWithRetry } from '@/utils/lazyWithRetry';
-import { formatDateKey } from '@/utils/progress';
+import { formatYmd } from '@/utils/dateYmd';
 import { useAuth } from './useAuth';
 
+const CommandPalette = lazyWithRetry(() =>
+  import('@/components/layout/CommandPalette').then((m) => ({ default: m.CommandPalette }))
+);
+const NotificationPanel = lazyWithRetry(() =>
+  import('@/components/notifications/NotificationPanel').then((m) => ({
+    default: m.NotificationPanel,
+  }))
+);
+const BadgeSyncWatcher = lazyWithRetry(() =>
+  import('@/components/gamification/BadgeSyncWatcher').then((m) => ({
+    default: m.BadgeSyncWatcher,
+  }))
+);
+const GamificationEffectsLayer = lazyWithRetry(() =>
+  import('@/components/gamification/GamificationEffectsLayer').then((m) => ({
+    default: m.GamificationEffectsLayer,
+  }))
+);
+const DailyBriefing = lazyWithRetry(() =>
+  import('@/features/briefing/DailyBriefing').then((m) => ({ default: m.DailyBriefing }))
+);
+const RoadmapMigrationModal = lazyWithRetry(() =>
+  import('@/features/migration/RoadmapMigrationModal').then((m) => ({
+    default: m.RoadmapMigrationModal,
+  }))
+);
+const PracticeFinderModal = lazyWithRetry(() =>
+  import('@/features/practice/PracticeFinderModal').then((m) => ({
+    default: m.PracticeFinderModal,
+  }))
+);
+const StreakNotificationWatcher = lazyWithRetry(() =>
+  import('@/hooks/useStreakNotifications').then((m) => ({
+    default: m.StreakNotificationWatcher,
+  }))
+);
 const FocusModeModal = lazyWithRetry(() =>
   import('@/features/focus/FocusModeModal').then((m) => ({ default: m.FocusModeModal }))
 );
@@ -34,8 +62,53 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
   const roadmapLoading = useRoadmapStore((s) => s.loading);
   const tasks = useRoadmapStore((s) => s.tasks);
   const setBriefingOpen = useRoadmapStore((s) => s.setBriefingOpen);
+  const setCommandPaletteOpen = useRoadmapStore((s) => s.setCommandPaletteOpen);
+  const setShortcutsModalOpen = useRoadmapStore((s) => s.setShortcutsModalOpen);
+
+  const briefingOpen = useRoadmapStore((s) => s.briefingOpen);
+  const practiceModalOpen = useRoadmapStore((s) => s.practiceModalOpen);
+  const commandPaletteOpen = useRoadmapStore((s) => s.commandPaletteOpen);
+  const shortcutsModalOpen = useRoadmapStore((s) => s.shortcutsModalOpen);
+  const notificationPanelOpen = useRoadmapStore((s) => s.notificationPanelOpen);
+  const focusModalOpen = useRoadmapStore((s) => s.focusModalOpen);
+  const weeklyStoryOpen = useRoadmapStore((s) => s.weeklyStoryOpen);
+  const quizModalOpen = useRoadmapStore((s) => s.quizModalOpen);
+
   const autoCheckedForUid = useRef<string | null>(null);
   const migrationPending = Boolean(profile && needsRoadmapMigration(profile, tasks));
+
+  // Lightweight global keyboard shortcuts (loads CommandPalette chunk only when invoked)
+  useEffect(() => {
+    if (!user) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShortcutsModalOpen(false);
+        setCommandPaletteOpen(!useRoadmapStore.getState().commandPaletteOpen);
+        return;
+      }
+      if (e.key === 'Escape' && useRoadmapStore.getState().commandPaletteOpen) {
+        e.preventDefault();
+        setCommandPaletteOpen(false);
+        return;
+      }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName?.toLowerCase();
+        const isEditable =
+          tag === 'input' ||
+          tag === 'textarea' ||
+          tag === 'select' ||
+          Boolean(target?.isContentEditable);
+        if (!isEditable && !useRoadmapStore.getState().commandPaletteOpen) {
+          e.preventDefault();
+          setShortcutsModalOpen(!useRoadmapStore.getState().shortcutsModalOpen);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [setCommandPaletteOpen, setShortcutsModalOpen, user]);
 
   // Handle manifest app shortcut (/app?action=briefing)
   useEffect(() => {
@@ -57,7 +130,7 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
     if (autoCheckedForUid.current === user.uid) return;
     autoCheckedForUid.current = user.uid;
 
-    const todayKey = formatDateKey(new Date());
+    const todayKey = formatYmd(new Date());
     const shouldShow =
       profile.showDailyBriefing !== false && profile.lastBriefingDate !== todayKey;
     if (shouldShow) {
@@ -72,7 +145,7 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
   }, [user]);
 
   if (loading) {
-    return <AppSplashScreen label="Restoring session..." />;
+    return <AppSplashScreen phase="auth" label="Restoring Mission Control session..." />;
   }
 
   if (!user) {
@@ -83,18 +156,18 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
     <RoadmapMetricsProvider>
       <StreakProvider>
         {children ?? <Outlet />}
-        <DailyBriefing />
-        <RoadmapMigrationModal />
-        <PracticeFinderModal />
-        <CommandPalette />
-        <NotificationPanel />
-        <StreakNotificationWatcher />
-        <BadgeSyncWatcher />
-        <GamificationEffectsLayer />
         <Suspense fallback={null}>
-          <FocusModeModal />
-          <WeeklyWrapUpModal />
-          <TopicQuizModal />
+          <StreakNotificationWatcher />
+          <BadgeSyncWatcher />
+          <GamificationEffectsLayer />
+          {briefingOpen && <DailyBriefing />}
+          {migrationPending && <RoadmapMigrationModal />}
+          {practiceModalOpen && <PracticeFinderModal />}
+          {(commandPaletteOpen || shortcutsModalOpen) && <CommandPalette />}
+          {notificationPanelOpen && <NotificationPanel />}
+          {focusModalOpen && <FocusModeModal />}
+          {weeklyStoryOpen && <WeeklyWrapUpModal />}
+          {quizModalOpen && <TopicQuizModal />}
         </Suspense>
       </StreakProvider>
     </RoadmapMetricsProvider>

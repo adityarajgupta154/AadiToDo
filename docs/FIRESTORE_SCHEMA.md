@@ -15,6 +15,8 @@ users/{uid}
 ├── logs/{dateKey}          (yyyy-MM-dd daily study & planned hours)
 ├── resources/{resourceId}  (grouped learning links)
 ├── badges/{badgeId}        (unlocked comic sticker achievements)
+├── a2zProgress/{sectionId} (per-section Striver A2Z Sheet item states & notes)
+├── a2zSettings/main        (A2Z pace target, link overrides, sync & week mapping prefs)
 └── meta/{metaId}           (resumable JSON backup import & v2 roadmap migration journals)
 ```
 
@@ -119,6 +121,24 @@ users/{uid}
 | `badgeId` | `string` | `<= 64` chars |
 | `title` | `string` | `<= 120` chars |
 | `unlockedAt` | `string` | ISO timestamp (`<= 64` chars) |
+
+### `users/{uid}/a2zProgress/{sectionId}`
+| Field | Type | Constraints |
+| --- | --- | --- |
+| `updatedAt` | `timestamp \| string \| null` | Optional server timestamp |
+| `items` | `map<string, map>` | `size <= 100` entries keyed by item ID (`done`, `doneAt?`, `bookmarked?`, `note? <= 2000`, `attempts?`, `loggedQuestionId?`) |
+
+### `users/{uid}/a2zSettings/main`
+| Field | Type | Constraints |
+| --- | --- | --- |
+| `startedAt` | `string` | Optional (`<= 64` chars) |
+| `paceTargetPerWeek` | `int` | Optional (`1 .. 200`) |
+| `linkOverrides` | `map` | Optional HTTPS host-allowlisted overrides (`leetcode`, `tuf`) |
+| `collapsedGroups` | `list<string>` | Optional (`size <= 120`) |
+| `lastOpenedItemId` | `string` | Optional (`<= 160` chars) |
+| `autoLogMode` | `string` | Optional (`'ask' \| 'always' \| 'never'`) |
+| `syncFromTracker` | `boolean` | Optional reverse-sync switch |
+| `weekMapOverrides` | `map<string, list<string>>` | Optional custom A2Z group IDs per week (`size <= 24`, max `30` groups/week) |
 
 ### `users/{uid}/meta/{metaId}`
 | Field | Type | Constraints |

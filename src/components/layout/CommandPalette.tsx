@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
 import {
   BarChart3,
   BookOpen,
@@ -21,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { Modal } from '@/components/ui';
-import { SEED_MONTHS, SEED_WEEKS } from '@/data/roadmap';
+import { SEED_MONTHS, SEED_WEEKS } from '@/data/roadmapMeta';
 import { useAuth } from '@/features/auth/useAuth';
 import { useRoadmapMetrics } from '@/hooks/useRoadmapData';
 import { updateUserSettings } from '@/lib/firestoreService';
@@ -212,6 +212,15 @@ export function CommandPalette() {
         keywords: 'roadmap timeline 24 weeks',
         icon: Map,
         run: closeAnd(() => navigate('/roadmap')),
+      },
+      {
+        id: 'page-a2z',
+        label: "Striver's A2Z DSA Sheet",
+        subtitle: '20-step DSA sheet tracker with LeetCode & takeUforward links',
+        category: 'Pages',
+        keywords: 'a2z striver dsa sheet practice problems',
+        icon: Code2,
+        run: closeAnd(() => navigate('/roadmap/a2z')),
       },
       {
         id: 'page-dsa',

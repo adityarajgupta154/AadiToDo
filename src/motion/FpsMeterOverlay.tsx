@@ -1,16 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
 import { Activity, X } from 'lucide-react';
+import { getRoadmapMetricsComputeCount } from '@/contexts/RoadmapMetricsContext';
+import { getActiveA2zListenerCount } from '@/features/a2z/a2zProgressStore';
+import { getActiveRoadmapListenerCount } from '@/hooks/useRoadmapData';
+import { getSchedulerTelemetry } from '@/lib/scheduler';
+import { getLoadedScrollTrigger } from './gsapLoader';
+import { getObserverTelemetry, getRafLoopCount } from './hooks';
 import { FPS_OVERLAY_TOGGLE_EVENT } from './tokens';
 import { useMotion } from './useMotion';
 
 /**
- * DEV-only floating FPS + Fun Level diagnostic overlay.
+ * DEV-only floating FPS + Fun Level + Listener/Metrics diagnostic overlay.
  * Toggle anywhere via keyboard `Shift+F` or programmatically via `toggleFpsMeterOverlay()`.
  */
 export function FpsMeterOverlay({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const { level, preference, isTabHidden } = useMotion();
   const [open, setOpen] = useState(defaultOpen);
   const [fps, setFps] = useState<number>(60);
+  const [diag, setDiag] = useState<{
+    listeners: number;
+    timers: number;
+    raf: number;
+    observers: number;
+    scrollTriggers: number;
+    metricsRuns: number;
+  }>({
+    listeners: 0,
+    timers: 0,
+    raf: 0,
+    observers: 0,
+    scrollTriggers: 0,
+    metricsRuns: 0,
+  });
   const framesRef = useRef(0);
   const lastTimeRef = useRef(0);
 
@@ -50,6 +71,15 @@ export function FpsMeterOverlay({ defaultOpen = false }: { defaultOpen?: boolean
       if (dt >= 450) {
         const currentFps = Math.round((framesRef.current * 1000) / dt);
         setFps(currentFps);
+        const st = getLoadedScrollTrigger();
+        setDiag({
+          listeners: getActiveRoadmapListenerCount() + getActiveA2zListenerCount(),
+          timers: getSchedulerTelemetry().activeIntervals,
+          raf: getRafLoopCount(),
+          observers: getObserverTelemetry().poolBuckets,
+          scrollTriggers: st ? st.getAll().length : 0,
+          metricsRuns: getRoadmapMetricsComputeCount(),
+        });
         framesRef.current = 0;
         lastTimeRef.current = now;
       }
@@ -75,7 +105,10 @@ export function FpsMeterOverlay({ defaultOpen = false }: { defaultOpen?: boolean
             {level} ({preference})
           </span>
         </div>
-        <div className="text-[10px] font-medium text-slate-300">Shift+F to toggle</div>
+        <div className="text-[10px] font-medium text-slate-300">
+          {diag.listeners} listeners · {diag.timers} timers · {diag.raf} rAF · {diag.observers} obs ·{' '}
+          {diag.scrollTriggers} ST · {diag.metricsRuns} metrics · Shift+F
+        </div>
       </div>
       <button
         type="button"

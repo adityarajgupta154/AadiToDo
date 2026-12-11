@@ -11,7 +11,7 @@ import {
   useHasRoadmapMetricsProvider,
 } from '@/contexts/RoadmapMetricsContext';
 import { StreakProvider, useHasStreakProvider } from '@/contexts/StreakContext';
-import { PushStackRouteTransition } from '@/motion';
+import { PushStackRouteTransition } from '@/motion/PushStack';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { BackToTopButton } from './BackToTopButton';
 import { BottomTabBar } from './BottomTabBar';

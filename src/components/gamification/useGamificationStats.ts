@@ -1,4 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { formatYmd } from '@/utils/dateYmd';
+import { useA2zStore } from '@/features/a2z/a2zProgressStore';
+import type { A2zDifficultyLevel } from '@/data/a2z/types';
 import {
   useBadges,
   useLeetCode,
@@ -33,6 +36,37 @@ export function useGamificationStats(): GamificationSummary {
   const { projects } = useProjects();
   const { badges, badgesReady, recentlyUnlockedBadgeIds } = useBadges();
   const quizAttempts = useQuizAttempts();
+  const a2zProgressBySection = useA2zStore((s) => s.progressBySection);
+  const [a2zLevelMap, setA2zLevelMap] = useState<Map<string, A2zDifficultyLevel | undefined> | null>(null);
+
+  const hasA2zTicks = useMemo(
+    () =>
+      Object.values(a2zProgressBySection).some((doc) =>
+        Object.values(doc?.items ?? {}).some((e) => Boolean(e?.done))
+      ),
+    [a2zProgressBySection]
+  );
+
+  // Lazy-load A2Z item tier lookup ONLY if user has ticked A2Z items (keeps app shell light)
+  useEffect(() => {
+    if (!hasA2zTicks || a2zLevelMap) return;
+    let cancelled = false;
+    void import('@/data/a2z/sheet').then(({ A2Z_SHEET }) => {
+      if (cancelled) return;
+      const map = new Map<string, A2zDifficultyLevel | undefined>();
+      for (const sec of A2Z_SHEET.sections) {
+        for (const grp of sec.groups) {
+          for (const item of grp.items) {
+            map.set(item.id, item.level);
+          }
+        }
+      }
+      setA2zLevelMap(map);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [a2zLevelMap, hasA2zTicks]);
 
   const quizCounts = useMemo(() => {
     let perfect = 0;
@@ -69,6 +103,40 @@ export function useGamificationStats(): GamificationSummary {
 
   const bonusXp = rewards?.bonusXp ?? 0;
 
+  const a2zXp = useMemo(() => {
+    if (!hasA2zTicks || !a2zLevelMap) return 0;
+    const solvedTrackerIds = new Set(
+      questions.filter((q) => q.status === 'Solved').map((q) => q.id)
+    );
+    const byDay = new Map<string, number>();
+    let undatedXp = 0;
+
+    for (const secDoc of Object.values(a2zProgressBySection)) {
+      if (!secDoc?.items) continue;
+      for (const [id, entry] of Object.entries(secDoc.items)) {
+        if (!entry?.done) continue;
+        // Skip items already logged/solved in DSA Tracker so XP is never double-counted
+        if (entry.loggedQuestionId && solvedTrackerIds.has(entry.loggedQuestionId)) continue;
+        const lvl = a2zLevelMap.get(id);
+        const itemXp = lvl === 'Pro' ? 20 : lvl === 'Core' ? 10 : 5;
+        let dateKey = 'undated';
+        if (typeof entry.doneAt === 'string') {
+          const parsed = new Date(entry.doneAt);
+          if (!Number.isNaN(parsed.getTime())) dateKey = formatYmd(parsed);
+        }
+        if (dateKey === 'undated') {
+          undatedXp += itemXp;
+        } else {
+          byDay.set(dateKey, Math.min(120, (byDay.get(dateKey) ?? 0) + itemXp));
+        }
+      }
+    }
+
+    let total = Math.min(120, undatedXp);
+    for (const dayXp of byDay.values()) total += dayXp;
+    return total;
+  }, [a2zLevelMap, a2zProgressBySection, hasA2zTicks, questions]);
+
   const stats: GamificationMetricsInput = useMemo(
     () => ({
       tasksDone: overall.done,
@@ -76,6 +144,7 @@ export function useGamificationStats(): GamificationSummary {
       dsaEasy: dsaCounts.easy,
       dsaMedium: dsaCounts.medium,
       dsaHard: dsaCounts.hard,
+      a2zXp,
       bonusXp,
       currentStreak: streaks.currentStreak,
       longestStreak: streaks.longestStreak,
@@ -85,6 +154,7 @@ export function useGamificationStats(): GamificationSummary {
       quizHighScoreCount: quizCounts.high,
     }),
     [
+      a2zXp,
       bonusXp,
       dsaCounts.easy,
       dsaCounts.hard,

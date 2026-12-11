@@ -1,0 +1,214 @@
+[
+  {
+    "id": "j-op-1",
+    "language": "java",
+    "topicId": "java-operators",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this modulo expression print?",
+    "code": "System.out.println(17 % 5);",
+    "codeLanguage": "java",
+    "options": [
+      "3",
+      "2",
+      "5",
+      "1"
+    ],
+    "correctIndex": 1,
+    "explanation": "17 divided by 5 gives quotient 3 and remainder 2, so 17 % 5 evaluates to 2."
+  },
+  {
+    "id": "j-op-2",
+    "language": "java",
+    "topicId": "java-operators",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What are the printed values of a and b?",
+    "code": "int a = 5;\nint b = ++a;\nSystem.out.println(a + \" \" + b);",
+    "codeLanguage": "java",
+    "options": [
+      "5 5",
+      "5 6",
+      "6 6",
+      "6 5"
+    ],
+    "correctIndex": 2,
+    "explanation": "Prefix ++a increments a first to 6, then returns the new value 6 to assign to b."
+  },
+  {
+    "id": "j-op-3",
+    "language": "java",
+    "topicId": "java-operators",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What are the printed values of a and b?",
+    "code": "int a = 5;\nint b = a++;\nSystem.out.println(a + \" \" + b);",
+    "codeLanguage": "java",
+    "options": [
+      "6 5",
+      "6 6",
+      "5 5",
+      "5 6"
+    ],
+    "correctIndex": 0,
+    "explanation": "Postfix a++ assigns the original value 5 to b first, then increments a to 6."
+  },
+  {
+    "id": "j-op-4",
+    "language": "java",
+    "topicId": "java-operators",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this arithmetic precedence snippet print?",
+    "code": "System.out.println(2 + 3 * 4);",
+    "codeLanguage": "java",
+    "options": [
+      "20",
+      "14",
+      "24",
+      "11"
+    ],
+    "correctIndex": 1,
+    "explanation": "Multiplication * has higher precedence than +, so 3 * 4 = 12 runs first, then 2 + 12 = 14."
+  },
+  {
+    "id": "j-op-5",
+    "language": "java",
+    "topicId": "java-operators",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does the ternary operator evaluate to here?",
+    "code": "int score = 75;\nint bonus = (score >= 60) ? 20 : 10;\nSystem.out.println(bonus);",
+    "codeLanguage": "java",
+    "options": [
+      "10",
+      "20",
+      "true",
+      "false"
+    ],
+    "correctIndex": 1,
+    "explanation": "Since score (75) >= 60 is true, the ternary returns the first expression: 20."
+  },
+  {
+    "id": "j-op-6",
+    "language": "java",
+    "topicId": "java-operators",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which operator tests whether an integer n is even?",
+    "options": [
+      "n / 2 == 0",
+      "n % 2 == 0",
+      "n && 2 == 0",
+      "n ^ 2 == 0"
+    ],
+    "correctIndex": 1,
+    "explanation": "An even integer leaves a remainder of 0 when divided by 2 (n % 2 == 0)."
+  },
+  {
+    "id": "j-op-7",
+    "language": "java",
+    "topicId": "java-operators",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What value of x is printed after short-circuit evaluation?",
+    "code": "boolean flag = false;\nint x = 0;\nif (flag && x++ > 0) {\n  x = 99;\n}\nSystem.out.println(x);",
+    "codeLanguage": "java",
+    "options": [
+      "1",
+      "0",
+      "Compilation error",
+      "Throws exception"
+    ],
+    "correctIndex": 1,
+    "explanation": "In (flag && x++ > 0), flag is false so Java short-circuits && and never runs x++."
+  },
+  {
+    "id": "j-op-8",
+    "language": "java",
+    "topicId": "java-operators",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does this compound assignment snippet print?",
+    "code": "int x = 2;\nx *= 2 + 3;\nSystem.out.println(x);",
+    "codeLanguage": "java",
+    "options": [
+      "15",
+      "12",
+      "10",
+      "9"
+    ],
+    "correctIndex": 2,
+    "explanation": "x *= 2 + 3 evaluates the full RHS (2 + 3 = 5) first, so x = 2 * 5 = 10."
+  },
+  {
+    "id": "j-op-9",
+    "language": "java",
+    "topicId": "java-operators",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What is the result of bitwise AND: 5 & 3?",
+    "code": "System.out.println(5 & 3);",
+    "codeLanguage": "java",
+    "options": [
+      "7",
+      "6",
+      "1",
+      "0"
+    ],
+    "correctIndex": 2,
+    "explanation": "In binary, 5 is 101 and 3 is 011; only the rightmost bit is 1 in both (001 = 1)."
+  },
+  {
+    "id": "j-op-10",
+    "language": "java",
+    "topicId": "java-operators",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does bitwise XOR x ^ x always evaluate to?",
+    "code": "int x = 42;\nSystem.out.println(x ^ x);",
+    "codeLanguage": "java",
+    "options": [
+      "1",
+      "2 * x",
+      "0",
+      "-1"
+    ],
+    "correctIndex": 2,
+    "explanation": "XOR compares matching bits and returns 0 when both bits are identical, so x ^ x is always 0."
+  },
+  {
+    "id": "j-op-11",
+    "language": "java",
+    "topicId": "java-operators",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why is (a & b) != (a && b) important for null guards like (s != null && s.length() > 0)?",
+    "options": [
+      "& also shifts bits right",
+      "&& short-circuits when s is null; & evaluates both sides and throws NullPointerException",
+      "& only works on Strings",
+      "Both behave identically for null checks"
+    ],
+    "correctIndex": 1,
+    "explanation": "Single & evaluates both boolean operands eagerly, crashing on s.length() when s is null; && stops early."
+  },
+  {
+    "id": "j-op-12",
+    "language": "java",
+    "topicId": "java-operators",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does the right shift 12 >> 2 print?",
+    "code": "System.out.println(12 >> 2);",
+    "codeLanguage": "java",
+    "options": [
+      "3",
+      "6",
+      "48",
+      "2"
+    ],
+    "correctIndex": 0,
+    "explanation": "Right-shifting a positive integer by 2 divides by 2^2 = 4, turning 12 into 3."
+  }
+]

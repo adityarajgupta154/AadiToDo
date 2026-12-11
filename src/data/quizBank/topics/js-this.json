@@ -1,0 +1,145 @@
+[
+  {
+    "id": "js-this-1",
+    "language": "javascript",
+    "topicId": "js-this",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "When invoked via method syntax `bot.say()`, what does `this.tag` print?",
+    "code": "const bot = { tag: \"Byte\", say() { return this.tag; } };\nconsole.log(bot.say());",
+    "codeLanguage": "javascript",
+    "expectedOutput": "Byte",
+    "options": [
+      "undefined",
+      "Byte",
+      "bot",
+      "Window"
+    ],
+    "correctIndex": 1,
+    "explanation": "Implicit binding sets `this` to the receiver left of the dot (`bot`), outputting `\"Byte\"`."
+  },
+  {
+    "id": "js-this-2",
+    "language": "javascript",
+    "topicId": "js-this",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "In strict mode, what prints after detaching `const fn = bot.say;` and invoking `fn()` standalone?",
+    "code": "\"use strict\";\nconst bot = { tag: \"Byte\", say() { return this?.tag ?? \"lost\"; } };\nconst fn = bot.say;\nconsole.log(fn());",
+    "codeLanguage": "javascript",
+    "expectedOutput": "lost",
+    "options": [
+      "Byte",
+      "lost",
+      "undefined",
+      "SyntaxError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Detaching a method loses its receiver (`this` becomes `undefined` in strict mode), so optional chaining falls back to `\"lost\"`."
+  },
+  {
+    "id": "js-this-3",
+    "language": "javascript",
+    "topicId": "js-this",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "How does `fn.bind(obj)` differ from `fn.call(obj, a, b)` and `fn.apply(obj, [a, b])`?",
+    "options": [
+      "All three return new bound functions",
+      "`call`/`apply` invoke `fn` IMMEDIATELY (`apply` takes an args array); `bind` returns a new permanently bound function to call later",
+      "`bind` takes only arrays",
+      "`call` fails on objects"
+    ],
+    "correctIndex": 1,
+    "explanation": "Remember: **C**all = Comma-separated immediate, **A**pply = Array immediate, **B**ind = returns a Bound reusable function."
+  },
+  {
+    "id": "js-this-4",
+    "language": "javascript",
+    "topicId": "js-this",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `fn.call({ name: \"Adi\" }, \"Hi\")` print?",
+    "code": "function greet(prefix) { return prefix + \" \" + this.name; }\nconsole.log(greet.call({ name: \"Adi\" }, \"Hi\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "Hi Adi",
+    "options": [
+      "undefined",
+      "Hi Adi",
+      "Hi { name: \"Adi\" }",
+      "TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "`.call(ctx, arg)` immediately calls `fn` with `this` explicitly bound to `{ name: \"Adi\" }`."
+  },
+  {
+    "id": "js-this-5",
+    "language": "javascript",
+    "topicId": "js-this",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "An arrow function returned inside `getPrinter()` inherits lexical `this`. What does `fn()` log even when called standalone?",
+    "code": "const team = {\n  name: \"AI\",\n  getPrinter() {\n    return () => this.name;\n  }\n};\nconst fn = team.getPrinter();\nconsole.log(fn());",
+    "codeLanguage": "javascript",
+    "expectedOutput": "AI",
+    "options": [
+      "undefined",
+      "Window",
+      "AI",
+      "TypeError"
+    ],
+    "correctIndex": 2,
+    "explanation": "Arrow functions capture `this` lexically from `getPrinter()` (`team`), so standalone `fn()` still returns `\"AI\"`."
+  },
+  {
+    "id": "js-this-6",
+    "language": "javascript",
+    "topicId": "js-this",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why is defining an object method directly as an arrow function `const user = { id: 7, getId: () => this.id };` usually a bug?",
+    "options": [
+      "Arrow functions cannot live inside objects",
+      "The arrow captures enclosing outer `this` (global/undefined), NOT `user`, so `user.getId()` returns `undefined`",
+      "Throws SyntaxError",
+      "It doubles id"
+    ],
+    "correctIndex": 1,
+    "explanation": "Object literals `{}` do not create a `this` scope, so object methods should use shorthand `getId() { return this.id; }`."
+  },
+  {
+    "id": "js-this-7",
+    "language": "javascript",
+    "topicId": "js-this",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "When invoking `bound.call({ n: \"second\" })` on an already `.bind()`-bound function, what logs?",
+    "code": "function who() { return this.n; }\nconst bound = who.bind({ n: \"first\" });\nconsole.log(bound.call({ n: \"second\" }));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "first",
+    "options": [
+      "second",
+      "first",
+      "undefined",
+      "TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Once hard-bound via `.bind(a)`, subsequent `.call` or `.apply` calls cannot override `this` — `\"first\"` wins."
+  },
+  {
+    "id": "js-this-8",
+    "language": "javascript",
+    "topicId": "js-this",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What does `new` bind `this` to inside a constructor function `new Person(\"A\")`?",
+    "options": [
+      "Global window",
+      "A brand-new empty object linked to `Person.prototype`",
+      "undefined",
+      "The arguments array"
+    ],
+    "correctIndex": 1,
+    "explanation": "`new` allocates a fresh object, sets its prototype, binds it as `this`, runs the body, and implicitly returns `this`."
+  }
+]

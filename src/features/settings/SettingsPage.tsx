@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import {
   Calendar,
   CheckCircle2,
@@ -53,17 +53,19 @@ import {
   getPendingImportJournal,
   importUserBackup,
   previewUserBackupImport,
-  resetRoadmapToDefault,
-  updateUserSettings,
-  updateUserStartDate,
   type BackupImportPlan,
   type ImportJournalRecord,
   type ImportProgress,
   type RoadmapBackupPayload,
+} from '@/lib/backupImportService';
+import {
+  resetRoadmapToDefault,
+  updateUserSettings,
+  updateUserStartDate,
 } from '@/lib/firestoreService';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import type { ThemeMode, WeekStatus } from '@/types';
-import { formatDateKey, formatShortDateRange } from '@/utils';
+import { formatDateKey, formatShortDateRange } from '@/utils/progress';
 import {
   getHapticsEnabled,
   isHapticsSupported,
@@ -71,8 +73,10 @@ import {
   triggerHaptic,
 } from '@/utils/haptics';
 import { SPRINGS, useMotion, type FunLevelPreference } from '@/motion';
+import { useA2zStore } from '@/features/a2z/a2zProgressStore';
 import { RoadmapCustomiser } from './components/RoadmapCustomiser';
 import { StreakNotificationSettingsCard } from './components/StreakNotificationSettingsCard';
+import { A2zSettingsCard } from './components/A2zSettingsCard';
 
 const STATUS_BADGE: Record<WeekStatus, 'success' | 'danger' | 'info' | 'default'> = {
   Done: 'success',
@@ -138,8 +142,10 @@ export function SettingsPage() {
     preference: funPreference,
     level: activeFunLevel,
     autoDetectedLevel,
+    adaptiveDowngraded,
     fpsEstimate,
     setPreference: setFunPreference,
+    restoreFullMotion,
   } = useMotion();
   const [previewPulseKey, setPreviewPulseKey] = useState(0);
 
@@ -247,8 +253,9 @@ export function SettingsPage() {
     }
   };
 
-  const buildBackupPayload = (): RoadmapBackupPayload =>
-    buildUserBackupPayload({
+  const buildBackupPayload = (): RoadmapBackupPayload => {
+    const a2zState = useA2zStore.getState();
+    return buildUserBackupPayload({
       startDate,
       dailyTargetHours,
       theme: currentTheme,
@@ -258,9 +265,13 @@ export function SettingsPage() {
       projects,
       logs,
       resources,
+      a2zProgress: a2zState.progressBySection,
+      a2zSettings: a2zState.settings,
     });
+  };
 
   const handleExportJson = () => {
+    const a2zState = useA2zStore.getState();
     exportUserBackup({
       startDate,
       dailyTargetHours,
@@ -271,8 +282,10 @@ export function SettingsPage() {
       projects,
       logs,
       resources,
+      a2zProgress: a2zState.progressBySection,
+      a2zSettings: a2zState.settings,
     });
-    toast.success('Full JSON backup downloaded!');
+    toast.success('Full JSON backup (including A2Z progress) downloaded!');
   };
 
   const handleFilePick = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -587,6 +600,20 @@ export function SettingsPage() {
                 );
               })}
             </div>
+
+            {adaptiveDowngraded && (
+              <div
+                data-testid="adaptive-fps-banner"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/60 bg-amber-50/90 px-3 py-2 text-xs dark:border-amber-400/35 dark:bg-amber-950/30"
+              >
+                <span className="font-semibold text-amber-900 dark:text-amber-200">
+                  Smooth mode active: automatically shifted to Lite after slower scroll frames.
+                </span>
+                <Button size="sm" variant="outline" onClick={restoreFullMotion}>
+                  Restore Full
+                </Button>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-poster-pink/45 px-4 py-3">
@@ -1106,6 +1133,9 @@ export function SettingsPage() {
 
       {/* Streak Notifications Settings & Simulator */}
       <StreakNotificationSettingsCard />
+
+      {/* Striver A2Z DSA Sheet Settings */}
+      <A2zSettingsCard />
 
       {/* Task & Week Customiser */}
       <RoadmapCustomiser />

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   ChevronDown,
@@ -21,11 +21,11 @@ import {
   Skeleton,
   type MonthNumber,
 } from '@/components/ui';
-import { SEED_MONTHS } from '@/data/roadmap';
+import { SEED_MONTHS } from '@/data/roadmapMeta';
 import { useRoadmapMetrics, useToggleTask, useWeeks } from '@/hooks/useRoadmapData';
 import { WaterfillLogo } from '@/motion';
 import type { TaskType, WeekStatus } from '@/types';
-import { formatShortDateRange } from '@/utils';
+import { formatShortDateRange } from '@/utils/progress';
 
 const STATUS_BADGE: Record<WeekStatus, 'success' | 'danger' | 'info' | 'default'> = {
   Done: 'success',

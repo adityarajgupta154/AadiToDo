@@ -33,9 +33,9 @@ const FEATURES = [
   {
     Icon: Code2,
     accent: 'month2' as const,
-    title: 'DSA Tracker + Topic Finder',
-    desc: '273 curated Easy/Medium/Hard LeetCode problems by topic, Revisit queue & Month target bars.',
-    detail: 'Segmented Easy/Medium/Hard tabs on mobile plus a filterable Revisit queue.',
+    title: 'DSA Tracker + Striver A2Z Sheet tracker',
+    desc: 'Curated LeetCode Practice Finder, full Striver A2Z DSA Sheet tracker with auto-sync, Revisit queue & Month target bars.',
+    detail: 'Segmented Easy/Medium/Hard tabs on mobile, 24-week A2Z topic mapping, and spaced Revisit deck.',
   },
   {
     Icon: Flame,

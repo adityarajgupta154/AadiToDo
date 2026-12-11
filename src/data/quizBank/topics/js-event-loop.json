@@ -1,0 +1,130 @@
+[
+  {
+    "id": "js-ev-1",
+    "language": "javascript",
+    "topicId": "js-event-loop",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Where do `.then()` Promise callbacks wait compared to `setTimeout(fn, 0)`?",
+    "options": [
+      "Both go to the exact same FIFO queue",
+      "Promises queue in the higher-priority Microtask Queue; `setTimeout` goes to the Macrotask (Task) Queue",
+      "`setTimeout(fn, 0)` always runs BEFORE Promises",
+      "Both run synchronously inside the call stack"
+    ],
+    "correctIndex": 1,
+    "explanation": "After every synchronous script/task finishes, JS drains ALL queued microtasks before running the next macrotask (`setTimeout`)."
+  },
+  {
+    "id": "js-ev-2",
+    "language": "javascript",
+    "topicId": "js-event-loop",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What happens to the UI/rendering when a synchronous `while` loop takes 3 seconds on the main JS thread?",
+    "options": [
+      "Browser spawns another thread silently",
+      "Call stack stays blocked, freezing clicks, scrolling, timers, and animations until the loop finishes",
+      "Only Promises pause",
+      "Only setTimeout stops"
+    ],
+    "correctIndex": 1,
+    "explanation": "JS executes on a single main thread per browsing context; keep tasks short (<50ms) or offload heavy work."
+  },
+  {
+    "id": "js-ev-3",
+    "language": "javascript",
+    "topicId": "js-event-loop",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "In `console.log(\"1\"); setTimeout(() => console.log(\"2\"), 0); Promise.resolve().then(() => console.log(\"3\")); console.log(\"4\");`, what prints?",
+    "options": [
+      "1, 2, 3, 4",
+      "1, 4, 2, 3",
+      "1, 4, 3, 2",
+      "1, 3, 4, 2"
+    ],
+    "correctIndex": 2,
+    "explanation": "Sync `1` and `4` finish first -> microtask queue runs `3` -> next macrotask prints `2`: `1, 4, 3, 2`."
+  },
+  {
+    "id": "js-ev-4",
+    "language": "javascript",
+    "topicId": "js-event-loop",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "In what order do `new Promise(() => console.log(\"A\"))`, `console.log(\"B\")`, and `.then(() => console.log(\"C\"))` print?",
+    "options": [
+      "B, A, C",
+      "A, B, C",
+      "A, C, B",
+      "C, A, B"
+    ],
+    "correctIndex": 1,
+    "explanation": "The `new Promise` executor runs SYNCHRONOUSLY (`A`), then `B`, and finally the `.then()` microtask prints `C`."
+  },
+  {
+    "id": "js-ev-5",
+    "language": "javascript",
+    "topicId": "js-event-loop",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What triggers \"Microtask Starvation\" in the event loop?",
+    "options": [
+      "Running too many setTimeouts",
+      "A microtask recursively scheduling more microtasks (`queueMicrotask`/`.then`) forever, starving rendering and macrotasks",
+      "Awaiting fetch once",
+      "Using requestAnimationFrame"
+    ],
+    "correctIndex": 1,
+    "explanation": "Because JS drains the entire microtask queue before painting or running timers, infinite microtasks freeze the page!"
+  },
+  {
+    "id": "js-ev-6",
+    "language": "javascript",
+    "topicId": "js-event-loop",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "When does `requestAnimationFrame` callback generally execute relative to browser painting?",
+    "options": [
+      "Right before the browser repaints the next display frame (synced to screen refresh rate)",
+      "Every 10ms fixed",
+      "Before Promise microtasks",
+      "Only when the tab is hidden"
+    ],
+    "correctIndex": 0,
+    "explanation": "`rAF` aligns DOM/canvas animations cleanly with display vsync and pauses automatically in hidden background tabs."
+  },
+  {
+    "id": "js-ev-7",
+    "language": "javascript",
+    "topicId": "js-event-loop",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Inside an `async function`, what becomes a microtask continuation when `await expr` runs?",
+    "options": [
+      "Code BEFORE the first `await`",
+      "The lines AFTER `await` execute asynchronously once the awaited Promise settles",
+      "Only `catch` blocks",
+      "The function caller runs inside a Worker"
+    ],
+    "correctIndex": 1,
+    "explanation": "Code before `await` executes synchronously; everything after `await` resumes cleanly as a microtask continuation."
+  },
+  {
+    "id": "js-ev-8",
+    "language": "javascript",
+    "topicId": "js-event-loop",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Does `setTimeout(fn, 100)` guarantee `fn` runs after *exactly* 100ms?",
+    "options": [
+      "Yes, hardware real-time precision",
+      "No — 100ms is the MINIMUM wait before entering the task queue; busy call stacks or nested clamps delay it further",
+      "Runs after 50ms",
+      "Always runs faster than microtasks"
+    ],
+    "correctIndex": 1,
+    "explanation": "Timer delay guarantees minimum wait before queueing, never exact preemption over busy synchronous JS work."
+  }
+]

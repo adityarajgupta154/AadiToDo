@@ -1,6 +1,6 @@
 import { ArrowRight, BrainCircuit, RotateCcw, Sparkles } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
-import { QUIZ_TOPICS_BY_ID } from '@/data/quizBank';
+import { QUIZ_TOPICS_BY_ID } from '@/data/quizBank/catalog';
 import { useQuizStats, useRoadmapMetrics, useTasks } from '@/hooks/useRoadmapData';
 import { playSfx } from '@/lib/soundPack';
 import { useRoadmapStore } from '@/store/useRoadmapStore';

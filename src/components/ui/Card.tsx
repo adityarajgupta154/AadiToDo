@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
-import { useMotion, useTilt } from '@/motion';
+import { useTilt } from '@/motion/hooks';
+import { useMotion } from '@/motion/useMotion';
 import { MONTH_THEMES, type MonthNumber } from './monthThemes';
 
 export type CardRadius = 'sm' | 'md' | 'lg';

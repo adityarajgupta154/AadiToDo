@@ -68,7 +68,11 @@ Preparing for Software + AI Engineering roles across 6 months means juggling doz
   - **AI Custom Topic Generator (`api/generate-quiz.ts`):** For topics outside the bank (e.g. `"Streams API"`, `"Reflection API"`) or via the `"Fresh AI questions"` toggle on bank topics. Calls Google Gemini (`gemini-3.5-flash-lite` default via server-only `GEMINI_MODEL`, `x-goog-api-key` header, `responseJsonSchema`, `thinkingLevel: LOW`) through a Vercel Node serverless endpoint protected by Firebase Admin ID token verification, `OWNER_EMAIL` allowlist, strict CORS, `<topic_data>` prompt-injection isolation, transactional Firestore rate limits (`20/day`, `5/min` per user; `100/day` global), `node:vm` sandbox verification for JS snippets, 14-day `quizCache` (capped at 20 per user), `quizReports` issue reporting, Hinglish/English explanations setting, lower daily AI XP cap (`30 XP/day`), and one-tap fallback to nearest offline bank topics.
 - **Daily Briefing & Smart Today (`DailyBriefing`, `SmartTodaySection`):** Auto-opens once daily (`lastBriefingDate`) with Hinglish copy, planned hours stepper, **Next Best Action** prioritization (`overdue` → `today_task` → `revisit` → `dsa`), Topic Quiz card, and one-tap **Start Focus**.
 - **Focus Mode (Pomodoro):** Lazy-loaded timer (`25/5`, `50/10`, `custom`) with `focused` Mascot mood, draining waterfill timer, Web Audio ambient noise (`Rain`, `Lo-Fi`, `Warm Noise`), Screen Wake Lock API, reload survival via `endTimestamp`, and automatic task time + study log + XP updates.
-- **Daily Quests & Bonus Chest:** 3 daily quests resetting at local midnight (plus optional `"Quiz done"` quest) with an animated `+75 XP` Bonus Chest reward.
+- **Daily Quests & Bonus Chest:** 3 daily quests resetting at local midnight (including rotating `"Solve 2 A2Z problems"` quest option + `"Quiz done"` optional tick) with an animated `+75 XP` Bonus Chest reward.
+- **Striver's A2Z DSA Sheet Tracker (`/roadmap/a2z`, Week/Today/Analytics Integration):**
+  - Full structured tracker across all `20` A2Z sections (`84` groups, `474` problems, `10` optional theory items, `15` contest markers), Basic/Core/Pro stickers, `437` verified exact takeUforward `/practice/dsa/<slug>` links + `232` verified direct LeetCode links (main LeetCode icon hidden unless verified/overridden; `"Search on LeetCode (may not match exactly)"` in the `"..."` menu), notes, bookmarks, custom link overrides, 12-week activity heatmap, and 14-day pace estimator.
+  - Optimized for mobile responsiveness (`React.memo` section/row isolation, lazy group mounting, coalesced Firestore writes) and shared DSA Tracker sync (`Ask` / `Always` / `Never` auto-log modes, duplicate detection by ID/slug/title, safe untick confirmation modal, `"Mark as Stuck"` `[1, 3, 7, 14]`-day spaced revision, reverse tracker sync, `"A2Z This Week"` cards paired with Topic Quiz suggestions, A2Z streak & XP accounting without double counting, and validated JSON backup export/restore).
+  - Attribution: *Sheet by takeUforward (Striver). This app is not affiliated with takeUforward or LeetCode.*
 - **DSA / LeetCode Tracker (`/dsa`), Practice Finder (`/practice`) & Spaced Revision:** Searchable tracker table (responsive cards on mobile), `[1, 3, 7, 14]`-day **Revise Today** 3D flip-card flashcard deck, autocomplete topic finder over `273+` curated LeetCode problems, `"Next Recommended"` pick, one-tap **Mark Solved** with stamp slam feedback, and CSV export.
 - **Streaks & Voice Notifications:** Flame animation scaling with streak length, daily `safe` / `at_risk` / `broken` checks after configurable `warnAfterTime`, worried mascot alerts, 1-hour snooze, Streak Freeze protection (1 token/week), and cached `.mp3` alert playback (`src/lib/audio.ts`).
 - **Portfolio Projects (`/projects`), Study Log (`/log`) & Analytics (`/analytics`):** 3 seeded flagship projects + custom CRUD, daily study logger + 24-week GitHub-style activity heatmap, and lazy-loaded Recharts analytics (weekly hours vs target, DSA difficulty split, weak tags, and quiz topic mastery).
@@ -529,7 +533,13 @@ vercel --prod     # Deploy frontend + /api serverless function to Vercel
 | `npm run lint` | Run ESLint (React Hooks Compiler, TypeScript, and `api/` Node rules) |
 | `npm run typecheck` | Run `tsc --noEmit` strict type check |
 | `npm run validate:quiz` | Validate schema, topic counts & run JS output snippets in `node:vm` (`scripts/validateQuizBank.mjs`) |
-| `npm run check` | Run `lint`, `validate:quiz`, `typecheck`, and `build` sequentially |
+| `npm run a2z:parse` | Parse `docs/a2z-structure.txt` into `src/data/a2z/sheet.ts` (`scripts/parseA2z.mjs`) |
+| `npm run a2z:verify` | Verify mapped LeetCode slugs via GraphQL & update `scripts/a2z-link-report.json` (`scripts/verifyA2zLinks.mjs`) |
+| `npm run a2z:tuf` | Discover & verify exact `takeuforward.org/practice/dsa/<slug>` links via sitemap + throttled checks (`scripts/verifyTufLinks.mjs`) |
+| `npm run check:a2z` | Verify A2Z dataset integrity & host-allowlist safety (`scripts/checkA2zIntegrity.mjs`) |
+| `npm run test:a2z` | Unit test A2Z progress, pace, filters, week mapping quotas & tracker sync dedupe (`tests/a2zSheet.test.mjs`) |
+| `npm run check` | Run `lint`, `validate:quiz`, `check:a2z`, `typecheck`, `build`, and `check:budgets` sequentially |
+| `npm run check:budgets` | Verify gzipped login/app-shell/lazy chunk budgets and SW precache `< 1.5 MB` (`scripts/checkPerfBudgets.mjs`) |
 | `npm run test:audio` | Unit test auth audio mapping, config, and `nuagghhhh-scream_H3TDo14.mp3` task sound wiring |
 | `npm run test:import` | Unit test resumable JSON backup validation & chunked import plan |
 | `npm run test:install` | Unit test PWA install prompt state & 3-day dismiss TTL |
@@ -556,8 +566,10 @@ vercel --prod     # Deploy frontend + /api serverless function to Vercel
 
 ## Performance & Accessibility
 
-- **Bundle Splitting & PWA Precache Hygiene:** Heavy modules (`three`, `recharts`, `gsap`, `lenis`, `firebase/firestore`, `firebase/auth`, `TopicQuizModal`) are code-split lazily. The production build generates `100` Workbox precache entries (`2110.60 KiB`) while keeping 3D/chart/AI chunks out of the critical shell precache.
-- **Mobile & Motion Ergonomics:** `44×44px`+ touch targets (`52px` quiz option rows), `16px+` mobile inputs, safe-area padding, WCAG AA contrast checks (`axe-core`), `aria-live` quiz feedback, and clean static fallbacks under `prefers-reduced-motion` or `Lite` / `Off` Animation Levels.
+- **Bundle Splitting, Smart Prefetching & PWA Precache Hygiene (Task P3):**
+  - Enforced automated build budgets (`npm run check:budgets`): `/login` critical JS **`97.64 KB` gzip** (`< 150 KB`), App Shell + Dashboard **`220.69 KB` gzip** (`< 250 KB`), lazy chunks `<= 200 KB` gzip (explicit `three-vendor` allowlist), and Workbox precache **`16` entries / `537.4 KB`** (`512.32 KB` across `13` matched manifest files, `< 1.5 MB`) with `StaleWhileRevalidate` runtime caching for route chunks and connection-aware idle/hover prefetching (`src/utils/prefetchRoutes.ts`).
+  - Split the `394`-question Quiz Bank into `38` lazy per-topic `.json` chunks (`src/data/quizBank/loader.ts` with `preloadAllQuizTopics` on modal open), deferred secondary Firestore listeners (`450ms` post-paint), replaced `framer-motion` `whileInView` / `layoutId` / `domMax` scroll projection overhead (`0 ms` `measureScroll`) with pooled `IntersectionObserver` + `domAnimation`, deferred `detectWebGLSupport()` into idle mount (`LazyThreeGate`), rewrote `RoadmapTubePour` to GPU `scaleY`, consolidated periodic intervals onto a single visibility-paused `1 Hz` scheduler (`src/lib/scheduler.ts`), added an Adaptive FPS monitor (`MotionProvider` auto-tunes `Auto Full -> Lite` if sustained scroll drops below `40 FPS`), and added an inline `< 2 KB` HTML splash + stage-driven `WaterfillLogo` boot screen + slim `150ms`-delayed top `RouteProgressBar` + layout-preserving route skeletons (`RouteSkeletonFallback`). See [`docs/perf/PERF-REPORT.md`](docs/perf/PERF-REPORT.md) and [`docs/perf/BUDGETS.md`](docs/perf/BUDGETS.md).
+- **Mobile & Motion Ergonomics:** `44×44px`+ touch targets (`52px` quiz option rows), `16px+` mobile inputs, safe-area padding, `content-visibility: auto` on long lists (`> 40` rows), WCAG AA contrast checks (`axe-core`), `aria-live` quiz & boot announcements, and clean static fallbacks under `prefers-reduced-motion` or `Lite` / `Off` Animation Levels.
 
 ---
 
@@ -575,7 +587,7 @@ vercel --prod     # Deploy frontend + /api serverless function to Vercel
 - **Contributing:** Pull requests are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 - **License:** Released under the [MIT License](LICENSE).
 - **Acknowledgements:** Inspired by **Striver**, **NeetCode**, and **LeetCode**; icons by [Lucide](https://lucide.dev/); typography by Google Fonts (`Baloo 2`, `Bangers`, `Caveat`, `Inter`); AI topic quiz generation powered by Google Gemini (`gemini-3.5-flash-lite`).
-- **Disclaimer:** Independent educational study tracker — not affiliated with, endorsed by, or sponsored by LeetCode, Google, Marvel Entertainment, or The Walt Disney Company.
+- **Disclaimer:** Sheet by takeUforward (Striver). Independent educational study tracker — not affiliated with, endorsed by, or sponsored by takeUforward, LeetCode, Google, Marvel Entertainment, or The Walt Disney Company.
 
 ---
 

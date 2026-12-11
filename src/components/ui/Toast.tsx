@@ -1,10 +1,6 @@
 import { useMemo } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 import { create } from 'zustand';
-import { usePrefersReducedMotion } from '@/hooks/useResponsive';
-import { playSfx } from '@/lib/soundPack';
-import { SPRING_CONFIGS } from '@/utils/motion';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -24,7 +20,7 @@ export const useToastStore = create<ToastState>((set) => ({
   toasts: [],
   push: (message, type = 'info', durationMs = 3500) => {
     if (type === 'error') {
-      playSfx('error');
+      void import('@/lib/soundPack').then((s) => s.playSfx('error')).catch(() => {});
     }
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     set((s) => ({ toasts: [...s.toasts, { id, message, type }] }));
@@ -70,7 +66,6 @@ const STYLE_MAP: Record<ToastType, { wrap: string; Icon: typeof Info }> = {
 
 export function ToastContainer({ hasBottomBar = false }: { hasBottomBar?: boolean }) {
   const { toasts, dismiss } = useToastStore();
-  const reduced = usePrefersReducedMotion();
 
   return (
     <div
@@ -81,36 +76,26 @@ export function ToastContainer({ hasBottomBar = false }: { hasBottomBar?: boolea
           : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'
       }`}
     >
-      <AnimatePresence>
-        {toasts.map((t) => {
-          const { wrap, Icon } = STYLE_MAP[t.type];
-          return (
-            <motion.div
-              key={t.id}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
-              transition={
-                reduced
-                  ? { duration: 0.08 }
-                  : SPRING_CONFIGS.bouncy
-              }
-              className={`toy-speech-bubble pointer-events-auto flex items-center gap-2.5 rounded-2xl py-2 pl-3.5 pr-1.5 text-sm font-bold ${wrap}`}
+      {toasts.map((t) => {
+        const { wrap, Icon } = STYLE_MAP[t.type];
+        return (
+          <div
+            key={t.id}
+            className={`toy-speech-bubble pointer-events-auto flex items-center gap-2.5 rounded-2xl py-2 pl-3.5 pr-1.5 text-sm font-bold transition-transform duration-150 ${wrap}`}
+          >
+            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1 [overflow-wrap:break-word]">{t.message}</span>
+            <button
+              type="button"
+              onClick={() => dismiss(t.id)}
+              aria-label="Dismiss notification"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg opacity-75 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
             >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1 [overflow-wrap:break-word]">{t.message}</span>
-              <button
-                type="button"
-                onClick={() => dismiss(t.id)}
-                aria-label="Dismiss notification"
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg opacity-75 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </motion.div>
-          );
-        })}
-      </AnimatePresence>
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
 }

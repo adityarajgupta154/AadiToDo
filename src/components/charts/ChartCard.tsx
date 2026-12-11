@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { m as motion, useReducedMotion } from 'framer-motion';
 import { Button, Card, Mascot, RevealSection, Skeleton } from '@/components/ui';
 
 export const CHART_TOOLTIP_STYLE: CSSProperties = {

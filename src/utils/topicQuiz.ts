@@ -1,5 +1,11 @@
-import { addDays, format, isValid, parseISO } from 'date-fns';
-import { getTopicsForLanguage, QUIZ_QUESTIONS_BY_ID, QUIZ_QUESTIONS_BY_TOPIC, QUIZ_TOPICS_BY_ID } from '@/data/quizBank';
+import { addDays, isValid, parseISO } from 'date-fns';
+import { getTopicsForLanguage, QUIZ_TOPICS_BY_ID } from '@/data/quizBank/catalog';
+import {
+  getCachedQuizQuestionById,
+  getCachedQuizQuestionsForTopic,
+  loadQuizQuestionsByIds,
+  loadQuizQuestionsForTopic,
+} from '@/data/quizBank/loader';
 import type { QuizDifficultyMode, QuizLanguage, QuizQuestion, QuizTopicMeta } from '@/data/quizBank/types';
 import type { QuizAttemptDoc, QuizMasteryLevel, QuizTopicStatsDoc, RoadmapTaskDoc, SmartQuizSuggestion } from '@/types';
 import { formatDateKey } from '@/utils/progress';
@@ -286,6 +292,7 @@ export function selectQuizQuestions(params: {
   recentQuestionIds?: string[];
   count?: number;
   rng?: () => number;
+  questions?: readonly QuizQuestion[];
 }): PresentedQuizQuestion[] {
   const {
     topicId,
@@ -293,9 +300,10 @@ export function selectQuizQuestions(params: {
     recentQuestionIds = [],
     count = QUIZ_QUESTION_COUNT,
     rng = Math.random,
+    questions,
   } = params;
 
-  const bank = QUIZ_QUESTIONS_BY_TOPIC[topicId] ?? [];
+  const bank = [...(questions ?? getCachedQuizQuestionsForTopic(topicId))];
   if (bank.length === 0) return [];
 
   const recentSet = new Set(recentQuestionIds);
@@ -345,6 +353,17 @@ export function selectQuizQuestions(params: {
   return shuffleArray(selected, rng).map((q) => presentQuizQuestion(q, rng));
 }
 
+export async function selectQuizQuestionsAsync(params: {
+  topicId: string;
+  difficulty?: QuizDifficultyMode;
+  recentQuestionIds?: string[];
+  count?: number;
+  rng?: () => number;
+}): Promise<PresentedQuizQuestion[]> {
+  const bank = await loadQuizQuestionsForTopic(params.topicId);
+  return selectQuizQuestions({ ...params, questions: bank });
+}
+
 export function buildPresentedFromQuestionIds(
   questionIds: string[],
   rng: () => number = Math.random
@@ -352,10 +371,19 @@ export function buildPresentedFromQuestionIds(
   const uniqueIds = Array.from(new Set(questionIds));
   const picked: PresentedQuizQuestion[] = [];
   for (const id of uniqueIds) {
-    const q = QUIZ_QUESTIONS_BY_ID.get(id);
+    const q = getCachedQuizQuestionById(id);
     if (q) picked.push(presentQuizQuestion(q, rng));
   }
   return picked;
+}
+
+export async function buildPresentedFromQuestionIdsAsync(
+  questionIds: string[],
+  rng: () => number = Math.random
+): Promise<PresentedQuizQuestion[]> {
+  const uniqueIds = Array.from(new Set(questionIds));
+  const questions = await loadQuizQuestionsByIds(uniqueIds);
+  return questions.map((q) => presentQuizQuestion(q, rng));
 }
 
 export function presentQuestionsBatch(
@@ -559,7 +587,7 @@ export function buildTopicStatsUpdate(params: {
     wrongQuestionIds: nextWrongIds,
     revisitNextAt,
     revisitIntervalDays,
-    lastAttemptAt: attempt.finishedAt || format(new Date(), "yyyy-MM-dd'T'HH:mm:ss.SSSxxx"),
+    lastAttemptAt: attempt.finishedAt || new Date().toISOString(),
   };
 }
 

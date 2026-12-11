@@ -1,0 +1,194 @@
+[
+  {
+    "id": "js-dom-1",
+    "language": "javascript",
+    "topicId": "js-dom-events",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is the difference between `document.querySelector(\".btn\")` and `document.querySelectorAll(\".btn\")`?",
+    "options": [
+      "Identical results",
+      "`querySelector` returns the FIRST matching Element (or `null`); `querySelectorAll` returns a static `NodeList` of all matches",
+      "`querySelectorAll` returns null if empty",
+      "`querySelector` matches only IDs"
+    ],
+    "correctIndex": 1,
+    "explanation": "`querySelector` grabs a single element (`null` if missing); `querySelectorAll` returns an iterable `NodeList` (empty if missing)."
+  },
+  {
+    "id": "js-dom-2",
+    "language": "javascript",
+    "topicId": "js-dom-events",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Why prefer `element.textContent = userText` instead of `element.innerHTML = userText` for untrusted text?",
+    "options": [
+      "textContent renders bold tags automatically",
+      "textContent escapes text safely and prevents XSS script injection while avoiding HTML reparsing",
+      "innerHTML cannot read text",
+      "textContent works only on buttons"
+    ],
+    "correctIndex": 1,
+    "explanation": "Inserting user-supplied strings with `innerHTML` risks XSS vulnerabilities; `textContent` treats input purely as safe plain text."
+  },
+  {
+    "id": "js-dom-3",
+    "language": "javascript",
+    "topicId": "js-dom-events",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "In a `<form>` `submit` event handler, what does `event.preventDefault()` stop?",
+    "options": [
+      "Stops JavaScript execution",
+      "Prevents the browser's default full-page reload / form navigation so JS can handle submission smoothly",
+      "Clears all inputs",
+      "Disables submit button"
+    ],
+    "correctIndex": 1,
+    "explanation": "Without `e.preventDefault()`, submitting an HTML form refreshes or navigates the page."
+  },
+  {
+    "id": "js-dom-4",
+    "language": "javascript",
+    "topicId": "js-dom-events",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is the clean difference between `event.target` and `event.currentTarget`?",
+    "options": [
+      "`target` is the element originally clicked/triggered; `currentTarget` is the element whose listener is currently running",
+      "Both are always the window",
+      "`currentTarget` is only for forms",
+      "`target` ignores child elements"
+    ],
+    "correctIndex": 0,
+    "explanation": "If a `<button>` contains an `<svg>`, clicking the icon makes `e.target` the SVG while `e.currentTarget` stays the `<button>`."
+  },
+  {
+    "id": "js-dom-5",
+    "language": "javascript",
+    "topicId": "js-dom-events",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What does \"event delegation\" attach on a parent `<ul>` instead of 100 individual `<li>` listeners?",
+    "options": [
+      "Deletes child nodes",
+      "Attaches ONE click listener on `<ul>` and checks `e.target.closest(\"li\")` as clicks bubble up",
+      "Uses polling setInterval",
+      "Disables event bubbling"
+    ],
+    "correctIndex": 1,
+    "explanation": "Event delegation uses bubbling to handle dynamic/added list items cleanly with O(1) event listeners."
+  },
+  {
+    "id": "js-dom-6",
+    "language": "javascript",
+    "topicId": "js-dom-events",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "How do you toggle a CSS class `\"active\"` cleanly on a DOM element `el`?",
+    "options": [
+      "el.style.class = \"active\"",
+      "el.classList.toggle(\"active\")",
+      "el.setAttribute(\"toggle\", \"active\")",
+      "el.className += \" active\""
+    ],
+    "correctIndex": 1,
+    "explanation": "`el.classList` provides clean `.add()`, `.remove()`, `.toggle()`, and `.contains()` helpers."
+  },
+  {
+    "id": "js-dom-7",
+    "language": "javascript",
+    "topicId": "js-dom-events",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "In standard DOM propagation, what order do phases run when clicking a nested button?",
+    "options": [
+      "Bubbling -> Target -> Capturing",
+      "Capturing (top down) -> Target -> Bubbling (bottom up)",
+      "Target only",
+      "Parallel random order"
+    ],
+    "correctIndex": 1,
+    "explanation": "Events travel down from `document` to the target (capturing), fire at target, then bubble back up (default listener phase)."
+  },
+  {
+    "id": "js-dom-8",
+    "language": "javascript",
+    "topicId": "js-dom-events",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "When building a Vanilla JS To-Do app with `localStorage`, why wrap `localStorage.setItem` with `JSON.stringify(todos)`?",
+    "options": [
+      "Makes keys expire in 5 minutes",
+      "`localStorage` stores strings only; arrays/objects turn into `\"[object Object]\"` unless JSON-serialized",
+      "Encrypts data automatically",
+      "Allows storing DOM nodes directly"
+    ],
+    "correctIndex": 1,
+    "explanation": "`localStorage` coerces all stored values to strings; always pair `JSON.stringify` on write with `JSON.parse` on read."
+  },
+  {
+    "id": "js-dom-9",
+    "language": "javascript",
+    "topicId": "js-dom-events",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens when `<script src=\"app.js\">` sits inside `<head>` WITHOUT `defer` and calls `document.getElementById(\"root\")`?",
+    "options": [
+      "Waits automatically for HTML",
+      "Returns `null` because the `<body>` elements have not been parsed yet; add `defer` or place script at end of body",
+      "Duplicates #root",
+      "Runs after images load"
+    ],
+    "correctIndex": 1,
+    "explanation": "`<script defer>` downloads in parallel and executes strictly after the DOM is parsed in document order."
+  },
+  {
+    "id": "js-dom-10",
+    "language": "javascript",
+    "topicId": "js-dom-events",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What does `event.stopPropagation()` do inside a child button click handler?",
+    "options": [
+      "Prevents form submission too",
+      "Stops the event from bubbling upward to parent/ancestor listeners",
+      "Removes the listener permanently",
+      "Clears event.target"
+    ],
+    "correctIndex": 1,
+    "explanation": "`stopPropagation()` halts parent listeners while `preventDefault()` cancels browser default actions."
+  },
+  {
+    "id": "js-dom-11",
+    "language": "javascript",
+    "topicId": "js-dom-events",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "How do you access HTML `data-task-id=\"42\"` attribute cleanly from a DOM element `el`?",
+    "options": [
+      "el.data(\"taskId\")",
+      "el.dataset.taskId",
+      "el.props.taskId",
+      "el.meta.taskId"
+    ],
+    "correctIndex": 1,
+    "explanation": "Kebab-case `data-*` attributes automatically map to camelCase strings on `el.dataset`."
+  },
+  {
+    "id": "js-dom-12",
+    "language": "javascript",
+    "topicId": "js-dom-events",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why use `document.createDocumentFragment()` or build elements before attaching when inserting 200 DOM rows?",
+    "options": [
+      "Minimizes repeated browser layout reflows/repaints by committing to the live DOM once",
+      "Enables CSS Grid",
+      "Creates separate shadow roots",
+      "Automatically saves to localStorage"
+    ],
+    "correctIndex": 0,
+    "explanation": "Batching offscreen nodes in a `DocumentFragment` commits all children in a single layout pass."
+  }
+]

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { m as motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Bell, Flame, Search, Sparkles } from 'lucide-react';
 import { Badge, Card, Checkbox, ProgressBar, ProgressRing } from '@/components/ui';
 import { useIsMobile } from '@/hooks/useResponsive';

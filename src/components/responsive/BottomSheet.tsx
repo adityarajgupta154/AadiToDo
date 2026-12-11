@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode, type TouchEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
+import { AnimatePresence, m as motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useIsMobile, usePrefersReducedMotion } from '@/hooks/useResponsive';
 
@@ -21,8 +21,8 @@ const SIZE_CLASSES = {
 };
 
 /**
- * Mobile-first draggable bottom sheet (<768px) that adapts into a centered dialog on md+,
- * complete with safe-area bottom padding, ESC handling, and reduced-motion support.
+ * Mobile-first swipeable bottom sheet (<768px) that adapts into a centered dialog on md+,
+ * using lightweight native touch tracking (zero `domMax` projection runtime overhead).
  */
 export function BottomSheet({
   open,
@@ -37,6 +37,9 @@ export function BottomSheet({
   const isMobile = useIsMobile();
   const reduced = usePrefersReducedMotion();
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
+  const currentOffsetYRef = useRef(0);
 
   useEffect(() => {
     if (!open) return;
@@ -59,13 +62,36 @@ export function BottomSheet({
     };
   }, [onClose, open]);
 
-  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    if (info.offset.y > 100 || info.velocity.y > 500) {
+  const canDrag = isMobile && !reduced;
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if (!canDrag) return;
+    touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    currentOffsetYRef.current = 0;
+  };
+
+  const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
+    if (!canDrag || touchStartYRef.current === null || !sheetRef.current) return;
+    const dy = (e.touches[0]?.clientY ?? touchStartYRef.current) - touchStartYRef.current;
+    if (dy <= 0) {
+      currentOffsetYRef.current = 0;
+      sheetRef.current.style.transform = '';
+      return;
+    }
+    currentOffsetYRef.current = dy * 0.65;
+    sheetRef.current.style.transform = `translate3d(0, ${currentOffsetYRef.current.toFixed(1)}px, 0)`;
+  };
+
+  const handleTouchEnd = () => {
+    if (!canDrag || !sheetRef.current) return;
+    const dy = currentOffsetYRef.current;
+    touchStartYRef.current = null;
+    currentOffsetYRef.current = 0;
+    sheetRef.current.style.transform = '';
+    if (dy > 85) {
       onClose();
     }
   };
-
-  const canDrag = isMobile && !reduced;
 
   return createPortal(
     <AnimatePresence>
@@ -87,10 +113,7 @@ export function BottomSheet({
           />
 
           <motion.div
-            drag={canDrag ? 'y' : false}
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0, bottom: 0.45 }}
-            onDragEnd={canDrag ? handleDragEnd : undefined}
+            ref={sheetRef}
             initial={
               reduced
                 ? { opacity: 0 }
@@ -110,13 +133,24 @@ export function BottomSheet({
             style={{ maxHeight: 'min(92dvh, calc(var(--vv-height, 100dvh) - 0.75rem))' }}
             className={`max-h-dvh-sheet toy-card-sticker relative z-10 flex w-full flex-col overflow-hidden rounded-t-poster-lg bg-white dark:bg-[#151a26] md:rounded-poster ${SIZE_CLASSES[desktopSize]}`}
           >
-            {/* Mobile Drag Indicator */}
-            <div className="flex justify-center pt-2.5 md:hidden" aria-hidden="true">
+            {/* Mobile Drag Handle */}
+            <div
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+              className="flex touch-none justify-center pt-2.5 md:hidden"
+              aria-hidden="true"
+            >
               <span className="h-1.5 w-10 rounded-full bg-ink/20 dark:bg-white/25" />
             </div>
 
             {/* Header */}
-            <div className="toy-gloss-top flex items-start justify-between gap-3 border-b-2 border-[#1F2430]/15 bg-poster-pink/80 px-5 py-3.5 dark:border-white/10 dark:bg-white/5 sm:px-6">
+            <div
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+              className="toy-gloss-top flex items-start justify-between gap-3 border-b-2 border-[#1F2430]/15 bg-poster-pink/80 px-5 py-3.5 dark:border-white/10 dark:bg-white/5 sm:px-6"
+            >
               <div className="min-w-0">
                 <h2 id={headingId} className="font-display text-base font-bold text-ink sm:text-lg">
                   {title}
@@ -139,21 +173,10 @@ export function BottomSheet({
               {children}
             </div>
 
-            {/* Safe-area aware Footer */}
             {footer && (
-              <div
-                className="flex flex-wrap items-center justify-end gap-2 border-t border-black/5 bg-gray-50/80 px-5 py-3 dark:border-white/10 dark:bg-white/5 sm:px-6"
-                style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
-              >
+              <div className="border-t-2 border-[#1F2430]/15 bg-white px-5 py-3 pb-safe-bottom dark:border-white/10 dark:bg-[#151a26] sm:px-6">
                 {footer}
               </div>
-            )}
-            {!footer && (
-              <div
-                className="md:hidden"
-                style={{ height: 'env(safe-area-inset-bottom)' }}
-                aria-hidden="true"
-              />
             )}
           </motion.div>
         </div>

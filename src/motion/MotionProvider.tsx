@@ -1,8 +1,22 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { MotionConfig } from 'framer-motion';
+import { LazyMotion, MotionConfig } from 'framer-motion';
+
+const loadMotionFeatures = () =>
+  new Promise<typeof import('./motionFeatures').default>((resolve) => {
+    const load = () => {
+      void import('./motionFeatures').then((mod) => resolve(mod.default));
+    };
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(load, { timeout: 220 });
+    } else {
+      globalThis.setTimeout(load, 120);
+    }
+  });
 import { MOTION_CHANGE_EVENT } from '@/utils/motion';
+import { decrementRafLoopCount, incrementRafLoopCount } from './hooks';
 import {
   detectAutoFunLevel,
+  FPS_LOW_THRESHOLD,
   readBrowserHardwareSignals,
   readCachedFpsProbe,
   readStoredFunPreference,
@@ -18,6 +32,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     readStoredFunPreference()
   );
   const [fpsEstimate, setFpsEstimate] = useState<number | null>(() => readCachedFpsProbe());
+  const [adaptiveDowngraded, setAdaptiveDowngraded] = useState(false);
   const [osReduced, setOsReduced] = useState<boolean>(() =>
     typeof window !== 'undefined'
       ? Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
@@ -67,11 +82,102 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     return detectAutoFunLevel({ ...signals, prefersReducedMotion: osReduced });
   }, [fpsEstimate, osReduced]);
 
+  const baseAutoLevel = osReduced ? 'off' : autoDetectedLevel;
+  const effectiveAutoLevel: FunLevel =
+    adaptiveDowngraded && baseAutoLevel === 'full' ? 'lite' : baseAutoLevel;
+
   const level: FunLevel = osReduced
     ? 'off'
     : preference === 'auto'
-      ? autoDetectedLevel
+      ? effectiveAutoLevel
       : preference;
+
+  // Adaptive FPS guard: monitors scroll bursts in Auto+Full mode without running an idle loop.
+  // If sustained scroll FPS drops below 40 FPS for ~2.2s+, shifts down to Lite with a notification.
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      osReduced ||
+      preference !== 'auto' ||
+      adaptiveDowngraded ||
+      baseAutoLevel !== 'full' ||
+      isTabHidden
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+    let stopTimerId = 0;
+    let totalFrames = 0;
+    let totalActiveMs = 0;
+    let lastFrameMs = 0;
+    let sampling = false;
+
+    const stopSampling = () => {
+      if (!sampling) return;
+      sampling = false;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+        decrementRafLoopCount();
+      }
+    };
+
+    const tick = (now: number) => {
+      if (!sampling) return;
+      if (lastFrameMs > 0) {
+        const dt = now - lastFrameMs;
+        // Ignore tab-switch spikes > 250ms
+        if (dt > 0 && dt < 250) {
+          totalActiveMs += dt;
+          totalFrames += 1;
+        }
+      }
+      lastFrameMs = now;
+
+      if (totalActiveMs >= 2200 && totalFrames >= 24) {
+        const avgFps = (totalFrames * 1000) / totalActiveMs;
+        if (avgFps < FPS_LOW_THRESHOLD) {
+          stopSampling();
+          setAdaptiveDowngraded(true);
+          void import('@/components/ui/Toast').then(({ useToastStore }) => {
+            useToastStore
+              .getState()
+              .push('Smooth mode turned on (Lite animations for steadier FPS).', 'info', 5500);
+          });
+          return;
+        }
+        // Reset rolling window if FPS stayed healthy
+        totalFrames = 0;
+        totalActiveMs = 0;
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const startBurst = () => {
+      if (stopTimerId) window.clearTimeout(stopTimerId);
+      stopTimerId = window.setTimeout(stopSampling, 1200);
+      if (!sampling) {
+        sampling = true;
+        lastFrameMs = 0;
+        incrementRafLoopCount();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    window.addEventListener('scroll', startBurst, { passive: true });
+    window.addEventListener('wheel', startBurst, { passive: true });
+    window.addEventListener('touchmove', startBurst, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', startBurst);
+      window.removeEventListener('wheel', startBurst);
+      window.removeEventListener('touchmove', startBurst);
+      if (stopTimerId) window.clearTimeout(stopTimerId);
+      stopSampling();
+    };
+  }, [adaptiveDowngraded, baseAutoLevel, isTabHidden, osReduced, preference]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -83,6 +189,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   }, [isTabHidden, level]);
 
   const setPreference = useCallback((next: FunLevelPreference) => {
+    setAdaptiveDowngraded(false);
     writeStoredFunPreference(next);
     setPreferenceState(next);
     if (typeof window !== 'undefined') {
@@ -90,11 +197,16 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const restoreFullMotion = useCallback(() => {
+    setAdaptiveDowngraded(false);
+  }, []);
+
   const value = useMemo<MotionContextValue>(
     () => ({
       preference,
       level,
       autoDetectedLevel,
+      adaptiveDowngraded,
       fpsEstimate,
       isTabHidden,
       reduced: level === 'off',
@@ -103,15 +215,27 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       isOff: level === 'off',
       particleScale: level === 'full' ? 1 : level === 'lite' ? 0.4 : 0,
       setPreference,
+      restoreFullMotion,
     }),
-    [autoDetectedLevel, fpsEstimate, isTabHidden, level, preference, setPreference]
+    [
+      adaptiveDowngraded,
+      autoDetectedLevel,
+      fpsEstimate,
+      isTabHidden,
+      level,
+      preference,
+      restoreFullMotion,
+      setPreference,
+    ]
   );
 
   return (
     <MotionContext.Provider value={value}>
-      <MotionConfig reducedMotion={level === 'off' ? 'always' : 'user'}>
-        {children}
-      </MotionConfig>
+      <LazyMotion features={loadMotionFeatures}>
+        <MotionConfig reducedMotion={level === 'off' ? 'always' : 'user'}>
+          {children}
+        </MotionConfig>
+      </LazyMotion>
     </MotionContext.Provider>
   );
 }

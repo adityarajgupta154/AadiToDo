@@ -1,0 +1,224 @@
+[
+  {
+    "id": "js-op-1",
+    "language": "javascript",
+    "topicId": "js-operators-equality",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What do `5 == \"5\"` and `5 === \"5\"` evaluate to?",
+    "code": "console.log((5 == \"5\") + \" \" + (5 === \"5\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "true false",
+    "options": [
+      "true true",
+      "false false",
+      "true false",
+      "false true"
+    ],
+    "correctIndex": 2,
+    "explanation": "`==` performs type coercion (`true`), whereas strict equality `===` requires matching types and values (`false`)."
+  },
+  {
+    "id": "js-op-2",
+    "language": "javascript",
+    "topicId": "js-operators-equality",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "Why prefer `??` (nullish coalescing) over `||` when a default score might be `0`?",
+    "code": "const pts = 0;\nconsole.log((pts ?? 42) + \" \" + (pts || 42));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "0 42",
+    "options": [
+      "0 42",
+      "42 42",
+      "0 0",
+      "undefined 42"
+    ],
+    "correctIndex": 0,
+    "explanation": "`0 ?? 42` keeps `0` because `??` ONLY falls back for `null` or `undefined`; `0 || 42` treats `0` as falsy and picks `42`."
+  },
+  {
+    "id": "js-op-3",
+    "language": "javascript",
+    "topicId": "js-operators-equality",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `2 ** 3` print in modern JavaScript?",
+    "code": "console.log(2 ** 3);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "8",
+    "options": [
+      "6",
+      "8",
+      "9",
+      "5"
+    ],
+    "correctIndex": 1,
+    "explanation": "The exponentiation operator `**` computes `2` raised to power `3` = `8`."
+  },
+  {
+    "id": "js-op-4",
+    "language": "javascript",
+    "topicId": "js-operators-equality",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does optional chaining `user?.address?.city` return when `user.address` is `undefined`?",
+    "code": "const user = { name: \"Aadi\" };\nconsole.log(user?.address?.city);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "undefined",
+    "options": [
+      "Throws TypeError",
+      "null",
+      "undefined",
+      "\"\""
+    ],
+    "correctIndex": 2,
+    "explanation": "Optional chaining `?.` short-circuits and returns `undefined` instead of crashing when an intermediate link is nullish."
+  },
+  {
+    "id": "js-op-5",
+    "language": "javascript",
+    "topicId": "js-operators-equality",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which equality operator should you use by default in JavaScript?",
+    "options": [
+      "== everywhere",
+      "=== and !== (strict equality)",
+      "= single equals",
+      "Object.assign"
+    ],
+    "correctIndex": 1,
+    "explanation": "Always default to `===` / `!==` so unexpected coercion bugs like `\"\" == 0` never sneak through."
+  },
+  {
+    "id": "js-op-6",
+    "language": "javascript",
+    "topicId": "js-operators-equality",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `null == undefined` vs `null === undefined` print?",
+    "code": "console.log((null == undefined) + \" \" + (null === undefined));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "true false",
+    "options": [
+      "true false",
+      "true true",
+      "false false",
+      "false true"
+    ],
+    "correctIndex": 0,
+    "explanation": "Under loose equality `null == undefined` is `true`, whereas strict equality `null === undefined` is `false`."
+  },
+  {
+    "id": "js-op-7",
+    "language": "javascript",
+    "topicId": "js-operators-equality",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "In JavaScript, what does `&&` return when evaluating `\"hi\" && 42`?",
+    "code": "console.log(\"hi\" && 42);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "42",
+    "options": [
+      "true",
+      "\"hi\"",
+      "42",
+      "false"
+    ],
+    "correctIndex": 2,
+    "explanation": "Logical `&&` returns the actual value of the first falsy operand OR the last operand (`42`), not always a boolean."
+  },
+  {
+    "id": "js-op-8",
+    "language": "javascript",
+    "topicId": "js-operators-equality",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `\"hi\" || \"fallback\"` evaluate to?",
+    "code": "console.log(\"hi\" || \"fallback\");",
+    "codeLanguage": "javascript",
+    "expectedOutput": "hi",
+    "options": [
+      "true",
+      "\"fallback\"",
+      "\"hi\"",
+      "undefined"
+    ],
+    "correctIndex": 2,
+    "explanation": "Logical `||` short-circuits on the first truthy value (`\"hi\"`) and returns it directly."
+  },
+  {
+    "id": "js-op-9",
+    "language": "javascript",
+    "topicId": "js-operators-equality",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "Why are two identical empty objects `{} === {}` unequal in JavaScript?",
+    "code": "const a = {};\nconst b = {};\nconsole.log(a === b);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "false",
+    "options": [
+      "true",
+      "false",
+      "undefined",
+      "SyntaxError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Objects compare by memory reference, not structure; two distinct `{}` literals sit at different references."
+  },
+  {
+    "id": "js-op-10",
+    "language": "javascript",
+    "topicId": "js-operators-equality",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "Unlike Java `7 / 2`, what does JavaScript `7 / 2` print?",
+    "code": "console.log(7 / 2);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "3.5",
+    "options": [
+      "3",
+      "3.5",
+      "3.0",
+      "NaN"
+    ],
+    "correctIndex": 1,
+    "explanation": "JS has a single `Number` floating-point type for integers and decimals, so `7 / 2 === 3.5` (use `Math.floor(7 / 2)` for integer division)."
+  },
+  {
+    "id": "js-op-11",
+    "language": "javascript",
+    "topicId": "js-operators-equality",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What happens when you write `(false ?? true) || false` vs mixing `a ?? b || c` without parentheses?",
+    "options": [
+      "Returns true",
+      "Throws SyntaxError: JS forbids mixing `??` directly with `&&` or `||` without parentheses",
+      "Always returns null",
+      "Converts to bitwise OR"
+    ],
+    "correctIndex": 1,
+    "explanation": "ECMAScript requires explicit parentheses when combining `??` with `||` or `&&` to avoid precedence ambiguity."
+  },
+  {
+    "id": "js-op-12",
+    "language": "javascript",
+    "topicId": "js-operators-equality",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `!!0` evaluate to?",
+    "code": "console.log(!!0);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "false",
+    "options": [
+      "0",
+      "false",
+      "true",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "Double negation `!!` coerces any value cleanly into its strict boolean equivalent (`0` -> `false`)."
+  }
+]

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download, Sparkles } from 'lucide-react';
 import { Badge, Button, Modal, useToast } from '@/components/ui';
-import { ROADMAP_VERSION } from '@/data/roadmap';
+import { ROADMAP_VERSION } from '@/data/roadmapMeta';
 import { useAuth } from '@/features/auth/useAuth';
 import {
   markWhatsNewPendingForUid,

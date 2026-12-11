@@ -27,7 +27,7 @@ export type MascotOutfit = 'classic' | 'cyber-visor' | 'golden-cape' | 'galaxy-s
 export interface DailyQuestItem {
   id: string;
   title: string;
-  kind: 'tasks' | 'dsa' | 'study_minutes';
+  kind: 'tasks' | 'dsa' | 'study_minutes' | 'a2z';
   target: number;
   progress: number;
   xpReward: number;

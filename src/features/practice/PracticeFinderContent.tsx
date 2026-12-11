@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import {
   CheckCircle2,
   Compass,
@@ -31,7 +31,7 @@ import {
 import { DIFFICULTY_BADGE } from '@/features/dsa/dsaConstants';
 import { useLeetCode, useRoadmapMetrics } from '@/hooks/useRoadmapData';
 import { usePrefersReducedMotion } from '@/hooks/useResponsive';
-import { MOTION_VARIANTS, SPRING_CONFIGS } from '@/utils/motion';
+import { MOTION_VARIANTS } from '@/utils/motion';
 import {
   addLeetCodeQuestion,
   updateLeetCodeQuestion,
@@ -348,7 +348,7 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
         : 'border-poster-border/70 bg-white dark:bg-[#151a26]';
 
     const frontFace = (
-      <div className={`flex flex-col justify-between gap-2.5 rounded-poster-sm border p-3 text-xs transition-shadow hover:shadow-md ${cardBorder}`}>
+      <div className={`perf-virtual-card flex flex-col justify-between gap-2.5 rounded-poster-sm border p-3 text-xs transition-shadow hover:shadow-md ${cardBorder}`}>
         <div>
           <div className="flex flex-wrap items-start justify-between gap-1.5">
             <div className="font-display text-xs font-extrabold leading-snug text-ink sm:text-[13px]">
@@ -753,10 +753,8 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
                     {diff} ({displayBuckets[diff].length})
                   </span>
                   {active && (
-                    <motion.span
-                      layoutId="practice-diff-underline"
-                      transition={reduced ? { duration: 0 } : SPRING_CONFIGS.snappy}
-                      className="absolute inset-x-3 bottom-1 h-1 rounded-full bg-brand-red"
+                    <span
+                      className="toy-nav-pill-enter absolute inset-x-3 bottom-1 h-1 rounded-full bg-brand-red"
                       aria-hidden="true"
                     />
                   )}

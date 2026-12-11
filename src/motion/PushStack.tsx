@@ -11,7 +11,7 @@ import {
   type TouchEvent,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from 'framer-motion';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { SPRINGS } from './tokens';
 import { loadGsapMotion } from './gsapLoader';

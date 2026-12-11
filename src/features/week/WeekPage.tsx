@@ -40,6 +40,7 @@ import {
   type MonthNumber,
 } from '@/components/ui';
 import { EMPTY_STATE_COPY } from '@/data/copy';
+import { WeekA2zCard } from '@/features/a2z/WeekA2zCard';
 import { useAuth } from '@/features/auth/useAuth';
 import {
   useMarkWeekComplete,
@@ -59,7 +60,7 @@ import {
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { PourScroll } from '@/motion';
 import type { RoadmapTaskDoc, TaskTrack, TaskType, WeekStatus } from '@/types';
-import { getDeadlineCountdown } from '@/utils';
+import { getDeadlineCountdown } from '@/utils/progress';
 import {
   CORE_TRACK_FILTER_OPTIONS,
   resolveTaskTrack,
@@ -772,6 +773,9 @@ export function WeekPage() {
 
           {/* DSA This Week + Practice Finder Slot */}
           <WeekDsaPanel weekId={weekId} />
+
+          {/* Striver A2Z Sheet Problems for this Week */}
+          <WeekA2zCard weekId={weekId} />
 
           {/* Week Reflection Auto-Save */}
           <Card accent="red" radius="md">

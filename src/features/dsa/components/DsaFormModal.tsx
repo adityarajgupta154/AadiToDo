@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { AlertTriangle, Check, Minus, Plus, Search, Tags } from 'lucide-react';
 import { BottomSheet, Button, Modal } from '@/components/ui';
-import { SEED_WEEKS } from '@/data/roadmap';
+import { SEED_WEEKS } from '@/data/roadmapMeta';
 import type { LeetCodeInput } from '@/lib/firestoreService';
 import type { Difficulty, DsaStatus, LeetCodeQuestionDoc } from '@/types';
 import { formatDateKey } from '@/utils/progress';

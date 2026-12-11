@@ -45,6 +45,8 @@ describe('Task Q1 Topic Quiz Engine', () => {
     ({ buildQuizCacheKey, computeQuestionHash } = await vite.ssrLoadModule('/src/utils/aiQuizShared.ts'));
     ({ LEETCODE_PROBLEMS } = await vite.ssrLoadModule('/src/data/leetcodeProblems.ts'));
     ({ QUIZ_QUESTIONS_BY_TOPIC } = await vite.ssrLoadModule('/src/data/quizBank/index.ts'));
+    const { seedQuizBankCache } = await vite.ssrLoadModule('/src/data/quizBank/loader.ts');
+    seedQuizBankCache(QUIZ_QUESTIONS_BY_TOPIC);
   });
 
   after(async () => {

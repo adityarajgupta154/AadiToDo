@@ -1,0 +1,218 @@
+[
+  {
+    "id": "js-cond-1",
+    "language": "javascript",
+    "topicId": "js-conditionals",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this `if/else` print when `temp` is `0`?",
+    "code": "const temp = 0;\nif (temp <= 10) console.log(\"Freezing\");\nelse console.log(\"Mild\");",
+    "codeLanguage": "javascript",
+    "expectedOutput": "Freezing",
+    "options": [
+      "Freezing",
+      "Mild",
+      "Error",
+      "undefined"
+    ],
+    "correctIndex": 0,
+    "explanation": "`0 <= 10` is true, so the first branch runs and prints Freezing."
+  },
+  {
+    "id": "js-cond-2",
+    "language": "javascript",
+    "topicId": "js-conditionals",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "Because JS `switch` compares with strict `===`, what does switching on `\"1\"` log?",
+    "code": "const code = \"1\";\nswitch (code) {\n  case 1: console.log(\"num\"); break;\n  case \"1\": console.log(\"str\"); break;\n  default: console.log(\"other\");\n}",
+    "codeLanguage": "javascript",
+    "expectedOutput": "str",
+    "options": [
+      "num",
+      "str",
+      "other",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "`switch` uses strict `===`, so string `\"1\"` skips `case 1` and matches `case \"1\"` (\"str\")."
+  },
+  {
+    "id": "js-cond-3",
+    "language": "javascript",
+    "topicId": "js-conditionals",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this ternary conditional assign?",
+    "code": "const age = 17;\nconsole.log(age >= 18 ? \"adult\" : \"minor\");",
+    "codeLanguage": "javascript",
+    "expectedOutput": "minor",
+    "options": [
+      "adult",
+      "minor",
+      "true",
+      "17"
+    ],
+    "correctIndex": 1,
+    "explanation": "Since `age >= 18` is false for `17`, the expression evaluates to `\"minor\"`."
+  },
+  {
+    "id": "js-cond-4",
+    "language": "javascript",
+    "topicId": "js-conditionals",
+    "difficulty": "easy",
+    "kind": "bug",
+    "question": "Why does `if ([])` run the `if` branch even when an array is empty?",
+    "options": [
+      "Arrays coerce to 1",
+      "All objects and arrays (even `[]` and `{}`) are truthy; check `arr.length > 0` instead",
+      "Empty arrays throw error",
+      "JS reverses booleans in if"
+    ],
+    "correctIndex": 1,
+    "explanation": "Empty arrays and objects are still truthy objects in JS; check `arr.length === 0` or `arr.length > 0`."
+  },
+  {
+    "id": "js-cond-5",
+    "language": "javascript",
+    "topicId": "js-conditionals",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What prints when `break` is omitted inside `case \"A\"`?",
+    "code": "let out = \"\";\nswitch (\"A\") {\n  case \"A\": out += \"1\";\n  case \"B\": out += \"2\"; break;\n  default: out += \"3\";\n}\nconsole.log(out);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "12",
+    "options": [
+      "1",
+      "12",
+      "2",
+      "3"
+    ],
+    "correctIndex": 1,
+    "explanation": "Just like Java, JS `switch` cases fall through cleanly until `break` or `return` is reached."
+  },
+  {
+    "id": "js-cond-6",
+    "language": "javascript",
+    "topicId": "js-conditionals",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which check safely handles BOTH `null` and `undefined` in a single expression?",
+    "options": [
+      "x === null",
+      "x == null",
+      "typeof x === \"null\"",
+      "!x"
+    ],
+    "correctIndex": 1,
+    "explanation": "`x == null` returns `true` exclusively for `null` and `undefined` (ignoring `0`, `\"\"`, and `false`)."
+  },
+  {
+    "id": "js-cond-7",
+    "language": "javascript",
+    "topicId": "js-conditionals",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What bug occurs in `if (x = 0) console.log(\"hi\");`?",
+    "options": [
+      "SyntaxError like Java",
+      "Assigns `0` to `x` silently and evaluates condition as `0` (falsy), never entering `if`",
+      "Always prints hi",
+      "Throws TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Unlike Java, JS allows assignments inside `if (...)`, returning the assigned value! Always double-check `===`."
+  },
+  {
+    "id": "js-cond-8",
+    "language": "javascript",
+    "topicId": "js-conditionals",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "In `if (role === \"admin\" || \"mod\")`, what happens for `role = \"guest\"` because `\"mod\"` is a non-empty truthy string?",
+    "code": "const role = \"guest\";\nif (role === \"admin\" || \"mod\") {\n  console.log(\"allowed\");\n}",
+    "codeLanguage": "javascript",
+    "expectedOutput": "allowed",
+    "options": [
+      "Prints nothing",
+      "allowed",
+      "Checks only admin",
+      "SyntaxError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Because `\"mod\"` is a standalone truthy string, `(\"guest\" === \"admin\") || \"mod\"` evaluates to `\"mod\"` (truthy) and prints `allowed`! Always repeat `role === \"mod\"`."
+  },
+  {
+    "id": "js-cond-9",
+    "language": "javascript",
+    "topicId": "js-conditionals",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does chained `if / else if` evaluate for `n = 0`?",
+    "code": "const n = 0;\nif (n > 0) console.log(\"positive\");\nelse if (n === 0) console.log(\"zero\");\nelse console.log(\"negative\");",
+    "codeLanguage": "javascript",
+    "expectedOutput": "zero",
+    "options": [
+      "positive",
+      "zero",
+      "negative",
+      "falsy"
+    ],
+    "correctIndex": 1,
+    "explanation": "`n === 0` matches on the `else if` branch cleanly."
+  },
+  {
+    "id": "js-cond-10",
+    "language": "javascript",
+    "topicId": "js-conditionals",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "When replacing multi-branch `if/else` lookup logic (`\"Mon\" -> 1, \"Tue\" -> 2`), what JS idiom is cleanest?",
+    "options": [
+      "Deeply nested ternaries",
+      "A plain object/Map lookup dictionary like `DAY_MAP[day] ?? 0`",
+      "Multiple eval() calls",
+      "do-while loop"
+    ],
+    "correctIndex": 1,
+    "explanation": "Table/object lookup keeps conditional logic flat, O(1), and easy to extend cleanly."
+  },
+  {
+    "id": "js-cond-11",
+    "language": "javascript",
+    "topicId": "js-conditionals",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does this `if (!isNaN(x))` / `Number.isFinite` guard print?",
+    "code": "const val = Infinity;\nconsole.log(Number.isFinite(val) ? \"valid\" : \"bad\");",
+    "codeLanguage": "javascript",
+    "expectedOutput": "bad",
+    "options": [
+      "bad",
+      "valid",
+      "NaN",
+      "Infinity"
+    ],
+    "correctIndex": 0,
+    "explanation": "`Number.isFinite(Infinity)` returns `false` (unlike `typeof Infinity === \"number\"` which is `true`!)."
+  },
+  {
+    "id": "js-cond-12",
+    "language": "javascript",
+    "topicId": "js-conditionals",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `const msg = a > 10 ? \"big\" : a > 5 ? \"mid\" : \"small\";` evaluate for `a = 7`?",
+    "code": "const a = 7;\nconsole.log(a > 10 ? \"big\" : a > 5 ? \"mid\" : \"small\");",
+    "codeLanguage": "javascript",
+    "expectedOutput": "mid",
+    "options": [
+      "big",
+      "mid",
+      "small",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "`7 > 10` is false, so the second branch `7 > 5` is evaluated and returns `\"mid\"`."
+  }
+]

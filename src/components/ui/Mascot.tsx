@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState, type HTMLAttributes } from 'react';
+import { observeIntersectionPooled } from '@/motion/hooks';
+import { useMotion } from '@/motion/useMotion';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import type { MascotOutfit } from '@/types';
 
@@ -67,16 +69,26 @@ export function Mascot({
         : { b0: '#FFFFFF', b1: '#FFF7ED', b2: '#E2E8F0' };
   const uid = useId();
   const px = typeof size === 'number' ? size : SIZE_MAP[size];
-  const isAnimated = animate && mood !== 'sleepy';
-  const showSparkles = mood === 'celebrating' || mood === 'cheering';
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const { level, isTabHidden } = useMotion();
   const [gaze, setGaze] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [inView, setInView] = useState(true);
+
+  const isAnimated = animate && level !== 'off' && mood !== 'sleepy' && inView && !isTabHidden;
+  const showSparkles = level !== 'off' && (mood === 'celebrating' || mood === 'cheering');
 
   useEffect(() => {
-    if (!trackPointer || !isAnimated) return;
+    const el = svgRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    return observeIntersectionPooled(el, 0.01, '0px', (visible) => {
+      setInView(visible);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!trackPointer || !isAnimated || level !== 'full') return;
     if (typeof window === 'undefined') return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    if (document.documentElement.classList.contains('reduce-motion')) return;
+    if (window.matchMedia?.('(pointer: coarse)').matches) return;
 
     let rafId = 0;
     const updateGaze = (clientX: number, clientY: number) => {
@@ -110,9 +122,9 @@ export function Mascot({
       window.removeEventListener('pointermove', onPointerMove);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [isAnimated, mood, trackPointer]);
+  }, [isAnimated, level, mood, trackPointer]);
 
-  const effectiveGaze = isAnimated && trackPointer ? gaze : { x: 0, y: 0 };
+  const effectiveGaze = isAnimated && trackPointer && level === 'full' ? gaze : { x: 0, y: 0 };
 
   return (
     <div

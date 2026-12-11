@@ -596,6 +596,132 @@ service cloud.firestore {
         && isStr(d.createdAt, 64);
     }
 
+    function isValidA2zUrl(u) {
+      return u is string
+        && u.size() >= 10
+        && u.size() <= 500
+        && u.matches('^https://([a-z0-9-]+\\.)?(leetcode\\.com|takeuforward\\.org|geeksforgeeks\\.org|codingninjas\\.com|youtube\\.com|github\\.com)(/.*|\\?.*)?$');
+    }
+
+    function isValidA2zOverrideEntry(o) {
+      return o is map
+        && o.size() <= 2
+        && o.keys().hasOnly(['leetcode', 'tuf'])
+        && (!('leetcode' in o) || o.leetcode == null || isValidA2zUrl(o.leetcode))
+        && (!('tuf' in o) || o.tuf == null || isValidA2zUrl(o.tuf));
+    }
+
+    function isValidA2zOverrideAt(vals, idx) {
+      return vals.size() <= idx || isValidA2zOverrideEntry(vals[idx]);
+    }
+
+    function isValidA2zOverridesMap(m) {
+      return m is map
+        && m.size() <= 200
+        && isValidA2zOverrideAt(m.values(), 0)
+        && isValidA2zOverrideAt(m.values(), 1)
+        && isValidA2zOverrideAt(m.values(), 2)
+        && isValidA2zOverrideAt(m.values(), 3)
+        && isValidA2zOverrideAt(m.values(), 4)
+        && isValidA2zOverrideAt(m.values(), 5)
+        && isValidA2zOverrideAt(m.values(), 6)
+        && isValidA2zOverrideAt(m.values(), 7)
+        && isValidA2zOverrideAt(m.values(), 8)
+        && isValidA2zOverrideAt(m.values(), 9)
+        && isValidA2zOverrideAt(m.values(), 10)
+        && isValidA2zOverrideAt(m.values(), 11)
+        && isValidA2zOverrideAt(m.values(), 12)
+        && isValidA2zOverrideAt(m.values(), 13)
+        && isValidA2zOverrideAt(m.values(), 14)
+        && isValidA2zOverrideAt(m.values(), 15)
+        && isValidA2zOverrideAt(m.values(), 16)
+        && isValidA2zOverrideAt(m.values(), 17)
+        && isValidA2zOverrideAt(m.values(), 18)
+        && isValidA2zOverrideAt(m.values(), 19);
+    }
+
+    function isValidA2zProgressItem(e) {
+      return e is map
+        && e.size() <= 6
+        && e.keys().hasOnly([
+          'done',
+          'doneAt',
+          'bookmarked',
+          'note',
+          'attempts',
+          'loggedQuestionId'
+        ])
+        && (!('done' in e) || e.done is bool)
+        && (!('doneAt' in e) || isTimestampOrStrOrNull(e.doneAt))
+        && (!('bookmarked' in e) || e.bookmarked is bool)
+        && isOptStr(e, 'note', 2000)
+        && (!('attempts' in e) || (e.attempts is int && e.attempts >= 0 && e.attempts <= 10000))
+        && isOptStr(e, 'loggedQuestionId', 128);
+    }
+
+    function isValidA2zProgressItemAt(vals, idx) {
+      return vals.size() <= idx || isValidA2zProgressItem(vals[idx]);
+    }
+
+    function isValidA2zProgressSection(d) {
+      return d.keys().hasOnly(['updatedAt', 'items'])
+        && d.keys().hasAll(['items'])
+        && (!('updatedAt' in d) || isTimestampOrStrOrNull(d.updatedAt))
+        && d.items is map
+        && d.items.size() <= 100
+        && isValidA2zProgressItemAt(d.items.values(), 0)
+        && isValidA2zProgressItemAt(d.items.values(), 1)
+        && isValidA2zProgressItemAt(d.items.values(), 2)
+        && isValidA2zProgressItemAt(d.items.values(), 3)
+        && isValidA2zProgressItemAt(d.items.values(), 4)
+        && isValidA2zProgressItemAt(d.items.values(), 5)
+        && isValidA2zProgressItemAt(d.items.values(), 6)
+        && isValidA2zProgressItemAt(d.items.values(), 7)
+        && isValidA2zProgressItemAt(d.items.values(), 8)
+        && isValidA2zProgressItemAt(d.items.values(), 9)
+        && isValidA2zProgressItemAt(d.items.values(), 10)
+        && isValidA2zProgressItemAt(d.items.values(), 11)
+        && isValidA2zProgressItemAt(d.items.values(), 12)
+        && isValidA2zProgressItemAt(d.items.values(), 13)
+        && isValidA2zProgressItemAt(d.items.values(), 14);
+    }
+
+    function isValidA2zWeekMapEntryAt(vals, idx) {
+      return vals.size() <= idx || (vals[idx] is list && vals[idx].size() <= 30);
+    }
+
+    function isValidA2zWeekMapOverrides(m) {
+      return m is map
+        && m.size() <= 24
+        && isValidA2zWeekMapEntryAt(m.values(), 0)
+        && isValidA2zWeekMapEntryAt(m.values(), 1)
+        && isValidA2zWeekMapEntryAt(m.values(), 2)
+        && isValidA2zWeekMapEntryAt(m.values(), 3)
+        && isValidA2zWeekMapEntryAt(m.values(), 4)
+        && isValidA2zWeekMapEntryAt(m.values(), 5);
+    }
+
+    function isValidA2zSettings(d) {
+      return d.keys().hasOnly([
+          'startedAt',
+          'paceTargetPerWeek',
+          'linkOverrides',
+          'collapsedGroups',
+          'lastOpenedItemId',
+          'autoLogMode',
+          'syncFromTracker',
+          'weekMapOverrides'
+        ])
+        && isOptStr(d, 'startedAt', 64)
+        && (!('paceTargetPerWeek' in d) || (d.paceTargetPerWeek is int && d.paceTargetPerWeek >= 1 && d.paceTargetPerWeek <= 200))
+        && (!('linkOverrides' in d) || isValidA2zOverridesMap(d.linkOverrides))
+        && isOptList(d, 'collapsedGroups', 120)
+        && isOptStr(d, 'lastOpenedItemId', 160)
+        && (!('autoLogMode' in d) || d.autoLogMode in ['ask', 'always', 'never'])
+        && (!('syncFromTracker' in d) || d.syncFromTracker is bool)
+        && (!('weekMapOverrides' in d) || isValidA2zWeekMapOverrides(d.weekMapOverrides));
+    }
+
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid) && isValidUserDoc(request.resource.data);
@@ -689,6 +815,16 @@ service cloud.firestore {
       match /quizReports/{reportId} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && isStr(reportId, 128) && isValidQuizReport(request.resource.data, reportId);
+      }
+
+      match /a2zProgress/{sectionId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isStr(sectionId, 80) && isValidA2zProgressSection(request.resource.data);
+      }
+
+      match /a2zSettings/{settingId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && settingId == 'main' && isValidA2zSettings(request.resource.data);
       }
     }
 

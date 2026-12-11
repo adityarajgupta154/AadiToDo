@@ -8,6 +8,8 @@ export interface MotionContextValue {
   level: FunLevel;
   /** Hardware-detected automatic mode ignoring manual overrides */
   autoDetectedLevel: FunLevel;
+  /** True when adaptive FPS monitor downgraded Auto Full -> Lite during slow scroll */
+  adaptiveDowngraded: boolean;
   /** Result of first-launch 1s FPS probe (null until sampled) */
   fpsEstimate: number | null;
   /** True when tab is hidden (document.visibilityState === 'hidden') */
@@ -20,12 +22,14 @@ export interface MotionContextValue {
   /** 1.0 in Full, 0.4 in Lite, 0 in Off */
   particleScale: number;
   setPreference: (next: FunLevelPreference) => void;
+  restoreFullMotion: () => void;
 }
 
 const DEFAULT_CONTEXT: MotionContextValue = {
   preference: 'auto',
   level: 'full',
   autoDetectedLevel: 'full',
+  adaptiveDowngraded: false,
   fpsEstimate: null,
   isTabHidden: false,
   reduced: false,
@@ -34,6 +38,7 @@ const DEFAULT_CONTEXT: MotionContextValue = {
   isOff: false,
   particleScale: 1,
   setPreference: () => {},
+  restoreFullMotion: () => {},
 };
 
 export const MotionContext = createContext<MotionContextValue>(DEFAULT_CONTEXT);

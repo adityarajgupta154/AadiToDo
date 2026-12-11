@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { MONTH_THEMES } from '@/components/ui';
-import { SEED_MONTHS } from '@/data/roadmap';
+import { SEED_MONTHS } from '@/data/roadmapMeta';
 import { useIsMobile } from '@/hooks/useResponsive';
 import { PourScroll, useMotion, useScrollProgress, type PourMarker } from '@/motion';
 

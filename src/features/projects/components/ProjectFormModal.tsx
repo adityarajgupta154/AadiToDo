@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button, Modal } from '@/components/ui';
-import { SEED_MONTHS } from '@/data/roadmap';
+import { SEED_MONTHS } from '@/data/roadmapMeta';
 import type { ProjectInput } from '@/lib/firestoreService';
 import type { MonthNumber, ProjectDoc, ProjectMilestone, ProjectStatus } from '@/types';
 

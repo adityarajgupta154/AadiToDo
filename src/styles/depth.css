@@ -389,8 +389,61 @@ html.motion-paused .skeleton-shimmer::after {
   animation-play-state: paused !important;
 }
 
-/* Lite mode disables costly blur effects while preserving clean crisp transitions */
+/* Lite mode & narrow phones disable costly blur effects while preserving crisp surfaces */
 html.motion-lite [class*='backdrop-blur'],
 html.motion-lite [class*='blur-'] {
   backdrop-filter: none !important;
+}
+
+html.motion-lite .mascot-cape {
+  animation-duration: 4.8s;
+}
+
+html.motion-lite .skeleton-shimmer::after,
+html.reduce-motion .skeleton-shimmer::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+@media (max-width: 767px) {
+  [class*='backdrop-blur'] {
+    backdrop-filter: none !important;
+  }
+}
+
+/* S4 + P3: Row isolation & content-visibility skips layout/paint for off-screen rows in long lists */
+.a2z-row-item {
+  contain: style;
+}
+
+.perf-virtual-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 84px;
+  contain: layout style paint;
+}
+
+.perf-virtual-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 168px;
+  contain: layout style paint;
+}
+
+@keyframes pillPop {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.toy-nav-pill-enter {
+  animation: pillPop 180ms cubic-bezier(0.34, 1.35, 0.64, 1) both;
+}
+
+html.reduce-motion .toy-nav-pill-enter,
+html.motion-lite .toy-nav-pill-enter {
+  animation: none !important;
 }

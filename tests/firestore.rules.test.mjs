@@ -1,3 +1,4 @@
+
 import fs from 'node:fs';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import {
@@ -5,7 +6,16 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  deleteDoc,
+  deleteField,
+  doc,
+  FieldPath,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
 
 const OWNER_UID = 'owner-uid-1';
 const OWNER_EMAIL = 'adityarajguptacahs@gmail.com';
@@ -306,14 +316,14 @@ describe('firestore.rules security & schema checks', () => {
       })
     );
     await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'rewards', 'summary'), {
-        bonusXp: 120,
-        freezeTokens: 1,
-        freezeWeekKey: '2026-W01',
-        frozenDateKeys: ['2026-01-01'],
-        unlockedOutfits: ['classic', 'cyber-visor'],
-        lastCelebratedLevel: 2,
-        updatedAt: '2026-01-02T10:30:00.000Z',
-      })
+      bonusXp: 120,
+      freezeTokens: 1,
+      freezeWeekKey: '2026-W01',
+      frozenDateKeys: ['2026-01-01'],
+      unlockedOutfits: ['classic', 'cyber-visor'],
+      lastCelebratedLevel: 2,
+      updatedAt: '2026-01-02T10:30:00.000Z',
+    })
     );
     await assertSucceeds(
       setDoc(
@@ -325,6 +335,60 @@ describe('firestore.rules security & schema checks', () => {
       setDoc(doc(db, 'users', OWNER_UID, 'quizReports', VALID_QUIZ_REPORT.id), VALID_QUIZ_REPORT)
     );
     await assertSucceeds(getDoc(doc(db, 'users', OWNER_UID, 'meta', 'quizUsage')));
+
+    // A2Z Progress & Settings (FieldPath with slash item IDs, undo via deleteField)
+    await assertSucceeds(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zProgress', 'arrays'), {
+        updatedAt: serverTimestamp(),
+        items: {
+          'arrays/faqs-medium/two-sum': {
+            done: true,
+            doneAt: serverTimestamp(),
+            bookmarked: true,
+            note: 'HashMap O(n) pass',
+            attempts: 1,
+          },
+        },
+      })
+    );
+    await assertSucceeds(
+      updateDoc(
+        doc(db, 'users', OWNER_UID, 'a2zProgress', 'arrays'),
+        new FieldPath('items', 'arrays/faqs-medium/3-sum', 'done'),
+        true,
+        new FieldPath('items', 'arrays/faqs-medium/3-sum', 'note'),
+        'Sort + two pointers',
+        new FieldPath('updatedAt'),
+        serverTimestamp()
+      )
+    );
+    await assertSucceeds(
+      updateDoc(
+        doc(db, 'users', OWNER_UID, 'a2zProgress', 'arrays'),
+        new FieldPath('items', 'arrays/faqs-medium/two-sum', 'done'),
+        false,
+        new FieldPath('items', 'arrays/faqs-medium/two-sum', 'doneAt'),
+        deleteField()
+      )
+    );
+    await assertSucceeds(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zSettings', 'main'), {
+        startedAt: '2026-12-11',
+        paceTargetPerWeek: 15,
+        linkOverrides: {
+          'arrays/faqs-medium/leaders-in-an-array': {
+            leetcode: 'https://leetcode.com/problems/buildings-with-an-ocean-view/',
+            tuf: 'https://takeuforward.org/practice/dsa/leaders-in-an-array',
+          },
+        },
+        collapsedGroups: ['arrays/fundamentals'],
+        lastOpenedItemId: 'arrays/faqs-medium/two-sum',
+        autoLogMode: 'ask',
+        syncFromTracker: true,
+        weekMapOverrides: { w1: ['beginner-problems/language-basics'] },
+      })
+    );
+
     await assertSucceeds(deleteDoc(doc(db, 'users', OWNER_UID, 'tasks', 't1')));
   });
 
@@ -505,6 +569,81 @@ describe('firestore.rules security & schema checks', () => {
     );
     await assertFails(
       setDoc(doc(nonOwnerDb(), 'users', OWNER_UID, 'quizCache', VALID_QUIZ_CACHE.cacheKey), VALID_QUIZ_CACHE)
+    );
+
+    // A2Z negative rules: non-owner denied, oversized note denied, bad URL host denied, unknown huge payload denied
+    await assertFails(
+      setDoc(doc(nonOwnerDb(), 'users', OWNER_UID, 'a2zProgress', 'arrays'), {
+        updatedAt: '2026-12-11',
+        items: {},
+      })
+    );
+    await assertFails(
+      getDoc(doc(nonOwnerDb(), 'users', OWNER_UID, 'a2zSettings', 'main'))
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zSettings', 'main'), {
+        autoLogMode: 'invalid-mode',
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zProgress', 'arrays'), {
+        updatedAt: '2026-12-11',
+        items: {
+          'arrays/faqs-medium/two-sum': {
+            done: true,
+            note: 'n'.repeat(2005),
+          },
+        },
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zSettings', 'main'), {
+        linkOverrides: {
+          'arrays/faqs-medium/two-sum': {
+            leetcode: 'https://evil.example.com/phish',
+          },
+        },
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zSettings', 'main'), {
+        linkOverrides: {
+          'arrays/faqs-medium/two-sum': {
+            tuf: 'http://takeuforward.org/practice/dsa/two-sum',
+          },
+        },
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zSettings', 'other-doc'), {
+        paceTargetPerWeek: 10,
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zSettings', 'main'), {
+        autoLogMode: 'invalid-mode',
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zProgress', 'arrays'), {
+        updatedAt: '2026-12-11',
+        items: {},
+        unexpectedGiantBlob: 'x'.repeat(5000),
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zSettings', 'main'), {
+        autoLogMode: 'invalid-mode',
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zProgress', 'arrays'), {
+        updatedAt: '2026-12-11',
+        items: Object.fromEntries(
+          Array.from({ length: 101 }, (_, i) => [`item-${i}`, { done: false }])
+        ),
+      })
     );
   });
 

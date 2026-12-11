@@ -31,58 +31,94 @@ function servePublicAudioPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
+import { gzipSync } from 'node:zlib';
+
+/** Generates an interactive standalone treemap + chunk/module size report when ANALYZE_BUNDLE_OUT is set */
+function bundleVisualizerPlugin(): Plugin {
+  return {
+    name: 'bundle-visualizer-html',
+    generateBundle(_options, bundle) {
+      const outFile = process.env.ANALYZE_BUNDLE_OUT;
+      if (!outFile) return;
+
+      const chunks = Object.values(bundle)
+        .filter((item): item is Extract<typeof item, { type: 'chunk' }> => item.type === 'chunk')
+        .map((chunk) => {
+          const rawBytes = Buffer.byteLength(chunk.code, 'utf8');
+          const gzipBytes = gzipSync(Buffer.from(chunk.code, 'utf8')).length;
+          const modules = Object.entries(chunk.modules)
+            .map(([id, mod]) => ({
+              id: id.replace(/^.*?[\\/](?=node_modules|src)/, ''),
+              bytes: mod.renderedLength,
+            }))
+            .sort((a, b) => b.bytes - a.bytes)
+            .slice(0, 12);
+          return {
+            fileName: chunk.fileName,
+            isEntry: chunk.isEntry,
+            isDynamicEntry: chunk.isDynamicEntry,
+            rawKB: Number((rawBytes / 1024).toFixed(2)),
+            gzipKB: Number((gzipBytes / 1024).toFixed(2)),
+            modules,
+          };
+        })
+        .sort((a, b) => b.gzipKB - a.gzipKB);
+
+      const totalRawKB = chunks.reduce((s, c) => s + c.rawKB, 0).toFixed(2);
+      const totalGzipKB = chunks.reduce((s, c) => s + c.gzipKB, 0).toFixed(2);
+
+      const rowsHtml = chunks
+        .map(
+          (c) => `<tr>
+<td><code>${c.fileName}</code></td>
+<td>${c.isEntry ? 'entry' : c.isDynamicEntry ? 'lazy' : 'shared'}</td>
+<td>${c.rawKB.toFixed(2)} KB</td>
+<td><strong>${c.gzipKB.toFixed(2)} KB</strong></td>
+<td>${c.modules.map((m) => `<div><span>${m.id}</span> <em>(${(m.bytes / 1024).toFixed(1)} KB)</em></div>`).join('')}</td>
+</tr>`
+        )
+        .join('\n');
+
+      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bundle Report (${outFile})</title>
+<style>body{font-family:system-ui,sans-serif;padding:24px;background:#0f172a;color:#e2e8f0}table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:12px;overflow:hidden}th,td{padding:10px 12px;border-bottom:1px solid #334155;text-align:left;vertical-align:top;font-size:13px}th{background:#020617;color:#fbbf24}code{color:#38bdf8}em{color:#94a3b8;font-style:normal}</style>
+</head><body><h1>Vite Production Bundle Analysis</h1><p>Chunks: <strong>${chunks.length}</strong> | Total JS: <strong>${totalRawKB} KB raw</strong> / <strong>${totalGzipKB} KB gzip</strong> | Generated: ${new Date().toISOString()}</p>
+<table><thead><tr><th>Chunk</th><th>Role</th><th>Raw</th><th>Gzip</th><th>Top Modules (Rendered)</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+
+      const absOut = path.resolve(__dirname, outFile);
+      fs.mkdirSync(path.dirname(absOut), { recursive: true });
+      fs.writeFileSync(absOut, html, 'utf8');
+    },
+  };
+}
+
+export default defineConfig(({ command }) => ({
+  esbuild: command === 'build' ? { drop: ['console', 'debugger'] } : undefined,
   plugins: [
     servePublicAudioPlugin(),
+    bundleVisualizerPlugin(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       manifest: false,
-      includeAssets: [
-        'icon.svg',
-        'offline.html',
-        'sw-notifications.js',
-        'icons/icon-192.png',
-        'icons/icon-512.png',
-        'icons/icon-maskable-512.png',
-        'sounds/cidabhi.mp3',
-        'sounds/nikal-lavde.mp3',
-        'sounds/nuagghhhh-scream_H3TDo14.mp3',
-      ],
+      includeAssets: ['icon.svg', 'offline.html', 'sw-notifications.js', 'icons/icon-192.png'],
       workbox: {
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
         importScripts: ['/sw-notifications.js'],
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,avif,webmanifest,mp3}'],
-        globIgnores: [
-          'splash/**',
-          'images/**',
-          'sounds/ayye-materch-d.mp3',
-          'sounds/carryminati.mp3',
-          'sounds/cid-jhonny-sinc.mp3',
-          'sounds/lodu-lalit-mirzapur-2-trim.mp3',
-          'sounds/nikal-jao-mere-lo-e-ke-samne-se_y19lYpE.mp3',
-          'sounds/shabas-beta.mp3',
-          'assets/LandingPage-*.js',
-          'assets/LandingStatsAndFeatures-*.js',
-          'assets/PinnedMonthsSection-*.js',
-          'assets/PushRevealGoals-*.js',
-          'assets/ScrollDemoSection-*.js',
-          'assets/HorizontalRoadmapSection-*.js',
-          'assets/HeroLogo3D*.js',
-          'assets/MonthTower3D*.js',
-          'assets/TrophyShelf3D*.js',
-          'assets/FocusModeModal-*.js',
-          'assets/WeeklyWrapUpModal-*.js',
-          'assets/shareCardPng-*.js',
-          'assets/gsap-*.js',
-          'assets/charts-*.js',
-          'assets/three-vendor-*.js',
-          'assets/firebase-core-*.js',
-          'assets/firebase-firestore-*.js',
+        globPatterns: [
+          'index.html',
+          'offline.html',
+          'manifest.webmanifest',
+          'icon.svg',
+          'icons/icon-192.png',
+          'assets/index-*.{js,css}',
+          'assets/react-vendor-*.js',
+          'assets/AppShell-*.js',
+          'assets/LoginPage-*.js',
         ],
-        maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
+        globIgnores: ['splash/**', 'images/**', 'sounds/**'],
+        maximumFileSizeToCacheInBytes: 1500 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/__/, /^\/api/, /^\/offline\.html$/],
         runtimeCaching: [
@@ -91,12 +127,12 @@ export default defineConfig({
             handler: 'NetworkOnly',
           },
           {
-            urlPattern: /\/assets\/.*\.js$/i,
-            handler: 'CacheFirst',
+            urlPattern: /\/assets\/.*\.(?:js|css)$/i,
+            handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'lazy-chunks-cache',
+              cacheName: 'route-chunks-cache',
               cacheableResponse: { statuses: [0, 200] },
-              expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              expiration: { maxEntries: 150, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
           {
@@ -160,7 +196,11 @@ export default defineConfig({
     },
   },
   build: {
+    target: 'es2022',
+    cssCodeSplit: true,
+    sourcemap: false,
     modulePreload: {
+      polyfill: false,
       resolveDependencies: (_filename, deps) =>
         deps.filter(
           (dep) =>
@@ -198,9 +238,6 @@ export default defineConfig({
             if (id.includes('recharts') || id.includes('d3-') || id.includes('victory-vendor')) {
               return 'charts';
             }
-            if (id.includes('framer-motion')) {
-              return 'motion';
-            }
             if (id.includes('gsap') || id.includes('lenis')) {
               return 'gsap';
             }
@@ -225,4 +262,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

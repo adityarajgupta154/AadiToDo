@@ -1,0 +1,227 @@
+[
+  {
+    "id": "js-obj-1",
+    "language": "javascript",
+    "topicId": "js-objects",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does bracket access `task[key]` log when `key` holds `\"track\"`?",
+    "code": "const key = \"track\";\nconst task = { track: \"js\" };\nconsole.log(task[key]);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "js",
+    "options": [
+      "track",
+      "js",
+      "undefined",
+      "TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Dot notation `task.key` looks up literal key `\"key\"`, whereas bracket notation `task[key]` evaluates the variable (`\"js\"`)."
+  },
+  {
+    "id": "js-obj-2",
+    "language": "javascript",
+    "topicId": "js-objects",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does reading a missing property `obj.missing` return in JavaScript?",
+    "code": "const cfg = { port: 3000 };\nconsole.log(cfg.host);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "undefined",
+    "options": [
+      "Throws KeyError",
+      "null",
+      "undefined",
+      "\"\""
+    ],
+    "correctIndex": 2,
+    "explanation": "Missing keys on plain objects evaluate to `undefined` cleanly (unlike Python dicts throwing `KeyError`)."
+  },
+  {
+    "id": "js-obj-3",
+    "language": "javascript",
+    "topicId": "js-objects",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does `Object.keys({ a: 1, b: 2 })` return?",
+    "code": "console.log(Object.keys({ a: 1, b: 2 }).join(\",\"));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "a,b",
+    "options": [
+      "[1, 2]",
+      "a,b",
+      "2",
+      "[[a, 1], [b, 2]]"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Object.keys(obj)` returns an array of own enumerable string property names (`[\"a\", \"b\"]`)."
+  },
+  {
+    "id": "js-obj-4",
+    "language": "javascript",
+    "topicId": "js-objects",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What shorthand syntax works when variable name matches property name `{ name, level }`?",
+    "code": "const name = \"aadi\", level = 3;\nconst u = { name, level };\nconsole.log(u.name + \":\" + u.level);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "aadi:3",
+    "options": [
+      "aadi:3",
+      "TypeError",
+      "name:level",
+      "undefined"
+    ],
+    "correctIndex": 0,
+    "explanation": "ES6 property shorthand `{ name, level }` equals `{ name: name, level: level }`."
+  },
+  {
+    "id": "js-obj-5",
+    "language": "javascript",
+    "topicId": "js-objects",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "After `delete user.temp`, what does `\"temp\" in user` log?",
+    "code": "const user = { name: \"Adi\", temp: 1 };\ndelete user.temp;\nconsole.log(\"temp\" in user);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "false",
+    "options": [
+      "true",
+      "false",
+      "null",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "`delete obj.prop` removes the key completely so `\"temp\" in user` evaluates to `false`."
+  },
+  {
+    "id": "js-obj-6",
+    "language": "javascript",
+    "topicId": "js-objects",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does summing `Object.values({ a: 10, b: 20 })` print?",
+    "code": "console.log(Object.values({ a: 10, b: 20 }).reduce((x, y) => x + y, 0));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "30",
+    "options": [
+      "a b",
+      "30",
+      "20",
+      "2"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Object.values(obj)` extracts `[10, 20]`, and `.reduce(...)` sums them to `30`."
+  },
+  {
+    "id": "js-obj-7",
+    "language": "javascript",
+    "topicId": "js-objects",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does copying `const b = a;` do if you modify `b.score`?",
+    "code": "const a = { score: 5 };\nconst b = a;\nb.score = 99;\nconsole.log(a.score);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "99",
+    "options": [
+      "5",
+      "99",
+      "undefined",
+      "TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Object assignment copies the reference, not a clone! Both `a` and `b` point to the same heap object."
+  },
+  {
+    "id": "js-obj-8",
+    "language": "javascript",
+    "topicId": "js-objects",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "Because `{ ...orig }` only shallow-copies, what does `orig.meta.done` log after editing `copy.meta.done = true`?",
+    "code": "const orig = { meta: { done: false } };\nconst copy = { ...orig };\ncopy.meta.done = true;\nconsole.log(orig.meta.done);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "true",
+    "options": [
+      "true",
+      "false",
+      "undefined",
+      "TypeError"
+    ],
+    "correctIndex": 0,
+    "explanation": "`{ ...orig }` shares nested objects (`meta`) by reference; use `structuredClone(orig)` to deep clone nested structures."
+  },
+  {
+    "id": "js-obj-9",
+    "language": "javascript",
+    "topicId": "js-objects",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "In non-strict evaluation, what does `cfg.done` remain after attempting to mutate a frozen object?",
+    "code": "const cfg = Object.freeze({ done: false });\ncfg.done = true;\nconsole.log(cfg.done);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "false",
+    "options": [
+      "true",
+      "false",
+      "undefined",
+      "null"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Object.freeze` makes top-level properties read-only (`cfg.done` stays `false`, or throws `TypeError` in strict mode)."
+  },
+  {
+    "id": "js-obj-10",
+    "language": "javascript",
+    "topicId": "js-objects",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does computed property syntax `{ [k]: \"js\" }` store under `obj.lang`?",
+    "code": "const k = \"lang\";\nconst obj = { [k]: \"js\" };\nconsole.log(obj.lang);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "js",
+    "options": [
+      "undefined",
+      "js",
+      "k",
+      "TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Computed keys evaluate inside `[k]` when constructing object literals, setting `obj.lang = \"js\"`."
+  },
+  {
+    "id": "js-obj-11",
+    "language": "javascript",
+    "topicId": "js-objects",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "When building frequency counters from arbitrary strings (including `\"constructor\"` or `\"toString\"`), why prefer `new Map()` or `Object.create(null)`?",
+    "options": [
+      "Plain objects inherit prototype properties like `.toString`, whereas `Map` has zero key collisions",
+      "Plain objects only accept numeric keys",
+      "Map cannot store numbers",
+      "Plain objects throw on lookup"
+    ],
+    "correctIndex": 0,
+    "explanation": "`\"toString\" in {}` is `true` because of `Object.prototype`; `Map.get(\"toString\")` is cleanly `undefined`!"
+  },
+  {
+    "id": "js-obj-12",
+    "language": "javascript",
+    "topicId": "js-objects",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does rebuilding an object via `Object.fromEntries([[\"x\", 1], [\"y\", 2]])` log for `obj.x + obj.y`?",
+    "code": "const obj = Object.fromEntries([[\"x\", 1], [\"y\", 2]]);\nconsole.log(obj.x + obj.y);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "3",
+    "options": [
+      "undefined",
+      "3",
+      "NaN",
+      "xy"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Object.fromEntries` builds `{ x: 1, y: 2 }`, so `obj.x + obj.y` prints `3`."
+  }
+]

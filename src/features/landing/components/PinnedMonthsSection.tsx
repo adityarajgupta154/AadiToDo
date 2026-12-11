@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Target } from 'lucide-react';
 import { MONTH_ICONS, MONTH_THEMES } from '@/components/ui';
-import { SEED_MONTHS } from '@/data/roadmap';
+import { SEED_MONTHS } from '@/data/roadmapMeta';
 import { useIsMobile } from '@/hooks/useResponsive';
 import { useMotion } from '@/motion';
 

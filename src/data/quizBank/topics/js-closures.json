@@ -1,0 +1,145 @@
+[
+  {
+    "id": "js-clo-1",
+    "language": "javascript",
+    "topicId": "js-closures",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is a closure in JavaScript?",
+    "options": [
+      "Closing browser tabs",
+      "A function bundled together with references to its enclosing lexical scope even after the outer function returns",
+      "A try/finally block",
+      "Deleting local variables"
+    ],
+    "correctIndex": 1,
+    "explanation": "Inner functions retain live access to outer variables from their creation scope long after the outer function completes."
+  },
+  {
+    "id": "js-clo-2",
+    "language": "javascript",
+    "topicId": "js-closures",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this counter closure print across two calls?",
+    "code": "function makeCounter() {\n  let n = 0;\n  return () => ++n;\n}\nconst inc = makeCounter();\nconsole.log(inc() + \" \" + inc());",
+    "codeLanguage": "javascript",
+    "expectedOutput": "1 2",
+    "options": [
+      "1 1",
+      "1 2",
+      "0 1",
+      "ReferenceError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Each call to `inc()` updates the private `n` preserved inside `makeCounter()`'s lexical scope."
+  },
+  {
+    "id": "js-clo-3",
+    "language": "javascript",
+    "topicId": "js-closures",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "When creating two independent counter closures `c1` and `c2`, what does `c1() + \":\" + c2()` print?",
+    "code": "function makeCounter() { let n = 0; return () => ++n; }\nconst c1 = makeCounter(), c2 = makeCounter();\nconsole.log(c1() + \":\" + c2());",
+    "codeLanguage": "javascript",
+    "expectedOutput": "1:1",
+    "options": [
+      "1:2",
+      "1:1",
+      "0:0",
+      "2:2"
+    ],
+    "correctIndex": 1,
+    "explanation": "Calling `makeCounter()` twice allocates two separate lexical environments, so each starts cleanly at `1`."
+  },
+  {
+    "id": "js-clo-4",
+    "language": "javascript",
+    "topicId": "js-closures",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does a multiplier factory `mul(3)(5)` output?",
+    "code": "const mul = (factor) => (x) => x * factor;\nconsole.log(mul(3)(5));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "15",
+    "options": [
+      "8",
+      "15",
+      "35",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "`mul(3)` closes over `factor = 3`, returning a function that computes `5 * 3 = 15`."
+  },
+  {
+    "id": "js-clo-5",
+    "language": "javascript",
+    "topicId": "js-closures",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Which practical benefit do closures unlock for module/helper functions?",
+    "options": [
+      "Private state encapsulation, function factories, debouncing/throttling, and memoization",
+      "Making integers unsigned",
+      "Skipping async/await",
+      "Disabling garbage collection permanently"
+    ],
+    "correctIndex": 0,
+    "explanation": "Closures keep private caches, timers (debounce), or counters safe from external tampering."
+  },
+  {
+    "id": "js-clo-6",
+    "language": "javascript",
+    "topicId": "js-closures",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What causes a \"stale closure\" bug inside React `useEffect` / `setInterval`?",
+    "options": [
+      "Closure forgot return keyword",
+      "Callback captured an older render value (like `count = 0`) and never updated when dependencies changed",
+      "React blocks closures",
+      "Closures work only with class components"
+    ],
+    "correctIndex": 1,
+    "explanation": "When an effect depends on state (`count`), either include `count` in deps or use functional updates `setCount(c => c + 1)`."
+  },
+  {
+    "id": "js-clo-7",
+    "language": "javascript",
+    "topicId": "js-closures",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "Does a closure capture a variable VALUE snapshot at creation or a LIVE reference to the outer binding?",
+    "code": "let val = 1;\nconst read = () => val;\nval = 99;\nconsole.log(read());",
+    "codeLanguage": "javascript",
+    "expectedOutput": "99",
+    "options": [
+      "1",
+      "99",
+      "undefined",
+      "ReferenceError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Closures bind to the live variable slot, so updating `val = 99` before calling `read()` prints `99`."
+  },
+  {
+    "id": "js-clo-8",
+    "language": "javascript",
+    "topicId": "js-closures",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "Using closure flags inside `once(fn)`, what does `run() + \":\" + run() + \":\" + hits` output?",
+    "code": "function once(fn) {\n  let done = false, res;\n  return () => done ? res : ((done = true), (res = fn()));\n}\nlet hits = 0;\nconst run = once(() => ++hits);\nconsole.log(run() + \":\" + run() + \":\" + hits);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "1:1:1",
+    "options": [
+      "1:2:2",
+      "1:1:1",
+      "1:1:2",
+      "undefined"
+    ],
+    "correctIndex": 1,
+    "explanation": "On the second `run()`, `done` is already true, returning cached `res = 1` cleanly while `hits` remains `1`."
+  }
+]

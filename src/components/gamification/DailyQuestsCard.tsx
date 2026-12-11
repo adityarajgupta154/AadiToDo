@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { m as motion } from 'framer-motion';
 import { CheckCircle2, Gift, Sparkles } from 'lucide-react';
 import { Button, useToast } from '@/components/ui';
+import { useA2zStore } from '@/features/a2z/a2zProgressStore';
 import { useAuth } from '@/features/auth/useAuth';
 import { saveDailyQuests, saveRewardsProfile } from '@/lib/firestoreService';
 import { playSfx } from '@/lib/soundPack';
@@ -12,6 +14,7 @@ import type { RewardsProfileDoc } from '@/types';
 import { triggerWeekConfetti } from '@/utils/confetti';
 import {
   BONUS_CHEST_XP,
+  countA2zDoneOnDate,
   evaluateDailyQuestsProgress,
   generateDailyQuests,
 } from '@/utils/dailyQuests';
@@ -33,12 +36,17 @@ export function DailyQuestsCard() {
   const rewards = useRoadmapStore((s) => s.rewards);
   const quizAttempts = useRoadmapStore((s) => s.quizAttempts);
   const openTopicQuiz = useRoadmapStore((s) => s.openTopicQuiz);
+  const a2zProgressBySection = useA2zStore((s) => s.progressBySection);
 
   const [claiming, setClaiming] = useState(false);
   const lastSavedKeyRef = useRef<string | null>(null);
 
   const todayKey = formatDateKey(new Date());
   const currentWeekId = `w${getCurrentWeekIndex(profile?.startDate ?? todayKey)}`;
+  const a2zDoneToday = useMemo(
+    () => countA2zDoneOnDate(a2zProgressBySection, todayKey),
+    [a2zProgressBySection, todayKey]
+  );
   const quizDoneToday = useMemo(
     () =>
       quizAttempts.some((a) => {
@@ -59,14 +67,16 @@ export function DailyQuestsCard() {
             currentWeekId,
             tasks,
             questions,
+            includeA2zQuest: true,
           });
     return evaluateDailyQuestsProgress(base, {
       dateKey: todayKey,
       tasks,
       questions,
       logs,
+      a2zProgressBySection,
     });
-  }, [currentWeekId, logs, questions, tasks, todayKey, todayQuests]);
+  }, [a2zProgressBySection, currentWeekId, logs, questions, tasks, todayKey, todayQuests]);
 
   // Persist new day's quests or updated quest progress idempotently
   useEffect(() => {
@@ -233,6 +243,33 @@ export function DailyQuestsCard() {
             </div>
           );
         })}
+
+        {/* Optional A2Z Quest row (when primary #2 quest is DSA Tracker) */}
+        {!evaluated.nextDoc.quests.some((q) => q.kind === 'a2z') && (
+          <div
+            data-testid="quest-item-a2z-optional"
+            className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 transition ${
+              a2zDoneToday >= 2
+                ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-500/40 dark:bg-emerald-950/30'
+                : 'border-dashed border-poster-border/80 bg-white/75 dark:border-[#2E3B61] dark:bg-[#1B2440]/45'
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-1.5 text-xs font-extrabold text-ink">
+              {a2zDoneToday >= 2 ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#1F2430]/40 bg-sky-400" />
+              )}
+              <span className="truncate">Solve 2 A2Z problems</span>
+            </span>
+            <Link
+              to="/roadmap/a2z"
+              className="shrink-0 rounded-lg bg-sky-100 px-2 py-0.5 text-[11px] font-extrabold text-sky-900 hover:bg-sky-200 dark:bg-sky-950/70 dark:text-sky-200"
+            >
+              {Math.min(2, a2zDoneToday)}/2 · Open A2Z →
+            </Link>
+          </div>
+        )}
 
         {/* Optional Daily Quiz Tick (non-blocking bonus quest) */}
         <div

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "js-cls-1",
+    "language": "javascript",
+    "topicId": "js-classes",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Under the hood in JavaScript, what are ES6 `class` declarations?",
+    "options": [
+      "Java JVM bytecode",
+      "Clean syntax over JavaScript prototype-based inheritance and constructor functions",
+      "Immutable structs",
+      "Macro definitions"
+    ],
+    "correctIndex": 1,
+    "explanation": "JS classes compile directly onto constructor functions and `.prototype` chains with nicer syntax."
+  },
+  {
+    "id": "js-cls-2",
+    "language": "javascript",
+    "topicId": "js-classes",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "What does this `class Hero` snippet print?",
+    "code": "class Hero {\n  constructor(name) { this.name = name; this.xp = 10; }\n  info() { return this.name + \":\" + this.xp; }\n}\nconsole.log(new Hero(\"Aadi\").info());",
+    "codeLanguage": "javascript",
+    "expectedOutput": "Aadi:10",
+    "options": [
+      "Aadi:10",
+      "Hero:0",
+      "undefined:10",
+      "TypeError"
+    ],
+    "correctIndex": 0,
+    "explanation": "`constructor` runs on `new Hero(\"Aadi\")` and prototype method `info()` reads `this.name` and `this.xp`."
+  },
+  {
+    "id": "js-cls-3",
+    "language": "javascript",
+    "topicId": "js-classes",
+    "difficulty": "easy",
+    "kind": "bug",
+    "question": "In a subclass `class Car extends Vehicle`, what MUST run inside `Car`'s constructor before using `this`?",
+    "options": [
+      "this.init()",
+      "super(...)",
+      "return this",
+      "Object.create(this)"
+    ],
+    "correctIndex": 1,
+    "explanation": "Subclasses must invoke `super(...)` before reading or assigning `this`, otherwise ReferenceError is thrown."
+  },
+  {
+    "id": "js-cls-4",
+    "language": "javascript",
+    "topicId": "js-classes",
+    "difficulty": "easy",
+    "kind": "output",
+    "question": "Static methods live directly on the class constructor rather than instances. What does `MathUtil.double(6)` log?",
+    "code": "class MathUtil {\n  static double(n) { return n * 2; }\n}\nconsole.log(MathUtil.double(6));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "12",
+    "options": [
+      "6",
+      "12",
+      "undefined",
+      "TypeError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Static helpers like `MathUtil.double(6)` execute cleanly on the class without instantiating `new MathUtil()`."
+  },
+  {
+    "id": "js-cls-5",
+    "language": "javascript",
+    "topicId": "js-classes",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "How do modern ES2022+ JS classes declare truly private fields inaccessible outside the class?",
+    "options": [
+      "Using `private x` keyword like Java",
+      "Prefixing field names with `#` (e.g., `#balance = 0`)",
+      "Prefixing with `_balance`",
+      "Using `const` inside class"
+    ],
+    "correctIndex": 1,
+    "explanation": "`#balance` enforces real language-level privacy (`SyntaxError` if accessed outside), whereas `_balance` is only a naming convention."
+  },
+  {
+    "id": "js-cls-6",
+    "language": "javascript",
+    "topicId": "js-classes",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Unlike Java methods where you can define multiple overloaded methods (`add(int)`, `add(int, int)`), how does JS handle two methods with the same name in a class?",
+    "options": [
+      "Supports overloading automatically",
+      "No method overloading: the later definition overwrites the earlier one; handle options/defaults inside one method",
+      "Throws Compilation error",
+      "Calls both sequentially"
+    ],
+    "correctIndex": 1,
+    "explanation": "In JS, same-named methods overwrite each other cleanly — use default/optional parameters or rest syntax instead."
+  },
+  {
+    "id": "js-cls-7",
+    "language": "javascript",
+    "topicId": "js-classes",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "Using class getter syntax `get area()`, what does `new Rect(4, 5).area` evaluate to?",
+    "code": "class Rect {\n  constructor(w, h) { this.w = w; this.h = h; }\n  get area() { return this.w * this.h; }\n}\nconsole.log(new Rect(4, 5).area);",
+    "codeLanguage": "javascript",
+    "expectedOutput": "20",
+    "options": [
+      "20",
+      "9",
+      "Function",
+      "undefined"
+    ],
+    "correctIndex": 0,
+    "explanation": "Getters (`get area()`) compute properties dynamically via clean property read syntax (`20`), with no `()` call."
+  },
+  {
+    "id": "js-cls-8",
+    "language": "javascript",
+    "topicId": "js-classes",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "What does `instanceof` log for both `(d instanceof Dog)` and `(d instanceof Animal)`?",
+    "code": "class Animal {}\nclass Dog extends Animal {}\nconst d = new Dog();\nconsole.log((d instanceof Dog) + \" \" + (d instanceof Animal));",
+    "codeLanguage": "javascript",
+    "expectedOutput": "true true",
+    "options": [
+      "true false",
+      "true true",
+      "false true",
+      "false false"
+    ],
+    "correctIndex": 1,
+    "explanation": "`d instanceof Animal` walks `Dog.prototype -> Animal.prototype`, so both checks print `true true`."
+  }
+]

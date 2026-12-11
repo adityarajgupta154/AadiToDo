@@ -1,0 +1,130 @@
+[
+  {
+    "id": "j-enc-1",
+    "language": "java",
+    "topicId": "java-encapsulation",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is the core goal of Encapsulation in OOP?",
+    "options": [
+      "Making every field public",
+      "Bundling data with methods and guarding invariants using private fields + validated accessors",
+      "Eliminating classes",
+      "Using global static state"
+    ],
+    "correctIndex": 1,
+    "explanation": "Encapsulation hides internal representation (`private`) and enforces valid state changes via methods."
+  },
+  {
+    "id": "j-enc-2",
+    "language": "java",
+    "topicId": "java-encapsulation",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What is the core goal of Abstraction?",
+    "options": [
+      "Exposing database tables directly",
+      "Showing essential contracts (\"what it does\") while hiding complex implementation details (\"how\")",
+      "Duplicating methods across subclasses",
+      "Removing constructors"
+    ],
+    "correctIndex": 1,
+    "explanation": "Abstraction hides internal mechanics behind clean interfaces/abstract classes so callers stay decoupled."
+  },
+  {
+    "id": "j-enc-3",
+    "language": "java",
+    "topicId": "java-encapsulation",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "In `BankAccount`, why expose `deposit(double amt)` instead of making `public double balance`?",
+    "options": [
+      "Private doubles take less RAM",
+      "Methods can validate invariants like rejecting negative amounts (`amt <= 0`) and keep audit history",
+      "Public fields cannot be added",
+      "Java disallows public doubles"
+    ],
+    "correctIndex": 1,
+    "explanation": "Public fields allow invalid mutations like `balance = -500`; encapsulating writes validates every transition."
+  },
+  {
+    "id": "j-enc-4",
+    "language": "java",
+    "topicId": "java-encapsulation",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "Why does `public List<String> getTags() { return tags; }` leak encapsulation even when `tags` is private?",
+    "options": [
+      "Lists cannot be returned",
+      "Callers can call `obj.getTags().clear()` and mutate the internal list directly!",
+      "It causes infinite recursion",
+      "Getters must return arrays"
+    ],
+    "correctIndex": 1,
+    "explanation": "Returning a mutable internal collection reference exposes state; return `List.copyOf(tags)` or an unmodifiable view."
+  },
+  {
+    "id": "j-enc-5",
+    "language": "java",
+    "topicId": "java-encapsulation",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "To make a Java class truly immutable, which combination is required?",
+    "options": [
+      "Only private fields",
+      "`final` class (or private constructors), `private final` fields, no setters, defensive copies for mutable fields",
+      "Static methods only",
+      "No constructors"
+    ],
+    "correctIndex": 1,
+    "explanation": "Defensive copying in constructor/getters + final fields + no subclassing guarantees true immutability."
+  },
+  {
+    "id": "j-enc-6",
+    "language": "java",
+    "topicId": "java-encapsulation",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "What advantage do Java 17+ `record Point(int x, int y)` declarations provide?",
+    "options": [
+      "Mutable global state",
+      "Concise immutable data carriers with automatic constructor, accessors, equals, hashCode, and toString",
+      "Multiple class inheritance",
+      "Dynamic runtime typing"
+    ],
+    "correctIndex": 1,
+    "explanation": "Java `record` eliminates boilerplate for clean immutable value carriers."
+  },
+  {
+    "id": "j-enc-7",
+    "language": "java",
+    "topicId": "java-encapsulation",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why keep helper steps `private` inside a service class instead of `public`?",
+    "options": [
+      "Public methods cost money",
+      "Private internals can be refactored anytime without breaking any external caller contract",
+      "Private methods run asynchronously",
+      "Public helpers cannot return strings"
+    ],
+    "correctIndex": 1,
+    "explanation": "Minimizing public surface area keeps modules deep and refactoring painless."
+  },
+  {
+    "id": "j-enc-8",
+    "language": "java",
+    "topicId": "java-encapsulation",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "Why is returning an `interface` type (`List<String>` instead of `ArrayList<String>`) good abstraction?",
+    "options": [
+      "List has no methods",
+      "Callers depend on the general List contract so the implementation can switch later cleanly",
+      "ArrayList is deprecated",
+      "List avoids heap allocation"
+    ],
+    "correctIndex": 1,
+    "explanation": "Programming to an interface hides concrete container choices from consumers."
+  }
+]

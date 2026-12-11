@@ -1,0 +1,194 @@
+[
+  {
+    "id": "js-prom-1",
+    "language": "javascript",
+    "topicId": "js-promises",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What are the three possible states of a JavaScript `Promise`?",
+    "options": [
+      "waiting, running, done",
+      "pending, fulfilled (resolved), rejected",
+      "open, closed, paused",
+      "loading, success, deleted"
+    ],
+    "correctIndex": 1,
+    "explanation": "A Promise starts `pending` and settles once forever into either `fulfilled` (with a value) or `rejected` (with a reason)."
+  },
+  {
+    "id": "js-prom-2",
+    "language": "javascript",
+    "topicId": "js-promises",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Once a Promise settles (resolves or rejects), can a subsequent `resolve()` or `reject()` call change its state?",
+    "options": [
+      "Yes, the latest call wins",
+      "No, a settled Promise is immutable — subsequent resolve/reject calls are ignored",
+      "Only reject can override resolve",
+      "Throws SyntaxError"
+    ],
+    "correctIndex": 1,
+    "explanation": "Promises lock their settled outcome once so `.then()` handlers stay deterministic."
+  },
+  {
+    "id": "js-prom-3",
+    "language": "javascript",
+    "topicId": "js-promises",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "What does `.finally(() => setLoading(false))` guarantee on a Promise chain?",
+    "options": [
+      "Runs ONLY on success",
+      "Runs ONLY on rejection",
+      "Runs after settlement whether the Promise fulfilled or rejected",
+      "Skips `.catch()`"
+    ],
+    "correctIndex": 2,
+    "explanation": "`.finally()` cleans up spinners/loading flags cleanly regardless of outcome."
+  },
+  {
+    "id": "js-prom-4",
+    "language": "javascript",
+    "topicId": "js-promises",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which Promise combinator waits for ALL promises to succeed, failing immediately if ANY one rejects?",
+    "options": [
+      "Promise.race()",
+      "Promise.all()",
+      "Promise.allSettled()",
+      "Promise.any()"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Promise.all([p1, p2])` resolves with an ordered results array or short-circuits immediately on the first rejection."
+  },
+  {
+    "id": "js-prom-5",
+    "language": "javascript",
+    "topicId": "js-promises",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Why does `.then(x => x + 1)` return another Promise cleanly?",
+    "options": [
+      "Enables flat promise chaining instead of nested \"callback hell\"",
+      "Makes the result synchronous",
+      "Freezes the browser thread",
+      "Deletes the previous error"
+    ],
+    "correctIndex": 0,
+    "explanation": "Returning a plain value or Promise from `.then()` wraps/chains seamlessly into the next `.then()`."
+  },
+  {
+    "id": "js-prom-6",
+    "language": "javascript",
+    "topicId": "js-promises",
+    "difficulty": "easy",
+    "kind": "concept",
+    "question": "Which method catches rejections anywhere upstream in a `.then()` chain?",
+    "options": [
+      ".finally()",
+      ".catch()",
+      ".error()",
+      ".reject()"
+    ],
+    "correctIndex": 1,
+    "explanation": "`.catch(err => ...)` handles errors thrown synchronously inside `.then` or rejected promises upstream."
+  },
+  {
+    "id": "js-prom-7",
+    "language": "javascript",
+    "topicId": "js-promises",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "How does `Promise.allSettled(list)` differ from `Promise.all(list)`?",
+    "options": [
+      "Rejects on first error too",
+      "Waits for every promise to finish and returns `{ status: \"fulfilled\" | \"rejected\", ... }` objects for each without aborting",
+      "Runs promises sequentially one by one",
+      "Returns the fastest result only"
+    ],
+    "correctIndex": 1,
+    "explanation": "Use `Promise.allSettled` when independent requests can fail partially without discarding successful items."
+  },
+  {
+    "id": "js-prom-8",
+    "language": "javascript",
+    "topicId": "js-promises",
+    "difficulty": "medium",
+    "kind": "bug",
+    "question": "What common bug happens if you write `.then(fn => { doAsyncThing(fn); })` WITHOUT `return` before `doAsyncThing`?",
+    "options": [
+      "Throws TypeError",
+      "The next `.then()` receives `undefined` immediately instead of waiting for `doAsyncThing` to resolve",
+      "Infinite loop",
+      "Automatically awaits inner calls"
+    ],
+    "correctIndex": 1,
+    "explanation": "Always `return` nested promises inside `.then(...)` (or use `async/await`) so the chain waits properly."
+  },
+  {
+    "id": "js-prom-9",
+    "language": "javascript",
+    "topicId": "js-promises",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "When does the executor callback `(resolve, reject) => { ... }` passed to `new Promise(...)` run?",
+    "options": [
+      "Only when `.then()` is called",
+      "Synchronously right when `new Promise(...)` is constructed!",
+      "Inside the next macrotask",
+      "Only inside async functions"
+    ],
+    "correctIndex": 1,
+    "explanation": "The executor runs immediately during `new Promise()`, while `.then()` callbacks are always queued asynchronously as microtasks."
+  },
+  {
+    "id": "js-prom-10",
+    "language": "javascript",
+    "topicId": "js-promises",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "How does `Promise.any(list)` behave compared to `Promise.race(list)`?",
+    "options": [
+      "Identical behavior",
+      "`Promise.any` resolves with the FIRST FULFILLED promise (ignoring early rejections unless all reject); `Promise.race` settles on first fulfilled OR rejected",
+      "`Promise.any` waits for all",
+      "`Promise.race` ignores errors"
+    ],
+    "correctIndex": 1,
+    "explanation": "Use `Promise.race` for timeouts (`fetch` vs timeout promise) and `Promise.any` for fastest successful mirror."
+  },
+  {
+    "id": "js-prom-11",
+    "language": "javascript",
+    "topicId": "js-promises",
+    "difficulty": "medium",
+    "kind": "concept",
+    "question": "After `.catch(err => fallbackValue)`, does a subsequent `.then(val => ...)` still run?",
+    "options": [
+      "No, chain terminates forever",
+      "Yes! `.catch()` recovers the chain by resolving with `fallbackValue` for downstream `.then()` steps",
+      "Re-throws automatically",
+      "Runs only `.finally()`"
+    ],
+    "correctIndex": 1,
+    "explanation": "Returning a value from `.catch()` cleanly recovers the Promise chain unless you re-throw the error."
+  },
+  {
+    "id": "js-prom-12",
+    "language": "javascript",
+    "topicId": "js-promises",
+    "difficulty": "medium",
+    "kind": "output",
+    "question": "How do you create an immediately resolved Promise in one line?",
+    "options": [
+      "Promise.done(5)",
+      "Promise.resolve(5)",
+      "new Promise(5)",
+      "await 5"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Promise.resolve(value)` creates a fulfilled Promise cleanly for tests and normalization."
+  }
+]

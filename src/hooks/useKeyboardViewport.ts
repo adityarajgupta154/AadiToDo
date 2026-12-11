@@ -29,8 +29,13 @@ export function useKeyboardViewportSetup(): void {
     const root = document.documentElement;
     let baselineHeight = window.innerHeight;
     let scrollTimer: number | null = null;
+    let rafId = 0;
+    let prevVvHeight = -1;
+    let prevInset = -1;
+    let prevKeyboardOpen = false;
 
-    const updateViewportVars = () => {
+    const applyViewportVars = () => {
+      rafId = 0;
       const vv = window.visualViewport;
       const vvHeight = Math.round(vv?.height ?? window.innerHeight);
       const vvOffsetTop = Math.round(vv?.offsetTop ?? 0);
@@ -45,20 +50,35 @@ export function useKeyboardViewportSetup(): void {
         isMobileWidth &&
         (rawInset > 120 || baselineHeight - vvHeight > 140) &&
         isEditableInput(document.activeElement);
+      const nextInset = keyboardLikelyOpen ? rawInset : 0;
 
-      root.style.setProperty('--vv-height', `${vvHeight}px`);
-      root.style.setProperty('--keyboard-inset', keyboardLikelyOpen ? `${rawInset}px` : '0px');
-      root.classList.toggle('keyboard-open', keyboardLikelyOpen);
+      if (vvHeight !== prevVvHeight) {
+        prevVvHeight = vvHeight;
+        root.style.setProperty('--vv-height', `${vvHeight}px`);
+      }
+      if (nextInset !== prevInset) {
+        prevInset = nextInset;
+        root.style.setProperty('--keyboard-inset', `${nextInset}px`);
+      }
+      if (keyboardLikelyOpen !== prevKeyboardOpen) {
+        prevKeyboardOpen = keyboardLikelyOpen;
+        root.classList.toggle('keyboard-open', keyboardLikelyOpen);
+      }
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(applyViewportVars);
     };
 
     const onFocusIn = (e: FocusEvent) => {
       if (window.innerWidth >= 768 || !isEditableInput(e.target)) return;
       const targetEl = e.target;
-      updateViewportVars();
+      applyViewportVars();
 
       if (scrollTimer !== null) window.clearTimeout(scrollTimer);
       scrollTimer = window.setTimeout(() => {
-        updateViewportVars();
+        applyViewportVars();
         const vv = window.visualViewport;
         const visibleBottom = (vv?.offsetTop ?? 0) + (vv?.height ?? window.innerHeight) - 24;
         const rect = targetEl.getBoundingClientRect();
@@ -69,21 +89,22 @@ export function useKeyboardViewportSetup(): void {
     };
 
     const onFocusOut = () => {
-      window.setTimeout(updateViewportVars, 100);
+      window.setTimeout(scheduleUpdate, 100);
     };
 
-    updateViewportVars();
-    window.addEventListener('resize', updateViewportVars, { passive: true });
-    window.visualViewport?.addEventListener('resize', updateViewportVars);
-    window.visualViewport?.addEventListener('scroll', updateViewportVars);
+    applyViewportVars();
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.visualViewport?.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.visualViewport?.addEventListener('scroll', scheduleUpdate, { passive: true });
     document.addEventListener('focusin', onFocusIn, { passive: true });
     document.addEventListener('focusout', onFocusOut, { passive: true });
 
     return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
       if (scrollTimer !== null) window.clearTimeout(scrollTimer);
-      window.removeEventListener('resize', updateViewportVars);
-      window.visualViewport?.removeEventListener('resize', updateViewportVars);
-      window.visualViewport?.removeEventListener('scroll', updateViewportVars);
+      window.removeEventListener('resize', scheduleUpdate);
+      window.visualViewport?.removeEventListener('resize', scheduleUpdate);
+      window.visualViewport?.removeEventListener('scroll', scheduleUpdate);
       document.removeEventListener('focusin', onFocusIn);
       document.removeEventListener('focusout', onFocusOut);
       root.classList.remove('keyboard-open');
