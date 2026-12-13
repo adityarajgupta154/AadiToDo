@@ -249,7 +249,6 @@ export async function toggleA2zItemDone(
       }
     }, 0);
   } else {
-    playSfx('pop');
     triggerHaptic('tap');
   }
 

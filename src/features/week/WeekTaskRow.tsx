@@ -241,7 +241,6 @@ export function WeekTaskRow({
       }}
       onTouchEnd={() => {
         if (swipeDx >= 64) {
-          if (task.done) playSfx('pop');
           triggerHaptic('complete');
           onToggleDone(task.id, !task.done);
         } else if (swipeDx <= -64) {

@@ -41,9 +41,9 @@ export const WRONG_PASSWORD_SOUND: StreakSoundTrack = {
 };
 
 export const TASK_COMPLETE_SOUND: StreakSoundTrack = {
-  id: 'nuagghhhh-scream',
+  id: 'shabas-beta',
   label: 'Task Complete',
-  url: '/sounds/nuagghhhh-scream_H3TDo14.mp3',
+  url: '/sounds/shabas-beta.mp3',
 };
 
 export const STREAK_SOUND_URL = STREAK_SOUNDS[0].url;
@@ -801,7 +801,7 @@ export async function playWrongPasswordSound(
 }
 
 /**
- * Plays nuagghhhh-scream_H3TDo14.mp3 whenever a to-do task is ticked complete.
+ * Plays shabas-beta.mp3 whenever a to-do task is ticked complete.
  */
 export async function playTaskCompleteSound(
   volume = 0.8
