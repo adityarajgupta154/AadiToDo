@@ -652,15 +652,38 @@ service cloud.firestore {
           'loggedQuestionId'
         ])
         && (!('done' in e) || e.done is bool)
-        && (!('doneAt' in e) || isTimestampOrStrOrNull(e.doneAt))
+        && (!('doneAt' in e) || e.doneAt == null || e.doneAt is timestamp || (e.doneAt is string && e.doneAt.size() <= 64))
         && (!('bookmarked' in e) || e.bookmarked is bool)
-        && isOptStr(e, 'note', 2000)
+        && (!('note' in e) || e.note == null || (e.note is string && e.note.size() <= 2000))
         && (!('attempts' in e) || (e.attempts is int && e.attempts >= 0 && e.attempts <= 10000))
-        && isOptStr(e, 'loggedQuestionId', 128);
+        && (!('loggedQuestionId' in e) || e.loggedQuestionId == null || (e.loggedQuestionId is string && e.loggedQuestionId.size() <= 128));
     }
 
     function isValidA2zProgressItemAt(vals, idx) {
       return vals.size() <= idx || isValidA2zProgressItem(vals[idx]);
+    }
+
+    function isValidA2zProgressList(vals) {
+      return isValidA2zProgressItemAt(vals, 0)
+        && isValidA2zProgressItemAt(vals, 1)
+        && isValidA2zProgressItemAt(vals, 2)
+        && isValidA2zProgressItemAt(vals, 3)
+        && isValidA2zProgressItemAt(vals, 4)
+        && isValidA2zProgressItemAt(vals, 5)
+        && isValidA2zProgressItemAt(vals, 6)
+        && isValidA2zProgressItemAt(vals, 7)
+        && isValidA2zProgressItemAt(vals, 8)
+        && isValidA2zProgressItemAt(vals, 9)
+        && isValidA2zProgressItemAt(vals, 10)
+        && isValidA2zProgressItemAt(vals, 11)
+        && isValidA2zProgressItemAt(vals, 12)
+        && isValidA2zProgressItemAt(vals, 13)
+        && isValidA2zProgressItemAt(vals, 14)
+        && isValidA2zProgressItemAt(vals, 15)
+        && isValidA2zProgressItemAt(vals, 16)
+        && isValidA2zProgressItemAt(vals, 17)
+        && isValidA2zProgressItemAt(vals, 18)
+        && isValidA2zProgressItemAt(vals, 19);
     }
 
     function isValidA2zProgressSection(d) {
@@ -669,21 +692,7 @@ service cloud.firestore {
         && (!('updatedAt' in d) || isTimestampOrStrOrNull(d.updatedAt))
         && d.items is map
         && d.items.size() <= 100
-        && isValidA2zProgressItemAt(d.items.values(), 0)
-        && isValidA2zProgressItemAt(d.items.values(), 1)
-        && isValidA2zProgressItemAt(d.items.values(), 2)
-        && isValidA2zProgressItemAt(d.items.values(), 3)
-        && isValidA2zProgressItemAt(d.items.values(), 4)
-        && isValidA2zProgressItemAt(d.items.values(), 5)
-        && isValidA2zProgressItemAt(d.items.values(), 6)
-        && isValidA2zProgressItemAt(d.items.values(), 7)
-        && isValidA2zProgressItemAt(d.items.values(), 8)
-        && isValidA2zProgressItemAt(d.items.values(), 9)
-        && isValidA2zProgressItemAt(d.items.values(), 10)
-        && isValidA2zProgressItemAt(d.items.values(), 11)
-        && isValidA2zProgressItemAt(d.items.values(), 12)
-        && isValidA2zProgressItemAt(d.items.values(), 13)
-        && isValidA2zProgressItemAt(d.items.values(), 14);
+        && isValidA2zProgressList(d.items.values());
     }
 
     function isValidA2zWeekMapEntryAt(vals, idx) {

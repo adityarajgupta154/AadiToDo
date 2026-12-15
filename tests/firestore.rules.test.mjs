@@ -372,6 +372,40 @@ describe('firestore.rules security & schema checks', () => {
       )
     );
     await assertSucceeds(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zProgress', 'beginner-problems'), {
+        updatedAt: serverTimestamp(),
+        items: {
+          'beginner-problems/patterns/pattern-1': { done: true, doneAt: '2026-12-15T10:00:00.000Z' },
+          'beginner-problems/patterns/pattern-2': { done: true, doneAt: '2026-12-15T10:01:00.000Z' },
+          'beginner-problems/patterns/pattern-3': { done: true, doneAt: '2026-12-15T10:02:00.000Z' },
+          'beginner-problems/patterns/pattern-4': { done: true, doneAt: '2026-12-15T10:03:00.000Z' },
+          'beginner-problems/patterns/pattern-5': { done: true, doneAt: '2026-12-15T10:04:00.000Z' },
+        },
+      })
+    );
+    await assertSucceeds(
+      updateDoc(
+        doc(db, 'users', OWNER_UID, 'a2zProgress', 'beginner-problems'),
+        new FieldPath('updatedAt'),
+        serverTimestamp(),
+        new FieldPath('items', 'beginner-problems/patterns/pattern-6', 'done'),
+        true,
+        new FieldPath('items', 'beginner-problems/patterns/pattern-6', 'doneAt'),
+        '2026-12-15T10:05:00.000Z'
+      )
+    );
+    await assertSucceeds(
+      updateDoc(
+        doc(db, 'users', OWNER_UID, 'a2zProgress', 'beginner-problems'),
+        new FieldPath('updatedAt'),
+        serverTimestamp(),
+        new FieldPath('items', 'beginner-problems/language-basics/learn-java', 'done'),
+        true,
+        new FieldPath('items', 'beginner-problems/language-basics/learn-java', 'doneAt'),
+        '2026-12-15T10:06:00.000Z'
+      )
+    );
+    await assertSucceeds(
       setDoc(doc(db, 'users', OWNER_UID, 'a2zSettings', 'main'), {
         startedAt: '2026-12-11',
         paceTargetPerWeek: 15,

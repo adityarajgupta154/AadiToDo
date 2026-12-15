@@ -84,6 +84,7 @@ export async function flushPendingA2zWrites(): Promise<void> {
           done: w.prevDone,
           doneAt: w.prevDoneAt ?? undefined,
         });
+        useA2zStore.getState().dismissUndoBanner();
         w.onError?.((err as Error).message || 'Could not save progress');
       }
     }),
