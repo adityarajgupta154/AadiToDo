@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /login
+Disallow: /styleguide
+Disallow: /motion-lab
+
+Sitemap: https://aadi-to-do.vercel.app/sitemap.xml

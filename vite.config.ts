@@ -120,7 +120,7 @@ export default defineConfig(({ command }) => ({
         globIgnores: ['splash/**', 'images/**', 'sounds/**'],
         maximumFileSizeToCacheInBytes: 1500 * 1024,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/__/, /^\/api/, /^\/offline\.html$/],
+        navigateFallbackDenylist: [/^\/__/, /^\/api/, /^\/offline\.html$/, /^\/robots\.txt$/, /^\/sitemap\.xml$/],
         runtimeCaching: [
           {
             urlPattern: /^\/api\/.*/i,
