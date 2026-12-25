@@ -1,8 +1,18 @@
 import { ROADMAP_VERSION, SEED_TASKS, SEED_WEEKS } from '@/data/roadmap';
-import { OLD_V1_DEFAULT_TITLES, OLD_V1_WEEK_TITLES } from '@/data/roadmapLegacyV1';
+import { OLD_V1_WEEK_TITLES } from '@/data/roadmapLegacyV1';
 import { getFirestoreDb } from '@/lib/firebaseDb';
-import type { RoadmapTaskDoc, RoadmapWeekDoc, TaskTrack, UserProfile } from '@/types';
-import { computeWeekDates } from '@/utils/progress';
+import type {
+  LeetCodeQuestionDoc,
+  QuizAttemptDoc,
+  QuizTopicStatsDoc,
+  RoadmapTaskDoc,
+  RoadmapWeekDoc,
+  StudyLogDoc,
+  TaskTrack,
+  UserProfile,
+} from '@/types';
+import { computeWeekDates, formatDateKey } from '@/utils/progress';
+import { getTaskCompletedDateKey } from '@/utils/studyStats';
 import { resolveTaskTrack } from '@/utils/taskTrack';
 
 export const MAX_MIGRATION_BATCH_OPS = 400;
@@ -24,12 +34,21 @@ export interface MigrationJournalDoc {
   errorMessage: string | null;
 }
 
+export interface MinimalQuizCacheRecord {
+  id: string;
+  language?: string;
+}
+
 export type MigrationOp =
   | { kind: 'setTask'; id: string; data: Omit<RoadmapTaskDoc, 'id'>; mergeFalseOnly?: boolean }
   | { kind: 'updateTask'; id: string; patch: Partial<Omit<RoadmapTaskDoc, 'id'>> }
   | { kind: 'deleteTask'; id: string }
   | { kind: 'setWeek'; id: string; data: Omit<RoadmapWeekDoc, 'id'> }
-  | { kind: 'updateWeek'; id: string; patch: Partial<Omit<RoadmapWeekDoc, 'id'>> };
+  | { kind: 'updateWeek'; id: string; patch: Partial<Omit<RoadmapWeekDoc, 'id'>> }
+  | { kind: 'deleteQuizAttempt'; id: string }
+  | { kind: 'deleteQuizStat'; id: string }
+  | { kind: 'deleteQuizCache'; id: string }
+  | { kind: 'setLogMarker'; dateKey: string; data: Omit<StudyLogDoc, 'id'> };
 
 export interface MigrationPlan {
   targetVersion: number;
@@ -41,7 +60,69 @@ export interface MigrationPlan {
   legacyTaskIds: string[];
   createdWeekIds: string[];
   updatedWeekIds: string[];
+  suspiciousCustomTasks: RoadmapTaskDoc[];
+  deletedJsCompletedCount: number;
+  deletedJsNotesCount: number;
+  deletedQuizAttemptIds: string[];
+  deletedQuizStatIds: string[];
+  deletedQuizCacheIds: string[];
+  preservedActivityDates: string[];
 }
+
+const JS_SEED_ID_REGEX = /^w\d+-js-\d+/i;
+const LEGACY_V1_JS_IDS = new Set(['w4-t2', 'w4-t3']);
+const CUSTOM_JS_TITLE_REGEX = /\b(javascript|js|es6|vanilla js|javascript\.info|30 days of js)\b/i;
+
+export function isJsSeedTask(task: RoadmapTaskDoc): boolean {
+  if (JS_SEED_ID_REGEX.test(task.id)) return true;
+  if (LEGACY_V1_JS_IDS.has(task.id) && !task.isCustom) return true;
+  const rawTrack = task.track as string | undefined;
+  if (rawTrack === 'js' && !task.isCustom) return true;
+  return false;
+}
+
+export function isSuspiciousCustomJsTask(task: RoadmapTaskDoc): boolean {
+  if (isJsSeedTask(task)) return false;
+  if (!task.isCustom && (task.track as string | undefined) !== 'js') return false;
+  return (
+    (task.track as string | undefined) === 'js' || CUSTOM_JS_TITLE_REGEX.test(task.title)
+  );
+}
+
+const OLD_V2_WEEK_META: Record<string, { title: string; theme: string }> = {
+  w1: {
+    title: 'Week 1: Java + JS Basics & Control Flow',
+    theme: 'Java & JS fundamentals, conditionals, loops & starter DSA',
+  },
+  w2: {
+    title: 'Week 2: Methods, Arrays, Strings & JS Functions',
+    theme: 'Java + JS arrays/strings/functions & DSA arrays foundation',
+  },
+  w3: {
+    title: 'Week 3: Java OOP, JS Objects/ES6 & DSA Strings',
+    theme: 'OOP vs JS classes, ES6 modules/closures & string algorithms',
+  },
+  w4: {
+    title: 'Week 4: Big-O, DOM, Async JS & Mini App',
+    theme: 'Complexity analysis, DOM/Async JS, localStorage app & Month 1 mock',
+  },
+  w5: {
+    title: 'Week 5: Linked Lists, Python Basics & Async JS',
+    theme: 'Pointer manipulation, Python syntax & Fetch/async JS',
+  },
+  w6: {
+    title: 'Week 6: Stacks, Queues, JS Event Loop & React',
+    theme: 'Linear ADTs, this/prototypes/Event Loop & React UI components',
+  },
+  w7: {
+    title: 'Week 7: Binary Search, Python OOP, Immutable JS & React',
+    theme: 'Search reduction, Python OOP, React patterns & module refactoring',
+  },
+  w8: {
+    title: 'Week 8: Trees, React Hooks, JS Helpers & React App',
+    theme: 'Binary trees/BST, JS in React hooks & shipping 1 React app',
+  },
+};
 
 export function needsRoadmapMigration(
   profile: Pick<UserProfile, 'roadmapVersion'> | null | undefined,
@@ -49,32 +130,16 @@ export function needsRoadmapMigration(
 ): boolean {
   if (!profile || tasks.length === 0) return false;
   const currentVersion = profile.roadmapVersion ?? 1;
-  if (currentVersion >= ROADMAP_VERSION) return false;
-  if (profile.roadmapVersion === 1) return true;
-  // Backwards check for legacy accounts missing explicit roadmapVersion field:
-  // avoid false positive on synthetic v2 mounts that already contain track + W1 JS tasks.
-  const hasMissingTracks = tasks.some((t) => !t.track);
-  const missingJsStarter = !tasks.some((t) => t.id === 'w1-js-01');
-  return hasMissingTracks || missingJsStarter;
+  if (currentVersion < ROADMAP_VERSION) return true;
+  return tasks.some((t) => isJsSeedTask(t));
 }
 
-function isTaskModifiedOrProgressed(
-  existing: RoadmapTaskDoc,
-  knownOldTitle: string | undefined,
-  newTitle: string | undefined
-): boolean {
-  if (existing.done) return true;
-  if (existing.notes.trim().length > 0) return true;
-  if ((existing.timeSpentMin ?? 0) > 0) return true;
-  if (existing.resourceLink.trim().length > 0) return true;
-  if (existing.isCustom || existing.userEdited) return true;
-  if (existing.plannedForDate) return true;
-
-  const curTitle = existing.title.trim();
-  if (knownOldTitle !== undefined) {
-    return curTitle !== knownOldTitle.trim() && (newTitle === undefined || curTitle !== newTitle.trim());
-  }
-  return newTitle !== undefined && curTitle !== newTitle.trim();
+function parseQuizAttemptDateKey(attempt: QuizAttemptDoc): string | null {
+  const raw = attempt.finishedAt || attempt.startedAt;
+  if (!raw) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? null : formatDateKey(d);
 }
 
 export function planRoadmapMigration(params: {
@@ -82,11 +147,30 @@ export function planRoadmapMigration(params: {
   previousVersion: number;
   existingWeeks: RoadmapWeekDoc[];
   existingTasks: RoadmapTaskDoc[];
+  existingLogs?: StudyLogDoc[];
+  existingQuestions?: LeetCodeQuestionDoc[];
+  existingQuizAttempts?: QuizAttemptDoc[];
+  existingQuizStats?: QuizTopicStatsDoc[];
+  existingQuizCache?: MinimalQuizCacheRecord[];
+  deleteCustomTaskIds?: string[];
 }): MigrationPlan {
-  const { startDate, previousVersion, existingWeeks, existingTasks } = params;
+  const {
+    startDate,
+    previousVersion,
+    existingWeeks,
+    existingTasks,
+    existingLogs = [],
+    existingQuestions = [],
+    existingQuizAttempts = [],
+    existingQuizStats = [],
+    existingQuizCache = [],
+    deleteCustomTaskIds = [],
+  } = params;
+
+  const customDeleteSet = new Set(deleteCustomTaskIds);
   const existingTaskMap = new Map(existingTasks.map((t) => [t.id, t]));
   const existingWeekMap = new Map(existingWeeks.map((w) => [w.id, w]));
-  const v2TaskIds = new Set(SEED_TASKS.map((t) => t.id));
+  const v3SeedIds = new Set(SEED_TASKS.map((t) => t.id));
 
   const ops: MigrationOp[] = [];
   const addedTaskIds: string[] = [];
@@ -95,8 +179,9 @@ export function planRoadmapMigration(params: {
   const legacyTaskIds: string[] = [];
   const createdWeekIds: string[] = [];
   const updatedWeekIds: string[] = [];
+  const suspiciousCustomTasks: RoadmapTaskDoc[] = [];
 
-  // 1) Reconcile Weeks: add missing weeks cleanly; update only untouched v1 default titles/themes
+  // 1) Reconcile Weeks: create missing weeks; refresh untouched v1/v2 titles/themes
   for (const w of SEED_WEEKS) {
     const existingWeek = existingWeekMap.get(w.id);
     if (!existingWeek) {
@@ -119,26 +204,130 @@ export function planRoadmapMigration(params: {
       continue;
     }
 
-    const oldMeta = OLD_V1_WEEK_TITLES[w.id];
-    const isUntouchedWeekMeta =
-      oldMeta !== undefined &&
-      existingWeek.title.trim() === oldMeta.title.trim() &&
-      existingWeek.theme.trim() === oldMeta.theme.trim();
-    if (isUntouchedWeekMeta && (existingWeek.title !== w.title || existingWeek.theme !== w.theme)) {
-      ops.push({
-        kind: 'updateWeek',
-        id: w.id,
-        patch: { title: w.title, theme: w.theme },
-      });
+    const oldV1 = OLD_V1_WEEK_TITLES[w.id];
+    const oldV2 = OLD_V2_WEEK_META[w.id];
+    const isUntouchedV1 =
+      oldV1 !== undefined && existingWeek.title.trim() === oldV1.title.trim();
+    const isUntouchedV2 =
+      oldV2 !== undefined && existingWeek.title.trim() === oldV2.title.trim();
+    if (
+      (isUntouchedV1 || isUntouchedV2) &&
+      (existingWeek.title !== w.title || existingWeek.theme !== w.theme)
+    ) {
+      ops.push({ kind: 'updateWeek', id: w.id, patch: { title: w.title, theme: w.theme } });
       updatedWeekIds.push(w.id);
     }
   }
 
-  // 2) Reconcile v2 Seed Tasks (additive + safe in-place updates + track backfill)
+  // 2) Identify JS tasks to remove & suspicious custom JS tasks to prompt for
+  const deletedTaskSet = new Set<string>();
+  const minutesByDeletedDate = new Map<string, number>();
+  let deletedJsCompletedCount = 0;
+  let deletedJsNotesCount = 0;
+
+  for (const existing of existingTasks) {
+    if (isJsSeedTask(existing)) {
+      deletedTaskSet.add(existing.id);
+      deletedTaskIds.push(existing.id);
+      ops.push({ kind: 'deleteTask', id: existing.id });
+      if (existing.done) {
+        deletedJsCompletedCount += 1;
+        const dKey = getTaskCompletedDateKey(existing.completedAt);
+        if (dKey) {
+          const mins = existing.timeSpentMin && existing.timeSpentMin > 0 ? existing.timeSpentMin : 15;
+          minutesByDeletedDate.set(dKey, (minutesByDeletedDate.get(dKey) ?? 0) + mins);
+        }
+      }
+      if (existing.notes.trim().length > 0) deletedJsNotesCount += 1;
+      continue;
+    }
+
+    if (isSuspiciousCustomJsTask(existing)) {
+      suspiciousCustomTasks.push(existing);
+      if (customDeleteSet.has(existing.id)) {
+        deletedTaskSet.add(existing.id);
+        deletedTaskIds.push(existing.id);
+        ops.push({ kind: 'deleteTask', id: existing.id });
+        if (existing.done) {
+          deletedJsCompletedCount += 1;
+          const dKey = getTaskCompletedDateKey(existing.completedAt);
+          if (dKey) {
+            const mins = existing.timeSpentMin && existing.timeSpentMin > 0 ? existing.timeSpentMin : 15;
+            minutesByDeletedDate.set(dKey, (minutesByDeletedDate.get(dKey) ?? 0) + mins);
+          }
+        }
+        if (existing.notes.trim().length > 0) deletedJsNotesCount += 1;
+      }
+    }
+  }
+
+  // 3) Reconcile JS quiz attempts, stats, and cache
+  const deletedQuizAttemptIds: string[] = [];
+  for (const qa of existingQuizAttempts) {
+    if ((qa.language as string) === 'javascript') {
+      deletedQuizAttemptIds.push(qa.id);
+      ops.push({ kind: 'deleteQuizAttempt', id: qa.id });
+      const dKey = parseQuizAttemptDateKey(qa);
+      if (dKey) {
+        minutesByDeletedDate.set(dKey, (minutesByDeletedDate.get(dKey) ?? 0) + 15);
+      }
+    }
+  }
+
+  const deletedQuizStatIds: string[] = [];
+  for (const st of existingQuizStats) {
+    if ((st.language as string) === 'javascript' || st.topicId.startsWith('js-')) {
+      deletedQuizStatIds.push(st.topicId);
+      ops.push({ kind: 'deleteQuizStat', id: st.topicId });
+    }
+  }
+
+  const deletedQuizCacheIds: string[] = [];
+  for (const cache of existingQuizCache) {
+    if (cache.language === 'javascript' || cache.id.startsWith('javascript__')) {
+      deletedQuizCacheIds.push(cache.id);
+      ops.push({ kind: 'deleteQuizCache', id: cache.id });
+    }
+  }
+
+  // 4) STREAK & HEATMAP PROTECTION:
+  // Write a lightweight log marker ONLY for dates where surviving tasks/DSA/logs have NO activity
+  const survivingActiveDates = new Set<string>();
+  for (const log of existingLogs) {
+    if ((log.hoursStudied ?? 0) > 0) survivingActiveDates.add(log.date);
+  }
+  for (const t of existingTasks) {
+    if (deletedTaskSet.has(t.id) || !t.done) continue;
+    const key = getTaskCompletedDateKey(t.completedAt);
+    if (key) survivingActiveDates.add(key);
+  }
+  for (const q of existingQuestions) {
+    if (q.status === 'Solved' && q.solvedAt) survivingActiveDates.add(q.solvedAt);
+  }
+
+  const preservedActivityDates: string[] = [];
+  for (const [dateKey, mins] of minutesByDeletedDate.entries()) {
+    if (survivingActiveDates.has(dateKey)) continue;
+    const hours = Math.max(0.25, Math.min(8, Math.round((mins / 60) * 4) / 4));
+    ops.push({
+      kind: 'setLogMarker',
+      dateKey,
+      data: {
+        date: dateKey,
+        hoursStudied: hours,
+        focusArea: 'Preserved study activity',
+        topicsDone: [],
+        note: 'Preserved from archived roadmap session (v3 update)',
+        mood: '',
+      },
+    });
+    preservedActivityDates.push(dateKey);
+  }
+
+  // 5) Add any missing non-JS seed tasks & refresh untouched w1-t6 title
   for (const seed of SEED_TASKS) {
     const resolvedTrack: TaskTrack = seed.track ?? resolveTaskTrack(seed);
     const existing = existingTaskMap.get(seed.id);
-
     if (!existing) {
       ops.push({
         kind: 'setTask',
@@ -165,58 +354,28 @@ export function planRoadmapMigration(params: {
       continue;
     }
 
-    const knownOldTitle = OLD_V1_DEFAULT_TITLES[seed.id] ?? seed.title;
-    const touched = isTaskModifiedOrProgressed(existing, knownOldTitle, seed.title);
-
-    if (!touched) {
-      const patch: Partial<Omit<RoadmapTaskDoc, 'id'>> = {};
-      if (existing.title !== seed.title) patch.title = seed.title;
-      if (existing.type !== seed.type) patch.type = seed.type;
-      if (existing.estMinutes !== seed.estMinutes) patch.estMinutes = seed.estMinutes;
-      if (existing.order !== seed.order) patch.order = seed.order;
-      if (existing.track !== resolvedTrack) patch.track = resolvedTrack;
-      if (Object.keys(patch).length > 0) {
-        ops.push({ kind: 'updateTask', id: seed.id, patch });
-        updatedTaskIds.push(seed.id);
-      }
-    } else if (existing.track !== resolvedTrack) {
-      // Never overwrite title, done, notes, or timeSpentMin on progressed/edited tasks; only backfill track
-      ops.push({ kind: 'updateTask', id: seed.id, patch: { track: resolvedTrack } });
+    const patch: Partial<Omit<RoadmapTaskDoc, 'id'>> = {};
+    if (
+      seed.id === 'w1-t6' &&
+      !existing.userEdited &&
+      existing.title.includes('Java + JS')
+    ) {
+      patch.title = seed.title;
+    }
+    if (!existing.track || (existing.track as string) === 'js') {
+      patch.track = resolvedTrack;
+    }
+    if (Object.keys(patch).length > 0) {
+      ops.push({ kind: 'updateTask', id: seed.id, patch });
       updatedTaskIds.push(seed.id);
     }
   }
 
-  // 3) Reconcile existing tasks absent from v2 seed (removed v1 defaults vs user custom tasks)
+  // Keep any untouched non-JS custom tasks cleanly backfilled with a valid track
   for (const existing of existingTasks) {
-    if (v2TaskIds.has(existing.id)) continue;
-
-    const oldV1Title = OLD_V1_DEFAULT_TITLES[existing.id];
-    const resolvedTrack = resolveTaskTrack(existing);
-
-    if (oldV1Title !== undefined) {
-      const hasWorkOrEdit = isTaskModifiedOrProgressed(existing, oldV1Title, undefined);
-      if (!hasWorkOrEdit) {
-        ops.push({ kind: 'deleteTask', id: existing.id });
-        deletedTaskIds.push(existing.id);
-      } else {
-        const patch: Partial<Omit<RoadmapTaskDoc, 'id'>> = {};
-        if (!existing.legacy) patch.legacy = true;
-        if (existing.track !== resolvedTrack) patch.track = resolvedTrack;
-        if (Object.keys(patch).length > 0) {
-          ops.push({ kind: 'updateTask', id: existing.id, patch });
-          updatedTaskIds.push(existing.id);
-        }
-        legacyTaskIds.push(existing.id);
-      }
-      continue;
-    }
-
-    // Custom task (not a v1 or v2 seed ID): keep intact and only backfill track / isCustom if missing
-    const patch: Partial<Omit<RoadmapTaskDoc, 'id'>> = {};
-    if (!existing.track) patch.track = resolvedTrack;
-    if (existing.isCustom === undefined) patch.isCustom = true;
-    if (Object.keys(patch).length > 0) {
-      ops.push({ kind: 'updateTask', id: existing.id, patch });
+    if (v3SeedIds.has(existing.id) || deletedTaskSet.has(existing.id)) continue;
+    if ((existing.track as string | undefined) === 'js') {
+      ops.push({ kind: 'updateTask', id: existing.id, patch: { track: 'general' } });
       updatedTaskIds.push(existing.id);
     }
   }
@@ -231,6 +390,13 @@ export function planRoadmapMigration(params: {
     legacyTaskIds,
     createdWeekIds,
     updatedWeekIds,
+    suspiciousCustomTasks,
+    deletedJsCompletedCount,
+    deletedJsNotesCount,
+    deletedQuizAttemptIds,
+    deletedQuizStatIds,
+    deletedQuizCacheIds,
+    preservedActivityDates,
   };
 }
 
@@ -247,6 +413,11 @@ export interface MigrationPersistenceAdapter {
     previousVersion: number;
     existingWeeks: RoadmapWeekDoc[];
     existingTasks: RoadmapTaskDoc[];
+    existingLogs?: StudyLogDoc[];
+    existingQuestions?: LeetCodeQuestionDoc[];
+    existingQuizAttempts?: QuizAttemptDoc[];
+    existingQuizStats?: QuizTopicStatsDoc[];
+    existingQuizCache?: MinimalQuizCacheRecord[];
     existingJournal: MigrationJournalDoc | null;
   }>;
   commitBatch: (ops: MigrationOp[]) => Promise<void>;
@@ -257,29 +428,37 @@ export interface MigrationPersistenceAdapter {
 export async function runRoadmapMigrationWithAdapter(
   startDate: string,
   adapter: MigrationPersistenceAdapter,
-  options: { batchSize?: number; forceEvenIfCurrent?: boolean } = {}
+  options: { batchSize?: number; deleteCustomTaskIds?: string[] } = {}
 ): Promise<{ migrated: boolean; plan: MigrationPlan; journal: MigrationJournalDoc }> {
-  const batchSize = Math.min(MAX_MIGRATION_BATCH_OPS, Math.max(1, options.batchSize ?? MAX_MIGRATION_BATCH_OPS));
-  const { previousVersion, existingWeeks, existingTasks, existingJournal } = await adapter.readState();
+  const batchSize = Math.min(
+    MAX_MIGRATION_BATCH_OPS,
+    Math.max(1, options.batchSize ?? MAX_MIGRATION_BATCH_OPS)
+  );
+  const state = await adapter.readState();
   const plan = planRoadmapMigration({
     startDate,
-    previousVersion,
-    existingWeeks,
-    existingTasks,
+    previousVersion: state.previousVersion,
+    existingWeeks: state.existingWeeks,
+    existingTasks: state.existingTasks,
+    existingLogs: state.existingLogs,
+    existingQuestions: state.existingQuestions,
+    existingQuizAttempts: state.existingQuizAttempts,
+    existingQuizStats: state.existingQuizStats,
+    existingQuizCache: state.existingQuizCache,
+    deleteCustomTaskIds: options.deleteCustomTaskIds,
   });
 
   const nowIso = () => new Date().toISOString();
   const startedAt =
-    existingJournal?.status === 'failed' || existingJournal?.status === 'in_progress'
-      ? existingJournal.startedAt
+    state.existingJournal?.status === 'failed' || state.existingJournal?.status === 'in_progress'
+      ? state.existingJournal.startedAt
       : nowIso();
 
-  // If already at targetVersion and nothing differs in DB, idempotent short-circuit
-  if (previousVersion >= ROADMAP_VERSION && plan.ops.length === 0) {
-    const noopJournal: MigrationJournalDoc = existingJournal ?? {
+  if (state.previousVersion >= ROADMAP_VERSION && plan.ops.length === 0) {
+    const noopJournal: MigrationJournalDoc = state.existingJournal ?? {
       status: 'completed',
       targetVersion: ROADMAP_VERSION,
-      previousVersion,
+      previousVersion: state.previousVersion,
       totalOps: 0,
       appliedOps: 0,
       addedCount: 0,
@@ -297,13 +476,13 @@ export async function runRoadmapMigrationWithAdapter(
   const journal: MigrationJournalDoc = {
     status: 'in_progress',
     targetVersion: ROADMAP_VERSION,
-    previousVersion,
+    previousVersion: state.previousVersion,
     totalOps: plan.ops.length,
     appliedOps: 0,
     addedCount: plan.addedTaskIds.length,
     updatedCount: plan.updatedTaskIds.length,
     deletedCount: plan.deletedTaskIds.length,
-    legacyCount: plan.legacyTaskIds.length,
+    legacyCount: plan.preservedActivityDates.length,
     startedAt,
     updatedAt: nowIso(),
     errorMessage: null,
@@ -321,9 +500,7 @@ export async function runRoadmapMigrationWithAdapter(
       await adapter.writeJournal(journal);
     }
 
-    // Update roadmapVersion ONLY after every chunk succeeded cleanly
     await adapter.setUserRoadmapVersion(ROADMAP_VERSION);
-
     journal.status = 'completed';
     journal.updatedAt = nowIso();
     await adapter.writeJournal(journal);
@@ -336,7 +513,7 @@ export async function runRoadmapMigrationWithAdapter(
     try {
       await adapter.writeJournal(journal);
     } catch {
-      // Preserve primary migration failure
+      // Preserve primary failure
     }
     throw err;
   }
@@ -353,10 +530,25 @@ async function createFirestoreMigrationAdapter(uid: string): Promise<MigrationPe
 
   return {
     async readState() {
-      const [userSnap, weeksSnap, tasksSnap, journalSnap] = await Promise.all([
+      const [
+        userSnap,
+        weeksSnap,
+        tasksSnap,
+        logsSnap,
+        lcSnap,
+        quizAttSnap,
+        quizStatsSnap,
+        quizCacheSnap,
+        journalSnap,
+      ] = await Promise.all([
         getDoc(doc(firestore, 'users', uid)),
         getDocs(collection(firestore, 'users', uid, 'weeks')),
         getDocs(collection(firestore, 'users', uid, 'tasks')),
+        getDocs(collection(firestore, 'users', uid, 'logs')),
+        getDocs(collection(firestore, 'users', uid, 'leetcode')),
+        getDocs(collection(firestore, 'users', uid, 'quizAttempts')),
+        getDocs(collection(firestore, 'users', uid, 'quizStats')),
+        getDocs(collection(firestore, 'users', uid, 'quizCache')),
         getDoc(doc(firestore, 'users', uid, 'meta', 'migration')),
       ]);
 
@@ -404,16 +596,81 @@ async function createFirestoreMigrationAdapter(uid: string): Promise<MigrationPe
         };
       });
 
+      const existingLogs: StudyLogDoc[] = logsSnap.docs.map((snap) => {
+        const d = snap.data();
+        return {
+          id: snap.id,
+          date: snap.id,
+          hoursStudied: Number(d.hoursStudied ?? 0),
+          plannedHours: typeof d.plannedHours === 'number' ? d.plannedHours : undefined,
+          focusArea: String(d.focusArea ?? ''),
+          topicsDone: Array.isArray(d.topicsDone) ? (d.topicsDone as string[]) : [],
+          mood: typeof d.mood === 'string' ? d.mood : '',
+          note: typeof d.note === 'string' ? d.note : '',
+        };
+      });
+
+      const existingQuestions: LeetCodeQuestionDoc[] = lcSnap.docs.map((snap) => {
+        const d = snap.data();
+        return {
+          id: snap.id,
+          title: String(d.title ?? ''),
+          link: String(d.link ?? ''),
+          difficulty: (d.difficulty as LeetCodeQuestionDoc['difficulty']) ?? 'Easy',
+          topicTags: Array.isArray(d.topicTags) ? (d.topicTags as string[]) : [],
+          status: (d.status as LeetCodeQuestionDoc['status']) ?? 'Solved',
+          attempts: Number(d.attempts ?? 1),
+          timeTakenMin: Number(d.timeTakenMin ?? 0),
+          approachNotes: String(d.approachNotes ?? ''),
+          complexity: String(d.complexity ?? ''),
+          weekId: String(d.weekId ?? ''),
+          solvedAt: String(d.solvedAt ?? ''),
+          createdAt: typeof d.createdAt === 'string' ? d.createdAt : '',
+        };
+      });
+
+      const existingQuizAttempts: QuizAttemptDoc[] = quizAttSnap.docs.map((snap) => {
+        const d = snap.data();
+        return {
+          id: snap.id,
+          ...(d as Omit<QuizAttemptDoc, 'id'>),
+        };
+      });
+
+      const existingQuizStats: QuizTopicStatsDoc[] = quizStatsSnap.docs.map((snap) => {
+        const d = snap.data();
+        return {
+          id: snap.id,
+          ...(d as Omit<QuizTopicStatsDoc, 'id'>),
+        };
+      });
+
+      const existingQuizCache: MinimalQuizCacheRecord[] = quizCacheSnap.docs.map((snap) => ({
+        id: snap.id,
+        language: typeof snap.data().language === 'string' ? String(snap.data().language) : undefined,
+      }));
+
       const existingJournal = journalSnap.exists()
         ? (journalSnap.data() as MigrationJournalDoc)
         : null;
 
-      return { previousVersion, existingWeeks, existingTasks, existingJournal };
+      return {
+        previousVersion,
+        existingWeeks,
+        existingTasks,
+        existingLogs,
+        existingQuestions,
+        existingQuizAttempts,
+        existingQuizStats,
+        existingQuizCache,
+        existingJournal,
+      };
     },
 
     async commitBatch(ops) {
-      // Safety double-check for deterministic additive-only creation
-      const createTaskIds = ops.filter((o) => o.kind === 'setTask' && o.mergeFalseOnly).map((o) => o.id);
+      const createTaskIds = ops
+        .filter((o): o is Extract<MigrationOp, { kind: 'setTask' }> => o.kind === 'setTask' && Boolean(o.mergeFalseOnly))
+        .map((o) => o.id);
       const existingCreateDocs = new Set<string>();
       for (const taskId of createTaskIds) {
         const snap = await getDoc(doc(firestore, 'users', uid, 'tasks', taskId));
@@ -423,9 +680,7 @@ async function createFirestoreMigrationAdapter(uid: string): Promise<MigrationPe
       const batch = writeBatch(firestore);
       for (const op of ops) {
         if (op.kind === 'setTask') {
-          if (op.mergeFalseOnly && existingCreateDocs.has(op.id)) {
-            continue; // Already exists (e.g., partial resume); never overwrite!
-          }
+          if (op.mergeFalseOnly && existingCreateDocs.has(op.id)) continue;
           batch.set(doc(firestore, 'users', uid, 'tasks', op.id), op.data);
         } else if (op.kind === 'updateTask') {
           batch.update(doc(firestore, 'users', uid, 'tasks', op.id), op.patch);
@@ -435,6 +690,14 @@ async function createFirestoreMigrationAdapter(uid: string): Promise<MigrationPe
           batch.set(doc(firestore, 'users', uid, 'weeks', op.id), op.data);
         } else if (op.kind === 'updateWeek') {
           batch.update(doc(firestore, 'users', uid, 'weeks', op.id), op.patch);
+        } else if (op.kind === 'deleteQuizAttempt') {
+          batch.delete(doc(firestore, 'users', uid, 'quizAttempts', op.id));
+        } else if (op.kind === 'deleteQuizStat') {
+          batch.delete(doc(firestore, 'users', uid, 'quizStats', op.id));
+        } else if (op.kind === 'deleteQuizCache') {
+          batch.delete(doc(firestore, 'users', uid, 'quizCache', op.id));
+        } else if (op.kind === 'setLogMarker') {
+          batch.set(doc(firestore, 'users', uid, 'logs', op.dateKey), op.data, { merge: true });
         }
       }
       await batch.commit();
@@ -450,9 +713,9 @@ async function createFirestoreMigrationAdapter(uid: string): Promise<MigrationPe
   };
 }
 
-export async function migrateRoadmap(
+export async function removeJavaScriptContent(
   uid: string,
-  options: { startDate?: string; forceEvenIfCurrent?: boolean } = {}
+  options: { startDate?: string; deleteCustomTaskIds?: string[]; forceEvenIfCurrent?: boolean } = {}
 ): Promise<{ migrated: boolean; plan: MigrationPlan; journal: MigrationJournalDoc }> {
   const firestore = await getFirestoreDb();
   if (!firestore) {
@@ -467,9 +730,11 @@ export async function migrateRoadmap(
   }
   const adapter = await createFirestoreMigrationAdapter(uid);
   return runRoadmapMigrationWithAdapter(startDate, adapter, {
-    forceEvenIfCurrent: options.forceEvenIfCurrent,
+    deleteCustomTaskIds: options.deleteCustomTaskIds,
   });
 }
+
+export const migrateRoadmap = removeJavaScriptContent;
 
 export {
   dismissWhatsNewForUid,

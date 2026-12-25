@@ -393,8 +393,7 @@ export function AnalyticsPage() {
   const trackBreakdownChart = (
     <ChartCard
       title="Hours & Task Progress by Track"
-      subtitle="Planned vs completed/logged hours across Java, DSA, JS, Python, React, ML & AI"
-      headerRight={<Badge variant="yellow">JS · Tracked</Badge>}
+      subtitle="Planned vs completed/logged hours across Java, DSA, Python, React, ML & AI"
       loading={loading}
       empty={!hasAnyRoadmapTasks}
       emptyTitle="No track tasks loaded"
@@ -615,7 +614,7 @@ export function AnalyticsPage() {
 
         {sortedQuizTopics.length === 0 ? (
           <p className="mt-3 rounded-xl border border-dashed border-poster-border/70 px-3 py-4 text-center text-xs font-medium text-ink-muted">
-            Complete a 5-question Java or JavaScript quiz from Today&apos;s Plan to track topic mastery here.
+            Complete a 5-question Java quiz from Today&apos;s Plan to track topic mastery here.
           </p>
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -629,9 +628,7 @@ export function AnalyticsPage() {
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <Badge variant={stat.language === 'java' ? 'red' : 'gold'}>
-                        {stat.language === 'java' ? 'Java' : 'JS'}
-                      </Badge>
+                      <Badge variant="red">Java</Badge>
                       <span className="truncate font-display text-sm font-extrabold text-ink">
                         {stat.topicName}
                       </span>

@@ -6,7 +6,6 @@ export type TaskType = 'study' | 'practice' | 'build' | 'revise';
 export type TaskTrack =
   | 'java'
   | 'dsa'
-  | 'js'
   | 'python'
   | 'react'
   | 'ml'

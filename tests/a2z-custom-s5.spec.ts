@@ -358,9 +358,15 @@ test.describe('Task S5 — Custom A2Z Problems & Floating Actions', () => {
     await expect(page.getByTestId('a2z-filtered-results')).toContainText(/Reverse a Linked List/i);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'desktop-filtered-mine.png') });
 
-    // Edit & Delete with Undo
+    // Edit & Delete with Undo (assert portal menu is NOT clipped!)
     const rowMenu = page.locator('[data-testid^="a2z-custom-more-"]').first();
     await rowMenu.click();
+    const editMenuItem = page.locator('[data-testid^="a2z-custom-edit-"]').first();
+    await expect(editMenuItem).toBeVisible();
+    const editBox = await editMenuItem.boundingBox();
+    expect(editBox).not.toBeNull();
+    expect(editBox!.height).toBeGreaterThanOrEqual(36);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'desktop-custom-menu-portal.png') });
     await page.locator('[data-testid^="a2z-custom-delete-"]').first().click();
     await page.getByTestId('a2z-delete-custom-keep-tracker-btn').click();
     await expect(page.getByTestId('a2z-custom-undo-toast')).toBeVisible();

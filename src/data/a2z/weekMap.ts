@@ -11,7 +11,7 @@ export interface A2zWeekMappingEntry {
 }
 
 export interface A2zSectionQuizSuggestion {
-  language: 'java' | 'javascript';
+  language: 'java';
   topicId: string;
   label: string;
 }

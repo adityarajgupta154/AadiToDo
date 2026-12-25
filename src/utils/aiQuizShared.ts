@@ -1,4 +1,4 @@
-export type QuizLanguageValue = 'java' | 'javascript';
+export type QuizLanguageValue = 'java';
 export type QuizDifficultyValue = 'easy' | 'medium' | 'mixed';
 export type QuizExplanationStyle = 'hinglish' | 'english';
 

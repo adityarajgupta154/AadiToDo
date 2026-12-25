@@ -37,7 +37,7 @@ const HIGHLIGHTS = [
   {
     Icon: CheckCircle2,
     title: '24 Weeks · 170+ Tasks',
-    desc: 'Java, JS, DSA, Python, React, ML, RAG & AI Agents roadmap',
+    desc: 'Java, DSA, Python, React, ML, RAG & AI Agents roadmap',
   },
   {
     Icon: Code2,

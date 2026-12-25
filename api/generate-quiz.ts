@@ -275,7 +275,7 @@ export function createGenerateQuizHandler(deps: GenerateQuizHandlerDeps = {}) {
       return;
     }
 
-    // Generate + Zod repair + JS VM sandbox verify + bank/recent dedupe
+    // Generate + Zod repair + snippet safety validation + bank/recent dedupe
     const model = deps.getModel?.() ?? (process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL);
     try {
       const quiz = await generateValidatedAiQuiz({

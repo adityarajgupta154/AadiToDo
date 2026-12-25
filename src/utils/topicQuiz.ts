@@ -46,14 +46,6 @@ export interface CodeToken {
   kind: CodeTokenKind;
 }
 
-const JS_KEYWORDS = new Set([
-  'const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'do',
-  'switch', 'case', 'default', 'break', 'continue', 'try', 'catch', 'finally', 'throw',
-  'async', 'await', 'new', 'class', 'extends', 'super', 'this', 'import', 'export',
-  'from', 'true', 'false', 'null', 'undefined', 'typeof', 'instanceof', 'of', 'in',
-  'console', 'Promise', 'JSON', 'Math', 'Array', 'Object', 'Number', 'String', 'Boolean',
-]);
-
 const JAVA_KEYWORDS = new Set([
   'public', 'private', 'protected', 'static', 'final', 'class', 'interface', 'abstract',
   'extends', 'implements', 'void', 'int', 'long', 'double', 'float', 'boolean', 'char',
@@ -85,7 +77,7 @@ export function extractWeekNumber(weekId?: string | null): number | null {
 }
 
 /**
- * Extracts up to 3 smart Java/JS topic quiz suggestions from the user's pending tasks.
+ * Extracts up to 3 smart Java topic quiz suggestions from the user's pending tasks.
  */
 export function extractSmartQuizSuggestions(
   tasks: RoadmapTaskDoc[],
@@ -104,9 +96,9 @@ export function extractSmartQuizSuggestions(
   for (const task of prioritized) {
     if (suggestions.length >= maxSuggestions) break;
     const track = resolveTaskTrack(task);
-    if (track !== 'java' && track !== 'js') continue;
+    if (track !== 'java') continue;
 
-    const language: QuizLanguage = track === 'js' ? 'javascript' : 'java';
+    const language: QuizLanguage = 'java';
     const topics = getTopicsForLanguage(language);
     const normTitle = normalizeText(task.title);
     const taskWeekNum = extractWeekNumber(task.weekId) ?? currentWeekNum;
@@ -147,9 +139,8 @@ export function extractSmartQuizSuggestions(
   // Fallback suggestions tied to the current week (or W1 core) if fewer than 2 matched
   const fallbackPool: Array<{ language: QuizLanguage; id: string }> = [
     { language: 'java', id: 'java-loops' },
-    { language: 'javascript', id: 'js-array-methods' },
     { language: 'java', id: 'java-arrays' },
-    { language: 'javascript', id: 'js-variables' },
+    { language: 'java', id: 'java-strings' },
   ];
 
   for (const fb of fallbackPool) {
@@ -186,7 +177,7 @@ export function searchTopicsFuzzy(language: QuizLanguage, query: string): TopicS
   for (const topic of topics) {
     let score = 0;
     const nameNorm = normalizeText(topic.name);
-    const shortId = topic.id.replace(/^(java|js)-/, '');
+    const shortId = topic.id.replace(/^java-/, '');
     const candidates = [topic.name, shortId, ...topic.aliases, ...topic.keywords];
 
     if (nameNorm === q || shortId === q || topic.aliases.some((a) => normalizeText(a) === q)) {
@@ -606,10 +597,10 @@ export function getDueQuizRevisions(
 }
 
 /**
- * Tiny CSS-only syntax highlighter for <= 10 line Java / JavaScript snippets.
+ * Tiny CSS-only syntax highlighter for <= 10 line Java snippets.
  */
-export function tokenizeCodeLine(line: string, language: QuizLanguage): CodeToken[] {
-  const keywords = language === 'java' ? JAVA_KEYWORDS : JS_KEYWORDS;
+export function tokenizeCodeLine(line: string, _language: QuizLanguage): CodeToken[] {
+  const keywords = JAVA_KEYWORDS;
   const tokens: CodeToken[] = [];
   const regex = /(\/\/.*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][A-Za-z0-9_$]*\b|===|!==|==|!=|<=|>=|=>|\+\+|--|&&|\|\||[+\-*/%=<>!&|]+)/g;
 

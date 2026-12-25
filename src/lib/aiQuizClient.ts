@@ -129,7 +129,7 @@ export async function fetchGeneratedAiQuiz(params: {
       if (serverCode === 'NOT_PROGRAMMING_TOPIC') {
         throw new AiQuizClientError(
           'NOT_PROGRAMMING_TOPIC',
-          serverMsg || 'Yeh Java/JS programming topic nahi lag raha.'
+          serverMsg || 'Yeh Java programming topic nahi lag raha.'
         );
       }
       if (serverCode === 'AI_TIMEOUT' || response.status === 504) {

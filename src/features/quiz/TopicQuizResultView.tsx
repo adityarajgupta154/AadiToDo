@@ -254,7 +254,7 @@ export function TopicQuizResultView({
             </div>
             <p className="mt-3 text-sm font-extrabold leading-snug text-ink">{resultHeadline}</p>
             <p className="mt-1 text-xs font-medium text-ink-muted">
-              {language === 'java' ? 'Java' : 'JavaScript'} · {topicName}
+              Java · {topicName}
               {score === 5 && !isRetryWrongOnly && reward.awardedXp > 0
                 ? ' · Includes +10 XP Perfect Bonus!'
                 : ''}

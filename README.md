@@ -2,7 +2,7 @@
 
 # AI Engineering Roadmap Tracker (24-Week)
 
-**Your comic-hero-inspired, offline-ready Mission Control to go from Java + JavaScript + DSA foundations to shipping Machine Learning, RAG, and AI Agent products in 6 months.**
+**Your comic-hero-inspired, offline-ready Mission Control to go from Java + DSA foundations to shipping Machine Learning, RAG, and AI Agent products in 6 months.**
 
 [![CI](https://github.com/adityarajgupta154/AadiToDo/actions/workflows/ci.yml/badge.svg)](https://github.com/adityarajgupta154/AadiToDo/actions/workflows/ci.yml)
 [![React 18](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=white)](https://react.dev/)
@@ -25,9 +25,9 @@
 
 ### Why I Built This
 
-Preparing for Software + AI Engineering roles across 6 months means juggling dozens of moving pieces: Java, JavaScript & Python fundamentals, 120+ DSA problems, React frontend builds, Machine Learning pipelines, RAG systems, and deployed AI Agents. Generic to-do lists quickly break down when you need week-by-week targets, streak accountability, spaced topic quizzes, weak-topic analytics, and instant practice problem suggestions—especially offline on your phone.
+Preparing for Software + AI Engineering roles across 6 months means juggling dozens of moving pieces: Java & Python fundamentals, 120+ DSA problems, React frontend builds, Machine Learning pipelines, RAG systems, and deployed AI Agents. Generic to-do lists quickly break down when you need week-by-week targets, streak accountability, spaced topic quizzes, weak-topic analytics, and instant practice problem suggestions—especially offline on your phone.
 
-**AI Engineering Roadmap Tracker** combines a playful chunky 3D cartoon UI (`"Byte"` mascot, 12 starburst badges, 7 XP ranks up to `Grandmaster`), an offline `394`-question Java & JavaScript quiz bank paired with a secure Gemini-powered custom topic quiz generator, real-time Firebase sync, and strict mobile usability.
+**AI Engineering Roadmap Tracker** combines a playful chunky 3D cartoon UI (`"Byte"` mascot, 12 starburst badges, 7 XP ranks up to `Grandmaster`), an offline `182`-question Java quiz bank paired with a secure Gemini-powered custom topic quiz generator, real-time Firebase sync, and strict mobile usability.
 
 ---
 
@@ -58,14 +58,14 @@ Preparing for Software + AI Engineering roles across 6 months means juggling doz
 
 ## Features
 
-- **24-Week Roadmap & JavaScript from Week 1 (`/roadmap`, `/month/:n`, `/week/:n`):**
-  - 6 color-coded themed months spanning 24 weeks and `170` curated tasks across `study`, `practice`, `build`, and `revise` types (`<= 24.5h/week` budget).
-  - Runs a full **JavaScript track from Week 1 through Week 8** (`28` JS tasks alongside Java & DSA), with per-track chips (`All`, `Java`, `DSA`, `JS`), per-track mini progress counters, and an additive, resumable **v1 -> v2 roadmap migration** (`migrateRoadmap`) with one-click JSON backup before upgrading existing users without data loss.
+- **24-Week Roadmap (`/roadmap`, `/month/:n`, `/week/:n`):**
+  - 6 color-coded themed months spanning 24 weeks and `142` curated tasks across `study`, `practice`, `build`, and `revise` types.
+  - Focuses on Java, DSA, Python, React, ML, RAG, AI Agents & DevOps, with per-track chips (`All`, `Java`, `DSA`), per-track mini progress counters, and a safe resumable **v3 roadmap migration** (`removeJavaScriptContent`) with one-click JSON backup and streak/XP preservation.
 - **Task Checklist, Audio Feedback & Drag/Swipe Gestures:**
   - Optimistic completion with animated Progress Pour Cup (`PourScroll`), XP bursts (`+25 XP`), study notes, resource URLs, time-spent tracking, drag-and-drop reordering (`@dnd-kit`), swipe-to-complete / swipe-to-edit gestures, and custom audio playback (`public/sounds/nuagghhhh-scream_H3TDo14.mp3` preloaded via Web Audio `AudioBuffer` + `HTMLAudioElement` fallback) on task & week completion ticks.
 - **Topic Quiz Engine (`"Aaj ka topic test karo"` — Offline Bank + Gemini AI):**
-  - **Offline Bank (`src/data/quizBank/`):** `38` structured topics (`18` Java, `20` JavaScript) and `394` MCQs (`113` JS output snippets verified in `node:vm` by `npm run validate:quiz`), fuzzy topic search, smart suggestions from today's pending tasks, randomized options/order avoiding recent repeats, keyboard `1–4` / `Enter` shortcuts, pause/resume draft persistence, wrong-answer spaced revision (`1 → 3 → 7 → 14` days), topic mastery analytics, and linked LeetCode `"Practice this now"` recommendations (`src/data/topicToDsa.ts`).
-  - **AI Custom Topic Generator (`api/generate-quiz.ts`):** For topics outside the bank (e.g. `"Streams API"`, `"Reflection API"`) or via the `"Fresh AI questions"` toggle on bank topics. Calls Google Gemini (`gemini-3.5-flash-lite` default via server-only `GEMINI_MODEL`, `x-goog-api-key` header, `responseJsonSchema`, `thinkingLevel: LOW`) through a Vercel Node serverless endpoint protected by Firebase Admin ID token verification, `OWNER_EMAIL` allowlist, strict CORS, `<topic_data>` prompt-injection isolation, transactional Firestore rate limits (`20/day`, `5/min` per user; `100/day` global), `node:vm` sandbox verification for JS snippets, 14-day `quizCache` (capped at 20 per user), `quizReports` issue reporting, Hinglish/English explanations setting, lower daily AI XP cap (`30 XP/day`), and one-tap fallback to nearest offline bank topics.
+  - **Offline Bank (`src/data/quizBank/`):** `18` structured Java topics and `182` MCQs, fuzzy topic search, smart suggestions from today's pending tasks, randomized options/order avoiding recent repeats, keyboard `1–4` / `Enter` shortcuts, pause/resume draft persistence, wrong-answer spaced revision (`1 → 3 → 7 → 14` days), topic mastery analytics, and linked LeetCode `"Practice this now"` recommendations (`src/data/topicToDsa.ts`).
+  - **AI Custom Topic Generator (`api/generate-quiz.ts`):** For Java topics outside the bank (e.g. `"Streams API"`, `"Reflection API"`) or via the `"Fresh AI questions"` toggle on bank topics. Calls Google Gemini (`gemini-3.5-flash-lite` default via server-only `GEMINI_MODEL`, `x-goog-api-key` header, `responseJsonSchema`, `thinkingLevel: LOW`) through a Vercel Node serverless endpoint protected by Firebase Admin ID token verification, `OWNER_EMAIL` allowlist, strict CORS, `<topic_data>` prompt-injection isolation, transactional Firestore rate limits (`20/day`, `5/min` per user; `100/day` global), 14-day `quizCache` (capped at 20 per user), `quizReports` issue reporting, Hinglish/English explanations setting, lower daily AI XP cap (`30 XP/day`), and one-tap fallback to nearest offline bank topics.
 - **Daily Briefing & Smart Today (`DailyBriefing`, `SmartTodaySection`):** Auto-opens once daily (`lastBriefingDate`) with Hinglish copy, planned hours stepper, **Next Best Action** prioritization (`overdue` → `today_task` → `revisit` → `dsa`), Topic Quiz card, and one-tap **Start Focus**.
 - **Focus Mode (Pomodoro):** Lazy-loaded timer (`25/5`, `50/10`, `custom`) with `focused` Mascot mood, draining waterfill timer, Web Audio ambient noise (`Rain`, `Lo-Fi`, `Warm Noise`), Screen Wake Lock API, reload survival via `endTimestamp`, and automatic task time + study log + XP updates.
 - **Daily Quests & Bonus Chest:** 3 daily quests resetting at local midnight (including rotating `"Solve 2 A2Z problems"` quest option + `"Quiz done"` optional tick) with an animated `+75 XP` Bonus Chest reward.
@@ -311,8 +311,7 @@ erDiagram
 
 ```mermaid
 flowchart TD
-  Open["Open Topic Quiz (Today Card / Daily Briefing)"] --> Lang["Select Language (Java / JavaScript)"]
-  Lang --> Topic["Search Topic or Toggle Fresh AI"]
+  Open["Open Topic Quiz (Today Card / Daily Briefing)"] --> Topic["Search Java Topic or Toggle Fresh AI"]
   Topic -->|"Strong Bank Match (Fresh OFF)"| BankPick["Select Difficulty -> 5 Offline MCQs"]
   Topic -->|"Custom / Unlisted Topic or Fresh ON"| CacheCheck{"14-Day QuizCache Hit (Fresh OFF)?"}
   CacheCheck -->|Yes| RunQuiz["Launch 5 MCQs Immediately (0 API calls)"]
@@ -325,7 +324,7 @@ flowchart TD
   Answer --> Result["Score + XP (30 AI Cap / 60 Bank Cap) + Linked LeetCode DSA Cards"]
 ```
 
-### (b) Login, First-Time Seeding & v1 -> v2 Migration Flow
+### (b) Login, First-Time Seeding & v3 Cleanup Migration Flow
 
 ```mermaid
 flowchart TD
@@ -333,10 +332,10 @@ flowchart TD
   Submit --> AuthCheck{"Firebase Auth Valid?"}
   AuthCheck -->|No| ErrorAudio["Play Wrong-Password Sound + Toast Error"]
   AuthCheck -->|Yes| ProfileCheck{"users/uid Profile Exists?"}
-  ProfileCheck -->|No| CreateProfile["Create Default UserProfile (roadmapVersion: 2)"]
-  ProfileCheck -->|Yes| VersionCheck{"roadmapVersion < 2?"}
-  CreateProfile --> SeedBatch["Batch Seed 24 Weeks, 170 Tasks (v2), Projects, Resources"]
-  VersionCheck -->|Yes| MigrationModal["Show Update Modal + JSON Backup Button + Additive Migrate"]
+  ProfileCheck -->|No| CreateProfile["Create Default UserProfile (roadmapVersion: 3)"]
+  ProfileCheck -->|Yes| VersionCheck{"roadmapVersion < 3?"}
+  CreateProfile --> SeedBatch["Batch Seed 24 Weeks, 142 Tasks (v3), Projects, Resources"]
+  VersionCheck -->|Yes| MigrationModal["Show Update Modal + JSON Backup + Safe Remove JS"]
   VersionCheck -->|No| Subscribe["Attach Real-Time Listeners"]
   SeedBatch --> Subscribe
   MigrationModal --> Subscribe
@@ -382,7 +381,7 @@ sequenceDiagram
   API->>Admin: Firestore transaction consumeQuizQuota(uid)
   API->>Gemini: generateContent (x-goog-api-key, responseJsonSchema, thinkingLevel: LOW)
   Gemini-->>API: Structured JSON (5 questions + dsaTopics)
-  API->>VM: Execute JS output snippets & validate expectedOutput
+  API->>API: Validate Zod schema & snippet safety
   API-->>Client: Verified questions + allowlisted dsaTopics + usage
   Client-->>Modal: Cache 14d in users/{uid}/quizCache & start quiz
 ```
@@ -398,9 +397,9 @@ sequenceDiagram
 | `/login` | `LoginPage` | Email/Password sign-in, password reset, and auth audio feedback | Public |
 | `/roadmap` | `RoadmapPage` | 6-month, 24-week roadmap overview, 3D Month Tower, and Pour Tube | Protected |
 | `/month/:n` | `MonthPage` | Month `1–6` summary, highlights, and 4-week breakdown | Protected |
-| `/week/:n` | `WeekPage` | Week `1–24` checklist, track filters (`All/Java/DSA/JS`), notes, and Week Cup | Protected |
+| `/week/:n` | `WeekPage` | Week `1–24` checklist, track filters (`All/Java/DSA`), notes, and Week Cup | Protected |
 | `/dsa` | `DsaPage` | Full LeetCode/DSA tracker, **Revise Today** flashcards, Revisit queue, CSV export | Protected |
-| `/practice` | `PracticePage` | Curated topic-based Practice Finder + JavaScript/MDN resources | Protected |
+| `/practice` | `PracticePage` | Curated topic-based LeetCode Practice Finder | Protected |
 | `/projects` | `ProjectsPage` | Portfolio projects & milestone tracker | Protected |
 | `/log` | `LogPage` | Daily study logger, streaks, and 24-week heatmap | Protected |
 | `/analytics` | `AnalyticsPage` | Interactive Recharts analytics, Trophy Shelf, and Topic Quiz mastery | Protected |
@@ -415,8 +414,8 @@ sequenceDiagram
 
 | Month | Weeks | Theme | Key Focus Areas | Target Milestones |
 | :---: | :---: | --- | --- | --- |
-| **Month 1** | W1–W4 | Programming Foundation | Java OOP, Big-O, Arrays & Strings, JavaScript from Week 1 (ES6, DOM, async) | 25–30 DSA Qs, 15–20 Java programs, 1 JS DOM To-Do/Quiz app |
-| **Month 2** | W5–W8 | DSA + Web Dev + Python | Linked List, Stack/Queue, Binary Search, Trees, Async/Event Loop JS, React, Python | 50–65 DSA Qs, API-driven JS page, 1 React project |
+| **Month 1** | W1–W4 | Programming Foundation | Java OOP, Big-O, Arrays & Strings | 25–30 DSA Qs, 15–20 Java programs |
+| **Month 2** | W5–W8 | DSA + React + Python | Linked List, Stack/Queue, Binary Search, Trees, React, Python | 50–65 DSA Qs, 1 React project |
 | **Month 3** | W9–W12 | AI & ML Foundation | NumPy, Pandas, Statistics, Supervised/Unsupervised ML | 1 ML project |
 | **Month 4** | W13–W16 | Practical Machine Learning | Regression, Trees/RF, Clustering, KNN, FastAPI | 2 ML projects, 120+ DSA Qs |
 | **Month 5** | W17–W20 | Generative AI & LLM | Transformers, LLMs, Embeddings, Vector DB, RAG, Prompting | 1 RAG project |
@@ -504,7 +503,7 @@ vercel --prod     # Deploy frontend + /api serverless function to Vercel
 │   └── offline.html              # Offline navigation fallback
 ├── scripts/
 │   ├── validateProblems.mjs      # Verifies curated LeetCode dataset integrity
-│   └── validateQuizBank.mjs      # Validates all 394 quiz MCQs + executes 113 JS output snippets in Node VM
+│   └── validateQuizBank.mjs      # Validates all 182 Java quiz MCQs & DSA mappings
 ├── src/
 │   ├── components/               # UI primitives (3D keys, Mascot, PourScroll, 3D scenes, charts, quests)
 │   ├── contexts/                 # RoadmapMetricsContext and StreakContext
@@ -533,7 +532,7 @@ vercel --prod     # Deploy frontend + /api serverless function to Vercel
 | `npm run build` | Compile TypeScript (`tsc -b`) and build production `dist/` + service worker |
 | `npm run lint` | Run ESLint (React Hooks Compiler, TypeScript, and `api/` Node rules) |
 | `npm run typecheck` | Run `tsc --noEmit` strict type check |
-| `npm run validate:quiz` | Validate schema, topic counts & run JS output snippets in `node:vm` (`scripts/validateQuizBank.mjs`) |
+| `npm run validate:quiz` | Validate Java quiz schema, topic counts & DSA mappings (`scripts/validateQuizBank.mjs`) |
 | `npm run a2z:parse` | Parse `docs/a2z-structure.txt` into `src/data/a2z/sheet.ts` (`scripts/parseA2z.mjs`) |
 | `npm run a2z:verify` | Verify mapped LeetCode slugs via GraphQL & update `scripts/a2z-link-report.json` (`scripts/verifyA2zLinks.mjs`) |
 | `npm run a2z:tuf` | Discover & verify exact `takeuforward.org/practice/dsa/<slug>` links via sitemap + throttled checks (`scripts/verifyTufLinks.mjs`) |
@@ -544,7 +543,7 @@ vercel --prod     # Deploy frontend + /api serverless function to Vercel
 | `npm run test:audio` | Unit test auth audio mapping, config, and `nuagghhhh-scream_H3TDo14.mp3` task sound wiring |
 | `npm run test:import` | Unit test resumable JSON backup validation & chunked import plan |
 | `npm run test:install` | Unit test PWA install prompt state & 3-day dismiss TTL |
-| `npm run test:migration` | Unit test additive/idempotent v1→v2 JS roadmap migration & resume |
+| `npm run test:migration` | Unit test safe v3 JavaScript-removal migration, streak preservation & resume |
 | `npm run test:metrics` | Unit test `RoadmapMetricsProvider` & `StreakProvider` |
 | `npm run test:motion` | Unit test Motion Engine Fun Level detection & static fallbacks |
 | `npm run test:quiz` | Unit test quiz fuzzy search, selection, XP caps (`60` bank / `30` AI), cache keys & DSA links |
@@ -560,7 +559,7 @@ vercel --prod     # Deploy frontend + /api serverless function to Vercel
 ## Security Notes
 
 - **Zero Server Secrets in Client or Repo:** `GEMINI_API_KEY` and Firebase Admin service-account credentials are strictly server-only (`process.env`). `.env`, `.env.local`, `.vercel/`, and `*service-account*.json` are git-ignored; `tests/aiQuizServer.test.mjs` scans every built file in `dist/` to fail builds if `GEMINI_API_KEY`, `AQ.*`, unexpected `AIza*`, or private keys appear.
-- **Authenticated AI Access + Sandbox:** `/api/generate-quiz` verifies Firebase ID tokens, enforces `OWNER_EMAIL`, caps request bodies (`16 KB`), restricts CORS origins, wraps untrusted topics inside `<topic_data>`, validates responses with Zod, and executes generated JS snippets inside an isolated `node:vm` context without `require`/`fetch`/`process`.
+- **Authenticated AI Access + Safety:** `/api/generate-quiz` verifies Firebase ID tokens, enforces `OWNER_EMAIL`, caps request bodies (`16 KB`), restricts CORS origins, wraps untrusted topics inside `<topic_data>`, validates responses with Zod, and blocks unsafe code snippets.
 - **Database Enforcement:** [firestore.rules](firestore.rules) enforces `isOwner(uid)` and strict field schemas across all user subcollections while keeping `users/{uid}/meta/quizUsage` read-only from clients (only the Firebase Admin SDK writes quota counters).
 
 ---

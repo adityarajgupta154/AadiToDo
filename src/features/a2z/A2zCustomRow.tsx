@@ -23,6 +23,7 @@ import type {
   A2zCustomItem,
   A2zCustomStatus,
 } from '@/data/a2z/types';
+import { A2zActionMenuPortal } from './A2zActionMenuPortal';
 
 export interface A2zCustomRowProps {
   item: A2zCustomItem;
@@ -77,7 +78,9 @@ export const A2zCustomRow = memo(function A2zCustomRow({
   onDuplicate,
   onDelete,
 }: A2zCustomRowProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
+  const menuOpen = menuAnchorEl !== null;
+  const closeMenu = () => setMenuAnchorEl(null);
 
   const platformMeta =
     A2Z_PLATFORM_BY_ID[item.platform as A2zPlatformId] ?? A2Z_PLATFORM_BY_ID.other;
@@ -91,7 +94,7 @@ export const A2zCustomRow = memo(function A2zCustomRow({
     if (e.key === 'Escape' && menuOpen) {
       e.preventDefault();
       e.stopPropagation();
-      setMenuOpen(false);
+      setMenuAnchorEl(null);
     }
   };
 
@@ -260,7 +263,8 @@ export const A2zCustomRow = memo(function A2zCustomRow({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setMenuOpen((v) => !v);
+              const target = e.currentTarget;
+              setMenuAnchorEl((prev) => (prev ? null : target));
             }}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
@@ -271,22 +275,17 @@ export const A2zCustomRow = memo(function A2zCustomRow({
             <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          {menuOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-30"
-                onClick={() => setMenuOpen(false)}
-                aria-hidden="true"
-              />
-              <div
-                role="menu"
-                className="absolute right-0 top-12 z-40 w-56 rounded-2xl border-2 border-[#1F2430] bg-white p-1.5 shadow-sticker dark:border-amber-400/50 dark:bg-[#141B30]"
-              >
+          <A2zActionMenuPortal
+            open={menuOpen}
+            anchorEl={menuAnchorEl}
+            onClose={closeMenu}
+            ariaLabel={`Actions for ${item.title}`}
+          >
                 <button
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setMenuOpen(false);
+                    setMenuAnchorEl(null);
                     onEdit(item);
                   }}
                   data-testid={`a2z-custom-edit-${item.id}`}
@@ -299,7 +298,7 @@ export const A2zCustomRow = memo(function A2zCustomRow({
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setMenuOpen(false);
+                    setMenuAnchorEl(null);
                     onMove(item);
                   }}
                   data-testid={`a2z-custom-move-${item.id}`}
@@ -312,7 +311,7 @@ export const A2zCustomRow = memo(function A2zCustomRow({
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setMenuOpen(false);
+                    setMenuAnchorEl(null);
                     onLogDsa(item);
                   }}
                   className="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10"
@@ -324,7 +323,7 @@ export const A2zCustomRow = memo(function A2zCustomRow({
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setMenuOpen(false);
+                    setMenuAnchorEl(null);
                     onSetStatus(item, 'revisit');
                   }}
                   className="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10"
@@ -336,7 +335,7 @@ export const A2zCustomRow = memo(function A2zCustomRow({
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setMenuOpen(false);
+                    setMenuAnchorEl(null);
                     onSetStatus(item, 'stuck');
                   }}
                   className="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10"
@@ -348,7 +347,7 @@ export const A2zCustomRow = memo(function A2zCustomRow({
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setMenuOpen(false);
+                    setMenuAnchorEl(null);
                     onDuplicate(item);
                   }}
                   className="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10"
@@ -360,7 +359,7 @@ export const A2zCustomRow = memo(function A2zCustomRow({
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setMenuOpen(false);
+                    setMenuAnchorEl(null);
                     onDelete(item);
                   }}
                   data-testid={`a2z-custom-delete-${item.id}`}
@@ -369,9 +368,7 @@ export const A2zCustomRow = memo(function A2zCustomRow({
                   <Trash2 className="h-4 w-4" />
                   Delete
                 </button>
-              </div>
-            </>
-          )}
+          </A2zActionMenuPortal>
         </div>
       </div>
     </div>

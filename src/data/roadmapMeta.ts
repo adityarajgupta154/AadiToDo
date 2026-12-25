@@ -7,7 +7,7 @@ import type {
   TimetableEntry,
 } from '@/types';
 
-export const ROADMAP_VERSION = 2;
+export const ROADMAP_VERSION = 3;
 
 export const HEADER_TEXTS: HeaderTexts = {
   eyebrow: 'B.TECH CSE • 6 MONTH CAREER ROADMAP',
@@ -36,7 +36,7 @@ export const GOAL_STRIP: GoalStripItem[] = [
   {
     id: 'stack',
     label: 'Your Tech Stack',
-    primary: 'Java | Python | JavaScript | React',
+    primary: 'Java | Python | React',
     secondary: 'DSA | ML | LLM | RAG | FastAPI',
   },
   {
@@ -47,12 +47,12 @@ export const GOAL_STRIP: GoalStripItem[] = [
 ];
 
 export const WEEKLY_TIMETABLE: TimetableEntry[] = [
-  { day: 'Monday', shortDay: 'Mon', focus: 'Java + DSA + JS', hours: 3.5 },
-  { day: 'Tuesday', shortDay: 'Tue', focus: 'DSA + Python (+ JS practice)', hours: 3.5 },
-  { day: 'Wednesday', shortDay: 'Wed', focus: 'JS + React/Projects', hours: 3.5 },
+  { day: 'Monday', shortDay: 'Mon', focus: 'Java + DSA', hours: 3.5 },
+  { day: 'Tuesday', shortDay: 'Tue', focus: 'DSA + Python', hours: 3.5 },
+  { day: 'Wednesday', shortDay: 'Wed', focus: 'React / Projects', hours: 3.5 },
   { day: 'Thursday', shortDay: 'Thu', focus: 'DSA + ML', hours: 3.5 },
   { day: 'Friday', shortDay: 'Fri', focus: 'AI / LLM + Dev', hours: 3.5 },
-  { day: 'Saturday', shortDay: 'Sat', focus: 'Practice + Project (+ JS build)', hours: 3.5 },
+  { day: 'Saturday', shortDay: 'Sat', focus: 'Practice + Project', hours: 3.5 },
   { day: 'Sunday', shortDay: 'Sun', focus: 'Revision + Mock Test', hours: 3 },
 ];
 
@@ -65,12 +65,11 @@ export const SEED_MONTHS: SeedMonth[] = [
     theme: 'Programming Foundation',
     colourName: 'Red',
     emoji: '💻',
-    targetText: '25–30 DSA Qs, 15–20 Java programs, JS W4 To-Do/Quiz app',
+    targetText: '25–30 DSA Qs, 15–20 Java programs',
     dsaTargetCumulative: 30,
     highlights: [
       { title: 'Java Fundamentals', subtitle: '(Variables, Loops, OOP)' },
       { title: 'DSA Basics', subtitle: '(Arrays, Strings, Complexity)' },
-      { title: 'JavaScript from Week 1', subtitle: '(ES6, DOM, async)' },
     ],
   },
   {
@@ -78,16 +77,16 @@ export const SEED_MONTHS: SeedMonth[] = [
     title: 'Month 2',
     weeksRange: 'Weeks 5–8',
     weekIds: ['w5', 'w6', 'w7', 'w8'],
-    theme: 'DSA + JS/React + Python',
+    theme: 'DSA + React + Python',
     colourName: 'Gold/Orange',
     emoji: '🐍',
-    targetText: '50–65 DSA Qs, 1 React project + JS W4–W8 mini apps',
+    targetText: '50–65 DSA Qs, 1 React project',
     dsaTargetCumulative: 65,
     projectTargetCount: 1,
     highlights: [
       { title: 'Linked List, Stack, Queue' },
       { title: 'Binary Search, Trees' },
-      { title: 'JS Async, Event Loop & React' },
+      { title: 'React Foundations & Project' },
       { title: 'Python Basics' },
     ],
   },
@@ -167,76 +166,76 @@ export const SEED_WEEKS: SeedWeek[] = [
     id: 'w1',
     index: 1,
     month: 1,
-    title: 'Week 1: Java + JS Basics & Control Flow',
-    theme: 'Java & JS fundamentals, conditionals, loops & starter DSA',
+    title: 'Week 1: Java Basics & Control Flow',
+    theme: 'Java fundamentals, conditionals, loops & starter DSA',
     summary:
-      'Java basics (variables, operators, loops), JS setup (Node/console, let/const, ===, conditionals/loops), 5 programs in Java & JS',
+      'Java basics (variables, operators, loops), 5 starter Java programs & basic math/loop DSA problems',
     dsaTargetCount: 6,
   },
   {
     id: 'w2',
     index: 2,
     month: 1,
-    title: 'Week 2: Methods, Arrays, Strings & JS Functions',
-    theme: 'Java + JS arrays/strings/functions & DSA arrays foundation',
+    title: 'Week 2: Methods, Arrays & Strings',
+    theme: 'Java methods/arrays/strings & DSA arrays foundation',
     summary:
-      'Java methods/arrays/strings; JS functions, arrow fns & array/string methods; 6 beginner JS array/string problems + DSA arrays',
+      'Java methods, 1D/2D arrays, StringBuilder & 5 programs; 8 easy array DSA problems',
     dsaTargetCount: 8,
   },
   {
     id: 'w3',
     index: 3,
     month: 1,
-    title: 'Week 3: Java OOP, JS Objects/ES6 & DSA Strings',
-    theme: 'OOP vs JS classes, ES6 modules/closures & string algorithms',
+    title: 'Week 3: Java OOP & DSA Strings',
+    theme: 'OOP pillars in Java & string algorithms',
     summary:
-      'Java OOP pillars; JS objects, destructuring, spread/rest, closures, classes vs Java OOP, console Student Record Manager; DSA strings',
+      'Java OOP pillars & 5 mini programs; 8 string DSA problems & array revisits',
     dsaTargetCount: 8,
   },
   {
     id: 'w4',
     index: 4,
     month: 1,
-    title: 'Week 4: Big-O, DOM, Async JS & Mini App',
-    theme: 'Complexity analysis, DOM/Async JS, localStorage app & Month 1 mock',
+    title: 'Week 4: Big-O Complexity & Mixed DSA',
+    theme: 'Complexity analysis, mixed Arrays/Strings & Month 1 mock',
     summary:
-      'Time and space complexity (Big-O); DOM manipulation, events, JSON, Promises & Fetch; Vanilla JS To-Do/Quiz app + mock test',
+      'Time and space complexity (Big-O); 8 mixed Arrays + Strings problems & Month 1 grand revision mock test',
     dsaTargetCount: 8,
   },
   {
     id: 'w5',
     index: 5,
     month: 2,
-    title: 'Week 5: Linked Lists, Python Basics & Async JS',
-    theme: 'Pointer manipulation, Python syntax & Fetch/async JS',
-    summary: 'Linked List; Python basics (syntax, data structures); deep async/await, Fetch error handling & API page',
+    title: 'Week 5: Linked Lists & Python Basics',
+    theme: 'Pointer manipulation & Python syntax fundamentals',
+    summary: 'Linked List; Python basics (syntax, data structures) & utility scripts',
     dsaTargetCount: 8,
   },
   {
     id: 'w6',
     index: 6,
     month: 2,
-    title: 'Week 6: Stacks, Queues, JS Event Loop & React',
-    theme: 'Linear ADTs, this/prototypes/Event Loop & React UI components',
-    summary: 'Stack, Queue; JS this, call/apply/bind, prototypes & event loop; React components and props',
+    title: 'Week 6: Stacks, Queues & React Basics',
+    theme: 'Linear ADTs & React UI components',
+    summary: 'Stack, Queue; Python deque practice; React components and props',
     dsaTargetCount: 9,
   },
   {
     id: 'w7',
     index: 7,
     month: 2,
-    title: 'Week 7: Binary Search, Python OOP, Immutable JS & React',
-    theme: 'Search reduction, Python OOP, React patterns & module refactoring',
-    summary: 'Binary Search; Python OOP & file handling; ES modules, immutability & React state patterns',
+    title: 'Week 7: Binary Search, Python OOP & React State',
+    theme: 'Search reduction, Python OOP & React controlled state',
+    summary: 'Binary Search; Python OOP & file handling; React useState, forms & lifting state',
     dsaTargetCount: 9,
   },
   {
     id: 'w8',
     index: 8,
     month: 2,
-    title: 'Week 8: Trees, React Hooks, JS Helpers & React App',
-    theme: 'Binary trees/BST, JS in React hooks & shipping 1 React app',
-    summary: 'Trees (traversals, BST); JS inside React hooks + async utils; build 1 React project & JS revision quiz',
+    title: 'Week 8: Trees, React Hooks & React App',
+    theme: 'Binary trees/BST & shipping 1 React app',
+    summary: 'Trees (traversals, BST); React useEffect & custom hooks; build & deploy 1 React project',
     dsaTargetCount: 9,
   },
   {

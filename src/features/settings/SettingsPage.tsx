@@ -1228,8 +1228,8 @@ export function SettingsPage() {
         }
       >
         <p className="text-sm text-ink-muted">
-          Restores all 24 default weeks and 170 starter tasks from the v2 roadmap (including
-          JavaScript from Week 1) without losing your checked tasks, notes, time spent, or custom
+          Restores all 24 default weeks and starter tasks from the v3 roadmap (Java, DSA, Python,
+          React, ML &amp; AI) without losing your checked tasks, notes, time spent, or custom
           tasks. Your DSA logs, projects, study hours, and resources are preserved.
         </p>
       </Modal>

@@ -186,7 +186,7 @@ export function DailyBriefing() {
   const openFocusWithTask = useRoadmapStore((s) => s.openFocusWithTask);
   const openA2zAddModal = useRoadmapStore((s) => s.openA2zAddModal);
   const allStoreTasks = useRoadmapStore((s) => s.tasks);
-  const [taskTrackFilter, setTaskTrackFilter] = useState<'all' | 'java' | 'dsa' | 'js'>('all');
+  const [taskTrackFilter, setTaskTrackFilter] = useState<'all' | 'java' | 'dsa'>('all');
 
   const briefingDisplayedTasks =
     taskTrackFilter === 'all'
@@ -358,9 +358,7 @@ export function DailyBriefing() {
                   onClick={() => setTaskTrackFilter(opt.id)}
                   className={`min-h-[32px] rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold transition-colors ${
                     active
-                      ? opt.id === 'js'
-                        ? 'border-[#1F2430] bg-[#FEF08A] text-[#713F12]'
-                        : 'border-[#1F2430] bg-ribbon-red text-white'
+                      ? 'border-[#1F2430] bg-ribbon-red text-white'
                       : 'border-poster-border/60 bg-white text-ink-muted hover:text-ink dark:border-white/15 dark:bg-[#19202e]'
                   }`}
                 >

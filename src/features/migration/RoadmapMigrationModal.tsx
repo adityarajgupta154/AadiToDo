@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Download, Sparkles } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, ShieldCheck, Trash2 } from 'lucide-react';
 import { Badge, Button, Modal, useToast } from '@/components/ui';
 import { ROADMAP_VERSION } from '@/data/roadmapMeta';
 import { useAuth } from '@/features/auth/useAuth';
 import {
   markWhatsNewPendingForUid,
-  migrateRoadmap,
   needsRoadmapMigration,
   planRoadmapMigration,
+  removeJavaScriptContent,
   type MigrationPlan,
 } from '@/lib/roadmapMigration';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
@@ -26,6 +26,7 @@ export function RoadmapMigrationModal({ onMigrated }: RoadmapMigrationModalProps
   const projects = useRoadmapStore((s) => s.projects);
   const logs = useRoadmapStore((s) => s.logs);
   const resources = useRoadmapStore((s) => s.resources);
+  const quizAttempts = useRoadmapStore((s) => s.quizAttempts);
   const setWhatsNewBannerVersion = useRoadmapStore((s) => s.setWhatsNewBannerVersion);
   const toast = useToast();
 
@@ -33,6 +34,7 @@ export function RoadmapMigrationModal({ onMigrated }: RoadmapMigrationModalProps
   const [backupForUid, setBackupForUid] = useState<string | null>(null);
   const [errorState, setErrorState] = useState<{ uid: string; message: string } | null>(null);
   const [completedForUid, setCompletedForUid] = useState<string | null>(null);
+  const [selectedCustomIds, setSelectedCustomIds] = useState<Set<string>>(() => new Set());
 
   const uid = user?.uid ?? null;
   const completedLocally = uid !== null && completedForUid === uid;
@@ -52,15 +54,22 @@ export function RoadmapMigrationModal({ onMigrated }: RoadmapMigrationModalProps
       previousVersion: profile.roadmapVersion ?? 1,
       existingWeeks: weeks,
       existingTasks: tasks,
+      existingLogs: logs,
+      existingQuestions: leetcode,
+      existingQuizAttempts: quizAttempts,
     });
-  }, [profile, shouldOpen, tasks, weeks]);
+  }, [leetcode, logs, profile, quizAttempts, shouldOpen, tasks, weeks]);
 
   if (!shouldOpen || !user || !profile || !previewPlan) return null;
 
-  const preservedDoneCount = tasks.filter((t) => t.done).length;
-  const preservedCustomOrNotes = tasks.filter(
-    (t) => t.isCustom || t.userEdited || t.notes.trim().length > 0 || (t.timeSpentMin ?? 0) > 0
-  ).length;
+  const toggleCustomId = (id: string) => {
+    setSelectedCustomIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const handleDownloadBackup = () => {
     exportUserBackup({
@@ -82,21 +91,22 @@ export function RoadmapMigrationModal({ onMigrated }: RoadmapMigrationModalProps
     setMigrating(true);
     setErrorState(null);
     try {
-      const result = await migrateRoadmap(user.uid, {
+      const result = await removeJavaScriptContent(user.uid, {
         startDate: profile.startDate,
+        deleteCustomTaskIds: Array.from(selectedCustomIds),
       });
       markWhatsNewPendingForUid(user.uid, ROADMAP_VERSION);
       setWhatsNewBannerVersion(ROADMAP_VERSION);
       setCompletedForUid(user.uid);
       onMigrated?.(result.plan);
-      toast.success('JavaScript added from Week 1');
+      toast.success('Roadmap updated: JavaScript learning content removed safely.');
     } catch (err) {
       setErrorState({
         uid: user.uid,
         message:
           err instanceof Error
             ? err.message
-            : 'Could not finish roadmap update. Your completed tasks are safe — click Retry to resume.',
+            : 'Could not finish roadmap update. Your data is safe — click Retry to resume.',
       });
     } finally {
       setMigrating(false);
@@ -107,11 +117,11 @@ export function RoadmapMigrationModal({ onMigrated }: RoadmapMigrationModalProps
     <Modal
       open={shouldOpen}
       onClose={() => {
-        // Explicit acknowledgement keeps v1 users informed before updating
+        // Explicit user confirmation required before removing JS tasks
       }}
       size="md"
-      title="Roadmap update: JavaScript added from Week 1"
-      description="Additive v2 curriculum upgrade — your checked tasks, notes, and custom items stay intact"
+      title="Roadmap update: JavaScript removed"
+      description="Safe v3 curriculum cleanup — your streak, XP, badges, and non-JS tasks stay 100% protected"
       footer={
         <>
           <Button
@@ -127,7 +137,7 @@ export function RoadmapMigrationModal({ onMigrated }: RoadmapMigrationModalProps
           <Button
             type="button"
             variant="primary"
-            leftIcon={<Sparkles className="h-4 w-4" />}
+            leftIcon={<Trash2 className="h-4 w-4" />}
             loading={migrating}
             disabled={migrating}
             onClick={handleConfirmMigration}
@@ -138,59 +148,85 @@ export function RoadmapMigrationModal({ onMigrated }: RoadmapMigrationModalProps
         </>
       }
     >
-      <div className="space-y-4 text-sm text-ink-muted" data-testid="roadmap-migration-modal">
-        <div className="rounded-2xl border-2 border-[#1F2430]/15 bg-[#FFF6DF] p-3.5 text-ink dark:border-amber-400/35 dark:bg-[#192342]">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="yellow">JS From Week 1</Badge>
-            <Badge variant="success">100% Additive &amp; Safe</Badge>
+      <div className="space-y-4 text-xs text-ink">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="rounded-xl border border-[#1F2430]/15 bg-black/[0.02] p-2.5 text-center dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="font-display text-lg font-extrabold text-brand-red">
+              {previewPlan.deletedTaskIds.length}
+            </div>
+            <div className="text-[11px] font-semibold text-ink-muted">JS tasks</div>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-ink">
-            Weeks 1–4 now include practical JavaScript sessions (~4h/week) alongside Java &amp; DSA,
-            and Weeks 5–8 reinforce async JS, closures, modules, and React prep (~2h/week).
+          <div className="rounded-xl border border-[#1F2430]/15 bg-black/[0.02] p-2.5 text-center dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="font-display text-lg font-extrabold text-ink">
+              {previewPlan.deletedJsCompletedCount}
+            </div>
+            <div className="text-[11px] font-semibold text-ink-muted">Completed</div>
+          </div>
+          <div className="rounded-xl border border-[#1F2430]/15 bg-black/[0.02] p-2.5 text-center dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="font-display text-lg font-extrabold text-ink">
+              {previewPlan.deletedJsNotesCount}
+            </div>
+            <div className="text-[11px] font-semibold text-ink-muted">With notes</div>
+          </div>
+          <div className="rounded-xl border border-[#1F2430]/15 bg-black/[0.02] p-2.5 text-center dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="font-display text-lg font-extrabold text-ink">
+              {previewPlan.deletedQuizAttemptIds.length}
+            </div>
+            <div className="text-[11px] font-semibold text-ink-muted">Quiz attempts</div>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-2 rounded-xl border border-emerald-500/35 bg-emerald-50/75 p-3 dark:bg-emerald-950/30">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" />
+          <p className="text-xs leading-relaxed text-emerald-950 dark:text-emerald-100">
+            <strong>Streak &amp; XP protected:</strong>{' '}
+            {previewPlan.preservedActivityDates.length > 0
+              ? `${previewPlan.preservedActivityDates.length} day(s) will keep lightweight study-activity markers so your streak & heatmap stay identical.`
+              : 'All active study days stay intact.'}{' '}
+            Earned XP, levels, badges, Java, DSA, Python, React, ML, AI &amp; A2Z items are untouched.
           </p>
         </div>
 
-        <ul className="space-y-2 rounded-2xl border border-[#1F2430]/15 bg-white p-3.5 text-xs dark:border-navy-border dark:bg-navy-card">
-          <li className="flex items-start gap-2 text-ink">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-            <span>
-              Adds <strong>{previewPlan.addedTaskIds.length}</strong> new JS tasks across W1–W8 and
-              tags all existing tasks with track badges (Java, DSA, JS, Python, React, ML, AI).
-            </span>
-          </li>
-          <li className="flex items-start gap-2 text-ink">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-            <span>
-              Preserves all <strong>{preservedDoneCount}</strong> completed tasks and{' '}
-              <strong>{preservedCustomOrNotes}</strong> custom/noted/timed items without overwrite.
-            </span>
-          </li>
-          {previewPlan.legacyTaskIds.length > 0 && (
-            <li className="flex items-start gap-2 text-ink">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
-              <span>
-                Keeps <strong>{previewPlan.legacyTaskIds.length}</strong> completed/edited W4 item(s)
-                tagged as <em>Legacy</em> so your earned progress never drops.
-              </span>
-            </li>
-          )}
-        </ul>
+        {previewPlan.suspiciousCustomTasks.length > 0 && (
+          <div className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-50/75 p-3 dark:bg-amber-950/25">
+            <p className="font-bold text-amber-950 dark:text-amber-200">
+              I found {previewPlan.suspiciousCustomTasks.length} custom task
+              {previewPlan.suspiciousCustomTasks.length === 1 ? '' : 's'} that mention JavaScript —
+              delete them too?
+            </p>
+            <div className="space-y-1.5">
+              {previewPlan.suspiciousCustomTasks.map((ct) => (
+                <label
+                  key={ct.id}
+                  className="flex cursor-pointer items-center gap-2 rounded-lg bg-white/80 px-2.5 py-1.5 font-semibold text-ink dark:bg-[#141B30]"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedCustomIds.has(ct.id)}
+                    onChange={() => toggleCustomId(ct.id)}
+                    className="h-4 w-4 rounded border-gray-300 text-brand-red"
+                  />
+                  <span className="min-w-0 flex-1 truncate">{ct.title}</span>
+                  <Badge variant="default">{ct.weekId.toUpperCase()}</Badge>
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
 
         {backupDownloaded && (
-          <p
-            className="rounded-xl border border-emerald-500/40 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
-            data-testid="migration-backup-confirmed"
-          >
-            Safety JSON backup saved. You can now click &ldquo;Update my roadmap&rdquo;.
-          </p>
+          <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            <CheckCircle2 className="h-4 w-4" />
+            <span>JSON backup saved locally!</span>
+          </div>
         )}
 
         {errorMessage && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-rose-500/40 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
+            className="flex items-start gap-2 rounded-xl border border-rose-500/45 bg-rose-50 p-3 text-rose-900 dark:bg-rose-950/30 dark:text-rose-200"
           >
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}

@@ -161,10 +161,10 @@ export function WeekPage() {
   const tasks = tasksByWeek[weekId] ?? [];
   const prog = weekProgress[weekId] ?? { done: 0, total: 0, percent: 0 };
   const [pourPulseKey, setPourPulseKey] = useState(0);
-  const [trackFilter, setTrackFilter] = useState<'all' | 'java' | 'dsa' | 'js'>('all');
+  const [trackFilter, setTrackFilter] = useState<'all' | 'java' | 'dsa'>('all');
   const status = weekStatus[weekId] ?? 'Upcoming';
 
-  const trackProgressSummary = (['java', 'dsa', 'js', 'python', 'react', 'ml', 'ai', 'devops', 'general'] as TaskTrack[])
+  const trackProgressSummary = (['java', 'dsa', 'python', 'react', 'ml', 'ai', 'devops', 'general'] as TaskTrack[])
     .map((tr) => {
       const list = tasks.filter((t) => resolveTaskTrack(t) === tr);
       if (list.length === 0) return null;
@@ -627,9 +627,7 @@ export function WeekPage() {
                         onClick={() => setTrackFilter(opt.id)}
                         className={`min-h-[36px] rounded-full border-2 px-3 py-1 text-xs font-extrabold transition-colors ${
                           active
-                            ? opt.id === 'js'
-                              ? 'border-[#1F2430] bg-[#FEF08A] text-[#713F12] shadow-sticker-sm'
-                              : 'border-[#1F2430] bg-ribbon-red text-white shadow-sticker-sm'
+                            ? 'border-[#1F2430] bg-ribbon-red text-white shadow-sticker-sm'
                             : 'border-poster-border/70 bg-white text-ink-muted hover:text-ink dark:border-white/15 dark:bg-[#19202e]'
                         }`}
                       >

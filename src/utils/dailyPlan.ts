@@ -81,19 +81,7 @@ export function selectTasksForToday(
     (a, b) =>
       scoreTaskForFocus(b, config, todayKey) - scoreTaskForFocus(a, config, todayKey)
   );
-  const top = sorted.slice(0, limit);
-  // Ensure preferred tracks (such as JS on Mon/Wed/Sat) surface cleanly in Today's preview
-  const missingJs = sorted.find(
-    (t) =>
-      !t.done &&
-      resolveTaskTrack(t) === 'js' &&
-      config.preferredTracks?.includes('js') &&
-      !top.some((picked) => picked.id === t.id)
-  );
-  if (missingJs && top.length > 0) {
-    top[top.length - 1] = missingJs;
-  }
-  return top;
+  return sorted.slice(0, limit);
 }
 
 export function computeDailyPlan({

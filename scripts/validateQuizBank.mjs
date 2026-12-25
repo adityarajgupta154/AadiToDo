@@ -1,5 +1,4 @@
 import { execSync } from 'node:child_process';
-import vm from 'node:vm';
 import { createServer } from 'vite';
 
 const EARLY_WEEK_TOPICS_MIN_12 = new Set([
@@ -12,19 +11,6 @@ const EARLY_WEEK_TOPICS_MIN_12 = new Set([
   'java-strings',
   'java-2d-arrays',
   'java-oop-basics',
-  'js-variables',
-  'js-types-coercion',
-  'js-operators-equality',
-  'js-conditionals',
-  'js-loops',
-  'js-functions',
-  'js-array-methods',
-  'js-strings',
-  'js-objects',
-  'js-destructuring-spread',
-  'js-dom-events',
-  'js-promises',
-  'js-json',
 ]);
 
 function hasJdkCompiler() {
@@ -38,44 +24,6 @@ function hasJdkCompiler() {
 
 function normalizeText(s) {
   return String(s).trim().toLowerCase().replace(/\s+/g, ' ');
-}
-
-function normalizeComparableOption(optionText) {
-  const trimmed = String(optionText).trim();
-  if (
-    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-    (trimmed.startsWith("'") && trimmed.endsWith("'"))
-  ) {
-    return trimmed.slice(1, -1);
-  }
-  return trimmed;
-}
-
-function runJsSnippetInVm(code) {
-  const outputs = [];
-  const sandbox = {
-    console: {
-      log: (...args) => {
-        outputs.push(args.map((a) => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' '));
-      },
-    },
-    Math,
-    Number,
-    String,
-    Boolean,
-    Array,
-    Object,
-    JSON,
-    Set,
-    Map,
-    parseInt,
-    parseFloat,
-    isNaN,
-    isFinite,
-  };
-  vm.createContext(sandbox);
-  vm.runInContext(code, sandbox, { timeout: 500 });
-  return outputs.join('\n').trim();
 }
 
 async function main() {
@@ -100,7 +48,6 @@ async function main() {
     const seenIds = new Set();
     const seenQuestions = new Set();
     const countsByTopic = new Map();
-    let jsVmVerifiedCount = 0;
     const javaManualReviewIds = [];
     const jdkAvailable = hasJdkCompiler();
 
@@ -163,30 +110,6 @@ async function main() {
         }
       }
 
-      // Execute runnable JS snippets in isolated VM sandbox
-      if (q.language === 'javascript' && q.expectedOutput !== undefined) {
-        if (!q.code) {
-          errors.push(`${q.id}: has expectedOutput without code`);
-        } else {
-          try {
-            const printed = runJsSnippetInVm(q.code);
-            const expected = String(q.expectedOutput).trim();
-            const markedOption = normalizeComparableOption(q.options[q.correctIndex]);
-            if (printed !== expected) {
-              errors.push(`${q.id}: VM stdout "${printed}" !== expectedOutput "${expected}"`);
-            }
-            if (normalizeText(markedOption) !== normalizeText(expected)) {
-              errors.push(
-                `${q.id}: marked option "${markedOption}" !== expectedOutput "${expected}" (VM printed "${printed}")`
-              );
-            }
-            jsVmVerifiedCount += 1;
-          } catch (err) {
-            errors.push(`${q.id}: VM execution failed: ${err instanceof Error ? err.message : String(err)}`);
-          }
-        }
-      }
-
       if (q.language === 'java' && q.code) {
         if (!jdkAvailable) {
           javaManualReviewIds.push(q.id);
@@ -211,7 +134,6 @@ async function main() {
 
     console.log('=== Quiz Bank Validation Report ===');
     console.log(`Topics: ${QUIZ_TOPICS.length} | Total Questions: ${ALL_QUIZ_QUESTIONS.length}`);
-    console.log(`JS VM-verified snippets: ${jsVmVerifiedCount}`);
     console.log(
       `Java JDK available: ${jdkAvailable ? 'yes' : 'no'} | Java code snippets needing manual review: ${javaManualReviewIds.length}`
     );
@@ -227,7 +149,7 @@ async function main() {
       return;
     }
 
-    console.log('\nPASS: All schema, topic count, DSA mapping, and JS VM execution checks succeeded.');
+    console.log('\nPASS: All Java quiz schema, topic count, and DSA mapping checks succeeded.');
   } finally {
     await server.close();
   }

@@ -64,7 +64,7 @@ users/{uid}
 | `notes` | `string` | `<= 20000` chars |
 | `timeSpentMin` | `number` | `0 .. 100000` |
 | `resourceLink` | `string` | `<= 2000` chars |
-| `track` | `string` | Optional (`'java' \| 'dsa' \| 'js' \| 'python' \| 'react' \| 'ml' \| 'ai' \| 'devops' \| 'general'`) |
+| `track` | `string` | Optional (`'java' \| 'dsa' \| 'python' \| 'react' \| 'ml' \| 'ai' \| 'devops' \| 'general'`; legacy `'js'` tolerated during v3 migration) |
 | `legacy` | `boolean` | Optional, marks removed v1 tasks kept because they have user progress/notes |
 | `isCustom` | `boolean` | Optional, user-created custom task |
 | `userEdited` | `boolean` | Optional, user-modified default task |

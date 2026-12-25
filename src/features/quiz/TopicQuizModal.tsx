@@ -73,6 +73,10 @@ const TopicQuizResultView = lazy(() =>
 
 type WizardStep = 'language' | 'topic' | 'difficulty' | 'ai-loading' | 'quiz' | 'result' | 'revise-wrong';
 
+const AVAILABLE_QUIZ_LANGUAGES: readonly QuizLanguage[] = ['java'];
+const DEFAULT_START_STEP: WizardStep =
+  AVAILABLE_QUIZ_LANGUAGES.length === 1 ? 'topic' : 'language';
+
 const DRAFT_STORAGE_KEY = 'ai-roadmap-topic-quiz-draft-v1';
 
 interface StoredQuizDraft {
@@ -220,7 +224,7 @@ function buildInitialModalState(
   }
 
   const draft = loadDraft(uid);
-  if (draft) {
+  if (draft && draft.language === 'java') {
     const ordered =
       draft.aiQuestions && draft.aiQuestions.length > 0
         ? presentQuestionsBatch(draft.aiQuestions.map((q) => ({ ...q, aiGenerated: true })))
@@ -249,7 +253,7 @@ function buildInitialModalState(
   }
 
   return {
-    step: 'language' as WizardStep,
+    step: DEFAULT_START_STEP,
     language: 'java' as QuizLanguage,
     topicId: 'java-loops',
     difficultyMode: 'mixed' as QuizDifficultyMode,
@@ -1106,7 +1110,9 @@ function TopicQuizModalInner({
       : 'Galat, par koi baat nahi, explanation dekho.';
 
   const stepOrder: Array<{ id: WizardStep; label: string }> = [
-    { id: 'language', label: 'Language' },
+    ...(AVAILABLE_QUIZ_LANGUAGES.length > 1
+      ? [{ id: 'language' as const, label: 'Language' }]
+      : []),
     { id: 'topic', label: 'Topic' },
     { id: 'difficulty', label: 'Difficulty' },
     { id: 'quiz', label: 'Quiz' },
@@ -1148,7 +1154,7 @@ function TopicQuizModalInner({
         <header className="shrink-0 border-b-2 border-[#1F2430]/15 bg-ribbon-red px-4 py-3 text-white sm:px-6 sm:py-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
-              {step !== 'language' && step !== 'quiz' && step !== 'result' && (
+              {step !== DEFAULT_START_STEP && step !== 'quiz' && step !== 'result' && (
                 <button
                   type="button"
                   onClick={() => {
@@ -1156,7 +1162,7 @@ function TopicQuizModalInner({
                       aiAbortRef.current?.abort();
                       setStep('topic');
                     } else if (step === 'topic' || step === 'revise-wrong') {
-                      setStep('language');
+                      setStep(DEFAULT_START_STEP);
                     } else if (step === 'difficulty') {
                       setStep('topic');
                     }
@@ -1280,9 +1286,8 @@ function TopicQuizModalInner({
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {(['java', 'javascript'] as const).map((lang) => {
+                {AVAILABLE_QUIZ_LANGUAGES.map((lang) => {
                   const topicsCount = getTopicsForLanguage(lang).length;
-                  const isJava = lang === 'java';
                   return (
                     <FlipCard3D
                       key={lang}
@@ -1292,42 +1297,26 @@ function TopicQuizModalInner({
                           type="button"
                           onClick={() => handleChooseLanguage(lang)}
                           data-testid={`quiz-lang-${lang}`}
-                          className={`group flex min-h-[150px] w-full flex-col justify-between rounded-2xl border-2 border-[#1F2430] p-5 text-left transition hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red dark:border-navy-border ${
-                            isJava
-                              ? 'bg-gradient-to-br from-rose-50 via-white to-amber-50 shadow-[0_5px_0_#1F2430] dark:from-[#261826] dark:via-[#1B2440] dark:to-[#1F2544]'
-                              : 'bg-gradient-to-br from-amber-50 via-white to-sky-50 shadow-[0_5px_0_#1F2430] dark:from-[#262317] dark:via-[#1B2440] dark:to-[#192842]'
-                          }`}
+                          className="group flex min-h-[150px] w-full flex-col justify-between rounded-2xl border-2 border-[#1F2430] bg-gradient-to-br from-rose-50 via-white to-amber-50 p-5 text-left shadow-[0_5px_0_#1F2430] transition hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red dark:border-navy-border dark:from-[#261826] dark:via-[#1B2440] dark:to-[#1F2544]"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span
-                              className={`flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#1F2430] font-display text-xl font-black shadow-[0_3px_0_#1F2430] ${
-                                isJava
-                                  ? 'bg-ribbon-red text-white'
-                                  : 'bg-month-2 text-ink'
-                              }`}
-                            >
-                              {isJava ? 'Jv' : 'JS'}
+                            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#1F2430] bg-ribbon-red font-display text-xl font-black text-white shadow-[0_3px_0_#1F2430]">
+                              Jv
                             </span>
-                            <Badge variant={isJava ? 'red' : 'gold'}>
-                              {topicsCount} Topics
-                            </Badge>
+                            <Badge variant="red">{topicsCount} Topics</Badge>
                           </div>
 
                           <div className="mt-4">
-                            <div className="font-display text-xl font-black text-ink">
-                              {isJava ? 'Java' : 'JavaScript'}
-                            </div>
+                            <div className="font-display text-xl font-black text-ink">Java</div>
                             <p className="mt-0.5 text-xs font-medium text-ink-muted">
-                              {isJava
-                                ? 'Loops, OOP, Arrays, Strings, Collections & DSA prep'
-                                : 'ES6, Equality, Array Methods, Closures, Promises & DOM'}
+                              Loops, OOP, Arrays, Strings, Collections &amp; DSA prep
                             </p>
                           </div>
                         </button>
                       }
                       back={
                         <div className="flex min-h-[150px] items-center justify-center rounded-2xl border-2 border-[#1F2430] bg-month-2 p-5 font-display text-lg font-black text-ink shadow-[0_5px_0_#1F2430]">
-                          Chalo {isJava ? 'Java' : 'JavaScript'} start karte hain!
+                          Chalo Java start karte hain!
                         </div>
                       }
                     />
@@ -1373,7 +1362,7 @@ function TopicQuizModalInner({
                     setSearchQuery(e.target.value);
                     if (aiError) setAiError(null);
                   }}
-                  placeholder={`Search ${language === 'java' ? 'Java' : 'JavaScript'} topic or type any custom topic...`}
+                  placeholder="Search Java topic or type any custom topic..."
                   aria-label="Search quiz topics"
                   data-testid="quiz-topic-search-input"
                   className="min-h-[44px] w-full rounded-2xl border-2 border-[#1F2430] bg-white pl-10 pr-4 text-base text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand-red dark:border-navy-border dark:bg-navy-card sm:text-sm"
@@ -1644,9 +1633,7 @@ function TopicQuizModalInner({
             <div className="space-y-5" data-testid="quiz-step-difficulty">
               <div className="rounded-2xl border-2 border-[#1F2430]/20 bg-poster-pink/45 p-4 dark:border-navy-border dark:bg-navy-elevated">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant={language === 'java' ? 'red' : 'gold'}>
-                    {language === 'java' ? 'Java' : 'JavaScript'}
-                  </Badge>
+                  <Badge variant="red">Java</Badge>
                   <Badge variant="info">Fixed 5 MCQs</Badge>
                   {quizSource === 'ai' && <Badge variant="success">Fresh AI Mode</Badge>}
                 </div>
@@ -1726,7 +1713,7 @@ function TopicQuizModalInner({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={language === 'java' ? 'red' : 'gold'}>
-                      {language === 'java' ? 'Java' : 'JavaScript'}
+                      {language === 'java' ? 'Java' : language}
                     </Badge>
                     <Badge variant="info">Generating 5 AI MCQs</Badge>
                   </div>
@@ -1734,7 +1721,7 @@ function TopicQuizModalInner({
                     {aiCustomTopicLabel || activeTopicMeta?.name || topicId}
                   </h3>
                   <p className="text-xs font-medium text-ink-muted">
-                    Gemini se verified MCQs ban rahe hain... max 15s wait · JavaScript code live sandbox-check hoga!
+                    Gemini se verified Java MCQs ban rahe hain... max 15s wait!
                   </p>
                 </div>
               </div>
@@ -2058,7 +2045,7 @@ function TopicQuizModalInner({
                   }
                 }
               }}
-              onNewQuiz={() => setStep('language')}
+              onNewQuiz={() => setStep(DEFAULT_START_STEP)}
               onBackToPlan={closeTopicQuiz}
               onReviseTopic={() => setStep('topic')}
               />
@@ -2077,7 +2064,7 @@ function TopicQuizModalInner({
                     Practice missed questions or reschedule topics with 1 → 3 → 7 → 14 day spacing.
                   </p>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => setStep('language')}>
+                <Button variant="outline" size="sm" onClick={() => setStep(DEFAULT_START_STEP)}>
                   New Quiz
                 </Button>
               </div>
@@ -2102,7 +2089,7 @@ function TopicQuizModalInner({
                           <div>
                             <div className="flex items-center gap-2">
                               <Badge variant={stat.language === 'java' ? 'red' : 'gold'}>
-                                {stat.language === 'java' ? 'Java' : 'JS'}
+                                {stat.language === 'java' ? 'Java' : stat.language}
                               </Badge>
                               <span className="font-display text-sm font-black text-ink">
                                 {stat.topicName}

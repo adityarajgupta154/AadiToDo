@@ -11,11 +11,11 @@ export function needsRoadmapMigration(
 ): boolean {
   if (!profile || tasks.length === 0) return false;
   const currentVersion = profile.roadmapVersion ?? 1;
-  if (currentVersion >= ROADMAP_VERSION) return false;
-  if (profile.roadmapVersion === 1) return true;
-  const hasMissingTracks = tasks.some((t) => !t.track);
-  const missingJsStarter = !tasks.some((t) => t.id === 'w1-js-01');
-  return hasMissingTracks || missingJsStarter;
+  if (currentVersion < ROADMAP_VERSION) return true;
+  return tasks.some(
+    (t) =>
+      ((t.track as string | undefined) === 'js' || /^w\d+-js-\d+/i.test(t.id)) && !t.isCustom
+  );
 }
 
 const WHATS_NEW_STORAGE_PREFIX = 'ai-roadmap-whats-new-v';

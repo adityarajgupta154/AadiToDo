@@ -53,19 +53,15 @@ describe('Task Q1 Topic Quiz Engine', () => {
     await vite?.close();
   });
 
-  it('fuzzy matches partial, alias, and misspelled queries per language', () => {
+  it('fuzzy matches partial, alias, and misspelled queries for Java', () => {
     const javaLoops = searchTopicsFuzzy('java', 'loop');
     assert.ok(javaLoops.length > 0);
     assert.equal(javaLoops[0].topic.id, 'java-loops');
 
-    const jsClosures = searchTopicsFuzzy('javascript', 'closure');
-    assert.ok(jsClosures.length > 0);
-    assert.equal(jsClosures[0].topic.id, 'js-closures');
+    const javaOop = searchTopicsFuzzy('java', 'inheritance');
+    assert.ok(javaOop.some((m) => m.topic.id === 'java-inheritance'));
 
-    const jsCoercion = searchTopicsFuzzy('javascript', '=== equality');
-    assert.ok(jsCoercion.some((m) => m.topic.id === 'js-operators-equality'));
-
-    const unknownNearby = findNearbyTopics('javascript', 'quantum-blockchain-unknown', 4);
+    const unknownNearby = findNearbyTopics('java', 'quantum-blockchain-unknown', 4);
     assert.equal(unknownNearby.length, 4);
   });
 
@@ -103,7 +99,7 @@ describe('Task Q1 Topic Quiz Engine', () => {
     }
 
     const easyOnly = selectQuizQuestions({
-      topicId: 'js-array-methods',
+      topicId: 'java-arrays',
       difficulty: 'easy',
       count: 5,
     });
@@ -218,9 +214,9 @@ describe('Task Q1 Topic Quiz Engine', () => {
       prev: null,
       attempt: {
         id: 'att-1',
-        language: 'javascript',
-        topicId: 'js-closures',
-        topicName: 'Closures',
+        language: 'java',
+        topicId: 'java-recursion',
+        topicName: 'Recursion',
         difficulty: 'mixed',
         startedAt: '2026-12-09T10:00:00.000Z',
         finishedAt: '2026-12-09T10:02:00.000Z',
@@ -260,17 +256,17 @@ describe('Task Q1 Topic Quiz Engine', () => {
       assert.ok(validSlugs.has(p.slug), `Returned problem ${p.slug} must exist in LEETCODE_PROBLEMS`);
     }
 
-    // Score 1/5 JS closures -> Easy first + suggestRevision
+    // Score 1/5 Java recursion -> Easy first + suggestRevision
     const lowRec = pickRelatedDsaForTopic({
-      topicId: 'js-closures',
-      language: 'javascript',
+      topicId: 'java-recursion',
+      language: 'java',
       score: 1,
       difficultyMode: 'mixed',
       userQuestions: [],
     });
     assert.equal(lowRec.suggestRevision, true);
     assert.equal(lowRec.stretchProblem, null);
-    assert.match(lowRec.languagePrompt, /JavaScript/);
+    assert.match(lowRec.languagePrompt, /Java/);
     assert.equal(lowRec.orderedProblems[0].difficulty, 'Easy');
 
     // OOP topic -> no direct DSA list + fallback note
@@ -285,7 +281,7 @@ describe('Task Q1 Topic Quiz Engine', () => {
     assert.ok(oopRec.note && oopRec.note.includes('Design'));
   });
 
-  it('extracts smart quiz suggestions from pending Java and JS roadmap tasks', () => {
+  it('extracts smart quiz suggestions from pending Java roadmap tasks', () => {
     const suggestions = extractSmartQuizSuggestions(
       [
         {
@@ -304,7 +300,7 @@ describe('Task Q1 Topic Quiz Engine', () => {
         {
           id: 't2',
           weekId: 'w2',
-          title: 'JS: arrays and map/filter/reduce methods',
+          title: 'Java: methods and 1D/2D arrays practice',
           type: 'practice',
           estMinutes: 45,
           order: 2,
@@ -312,7 +308,7 @@ describe('Task Q1 Topic Quiz Engine', () => {
           completedAt: null,
           notes: '',
           timeSpentMin: 0,
-          track: 'js',
+          track: 'java',
         },
       ],
       'w1',
@@ -320,26 +316,26 @@ describe('Task Q1 Topic Quiz Engine', () => {
     );
 
     assert.ok(suggestions.some((s) => s.topicId === 'java-loops'));
-    assert.ok(suggestions.some((s) => s.topicId === 'js-array-methods'));
+    assert.ok(suggestions.some((s) => s.topicId === 'java-arrays' || s.topicId === 'java-methods'));
   });
 
   it('enforces lower AI XP daily cap, deterministic cache keys, and curated AI DSA filtering', () => {
     assert.equal(QUIZ_AI_DAILY_XP_CAP, 30);
 
-    const k1 = buildQuizCacheKey('javascript', 'Streams   API', 'mixed');
-    const k2 = buildQuizCacheKey('javascript', 'streams api', 'mixed');
+    const k1 = buildQuizCacheKey('java', 'Streams   API', 'mixed');
+    const k2 = buildQuizCacheKey('java', 'streams api', 'mixed');
     assert.equal(k1, k2);
-    assert.ok(k1.startsWith('javascript__streams-api__mixed__'));
+    assert.ok(k1.startsWith('java__streams-api__mixed__'));
 
     const h1 = computeQuestionHash({
-      language: 'javascript',
-      question: 'What logs here?',
-      code: 'console.log(1 + 1);',
+      language: 'java',
+      question: 'What prints here?',
+      code: 'System.out.println(1 + 1);',
     });
     const h2 = computeQuestionHash({
-      language: 'javascript',
-      question: 'What  logs   here?',
-      code: 'console.log(1 + 1);',
+      language: 'java',
+      question: 'What  prints   here?',
+      code: 'System.out.println(1 + 1);',
     });
     assert.equal(h1, h2);
 
@@ -347,8 +343,8 @@ describe('Task Q1 Topic Quiz Engine', () => {
       [
         {
           id: 'ai-1',
-          language: 'javascript',
-          topicId: 'ai-javascript-streams-api',
+          language: 'java',
+          topicId: 'ai-java-streams-api',
           topicName: 'Streams API',
           difficulty: 'mixed',
           startedAt: new Date().toISOString(),
@@ -393,14 +389,14 @@ describe('Task Q1 Topic Quiz Engine', () => {
     assert.equal(aiReward.awardedXp, 5);
     assert.equal(aiReward.cappedByDailyLimit, true);
 
-    const sampleBankQs = QUIZ_QUESTIONS_BY_TOPIC['js-loops'].slice(0, 5);
+    const sampleBankQs = QUIZ_QUESTIONS_BY_TOPIC['java-loops'].slice(0, 5);
     const batch = presentQuestionsBatch(sampleBankQs);
     assert.equal(batch.length, 5);
 
     const validSlugs = new Set(LEETCODE_PROBLEMS.map((p) => p.slug));
     const aiDsa = pickRelatedDsaForAiTopics({
       dsaTopics: ['Hash Map', 'NotARealTopic', 'Two Pointers'],
-      language: 'javascript',
+      language: 'java',
       topicName: 'Streams API',
       score: 4,
       difficultyMode: 'mixed',

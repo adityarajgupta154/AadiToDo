@@ -1218,7 +1218,7 @@ export function subscribeQuizAttempts(
             const raw = d.data() as DocumentData;
             return {
               id: typeof raw.id === 'string' ? raw.id : d.id,
-              language: (raw.language === 'javascript' ? 'javascript' : 'java') as QuizLanguage,
+              language: 'java' as QuizLanguage,
               topicId: typeof raw.topicId === 'string' ? raw.topicId : '',
               topicName: typeof raw.topicName === 'string' ? raw.topicName : '',
               difficulty: (raw.difficulty === 'easy' || raw.difficulty === 'medium'
@@ -1276,7 +1276,7 @@ export function subscribeQuizStats(
             const topicId = typeof raw.topicId === 'string' ? raw.topicId : d.id;
             record[topicId] = {
               topicId,
-              language: (raw.language === 'javascript' ? 'javascript' : 'java') as QuizLanguage,
+              language: 'java' as QuizLanguage,
               topicName: typeof raw.topicName === 'string' ? raw.topicName : topicId,
               bestScore: typeof raw.bestScore === 'number' ? raw.bestScore : 0,
               lastScore: typeof raw.lastScore === 'number' ? raw.lastScore : 0,
@@ -1366,7 +1366,7 @@ export async function recordCompletedQuizBatch(
     const addedHours = Math.max(0.02, Math.round((minutesRounded / 60) * 100) / 100);
     const prevHours = input.existingTodayLog?.hoursStudied ?? 0;
     const prevTopics = input.existingTodayLog?.topicsDone ?? [];
-    const quizTag = `${input.attempt.language === 'java' ? 'Java' : 'JS'}: ${input.attempt.topicName} Quiz`;
+    const quizTag = `Java: ${input.attempt.topicName} Quiz`;
     const nextTopics = prevTopics.includes(quizTag)
       ? prevTopics
       : [...prevTopics, quizTag].slice(0, 200);
@@ -1459,7 +1459,7 @@ export async function getCachedAiQuiz(
   if (questions.length === 0) return null;
   return {
     cacheKey: typeof raw.cacheKey === 'string' ? raw.cacheKey : cacheKey,
-    language: (raw.language === 'javascript' ? 'javascript' : 'java') as QuizLanguage,
+    language: 'java' as QuizLanguage,
     topic: typeof raw.topic === 'string' ? raw.topic : '',
     normalizedTopic: typeof raw.normalizedTopic === 'string' ? raw.normalizedTopic : '',
     difficulty: (raw.difficulty === 'easy' || raw.difficulty === 'medium'

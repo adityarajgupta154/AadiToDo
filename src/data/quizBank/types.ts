@@ -1,4 +1,4 @@
-export type QuizLanguage = 'java' | 'javascript';
+export type QuizLanguage = 'java';
 export type QuizQuestionDifficulty = 'easy' | 'medium';
 export type QuizDifficultyMode = 'easy' | 'medium' | 'mixed';
 
@@ -20,7 +20,7 @@ export interface QuizQuestion {
   kind?: 'output' | 'concept' | 'bug';
   question: string;
   code?: string;
-  codeLanguage?: 'java' | 'javascript';
+  codeLanguage?: 'java';
   expectedOutput?: string;
   options: [string, string, string, string];
   correctIndex: 0 | 1 | 2 | 3;

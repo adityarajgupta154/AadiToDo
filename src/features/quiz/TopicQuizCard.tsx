@@ -53,7 +53,7 @@ export function TopicQuizCard({ inBriefing = false, onLaunched }: TopicQuizCardP
               <Badge variant="gold">5 MCQs · +XP</Badge>
             </div>
             <p className="text-xs font-medium text-ink-muted">
-              Java ya JS topic chuno, 5 MCQs solve karo &amp; weak concepts spot karo.
+              Java topic chuno, 5 MCQs solve karo &amp; weak concepts spot karo.
             </p>
           </div>
         </div>
@@ -69,7 +69,7 @@ export function TopicQuizCard({ inBriefing = false, onLaunched }: TopicQuizCardP
         </Button>
       </div>
 
-      {/* Smart topic suggestions extracted from pending Java / JS tasks */}
+      {/* Smart topic suggestions extracted from pending Java tasks */}
       <div className="mt-3">
         <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-ink-muted">
           <Sparkles className="h-3 w-3 text-brand-red" aria-hidden="true" />
@@ -78,7 +78,7 @@ export function TopicQuizCard({ inBriefing = false, onLaunched }: TopicQuizCardP
         <div className="flex flex-wrap gap-2">
           {suggestions.map((s) => {
             const stat = quizStats[s.topicId];
-            const langLabel = s.language === 'java' ? 'Java' : 'JS';
+            const langLabel = 'Java';
             const meta = stat ? getMasteryBadgeMeta(stat.bestScore) : null;
             const shortName = QUIZ_TOPICS_BY_ID.get(s.topicId)?.name.replace(/\s*\(.*\)$/, '') ?? s.topicName;
             return (

@@ -20,6 +20,7 @@ import type {
   A2zProgressItemEntry,
 } from '@/data/a2z/types';
 import { useA2zStore } from './a2zProgressStore';
+import { A2zActionMenuPortal } from './A2zActionMenuPortal';
 import type { LeetCodeQuestionDoc } from '@/types';
 
 function TufLogoSvg({ className = 'h-4 w-4' }: { className?: string }) {
@@ -106,7 +107,9 @@ export const A2zRow = memo(function A2zRow({
   onResetItem,
   onOpenLink,
 }: A2zRowProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
+  const menuOpen = menuAnchorEl !== null;
+  const closeMenu = () => setMenuAnchorEl(null);
   const [swipeDelta, setSwipeDelta] = useState(0);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -131,7 +134,7 @@ export const A2zRow = memo(function A2zRow({
     if (e.key === 'Escape' && menuOpen) {
       e.preventDefault();
       e.stopPropagation();
-      setMenuOpen(false);
+      setMenuAnchorEl(null);
       return;
     }
     const target = e.target as HTMLElement;
@@ -400,7 +403,8 @@ export const A2zRow = memo(function A2zRow({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setMenuOpen((v) => !v);
+              const target = e.currentTarget;
+              setMenuAnchorEl((prev) => (prev ? null : target));
             }}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
@@ -411,22 +415,17 @@ export const A2zRow = memo(function A2zRow({
             <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          {menuOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-30"
-                onClick={() => setMenuOpen(false)}
-                aria-hidden="true"
-              />
-              <div
-                role="menu"
-                className="absolute right-0 top-12 z-40 w-56 rounded-2xl border-2 border-[#1F2430] bg-white p-1.5 shadow-sticker dark:border-amber-400/50 dark:bg-[#141B30]"
-              >
+          <A2zActionMenuPortal
+            open={menuOpen}
+            anchorEl={menuAnchorEl}
+            onClose={closeMenu}
+            ariaLabel={`Actions for ${item.title}`}
+          >
                 <button
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setMenuOpen(false);
+                    setMenuAnchorEl(null);
                     onOpenEditLinks(item);
                   }}
                   data-testid={`a2z-menu-edit-links-${item.id}`}
@@ -440,7 +439,7 @@ export const A2zRow = memo(function A2zRow({
                     type="button"
                     role="menuitem"
                     onClick={() => {
-                      setMenuOpen(false);
+                      setMenuAnchorEl(null);
                       onOpenExtraLinks(item);
                     }}
                     data-testid={`a2z-menu-extra-links-${item.id}`}
@@ -454,7 +453,7 @@ export const A2zRow = memo(function A2zRow({
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setMenuOpen(false);
+                    setMenuAnchorEl(null);
                     onLogDsa(item, 'Solved');
                   }}
                   className="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10"
@@ -466,7 +465,7 @@ export const A2zRow = memo(function A2zRow({
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setMenuOpen(false);
+                    setMenuAnchorEl(null);
                     onLogDsa(item, 'Stuck');
                   }}
                   className="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10"
@@ -483,7 +482,7 @@ export const A2zRow = memo(function A2zRow({
                     data-testid={`a2z-menu-lc-search-${item.id}`}
                     onClick={(e) => {
                       e.stopPropagation();
-                      setMenuOpen(false);
+                      setMenuAnchorEl(null);
                       onOpenLink?.(item);
                     }}
                     className="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10"
@@ -500,7 +499,7 @@ export const A2zRow = memo(function A2zRow({
                     role="menuitem"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setMenuOpen(false);
+                      setMenuAnchorEl(null);
                       onOpenLink?.(item);
                     }}
                     className="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10"
@@ -513,7 +512,7 @@ export const A2zRow = memo(function A2zRow({
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    setMenuOpen(false);
+                    setMenuAnchorEl(null);
                     onResetItem(item);
                   }}
                   className="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/40"
@@ -521,9 +520,7 @@ export const A2zRow = memo(function A2zRow({
                   <RotateCcw className="h-4 w-4" />
                   Reset item progress
                 </button>
-              </div>
-            </>
-          )}
+          </A2zActionMenuPortal>
         </div>
       </div>
     </div>
