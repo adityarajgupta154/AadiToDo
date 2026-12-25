@@ -119,6 +119,59 @@ export interface A2zLinkOverride {
 
 export type A2zAutoLogMode = 'ask' | 'always' | 'never';
 
+export type A2zCustomDifficulty = 'Easy' | 'Medium' | 'Hard';
+export type A2zCustomStatus = 'todo' | 'solved' | 'revisit' | 'stuck';
+
+export interface A2zExtraLink {
+  url: string;
+  platform: string;
+  label?: string;
+}
+
+export interface A2zCustomGroup {
+  id: string;
+  name: string;
+  order: number;
+}
+
+export interface A2zCustomItem {
+  id: string;
+  title: string;
+  url: string;
+  platform: string;
+  level: A2zCustomDifficulty;
+  groupId: string;
+  sectionId: string;
+  status: A2zCustomStatus;
+  done: boolean;
+  doneAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  solvedOn?: string | null;
+  attempts: number;
+  timeTakenMin: number;
+  tags: string[];
+  approach: string;
+  timeComplexity: string;
+  spaceComplexity: string;
+  notes: string;
+  bookmarked: boolean;
+  loggedQuestionId?: string | null;
+  order: number;
+}
+
+export interface A2zCustomSectionDoc {
+  updatedAt?: unknown;
+  groups?: Record<string, A2zCustomGroup>;
+  items: Record<string, A2zCustomItem>;
+}
+
+export interface A2zCustomCountsEntry {
+  total: number;
+  solved: number;
+  todo: number;
+}
+
 export interface A2zSettingsDoc {
   startedAt?: string;
   paceTargetPerWeek?: number;
@@ -128,4 +181,13 @@ export interface A2zSettingsDoc {
   autoLogMode?: A2zAutoLogMode;
   syncFromTracker?: boolean;
   weekMapOverrides?: Record<string, string[]>;
+  // Task S5 additions
+  extraLinks?: Record<string, A2zExtraLink[]>;
+  customCounts?: Record<string, A2zCustomCountsEntry>;
+  includeExtrasInProgress?: boolean;
+  defaultCustomPlatform?: string;
+  defaultCustomDifficulty?: A2zCustomDifficulty;
+  rememberLastTopic?: boolean;
+  lastCustomSectionId?: string;
+  lastCustomGroupId?: string;
 }

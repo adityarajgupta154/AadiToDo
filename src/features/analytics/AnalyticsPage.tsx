@@ -22,6 +22,7 @@ import { Badge, Button, Card, CountUp, ScrollRow, StaggerGrid, StaggerItem } fro
 import { computeA2zPaceEstimate } from '@/data/a2z/selectors';
 import { A2Z_SHEET } from '@/data/a2z/sheet';
 import { A2zAnalyticsBlock } from '@/features/a2z/A2zAnalyticsBlock';
+import { A2zCustomChartsCard } from '@/features/a2z/A2zCustomChartsCard';
 import { useA2zSync } from '@/features/a2z/useA2zStore';
 import { useIsMobile } from '@/hooks/useResponsive';
 import {
@@ -583,6 +584,7 @@ export function AnalyticsPage() {
           </Link>
         </Card>
         <A2zAnalyticsBlock sheet={A2Z_SHEET} progressBySection={a2zProgressBySection} />
+        <A2zCustomChartsCard progressBySection={a2zProgressBySection} />
       </div>
 
       {/* Topic Quiz Mastery List */}

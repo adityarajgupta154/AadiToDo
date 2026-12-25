@@ -2,7 +2,14 @@
 
 All notable changes to the **AI Engineering Roadmap Tracker** are documented in this file.
 
-## [Unreleased] — Performance Optimization, Code Splitting & Loading UX (Task P3) + Striver's A2Z Sheet (Tasks S1–S4)
+## [Unreleased] — Task S5 (Custom A2Z Problems & Unified Floating Actions) + Task P3 + Tasks S1–S4
+
+### Task S5 — Custom A2Z Problems, Extra Solution Links & Floating Actions Overlap Fix
+- **Topic-First Custom Problem Flow (`src/features/a2z/A2zAddProblemModal.tsx`, lazy-loaded):** Add your own solved/revisit/stuck/to-do DSA problems from **LeetCode, GeeksforGeeks (`practice.geeksforgeeks.org`), Coding Ninjas / Code360, Codeforces, CodeChef, HackerRank, HackerEarth, InterviewBit, AtCoder, CSES, SPOJ, Project Euler, NeetCode, GitHub, TUF, or any safe `https://` host** under any A2Z section/group (or custom group / `"My Problems"`). Includes **Single** and **Bulk paste** (`url` or `title | url`, max 30/batch), automatic platform detection & URL normalization (`utm_*`/`fbclid` stripped), title guessing, duplicate detection against both official `474` problems and custom entries, draft autosave, and Hinglish validation copy.
+- **Data Model, Security Rules & Lazy Performance (`src/data/a2z/platforms.ts`, `customHelpers.ts`, `a2zCustomStore.ts`, `useA2zCustomStore.ts`, `firestore.rules`):** Stored per-section in `users/{uid}/a2zCustom/{sectionId}` with dotted-path `updateDoc` / `deleteField`, aggregate counts in `a2zSettings.customCounts` (`0` upfront `a2zCustom` reads when empty/collapsed), official item alternative links in `a2zSettings.extraLinks[itemId]` (max 5), shared `120 XP/day` cap (`Easy 5 / Medium 10 / Hard 20`), streak & daily quest integration without double-counting DSA Tracker entries, CSV export, and backup export/import round-trip.
+- **Unified Floating Actions (`src/components/layout/FloatingActions.tsx`):** Replaced separate `QuickAddFab` + `BackToTopButton` with a single stacked flex container (`gap-3` >= 12px closed, Back-to-Top auto-hides when open, `z-40` backdrop dismiss, context-aware `"Add A2Z problem"` on `/roadmap/a2z`).
+- **Analytics, Filters & Settings:** Added `A2zMyProblemsSummary` card (`View all` modal + CSV), `Mine`/`Official` + Platform filters in `/roadmap/a2z`, `A2zCustomChartsCard` on `/analytics`, `includeExtrasInProgress` (default OFF: `"13 / 474 + X extra"`), `rememberLastTopic`, `defaultCustomPlatform`, and `defaultCustomDifficulty` in `A2zSettingsCard`, plus `"Add problem I solved today"` in Today's Plan & Daily Briefing.
+- **Tests:** Added `tests/a2zCustom.test.mjs`, `tests/a2z-custom-s5.spec.ts` (including FAB overlap check & 7-viewport overflow sweep), and `a2zCustom`/`extraLinks` cases in `tests/firestore.rules.test.mjs`.
 
 ### Task P3 — Code Splitting, Smooth Scroll Engine, Loading UX & Automated Budgets
 - **Code Splitting & Bundle Slimming:**

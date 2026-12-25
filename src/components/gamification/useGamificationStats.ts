@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatYmd } from '@/utils/dateYmd';
 import { useA2zStore } from '@/features/a2z/a2zProgressStore';
+import { useA2zCustomStore } from '@/features/a2z/a2zCustomStore';
 import type { A2zDifficultyLevel } from '@/data/a2z/types';
 import {
   useBadges,
@@ -37,6 +38,7 @@ export function useGamificationStats(): GamificationSummary {
   const { badges, badgesReady, recentlyUnlockedBadgeIds } = useBadges();
   const quizAttempts = useQuizAttempts();
   const a2zProgressBySection = useA2zStore((s) => s.progressBySection);
+  const a2zCustomBySection = useA2zCustomStore((s) => s.customBySection);
   const [a2zLevelMap, setA2zLevelMap] = useState<Map<string, A2zDifficultyLevel | undefined> | null>(null);
 
   const hasA2zTicks = useMemo(
@@ -104,24 +106,47 @@ export function useGamificationStats(): GamificationSummary {
   const bonusXp = rewards?.bonusXp ?? 0;
 
   const a2zXp = useMemo(() => {
-    if (!hasA2zTicks || !a2zLevelMap) return 0;
     const solvedTrackerIds = new Set(
       questions.filter((q) => q.status === 'Solved').map((q) => q.id)
     );
     const byDay = new Map<string, number>();
     let undatedXp = 0;
 
-    for (const secDoc of Object.values(a2zProgressBySection)) {
+    if (hasA2zTicks && a2zLevelMap) {
+      for (const secDoc of Object.values(a2zProgressBySection)) {
+        if (!secDoc?.items) continue;
+        for (const [id, entry] of Object.entries(secDoc.items)) {
+          if (!entry?.done) continue;
+          // Skip items already logged/solved in DSA Tracker so XP is never double-counted
+          if (entry.loggedQuestionId && solvedTrackerIds.has(entry.loggedQuestionId)) continue;
+          const lvl = a2zLevelMap.get(id);
+          const itemXp = lvl === 'Pro' ? 20 : lvl === 'Core' ? 10 : 5;
+          let dateKey = 'undated';
+          if (typeof entry.doneAt === 'string') {
+            const parsed = new Date(entry.doneAt);
+            if (!Number.isNaN(parsed.getTime())) dateKey = formatYmd(parsed);
+          }
+          if (dateKey === 'undated') {
+            undatedXp += itemXp;
+          } else {
+            byDay.set(dateKey, Math.min(120, (byDay.get(dateKey) ?? 0) + itemXp));
+          }
+        }
+      }
+    }
+
+    // Custom A2Z problems share the exact same 120 XP/day cap & skip tracker-linked duplicates
+    for (const secDoc of Object.values(a2zCustomBySection)) {
       if (!secDoc?.items) continue;
-      for (const [id, entry] of Object.entries(secDoc.items)) {
-        if (!entry?.done) continue;
-        // Skip items already logged/solved in DSA Tracker so XP is never double-counted
-        if (entry.loggedQuestionId && solvedTrackerIds.has(entry.loggedQuestionId)) continue;
-        const lvl = a2zLevelMap.get(id);
-        const itemXp = lvl === 'Pro' ? 20 : lvl === 'Core' ? 10 : 5;
+      for (const item of Object.values(secDoc.items)) {
+        if (!item?.done) continue;
+        if (item.loggedQuestionId && solvedTrackerIds.has(item.loggedQuestionId)) continue;
+        const itemXp = item.level === 'Hard' ? 20 : item.level === 'Medium' ? 10 : 5;
         let dateKey = 'undated';
-        if (typeof entry.doneAt === 'string') {
-          const parsed = new Date(entry.doneAt);
+        if (item.solvedOn && /^\d{4}-\d{2}-\d{2}$/.test(item.solvedOn)) {
+          dateKey = item.solvedOn;
+        } else if (typeof item.doneAt === 'string') {
+          const parsed = new Date(item.doneAt);
           if (!Number.isNaN(parsed.getTime())) dateKey = formatYmd(parsed);
         }
         if (dateKey === 'undated') {
@@ -135,7 +160,7 @@ export function useGamificationStats(): GamificationSummary {
     let total = Math.min(120, undatedXp);
     for (const dayXp of byDay.values()) total += dayXp;
     return total;
-  }, [a2zLevelMap, a2zProgressBySection, hasA2zTicks, questions]);
+  }, [a2zCustomBySection, a2zLevelMap, a2zProgressBySection, hasA2zTicks, questions]);
 
   const stats: GamificationMetricsInput = useMemo(
     () => ({

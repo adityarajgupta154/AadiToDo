@@ -719,7 +719,15 @@ service cloud.firestore {
           'lastOpenedItemId',
           'autoLogMode',
           'syncFromTracker',
-          'weekMapOverrides'
+          'weekMapOverrides',
+          'extraLinks',
+          'customCounts',
+          'includeExtrasInProgress',
+          'defaultCustomPlatform',
+          'defaultCustomDifficulty',
+          'rememberLastTopic',
+          'lastCustomSectionId',
+          'lastCustomGroupId'
         ])
         && isOptStr(d, 'startedAt', 64)
         && (!('paceTargetPerWeek' in d) || (d.paceTargetPerWeek is int && d.paceTargetPerWeek >= 1 && d.paceTargetPerWeek <= 200))
@@ -728,7 +736,116 @@ service cloud.firestore {
         && isOptStr(d, 'lastOpenedItemId', 160)
         && (!('autoLogMode' in d) || d.autoLogMode in ['ask', 'always', 'never'])
         && (!('syncFromTracker' in d) || d.syncFromTracker is bool)
-        && (!('weekMapOverrides' in d) || isValidA2zWeekMapOverrides(d.weekMapOverrides));
+        && (!('weekMapOverrides' in d) || isValidA2zWeekMapOverrides(d.weekMapOverrides))
+        && (!('extraLinks' in d) || (d.extraLinks is map && d.extraLinks.size() <= 500))
+        && (!('customCounts' in d) || (d.customCounts is map && d.customCounts.size() <= 30))
+        && (!('includeExtrasInProgress' in d) || d.includeExtrasInProgress is bool)
+        && isOptStr(d, 'defaultCustomPlatform', 32)
+        && (!('defaultCustomDifficulty' in d) || d.defaultCustomDifficulty in ['Easy', 'Medium', 'Hard'])
+        && (!('rememberLastTopic' in d) || d.rememberLastTopic is bool)
+        && isOptStr(d, 'lastCustomSectionId', 80)
+        && isOptStr(d, 'lastCustomGroupId', 160);
+    }
+
+    function isValidA2zCustomPlatform(p) {
+      return p in [
+        'leetcode',
+        'gfg',
+        'codingninjas',
+        'tuf',
+        'codeforces',
+        'codechef',
+        'hackerrank',
+        'hackerearth',
+        'interviewbit',
+        'atcoder',
+        'cses',
+        'spoj',
+        'projecteuler',
+        'leetcode-cn',
+        'github',
+        'neetcode',
+        'other'
+      ];
+    }
+
+    function isValidA2zCustomUrl(u) {
+      return u == '' || (
+        u is string
+        && u.size() >= 10
+        && u.size() <= 500
+        && u.matches('^https://[^\\s/@]+(\\.[^\\s/@]+)+(/.*|\\?.*)?$')
+      );
+    }
+
+    function isValidA2zCustomItem(e) {
+      return e is map
+        && e.keys().hasOnly([
+          'id',
+          'title',
+          'url',
+          'platform',
+          'level',
+          'groupId',
+          'sectionId',
+          'status',
+          'done',
+          'doneAt',
+          'createdAt',
+          'updatedAt',
+          'solvedOn',
+          'attempts',
+          'timeTakenMin',
+          'tags',
+          'approach',
+          'timeComplexity',
+          'spaceComplexity',
+          'notes',
+          'bookmarked',
+          'loggedQuestionId',
+          'order'
+        ])
+        && isStr(e.id, 128) && e.id.size() >= 1
+        && isStr(e.title, 200) && e.title.size() >= 1
+        && (!('url' in e) || isValidA2zCustomUrl(e.url))
+        && isValidA2zCustomPlatform(e.platform)
+        && e.level in ['Easy', 'Medium', 'Hard']
+        && isStr(e.groupId, 160)
+        && isStr(e.sectionId, 80)
+        && e.status in ['todo', 'solved', 'revisit', 'stuck']
+        && e.done is bool
+        && (!('doneAt' in e) || isTimestampOrStrOrNull(e.doneAt))
+        && isStr(e.createdAt, 64)
+        && isStr(e.updatedAt, 64)
+        && isOptStr(e, 'solvedOn', 32)
+        && (e.attempts is int && e.attempts >= 0 && e.attempts <= 1000)
+        && (e.timeTakenMin is int && e.timeTakenMin >= 0 && e.timeTakenMin <= 1440)
+        && (e.tags is list && e.tags.size() <= 10)
+        && isOptStr(e, 'approach', 4000)
+        && isOptStr(e, 'timeComplexity', 80)
+        && isOptStr(e, 'spaceComplexity', 80)
+        && isOptStr(e, 'notes', 2000)
+        && e.bookmarked is bool
+        && isOptStr(e, 'loggedQuestionId', 128)
+        && (e.order is number && e.order >= 0 && e.order <= 100000);
+    }
+
+    function isValidA2zCustomItemAt(vals, idx) {
+      return vals.size() <= idx || isValidA2zCustomItem(vals[idx]);
+    }
+
+    function isValidA2zCustomSection(d) {
+      return d.keys().hasOnly(['updatedAt', 'groups', 'items'])
+        && d.keys().hasAll(['items'])
+        && (!('updatedAt' in d) || isTimestampOrStrOrNull(d.updatedAt))
+        && (!('groups' in d) || (d.groups is map && d.groups.size() <= 30))
+        && d.items is map
+        && d.items.size() <= 300
+        && isValidA2zCustomItemAt(d.items.values(), 0)
+        && isValidA2zCustomItemAt(d.items.values(), 1)
+        && isValidA2zCustomItemAt(d.items.values(), 2)
+        && isValidA2zCustomItemAt(d.items.values(), 3)
+        && isValidA2zCustomItemAt(d.items.values(), 4);
     }
 
     match /users/{uid} {
@@ -839,6 +956,17 @@ service cloud.firestore {
       match /a2zSettings/{settingId} {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && settingId == 'main' && isValidA2zSettings(request.resource.data);
+      }
+
+      match /a2zCustom/{sectionId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid) && isStr(sectionId, 80) && isValidA2zCustomSection(request.resource.data);
+        allow update: if isOwner(uid) && isStr(sectionId, 80)
+          && request.resource.data.keys().hasOnly(['updatedAt', 'groups', 'items'])
+          && request.resource.data.keys().hasAll(['items'])
+          && request.resource.data.items is map
+          && request.resource.data.items.size() <= 300
+          && (!('groups' in request.resource.data) || (request.resource.data.groups is map && request.resource.data.groups.size() <= 30));
       }
     }
 

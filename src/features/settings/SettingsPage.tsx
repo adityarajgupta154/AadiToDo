@@ -74,6 +74,7 @@ import {
 } from '@/utils/haptics';
 import { SPRINGS, useMotion, type FunLevelPreference } from '@/motion';
 import { useA2zStore } from '@/features/a2z/a2zProgressStore';
+import { loadAllCustomSectionsOnce, useA2zCustomStore } from '@/features/a2z/a2zCustomStore';
 import { RoadmapCustomiser } from './components/RoadmapCustomiser';
 import { StreakNotificationSettingsCard } from './components/StreakNotificationSettingsCard';
 import { A2zSettingsCard } from './components/A2zSettingsCard';
@@ -255,6 +256,7 @@ export function SettingsPage() {
 
   const buildBackupPayload = (): RoadmapBackupPayload => {
     const a2zState = useA2zStore.getState();
+    const a2zCustomState = useA2zCustomStore.getState();
     return buildUserBackupPayload({
       startDate,
       dailyTargetHours,
@@ -267,11 +269,15 @@ export function SettingsPage() {
       resources,
       a2zProgress: a2zState.progressBySection,
       a2zSettings: a2zState.settings,
+      a2zCustom: a2zCustomState.customBySection,
     });
   };
 
-  const handleExportJson = () => {
+  const handleExportJson = async () => {
     const a2zState = useA2zStore.getState();
+    const a2zCustom = await loadAllCustomSectionsOnce(user?.uid).catch(
+      () => useA2zCustomStore.getState().customBySection
+    );
     exportUserBackup({
       startDate,
       dailyTargetHours,
@@ -284,8 +290,9 @@ export function SettingsPage() {
       resources,
       a2zProgress: a2zState.progressBySection,
       a2zSettings: a2zState.settings,
+      a2zCustom,
     });
-    toast.success('Full JSON backup (including A2Z progress) downloaded!');
+    toast.success('Full JSON backup (including A2Z progress & custom problems) downloaded!');
   };
 
   const handleFilePick = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -931,7 +938,7 @@ export function SettingsPage() {
               variant="primary"
               size="md"
               leftIcon={<Download className="h-4 w-4" />}
-              onClick={handleExportJson}
+              onClick={() => void handleExportJson()}
               disabled={importing}
               className="min-h-[48px] w-full sm:min-h-[38px] sm:w-auto"
             >

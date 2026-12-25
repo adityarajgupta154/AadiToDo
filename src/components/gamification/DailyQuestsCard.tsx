@@ -4,6 +4,7 @@ import { m as motion } from 'framer-motion';
 import { CheckCircle2, Gift, Sparkles } from 'lucide-react';
 import { Button, useToast } from '@/components/ui';
 import { useA2zStore } from '@/features/a2z/a2zProgressStore';
+import { useA2zCustomStore } from '@/features/a2z/a2zCustomStore';
 import { useAuth } from '@/features/auth/useAuth';
 import { saveDailyQuests, saveRewardsProfile } from '@/lib/firestoreService';
 import { playSfx } from '@/lib/soundPack';
@@ -37,15 +38,20 @@ export function DailyQuestsCard() {
   const quizAttempts = useRoadmapStore((s) => s.quizAttempts);
   const openTopicQuiz = useRoadmapStore((s) => s.openTopicQuiz);
   const a2zProgressBySection = useA2zStore((s) => s.progressBySection);
+  const a2zCustomBySection = useA2zCustomStore((s) => s.customBySection);
 
   const [claiming, setClaiming] = useState(false);
   const lastSavedKeyRef = useRef<string | null>(null);
 
   const todayKey = formatDateKey(new Date());
   const currentWeekId = `w${getCurrentWeekIndex(profile?.startDate ?? todayKey)}`;
+  const solvedQuestionIds = useMemo(
+    () => new Set(questions.filter((q) => q.status === 'Solved').map((q) => q.id)),
+    [questions]
+  );
   const a2zDoneToday = useMemo(
-    () => countA2zDoneOnDate(a2zProgressBySection, todayKey),
-    [a2zProgressBySection, todayKey]
+    () => countA2zDoneOnDate(a2zProgressBySection, todayKey, a2zCustomBySection, solvedQuestionIds),
+    [a2zCustomBySection, a2zProgressBySection, solvedQuestionIds, todayKey]
   );
   const quizDoneToday = useMemo(
     () =>
@@ -75,8 +81,9 @@ export function DailyQuestsCard() {
       questions,
       logs,
       a2zProgressBySection,
+      a2zCustomBySection,
     });
-  }, [a2zProgressBySection, currentWeekId, logs, questions, tasks, todayKey, todayQuests]);
+  }, [a2zCustomBySection, a2zProgressBySection, currentWeekId, logs, questions, tasks, todayKey, todayQuests]);
 
   // Persist new day's quests or updated quest progress idempotently
   useEffect(() => {

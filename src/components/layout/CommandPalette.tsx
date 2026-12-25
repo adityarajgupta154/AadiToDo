@@ -58,6 +58,7 @@ export function CommandPalette() {
   const setShortcutsOpen = useRoadmapStore((s) => s.setShortcutsModalOpen);
   const setBriefingOpen = useRoadmapStore((s) => s.setBriefingOpen);
   const openPracticeFinder = useRoadmapStore((s) => s.openPracticeFinder);
+  const openA2zAddModal = useRoadmapStore((s) => s.openA2zAddModal);
 
   const [query, setQuery] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
@@ -150,6 +151,15 @@ export function CommandPalette() {
         keywords: 'add new dsa question log leetcode problem',
         icon: Plus,
         run: closeAnd(() => navigate('/dsa?new=1')),
+      },
+      {
+        id: 'action-add-a2z-custom',
+        label: 'Add A2Z problem',
+        subtitle: 'Add a solved problem from GFG, LeetCode, Codeforces, etc. into A2Z Sheet',
+        category: 'Quick Actions',
+        keywords: 'add a2z problem custom gfg codeforces striver mine',
+        icon: Plus,
+        run: closeAnd(() => openA2zAddModal({ mode: 'single' })),
       },
       {
         id: 'action-theme',
@@ -308,7 +318,7 @@ export function CommandPalette() {
     }));
 
     return [...baseCommands, ...monthItems, ...weekItems];
-  }, [currentWeekIndex, isDark, navigate, openPracticeFinder, setBriefingOpen, setOpen, setShortcutsOpen, user]);
+  }, [currentWeekIndex, isDark, navigate, openA2zAddModal, openPracticeFinder, setBriefingOpen, setOpen, setShortcutsOpen, user]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

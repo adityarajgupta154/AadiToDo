@@ -54,6 +54,9 @@ const WeeklyWrapUpModal = lazyWithRetry(() =>
 const TopicQuizModal = lazyWithRetry(() =>
   import('@/features/quiz/TopicQuizModal').then((m) => ({ default: m.TopicQuizModal }))
 );
+const A2zAddProblemModal = lazyWithRetry(() =>
+  import('@/features/a2z/A2zAddProblemModal').then((m) => ({ default: m.A2zAddProblemModal }))
+);
 
 export function ProtectedRoute({ children }: { children?: ReactNode }) {
   const { user, profile, loading } = useAuth();
@@ -73,6 +76,7 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
   const focusModalOpen = useRoadmapStore((s) => s.focusModalOpen);
   const weeklyStoryOpen = useRoadmapStore((s) => s.weeklyStoryOpen);
   const quizModalOpen = useRoadmapStore((s) => s.quizModalOpen);
+  const a2zAddModalOpen = useRoadmapStore((s) => s.a2zAddModalOpen);
 
   const autoCheckedForUid = useRef<string | null>(null);
   const migrationPending = Boolean(profile && needsRoadmapMigration(profile, tasks));
@@ -168,6 +172,7 @@ export function ProtectedRoute({ children }: { children?: ReactNode }) {
           {focusModalOpen && <FocusModeModal />}
           {weeklyStoryOpen && <WeeklyWrapUpModal />}
           {quizModalOpen && <TopicQuizModal />}
+          {a2zAddModalOpen && <A2zAddProblemModal />}
         </Suspense>
       </StreakProvider>
     </RoadmapMetricsProvider>

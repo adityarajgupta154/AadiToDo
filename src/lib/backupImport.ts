@@ -1,5 +1,12 @@
 import type {
   A2zAutoLogMode,
+  A2zCustomCountsEntry,
+  A2zCustomDifficulty,
+  A2zCustomGroup,
+  A2zCustomItem,
+  A2zCustomSectionDoc,
+  A2zCustomStatus,
+  A2zExtraLink,
   A2zLinkOverride,
   A2zProgressItemEntry,
   A2zProgressSectionDoc,
@@ -44,6 +51,7 @@ export interface RoadmapBackupPayload {
   resources: ResourceDoc[];
   a2zProgress?: Record<string, A2zProgressSectionDoc>;
   a2zSettings?: A2zSettingsDoc | null;
+  a2zCustom?: Record<string, A2zCustomSectionDoc>;
 }
 
 export interface BackupImportPlan {
@@ -74,7 +82,7 @@ export type ImportWriteOp =
   | { kind: 'updateProfile'; data: RoadmapBackupPayload['profile'] }
   | {
       kind: 'set';
-      subcollection: BackupSubcollection | 'a2zProgress' | 'a2zSettings';
+      subcollection: BackupSubcollection | 'a2zProgress' | 'a2zSettings' | 'a2zCustom';
       id: string;
       data: Record<string, unknown>;
     }
@@ -552,7 +560,166 @@ export function validateRoadmapBackup(raw: unknown): RoadmapBackupPayload {
       }
       cleanSettings.weekMapOverrides = cleanMap;
     }
+    if (sRaw.extraLinks !== undefined) {
+      if (!isPlainObject(sRaw.extraLinks)) {
+        throw new Error('a2zSettings.extraLinks must be an object.');
+      }
+      const cleanExtra: Record<string, A2zExtraLink[]> = {};
+      for (const [itemId, list] of Object.entries(sRaw.extraLinks)) {
+        assertStr(itemId, 'a2zSettings.extraLinks key', 160, 1);
+        if (!Array.isArray(list) || list.length > 5) {
+          throw new Error(`a2zSettings.extraLinks["${itemId}"] must be an array (<= 5).`);
+        }
+        cleanExtra[itemId] = list.map((el, i) => {
+          if (!isPlainObject(el)) throw new Error(`extraLinks.${itemId}[${i}] must be an object.`);
+          const url = assertStr(el.url, `extraLinks.${itemId}[${i}].url`, 500, 10);
+          let parsed: URL;
+          try {
+            parsed = new URL(url);
+          } catch {
+            throw new Error(`extraLinks.${itemId}[${i}].url is invalid.`);
+          }
+          if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+            throw new Error(`extraLinks.${itemId}[${i}].url must be safe https://.`);
+          }
+          return {
+            url: parsed.toString(),
+            platform: assertStr(el.platform ?? 'other', `extraLinks.${itemId}[${i}].platform`, 32, 1),
+            ...(el.label !== undefined ? { label: assertStr(el.label, `extraLinks.${itemId}[${i}].label`, 60) } : {}),
+          };
+        });
+      }
+      cleanSettings.extraLinks = cleanExtra;
+    }
+    if (sRaw.customCounts !== undefined) {
+      if (!isPlainObject(sRaw.customCounts)) {
+        throw new Error('a2zSettings.customCounts must be an object.');
+      }
+      const cleanCounts: Record<string, A2zCustomCountsEntry> = {};
+      for (const [secId, entry] of Object.entries(sRaw.customCounts)) {
+        if (!isPlainObject(entry)) continue;
+        cleanCounts[assertStr(secId, 'customCounts key', 80, 1)] = {
+          total: assertNum(entry.total ?? 0, `customCounts.${secId}.total`, 0, 500, true),
+          solved: assertNum(entry.solved ?? 0, `customCounts.${secId}.solved`, 0, 500, true),
+          todo: assertNum(entry.todo ?? 0, `customCounts.${secId}.todo`, 0, 500, true),
+        };
+      }
+      cleanSettings.customCounts = cleanCounts;
+    }
+    if (sRaw.includeExtrasInProgress !== undefined) {
+      if (typeof sRaw.includeExtrasInProgress !== 'boolean') {
+        throw new Error('a2zSettings.includeExtrasInProgress must be a boolean.');
+      }
+      cleanSettings.includeExtrasInProgress = sRaw.includeExtrasInProgress;
+    }
+    if (sRaw.defaultCustomPlatform !== undefined) {
+      cleanSettings.defaultCustomPlatform = assertStr(sRaw.defaultCustomPlatform, 'a2zSettings.defaultCustomPlatform', 32);
+    }
+    if (sRaw.defaultCustomDifficulty !== undefined) {
+      if (!VALID_DIFFICULTIES.has(String(sRaw.defaultCustomDifficulty))) {
+        throw new Error('a2zSettings.defaultCustomDifficulty is invalid.');
+      }
+      cleanSettings.defaultCustomDifficulty = sRaw.defaultCustomDifficulty as A2zCustomDifficulty;
+    }
+    if (sRaw.rememberLastTopic !== undefined) {
+      if (typeof sRaw.rememberLastTopic !== 'boolean') {
+        throw new Error('a2zSettings.rememberLastTopic must be a boolean.');
+      }
+      cleanSettings.rememberLastTopic = sRaw.rememberLastTopic;
+    }
+    if (sRaw.lastCustomSectionId !== undefined) {
+      cleanSettings.lastCustomSectionId = assertStr(sRaw.lastCustomSectionId, 'a2zSettings.lastCustomSectionId', 80);
+    }
+    if (sRaw.lastCustomGroupId !== undefined) {
+      cleanSettings.lastCustomGroupId = assertStr(sRaw.lastCustomGroupId, 'a2zSettings.lastCustomGroupId', 160);
+    }
     a2zSettings = cleanSettings;
+  }
+
+  let a2zCustom: Record<string, A2zCustomSectionDoc> | undefined;
+  if (raw.a2zCustom !== undefined && raw.a2zCustom !== null) {
+    if (!isPlainObject(raw.a2zCustom)) {
+      throw new Error('a2zCustom must be an object.');
+    }
+    const cleanCustom: Record<string, A2zCustomSectionDoc> = {};
+    const validCustomStatuses = new Set(['todo', 'solved', 'revisit', 'stuck']);
+    for (const [secId, secRaw] of Object.entries(raw.a2zCustom)) {
+      assertStr(secId, 'a2zCustom section key', 80, 1);
+      if (!isPlainObject(secRaw) || !isPlainObject(secRaw.items)) {
+        throw new Error(`a2zCustom["${secId}"] must contain an items map.`);
+      }
+      const itemEntries = Object.entries(secRaw.items);
+      if (itemEntries.length > 300) {
+        throw new Error(`a2zCustom["${secId}"] exceeds 300 items.`);
+      }
+      const cleanGroups: Record<string, A2zCustomGroup> = {};
+      if (isPlainObject(secRaw.groups)) {
+        for (const [gId, gRaw] of Object.entries(secRaw.groups)) {
+          if (!isPlainObject(gRaw)) continue;
+          cleanGroups[assertStr(gId, `a2zCustom.${secId}.groups key`, 160, 1)] = {
+            id: assertStr(gRaw.id ?? gId, `group.id`, 160, 1),
+            name: assertStr(gRaw.name, `group.name`, 80, 1),
+            order: assertNum(gRaw.order ?? 0, `group.order`, 0, 10000),
+          };
+        }
+      }
+      const cleanItems: Record<string, A2zCustomItem> = {};
+      for (const [itemId, iRaw] of itemEntries) {
+        assertStr(itemId, `a2zCustom.${secId}.items key`, 128, 1);
+        if (!isPlainObject(iRaw)) continue;
+        const levelStr = assertStr(iRaw.level ?? 'Easy', `custom.level`, 16, 1);
+        if (!VALID_DIFFICULTIES.has(levelStr)) {
+          throw new Error(`a2zCustom.${secId}.${itemId}.level is invalid.`);
+        }
+        const statusStr = assertStr(iRaw.status ?? 'todo', `custom.status`, 16, 1);
+        if (!validCustomStatuses.has(statusStr)) {
+          throw new Error(`a2zCustom.${secId}.${itemId}.status is invalid.`);
+        }
+        const urlStr = assertStr(iRaw.url ?? '', `custom.url`, 500);
+        if (urlStr) {
+          let parsed: URL;
+          try {
+            parsed = new URL(urlStr);
+          } catch {
+            throw new Error(`a2zCustom.${secId}.${itemId}.url is invalid.`);
+          }
+          if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+            throw new Error(`a2zCustom.${secId}.${itemId}.url must be safe https://.`);
+          }
+        }
+        cleanItems[itemId] = {
+          id: assertStr(iRaw.id ?? itemId, `custom.id`, 128, 1),
+          title: assertStr(iRaw.title, `custom.title`, 200, 1),
+          url: urlStr,
+          platform: assertStr(iRaw.platform ?? 'other', `custom.platform`, 32, 1),
+          level: levelStr as A2zCustomDifficulty,
+          groupId: assertStr(iRaw.groupId, `custom.groupId`, 160, 1),
+          sectionId: assertStr(iRaw.sectionId ?? secId, `custom.sectionId`, 80, 1),
+          status: statusStr as A2zCustomStatus,
+          done: Boolean(iRaw.done),
+          doneAt: typeof iRaw.doneAt === 'string' ? iRaw.doneAt.slice(0, 64) : null,
+          createdAt: assertStr(iRaw.createdAt ?? new Date().toISOString(), `custom.createdAt`, 64, 1),
+          updatedAt: assertStr(iRaw.updatedAt ?? new Date().toISOString(), `custom.updatedAt`, 64, 1),
+          solvedOn: typeof iRaw.solvedOn === 'string' ? iRaw.solvedOn.slice(0, 32) : null,
+          attempts: assertNum(iRaw.attempts ?? 1, `custom.attempts`, 0, 1000, true),
+          timeTakenMin: assertNum(iRaw.timeTakenMin ?? 0, `custom.timeTakenMin`, 0, 1440, true),
+          tags: Array.isArray(iRaw.tags) ? assertStrArray(iRaw.tags, `custom.tags`, 10, 30) : [],
+          approach: assertStr(iRaw.approach ?? '', `custom.approach`, 4000),
+          timeComplexity: assertStr(iRaw.timeComplexity ?? '', `custom.timeComplexity`, 80),
+          spaceComplexity: assertStr(iRaw.spaceComplexity ?? '', `custom.spaceComplexity`, 80),
+          notes: assertStr(iRaw.notes ?? '', `custom.notes`, 2000),
+          bookmarked: Boolean(iRaw.bookmarked),
+          loggedQuestionId: typeof iRaw.loggedQuestionId === 'string' ? iRaw.loggedQuestionId.slice(0, 128) : null,
+          order: assertNum(iRaw.order ?? 0, `custom.order`, 0, 100000),
+        };
+      }
+      cleanCustom[secId] = {
+        updatedAt: typeof secRaw.updatedAt === 'string' ? secRaw.updatedAt : new Date().toISOString(),
+        groups: cleanGroups,
+        items: cleanItems,
+      };
+    }
+    a2zCustom = cleanCustom;
   }
 
   return {
@@ -572,6 +739,7 @@ export function validateRoadmapBackup(raw: unknown): RoadmapBackupPayload {
     resources,
     ...(a2zProgress !== undefined ? { a2zProgress } : {}),
     ...(a2zSettings !== undefined ? { a2zSettings } : {}),
+    ...(a2zCustom !== undefined ? { a2zCustom } : {}),
   };
 }
 
@@ -684,6 +852,20 @@ export function buildDeterministicWriteOps(backup: RoadmapBackupPayload): Import
       id: 'main',
       data: backup.a2zSettings as Record<string, unknown>,
     });
+  }
+  if (backup.a2zCustom) {
+    for (const [sectionId, secDoc] of Object.entries(backup.a2zCustom)) {
+      ops.push({
+        kind: 'set',
+        subcollection: 'a2zCustom',
+        id: sectionId,
+        data: {
+          updatedAt: secDoc.updatedAt ?? new Date().toISOString(),
+          groups: secDoc.groups ?? {},
+          items: secDoc.items,
+        },
+      });
+    }
   }
 
   return ops;

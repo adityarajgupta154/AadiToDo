@@ -103,11 +103,23 @@ export interface MinimalA2zProgressSectionMap {
     | undefined;
 }
 
+export interface MinimalA2zCustomSectionMap {
+  [sectionId: string]:
+    | {
+        items?: Record<
+          string,
+          { done?: boolean; doneAt?: unknown; solvedOn?: string | null; status?: string; loggedQuestionId?: string | null }
+        >;
+      }
+    | undefined;
+}
+
 export function buildActivityMap(
   tasks: RoadmapTaskDoc[],
   questions: LeetCodeQuestionDoc[],
   logs: StudyLogDoc[],
-  a2zProgressBySection?: MinimalA2zProgressSectionMap
+  a2zProgressBySection?: MinimalA2zProgressSectionMap,
+  a2zCustomBySection?: MinimalA2zCustomSectionMap
 ): Map<string, DayActivity> {
   const hoursMap = new Map<string, number>();
   const tasksMap = new Map<string, number>();
@@ -150,6 +162,26 @@ export function buildActivityMap(
           continue;
         }
         const key = parseA2zDoneDateKey(entry.doneAt);
+        if (key) {
+          dsaMap.set(key, (dsaMap.get(key) ?? 0) + 1);
+          allDates.add(key);
+        }
+      }
+    }
+  }
+
+  if (a2zCustomBySection) {
+    for (const secDoc of Object.values(a2zCustomBySection)) {
+      if (!secDoc?.items) continue;
+      for (const entry of Object.values(secDoc.items)) {
+        if (!entry?.done && entry?.status !== 'solved') continue;
+        if (entry.loggedQuestionId && solvedQuestionIds.has(entry.loggedQuestionId)) {
+          continue;
+        }
+        const key =
+          (entry.solvedOn && /^\d{4}-\d{2}-\d{2}$/.test(entry.solvedOn)
+            ? entry.solvedOn
+            : null) ?? parseA2zDoneDateKey(entry.doneAt);
         if (key) {
           dsaMap.set(key, (dsaMap.get(key) ?? 0) + 1);
           allDates.add(key);

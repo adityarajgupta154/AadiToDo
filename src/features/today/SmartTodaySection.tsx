@@ -43,6 +43,7 @@ export function SmartTodaySection() {
 
   const openFocusWithTask = useRoadmapStore((s) => s.openFocusWithTask);
   const setWeeklyStoryOpen = useRoadmapStore((s) => s.setWeeklyStoryOpen);
+  const openA2zAddModal = useRoadmapStore((s) => s.openA2zAddModal);
   const [freezing, setFreezing] = useState(false);
 
   const today = new Date();
@@ -212,6 +213,14 @@ export function SmartTodaySection() {
             >
               {nextBest.ctaLabel}
               <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => openA2zAddModal({ mode: 'single' })}
+              data-testid="today-add-a2z-problem-btn"
+            >
+              + Add problem I solved today
             </Button>
           </div>
         </div>

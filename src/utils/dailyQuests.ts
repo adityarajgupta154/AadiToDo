@@ -6,7 +6,11 @@ import type {
   StudyLogDoc,
 } from '@/types';
 import { formatDateKey } from './progress';
-import { getTaskCompletedDateKey, type MinimalA2zProgressSectionMap } from './studyStats';
+import {
+  getTaskCompletedDateKey,
+  type MinimalA2zCustomSectionMap,
+  type MinimalA2zProgressSectionMap,
+} from './studyStats';
 
 export const BONUS_CHEST_XP = 75;
 
@@ -38,15 +42,36 @@ function parseDoneAtDateKey(doneAt: unknown): string | null {
 
 export function countA2zDoneOnDate(
   a2zProgressBySection: MinimalA2zProgressSectionMap | undefined,
-  dateKey: string
+  dateKey: string,
+  a2zCustomBySection?: MinimalA2zCustomSectionMap,
+  solvedQuestionIds?: Set<string>
 ): number {
-  if (!a2zProgressBySection) return 0;
   let count = 0;
-  for (const secDoc of Object.values(a2zProgressBySection)) {
-    if (!secDoc?.items) continue;
-    for (const entry of Object.values(secDoc.items)) {
-      if (entry?.done && parseDoneAtDateKey(entry.doneAt) === dateKey) {
-        count += 1;
+  if (a2zProgressBySection) {
+    for (const secDoc of Object.values(a2zProgressBySection)) {
+      if (!secDoc?.items) continue;
+      for (const entry of Object.values(secDoc.items)) {
+        if (entry?.done && parseDoneAtDateKey(entry.doneAt) === dateKey) {
+          count += 1;
+        }
+      }
+    }
+  }
+  if (a2zCustomBySection) {
+    for (const secDoc of Object.values(a2zCustomBySection)) {
+      if (!secDoc?.items) continue;
+      for (const entry of Object.values(secDoc.items)) {
+        if (!entry?.done && entry?.status !== 'solved') continue;
+        if (entry.loggedQuestionId && solvedQuestionIds?.has(entry.loggedQuestionId)) {
+          continue;
+        }
+        const key =
+          (entry.solvedOn && /^\d{4}-\d{2}-\d{2}$/.test(entry.solvedOn)
+            ? entry.solvedOn
+            : null) ?? parseDoneAtDateKey(entry.doneAt);
+        if (key === dateKey) {
+          count += 1;
+        }
       }
     }
   }
@@ -135,17 +160,27 @@ export function evaluateDailyQuestsProgress(
     questions: LeetCodeQuestionDoc[];
     logs: StudyLogDoc[];
     a2zProgressBySection?: MinimalA2zProgressSectionMap;
+    a2zCustomBySection?: MinimalA2zCustomSectionMap;
   }
 ): { nextDoc: Omit<DailyQuestsDoc, 'id'>; changed: boolean; completedCount: number; allDone: boolean } {
   const tasksDoneToday = input.tasks.filter(
     (t) => t.done && getTaskCompletedDateKey(t.completedAt) === input.dateKey
   ).length;
 
+  const solvedQuestionIds = new Set(
+    input.questions.filter((q) => q.status === 'Solved').map((q) => q.id)
+  );
+
   const dsaSolvedToday = input.questions.filter(
     (q) => q.status === 'Solved' && q.solvedAt === input.dateKey
   ).length;
 
-  const a2zDoneToday = countA2zDoneOnDate(input.a2zProgressBySection, input.dateKey);
+  const a2zDoneToday = countA2zDoneOnDate(
+    input.a2zProgressBySection,
+    input.dateKey,
+    input.a2zCustomBySection,
+    solvedQuestionIds
+  );
 
   const todayLog = input.logs.find((l) => l.date === input.dateKey);
   const minutesToday = Math.round((todayLog?.hoursStudied ?? 0) * 60);

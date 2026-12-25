@@ -24,6 +24,15 @@ export interface QuizModalPreselect {
   startMode?: 'pick' | 'revise-wrong';
 }
 
+export interface A2zAddModalPreselect {
+  sectionId?: string;
+  groupId?: string;
+  mode?: 'single' | 'bulk' | 'edit' | 'move';
+  editItemId?: string;
+  editSectionId?: string;
+  initialUrl?: string;
+}
+
 export interface ActiveFocusTimerState {
   endTimestamp: number | null;
   pausedRemainingMs: number | null;
@@ -65,6 +74,8 @@ interface RoadmapState {
   practiceModalTopic: string;
   quizModalOpen: boolean;
   quizPreselect: QuizModalPreselect | null;
+  a2zAddModalOpen: boolean;
+  a2zAddPreselect: A2zAddModalPreselect | null;
   commandPaletteOpen: boolean;
   shortcutsModalOpen: boolean;
   notificationPanelOpen: boolean;
@@ -107,6 +118,8 @@ interface RoadmapState {
   closePracticeFinder: () => void;
   openTopicQuiz: (preselect?: QuizModalPreselect | null) => void;
   closeTopicQuiz: () => void;
+  openA2zAddModal: (preselect?: A2zAddModalPreselect | null) => void;
+  closeA2zAddModal: () => void;
   setCommandPaletteOpen: (open: boolean) => void;
   setShortcutsModalOpen: (open: boolean) => void;
   setNotificationPanelOpen: (open: boolean) => void;
@@ -195,6 +208,8 @@ const INITIAL_STATE = {
   practiceModalTopic: 'Array',
   quizModalOpen: false,
   quizPreselect: null as QuizModalPreselect | null,
+  a2zAddModalOpen: false,
+  a2zAddPreselect: null as A2zAddModalPreselect | null,
   commandPaletteOpen: false,
   shortcutsModalOpen: false,
   notificationPanelOpen: false,
@@ -266,6 +281,12 @@ export const useRoadmapStore = create<RoadmapState>((set) => ({
       quizPreselect: preselect ?? null,
     }),
   closeTopicQuiz: () => set({ quizModalOpen: false, quizPreselect: null }),
+  openA2zAddModal: (preselect) =>
+    set({
+      a2zAddModalOpen: true,
+      a2zAddPreselect: preselect ?? null,
+    }),
+  closeA2zAddModal: () => set({ a2zAddModalOpen: false, a2zAddPreselect: null }),
   setCommandPaletteOpen: (commandPaletteOpen) => set({ commandPaletteOpen }),
   setShortcutsModalOpen: (shortcutsModalOpen) => set({ shortcutsModalOpen }),
   setNotificationPanelOpen: (notificationPanelOpen) => set({ notificationPanelOpen }),

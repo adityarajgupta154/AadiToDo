@@ -2,9 +2,10 @@ import { createContext, startTransition, useContext, useEffect, useMemo, useRef,
 import { useShallow } from 'zustand/react/shallow';
 import { useAuth } from '@/features/auth/useAuth';
 import { useA2zStore, useA2zSyncEffect } from '@/features/a2z/a2zProgressStore';
+import { useA2zCustomStore } from '@/features/a2z/a2zCustomStore';
 import { useRoadmapSync } from '@/hooks/useRoadmapData';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
-import type { A2zProgressSectionDoc } from '@/data/a2z/types';
+import type { A2zCustomSectionDoc, A2zProgressSectionDoc } from '@/data/a2z/types';
 import type {
   LeetCodeQuestionDoc,
   MonthNumber,
@@ -71,6 +72,7 @@ export function computeRoadmapMetricsValue(input: {
   logs: StudyLogDoc[];
   frozenDateKeys?: string[];
   a2zProgressBySection?: Record<string, A2zProgressSectionDoc | undefined>;
+  a2zCustomBySection?: Record<string, A2zCustomSectionDoc | undefined>;
   now?: Date;
 }): RoadmapMetricsValue {
   metricsComputeCount += 1;
@@ -104,7 +106,8 @@ export function computeRoadmapMetricsValue(input: {
     input.tasks,
     input.questions,
     input.logs,
-    input.a2zProgressBySection
+    input.a2zProgressBySection,
+    input.a2zCustomBySection
   );
   const streaks = computeStreaks(activityMap, today, input.frozenDateKeys ?? []);
   const hoursSummary = computeWeeklyHoursSummary(
@@ -186,6 +189,7 @@ export function RoadmapMetricsProvider({ children }: { children: ReactNode }) {
     }))
   );
 
+  const a2zCustomBySection = useA2zCustomStore((s) => s.customBySection);
   const startDate = profile?.startDate ?? formatYmd(new Date());
   const dailyTargetHours = profile?.dailyTargetHours ?? 3.5;
 
@@ -202,8 +206,9 @@ export function RoadmapMetricsProvider({ children }: { children: ReactNode }) {
         logs,
         frozenDateKeys,
         a2zProgressBySection: settledA2zProgress,
+        a2zCustomBySection,
       }),
-    [loading, startDate, dailyTargetHours, weeks, tasks, questions, projects, logs, frozenDateKeys, settledA2zProgress]
+    [loading, startDate, dailyTargetHours, weeks, tasks, questions, projects, logs, frozenDateKeys, settledA2zProgress, a2zCustomBySection]
   );
 
   return <RoadmapMetricsContext.Provider value={value}>{children}</RoadmapMetricsContext.Provider>;

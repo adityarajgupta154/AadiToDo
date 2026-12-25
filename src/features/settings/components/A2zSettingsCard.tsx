@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { BookMarked, RotateCcw, Trash2 } from 'lucide-react';
 import { Badge, Button, Card, Modal, useToast } from '@/components/ui';
+import { A2Z_PLATFORMS } from '@/data/a2z/platforms';
 import { A2Z_SHEET } from '@/data/a2z/sheet';
-import type { A2zAutoLogMode } from '@/data/a2z/types';
+import type { A2zAutoLogMode, A2zCustomDifficulty } from '@/data/a2z/types';
 import {
   DEFAULT_A2Z_WEEK_MAPPINGS,
   DEFAULT_A2Z_WEEK_MAP_BY_ID,
   getEffectiveWeekGroupIds,
 } from '@/data/a2z/weekMap';
+import { useA2zStore } from '@/features/a2z/a2zProgressStore';
 import {
   resetA2zProgressAction,
   updateA2zAutoLogMode,
@@ -17,6 +19,7 @@ import {
   useA2zSync,
 } from '@/features/a2z/useA2zStore';
 import { useAuth } from '@/features/auth/useAuth';
+import { updateA2zSettings } from '@/lib/firestoreService';
 
 export function A2zSettingsCard() {
   const { user } = useAuth();
@@ -290,6 +293,138 @@ export function A2zSettingsCard() {
               </button>
             );
           })}
+        </div>
+      </div>
+
+      {/* Task S5: Custom Problem Preferences */}
+      <div className="mt-4 grid gap-3 rounded-2xl border border-[#1F2430]/12 bg-black/[0.02] p-3.5 md:grid-cols-2 dark:border-white/10 dark:bg-white/[0.03]">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="font-display text-xs font-extrabold text-ink">
+              Include my extra problems in overall progress
+            </p>
+            <p className="text-[11px] text-ink-muted">
+              OFF keeps official 474 separate (+X extra). ON adds them to numerator &amp; denominator.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(settings?.includeExtrasInProgress)}
+            onClick={() => {
+              const next = !settings?.includeExtrasInProgress;
+              const prev = settings ?? {};
+              useA2zStore.getState().setSettings({ ...prev, includeExtrasInProgress: next });
+              if (user?.uid) {
+                void updateA2zSettings(user.uid, { includeExtrasInProgress: next });
+              }
+              toast.success(next ? 'Extra problems included in overall progress.' : 'Extra problems shown separately.');
+            }}
+            data-testid="a2z-include-extras-toggle"
+            className={`inline-flex min-h-[40px] shrink-0 items-center rounded-xl border-2 px-3 text-xs font-extrabold ${
+              settings?.includeExtrasInProgress
+                ? 'border-[#1F2430] bg-purple-600 text-white'
+                : 'border-[#1F2430]/20 bg-white text-ink dark:border-white/15 dark:bg-[#141B30]'
+            }`}
+          >
+            {settings?.includeExtrasInProgress ? 'On' : 'Off'}
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="font-display text-xs font-extrabold text-ink">
+              Remember last custom topic
+            </p>
+            <p className="text-[11px] text-ink-muted">
+              Pre-selects your most recent section/group in &ldquo;+ Add my problem&rdquo;.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings?.rememberLastTopic !== false}
+            onClick={() => {
+              const next = settings?.rememberLastTopic === false;
+              const prev = settings ?? {};
+              useA2zStore.getState().setSettings({ ...prev, rememberLastTopic: next });
+              if (user?.uid) {
+                void updateA2zSettings(user.uid, { rememberLastTopic: next });
+              }
+              toast.success(next ? 'Will remember last topic.' : 'Disabled remembering last topic.');
+            }}
+            className={`inline-flex min-h-[40px] shrink-0 items-center rounded-xl border-2 px-3 text-xs font-extrabold ${
+              settings?.rememberLastTopic !== false
+                ? 'border-[#1F2430] bg-emerald-500 text-white'
+                : 'border-[#1F2430]/20 bg-white text-ink dark:border-white/15 dark:bg-[#141B30]'
+            }`}
+          >
+            {settings?.rememberLastTopic !== false ? 'On' : 'Off'}
+          </button>
+        </div>
+
+        <div className="space-y-1.5 border-t border-black/5 pt-3 dark:border-white/10">
+          <label
+            htmlFor="settings-a2z-default-platform"
+            className="block font-display text-xs font-extrabold text-ink"
+          >
+            Default Custom Platform
+          </label>
+          <select
+            id="settings-a2z-default-platform"
+            value={settings?.defaultCustomPlatform ?? 'leetcode'}
+            onChange={(e) => {
+              const next = e.target.value;
+              const prev = settings ?? {};
+              useA2zStore.getState().setSettings({ ...prev, defaultCustomPlatform: next });
+              if (user?.uid) {
+                void updateA2zSettings(user.uid, { defaultCustomPlatform: next });
+              }
+              toast.success('Updated default custom platform.');
+            }}
+            data-testid="a2z-default-platform-select"
+            className="min-h-[42px] w-full rounded-xl border border-poster-border bg-white px-3 text-xs font-bold text-ink dark:border-white/15 dark:bg-[#141B30]"
+          >
+            {A2Z_PLATFORMS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5 border-t border-black/5 pt-3 dark:border-white/10">
+          <span className="block font-display text-xs font-extrabold text-ink">
+            Default Custom Difficulty
+          </span>
+          <div className="grid grid-cols-3 gap-2">
+            {(['Easy', 'Medium', 'Hard'] as A2zCustomDifficulty[]).map((diff) => {
+              const active = (settings?.defaultCustomDifficulty ?? 'Medium') === diff;
+              return (
+                <button
+                  key={diff}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    const prev = settings ?? {};
+                    useA2zStore.getState().setSettings({ ...prev, defaultCustomDifficulty: diff });
+                    if (user?.uid) {
+                      void updateA2zSettings(user.uid, { defaultCustomDifficulty: diff });
+                    }
+                    toast.success(`Default custom difficulty set to ${diff}.`);
+                  }}
+                  data-testid={`a2z-default-diff-${diff}`}
+                  className={`min-h-[42px] rounded-xl border-2 px-2 text-xs font-extrabold transition-colors ${
+                    active
+                      ? 'border-[#1F2430] bg-brand-gold text-[#1F2430] shadow-[0_2px_0_0_#1F2430]'
+                      : 'border-[#1F2430]/20 bg-white text-ink hover:border-brand-red dark:border-white/15 dark:bg-[#141B30]'
+                  }`}
+                >
+                  {diff}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

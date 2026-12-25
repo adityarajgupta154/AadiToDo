@@ -13,11 +13,10 @@ import {
 import { StreakProvider, useHasStreakProvider } from '@/contexts/StreakContext';
 import { PushStackRouteTransition } from '@/motion/PushStack';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
-import { BackToTopButton } from './BackToTopButton';
 import { BottomTabBar } from './BottomTabBar';
+import { FloatingActions } from './FloatingActions';
 import { FooterBanner } from './FooterBanner';
 import { PosterBackground } from './HeaderDecorators';
-import { QuickAddFab } from './QuickAddFab';
 import { TopNav } from './TopNav';
 
 export interface AppShellProps {
@@ -94,7 +93,7 @@ export function AppShell({ children, showFooterBanner = true }: AppShellProps) {
       )}
       <main
         id="main-content"
-        className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-12 md:pt-6 lg:px-8"
+        className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 pb-[calc(8.75rem+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-24 md:pt-6 lg:px-8"
       >
         <PushStackRouteTransition>
           <EmailVerificationBanner />
@@ -109,8 +108,7 @@ export function AppShell({ children, showFooterBanner = true }: AppShellProps) {
         )}
       </main>
       <InstallPwaBanner floatingBottom />
-      <QuickAddFab />
-      <BackToTopButton />
+      <FloatingActions />
       <BottomTabBar />
       <ToastContainer hasBottomBar />
     </div>

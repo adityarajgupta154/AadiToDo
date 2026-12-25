@@ -73,6 +73,7 @@ export interface A2zRowProps {
   onToggleBookmark: (item: A2zItem) => void;
   onOpenNote: (item: A2zItem) => void;
   onOpenEditLinks: (item: A2zItem) => void;
+  onOpenExtraLinks?: (item: A2zItem) => void;
   onLogDsa: (item: A2zItem, statusOverride?: 'Solved' | 'Stuck') => void;
   onQuickSyncFromTracker?: (item: A2zItem, question: LeetCodeQuestionDoc) => void;
   onResetItem: (item: A2zItem) => void;
@@ -99,6 +100,7 @@ export const A2zRow = memo(function A2zRow({
   onToggleBookmark,
   onOpenNote,
   onOpenEditLinks,
+  onOpenExtraLinks,
   onLogDsa,
   onQuickSyncFromTracker,
   onResetItem,
@@ -112,6 +114,7 @@ export const A2zRow = memo(function A2zRow({
     (s) => s.progressBySection[item.sectionId]?.items?.[item.id]
   );
   const storeOverride = useA2zStore((s) => s.settings?.linkOverrides?.[item.id]);
+  const extraLinksCount = useA2zStore((s) => s.settings?.extraLinks?.[item.id]?.length ?? 0);
   const storeIsLastOpened = useA2zStore((s) => s.settings?.lastOpenedItemId === item.id);
 
   const progress = propProgress ?? storeProgress;
@@ -432,6 +435,21 @@ export const A2zRow = memo(function A2zRow({
                   <Link2 className="h-4 w-4 text-sky-600 dark:text-sky-300" />
                   Edit links
                 </button>
+                {onOpenExtraLinks && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onOpenExtraLinks(item);
+                    }}
+                    data-testid={`a2z-menu-extra-links-${item.id}`}
+                    className="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10"
+                  >
+                    <PlusCircle className="h-4 w-4 text-purple-600 dark:text-purple-300" />
+                    Add my solution link{extraLinksCount > 0 ? ` (${extraLinksCount})` : ''}
+                  </button>
+                )}
                 <button
                   type="button"
                   role="menuitem"

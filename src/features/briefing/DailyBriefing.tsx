@@ -184,6 +184,7 @@ export function DailyBriefing() {
   }, [open, dontShowAuto]);
 
   const openFocusWithTask = useRoadmapStore((s) => s.openFocusWithTask);
+  const openA2zAddModal = useRoadmapStore((s) => s.openA2zAddModal);
   const allStoreTasks = useRoadmapStore((s) => s.tasks);
   const [taskTrackFilter, setTaskTrackFilter] = useState<'all' | 'java' | 'dsa' | 'js'>('all');
 
@@ -530,8 +531,22 @@ export function DailyBriefing() {
             )}
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="space-y-2.5 sm:col-span-2">
             <TodayA2zSuggestionCard weekId={plan.currentWeekId} onNavigate={handleClose} />
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              leftIcon={<Plus className="h-3.5 w-3.5" />}
+              onClick={() => {
+                handleClose();
+                openA2zAddModal({ mode: 'single' });
+              }}
+              data-testid="briefing-add-custom-a2z-btn"
+              className="w-full sm:w-auto"
+            >
+              Add problem I solved today
+            </Button>
           </div>
         </div>
       ),

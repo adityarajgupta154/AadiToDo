@@ -34,6 +34,12 @@ import type { QuizQuestion } from '@/data/quizBank/types';
 import type { AllowedDsaTopic } from '@/utils/aiQuizShared';
 import { validateA2zOverrideUrl } from '@/data/a2z/linkOverrides';
 import type {
+  A2zCustomCountsEntry,
+  A2zCustomDifficulty,
+  A2zCustomGroup,
+  A2zCustomItem,
+  A2zCustomSectionDoc,
+  A2zExtraLink,
   A2zLinkOverride,
   A2zProgressItemEntry,
   A2zProgressSectionDoc,
@@ -1673,6 +1679,32 @@ export function subscribeA2zSettings(
         raw.weekMapOverrides && typeof raw.weekMapOverrides === 'object'
           ? (raw.weekMapOverrides as Record<string, string[]>)
           : undefined,
+      extraLinks:
+        raw.extraLinks && typeof raw.extraLinks === 'object'
+          ? (raw.extraLinks as Record<string, A2zExtraLink[]>)
+          : undefined,
+      customCounts:
+        raw.customCounts && typeof raw.customCounts === 'object'
+          ? (raw.customCounts as Record<string, A2zCustomCountsEntry>)
+          : undefined,
+      includeExtrasInProgress:
+        typeof raw.includeExtrasInProgress === 'boolean'
+          ? raw.includeExtrasInProgress
+          : undefined,
+      defaultCustomPlatform:
+        typeof raw.defaultCustomPlatform === 'string' ? raw.defaultCustomPlatform : undefined,
+      defaultCustomDifficulty:
+        raw.defaultCustomDifficulty === 'Easy' ||
+        raw.defaultCustomDifficulty === 'Medium' ||
+        raw.defaultCustomDifficulty === 'Hard'
+          ? (raw.defaultCustomDifficulty as A2zCustomDifficulty)
+          : undefined,
+      rememberLastTopic:
+        typeof raw.rememberLastTopic === 'boolean' ? raw.rememberLastTopic : undefined,
+      lastCustomSectionId:
+        typeof raw.lastCustomSectionId === 'string' ? raw.lastCustomSectionId : undefined,
+      lastCustomGroupId:
+        typeof raw.lastCustomGroupId === 'string' ? raw.lastCustomGroupId : undefined,
     }),
     onData,
     onError
@@ -1707,6 +1739,30 @@ export async function updateA2zSettings(
   }
   if (patch.weekMapOverrides !== undefined) {
     cleanPatch.weekMapOverrides = patch.weekMapOverrides;
+  }
+  if (patch.extraLinks !== undefined) {
+    cleanPatch.extraLinks = patch.extraLinks;
+  }
+  if (patch.customCounts !== undefined) {
+    cleanPatch.customCounts = patch.customCounts;
+  }
+  if (patch.includeExtrasInProgress !== undefined) {
+    cleanPatch.includeExtrasInProgress = Boolean(patch.includeExtrasInProgress);
+  }
+  if (patch.defaultCustomPlatform !== undefined) {
+    cleanPatch.defaultCustomPlatform = patch.defaultCustomPlatform.slice(0, 32);
+  }
+  if (patch.defaultCustomDifficulty !== undefined) {
+    cleanPatch.defaultCustomDifficulty = patch.defaultCustomDifficulty;
+  }
+  if (patch.rememberLastTopic !== undefined) {
+    cleanPatch.rememberLastTopic = Boolean(patch.rememberLastTopic);
+  }
+  if (patch.lastCustomSectionId !== undefined) {
+    cleanPatch.lastCustomSectionId = patch.lastCustomSectionId.slice(0, 80);
+  }
+  if (patch.lastCustomGroupId !== undefined) {
+    cleanPatch.lastCustomGroupId = patch.lastCustomGroupId.slice(0, 160);
   }
   await setDoc(ref, cleanPatch, { merge: true });
 }
@@ -1769,6 +1825,244 @@ export async function setA2zLinkOverride(
     const code = (err as { code?: string })?.code ?? '';
     if (code === 'not-found') {
       await setDoc(ref, { linkOverrides: { [itemId]: clean } });
+      return;
+    }
+    throw err;
+  }
+}
+
+// === Task S5: Custom A2Z Problems & Extra Solution Links ===
+
+export function subscribeA2zCustomSection(
+  uid: string,
+  sectionId: string,
+  onData: (sectionDoc: A2zCustomSectionDoc | null) => void,
+  onError: (err: Error) => void
+): Unsubscribe {
+  let cancelled = false;
+  let innerUnsub: Unsubscribe | undefined;
+
+  void getFirestoreDb()
+    .then((firestore) => {
+      if (cancelled || !firestore) return;
+      const docRef = doc(firestore, 'users', uid, 'a2zCustom', sectionId);
+      innerUnsub = onSnapshot(
+        docRef,
+        (snap) => {
+          if (!snap.exists()) {
+            onData({ items: {}, groups: {} });
+            return;
+          }
+          const raw = snap.data() as Record<string, unknown>;
+          onData({
+            updatedAt: raw.updatedAt,
+            groups:
+              raw.groups && typeof raw.groups === 'object'
+                ? (raw.groups as Record<string, A2zCustomGroup>)
+                : {},
+            items:
+              raw.items && typeof raw.items === 'object'
+                ? (raw.items as Record<string, A2zCustomItem>)
+                : {},
+          });
+        },
+        (err) => onError(err instanceof Error ? err : new Error(String(err)))
+      );
+    })
+    .catch((err) => {
+      if (!cancelled) onError(err instanceof Error ? err : new Error(String(err)));
+    });
+
+  return () => {
+    cancelled = true;
+    innerUnsub?.();
+  };
+}
+
+export async function getAllA2zCustomSections(
+  uid: string
+): Promise<Record<string, A2zCustomSectionDoc>> {
+  const firestore = await requireDb();
+  const colRef = collection(firestore, 'users', uid, 'a2zCustom');
+  const snap = await getDocs(colRef);
+  const map: Record<string, A2zCustomSectionDoc> = {};
+  snap.forEach((docSnap) => {
+    const raw = docSnap.data() as Record<string, unknown>;
+    map[docSnap.id] = {
+      updatedAt: raw.updatedAt,
+      groups:
+        raw.groups && typeof raw.groups === 'object'
+          ? (raw.groups as Record<string, A2zCustomGroup>)
+          : {},
+      items:
+        raw.items && typeof raw.items === 'object'
+          ? (raw.items as Record<string, A2zCustomItem>)
+          : {},
+    };
+  });
+  return map;
+}
+
+export async function upsertA2zCustomItem(
+  uid: string,
+  sectionId: string,
+  item: A2zCustomItem
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'a2zCustom', sectionId);
+  try {
+    await updateDoc(
+      ref,
+      new FieldPath('updatedAt'),
+      serverTimestamp(),
+      new FieldPath('items', item.id),
+      item
+    );
+  } catch (err) {
+    const code = (err as { code?: string })?.code ?? '';
+    if (code === 'not-found') {
+      await setDoc(ref, {
+        updatedAt: serverTimestamp(),
+        groups: {},
+        items: { [item.id]: item },
+      });
+      return;
+    }
+    throw err;
+  }
+}
+
+export async function patchA2zCustomItem(
+  uid: string,
+  sectionId: string,
+  itemId: string,
+  patch: Partial<A2zCustomItem>
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'a2zCustom', sectionId);
+  const args: unknown[] = [new FieldPath('updatedAt'), serverTimestamp()];
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === undefined) continue;
+    args.push(new FieldPath('items', itemId, k), v);
+  }
+  if (args.length <= 2) return;
+  await updateDoc(ref, ...(args as [FieldPath, unknown, ...unknown[]]));
+}
+
+export async function deleteA2zCustomItem(
+  uid: string,
+  sectionId: string,
+  itemId: string
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'a2zCustom', sectionId);
+  await updateDoc(
+    ref,
+    new FieldPath('updatedAt'),
+    serverTimestamp(),
+    new FieldPath('items', itemId),
+    deleteField()
+  );
+}
+
+export async function upsertA2zCustomGroup(
+  uid: string,
+  sectionId: string,
+  group: A2zCustomGroup
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'a2zCustom', sectionId);
+  try {
+    await updateDoc(
+      ref,
+      new FieldPath('updatedAt'),
+      serverTimestamp(),
+      new FieldPath('groups', group.id),
+      group
+    );
+  } catch (err) {
+    const code = (err as { code?: string })?.code ?? '';
+    if (code === 'not-found') {
+      await setDoc(ref, {
+        updatedAt: serverTimestamp(),
+        groups: { [group.id]: group },
+        items: {},
+      });
+      return;
+    }
+    throw err;
+  }
+}
+
+export async function batchUpsertA2zCustomItems(
+  uid: string,
+  sectionId: string,
+  items: A2zCustomItem[]
+): Promise<void> {
+  if (items.length === 0) return;
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'a2zCustom', sectionId);
+  const existing = await getDoc(ref);
+
+  const itemsPayload: Record<string, A2zCustomItem> = {};
+  for (const item of items) {
+    itemsPayload[item.id] = item;
+  }
+
+  if (!existing.exists()) {
+    await setDoc(ref, {
+      updatedAt: serverTimestamp(),
+      groups: {},
+      items: itemsPayload,
+    });
+    return;
+  }
+
+  const args: unknown[] = [new FieldPath('updatedAt'), serverTimestamp()];
+  for (const item of items) {
+    args.push(new FieldPath('items', item.id), item);
+  }
+  await updateDoc(ref, ...(args as [FieldPath, unknown, ...unknown[]]));
+}
+
+export async function saveA2zExtraLinks(
+  uid: string,
+  itemId: string,
+  links: A2zExtraLink[]
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'a2zSettings', 'main');
+  const trimmed = links.slice(0, 5);
+  try {
+    await updateDoc(
+      ref,
+      new FieldPath('extraLinks', itemId),
+      trimmed.length > 0 ? trimmed : deleteField()
+    );
+  } catch (err) {
+    const code = (err as { code?: string })?.code ?? '';
+    if (code === 'not-found') {
+      if (trimmed.length === 0) return;
+      await setDoc(ref, { extraLinks: { [itemId]: trimmed } });
+      return;
+    }
+    throw err;
+  }
+}
+
+export async function updateA2zCustomCounts(
+  uid: string,
+  sectionId: string,
+  counts: A2zCustomCountsEntry
+): Promise<void> {
+  const firestore = await requireDb();
+  const ref = doc(firestore, 'users', uid, 'a2zSettings', 'main');
+  try {
+    await updateDoc(ref, new FieldPath('customCounts', sectionId), counts);
+  } catch (err) {
+    const code = (err as { code?: string })?.code ?? '';
+    if (code === 'not-found') {
+      await setDoc(ref, { customCounts: { [sectionId]: counts } });
       return;
     }
     throw err;

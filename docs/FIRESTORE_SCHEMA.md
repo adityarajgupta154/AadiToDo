@@ -16,7 +16,8 @@ users/{uid}
 ├── resources/{resourceId}  (grouped learning links)
 ├── badges/{badgeId}        (unlocked comic sticker achievements)
 ├── a2zProgress/{sectionId} (per-section Striver A2Z Sheet item states & notes)
-├── a2zSettings/main        (A2Z pace target, link overrides, sync & week mapping prefs)
+├── a2zCustom/{sectionId}   (per-section user-added DSA problems & custom groups)
+├── a2zSettings/main        (A2Z pace target, link overrides, extra links, custom counts & week mapping prefs)
 └── meta/{metaId}           (resumable JSON backup import & v2 roadmap migration journals)
 ```
 
@@ -128,12 +129,27 @@ users/{uid}
 | `updatedAt` | `timestamp \| string \| null` | Optional server timestamp |
 | `items` | `map<string, map>` | `size <= 100` entries keyed by item ID (`done`, `doneAt?`, `bookmarked?`, `note? <= 2000`, `attempts?`, `loggedQuestionId?`) |
 
+### `users/{uid}/a2zCustom/{sectionId}`
+| Field | Type | Constraints |
+| --- | --- | --- |
+| `updatedAt` | `timestamp \| string \| null` | Optional timestamp |
+| `groups` | `map<string, map>` | Optional custom groups inside section (`size <= 30`: `{ id, name, order }`) |
+| `items` | `map<string, map>` | `size <= 300` entries keyed by `customId` (`id`, `title <= 200`, `url` `https://` `<= 500` or empty, `platform` enum, `level`: `'Easy' \| 'Medium' \| 'Hard'`, `status`: `'todo' \| 'solved' \| 'revisit' \| 'stuck'`, `done`, `doneAt?`, `solvedOn?`, `attempts 0..1000`, `timeTakenMin 0..1440`, `tags <= 10` each `<= 30`, `approach <= 4000`, `timeComplexity <= 80`, `spaceComplexity <= 80`, `notes <= 2000`, `bookmarked`, `loggedQuestionId?`, `order`) |
+
 ### `users/{uid}/a2zSettings/main`
 | Field | Type | Constraints |
 | --- | --- | --- |
 | `startedAt` | `string` | Optional (`<= 64` chars) |
 | `paceTargetPerWeek` | `int` | Optional (`1 .. 200`) |
 | `linkOverrides` | `map` | Optional HTTPS host-allowlisted overrides (`leetcode`, `tuf`) |
+| `extraLinks` | `map<string, list<map>>` | Optional alternative solution links per official item (max `5` `https://` links per item) |
+| `customCounts` | `map<string, map>` | Optional per-section aggregate counters (`{ total, solved, todo }`) so initial `/roadmap/a2z` render avoids extra reads |
+| `includeExtrasInProgress` | `boolean` | Optional (default `false`; keeps official `474` separate as `+X extra`) |
+| `defaultCustomPlatform` | `string` | Optional platform ID preset for new custom problems |
+| `defaultCustomDifficulty` | `string` | Optional (`'Easy' \| 'Medium' \| 'Hard'`) preset |
+| `rememberLastTopic` | `boolean` | Optional (default `true`) |
+| `lastCustomSectionId` | `string` | Optional (`<= 80` chars) |
+| `lastCustomGroupId` | `string` | Optional (`<= 120` chars) |
 | `collapsedGroups` | `list<string>` | Optional (`size <= 120`) |
 | `lastOpenedItemId` | `string` | Optional (`<= 160` chars) |
 | `autoLogMode` | `string` | Optional (`'ask' \| 'always' \| 'never'`) |

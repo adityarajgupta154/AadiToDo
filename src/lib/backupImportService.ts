@@ -76,7 +76,11 @@ function createFirestoreImportAdapter(firestore: Firestore, uid: string): Import
         }
         const ref = doc(firestore, 'users', uid, op.subcollection, op.id);
         if (op.kind === 'set') {
-          if (op.subcollection === 'a2zProgress' || op.subcollection === 'a2zSettings') {
+          if (
+            op.subcollection === 'a2zProgress' ||
+            op.subcollection === 'a2zSettings' ||
+            op.subcollection === 'a2zCustom'
+          ) {
             return (batch: WriteBatch) => batch.set(ref, op.data, { merge: true });
           }
           return (batch: WriteBatch) => batch.set(ref, op.data);

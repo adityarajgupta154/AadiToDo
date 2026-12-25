@@ -20,3 +20,5 @@ export {
   type ResolvedA2zItemLinks,
 } from './links';
 export * from './progress';
+export * from './platforms';
+export * from './customHelpers';

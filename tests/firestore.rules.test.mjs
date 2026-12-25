@@ -420,6 +420,59 @@ describe('firestore.rules security & schema checks', () => {
         autoLogMode: 'ask',
         syncFromTracker: true,
         weekMapOverrides: { w1: ['beginner-problems/language-basics'] },
+        extraLinks: {
+          'arrays/faqs-medium/two-sum': [
+            {
+              url: 'https://www.geeksforgeeks.org/problems/key-pair5616/1',
+              platform: 'gfg',
+              label: 'GFG alternative',
+            },
+          ],
+        },
+        includeExtrasInProgress: false,
+        defaultCustomPlatform: 'gfg',
+        defaultCustomDifficulty: 'Medium',
+      })
+    );
+
+    // Task S5: a2zCustom positive CRUD
+    await assertSucceeds(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zCustom', 'linked-list'), {
+        updatedAt: '2026-12-25T10:00:00.000Z',
+        groups: {
+          'grp-1': { id: 'grp-1', name: 'Contest Practice', order: 1 },
+        },
+        items: {
+          'cust-1': {
+            id: 'cust-1',
+            title: 'Reverse Nodes in K Group',
+            url: 'https://www.geeksforgeeks.org/problems/reverse-a-linked-list-in-groups-of-given-size/1',
+            platform: 'gfg',
+            level: 'Hard',
+            groupId: 'grp-1',
+            sectionId: 'linked-list',
+            status: 'solved',
+            done: true,
+            createdAt: '2026-12-25T10:00:00.000Z',
+            updatedAt: '2026-12-25T10:00:00.000Z',
+            attempts: 2,
+            timeTakenMin: 35,
+            tags: ['Linked List'],
+            approach: 'Iterative pointer flip',
+            timeComplexity: 'O(n)',
+            spaceComplexity: 'O(1)',
+            notes: 'Edge case: tail < k',
+            bookmarked: true,
+            order: 1,
+          },
+        },
+      })
+    );
+    await assertSucceeds(
+      updateDoc(doc(db, 'users', OWNER_UID, 'a2zCustom', 'linked-list'), {
+        updatedAt: '2026-12-25T10:05:00.000Z',
+        'items.cust-1.status': 'revisit',
+        'items.cust-1.done': false,
       })
     );
 
@@ -677,6 +730,67 @@ describe('firestore.rules security & schema checks', () => {
         items: Object.fromEntries(
           Array.from({ length: 101 }, (_, i) => [`item-${i}`, { done: false }])
         ),
+      })
+    );
+
+    // Task S5: a2zCustom & extraLinks negative rules
+    await assertFails(
+      setDoc(doc(nonOwnerDb(), 'users', OWNER_UID, 'a2zCustom', 'arrays'), {
+        updatedAt: '2026-12-25T00:00:00.000Z',
+        items: {},
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zCustom', 'arrays'), {
+        updatedAt: '2026-12-25T00:00:00.000Z',
+        items: {
+          bad1: {
+            id: 'bad1',
+            title: 'XSS test',
+            url: 'javascript:alert(1)',
+            platform: 'other',
+            level: 'Easy',
+            groupId: 'arrays__my-problems',
+            sectionId: 'arrays',
+            status: 'todo',
+            done: false,
+          },
+        },
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zCustom', 'arrays'), {
+        updatedAt: '2026-12-25T00:00:00.000Z',
+        items: {
+          bad2: {
+            id: 'bad2',
+            title: 'Bad platform',
+            url: 'https://example.com/a',
+            platform: 'not-a-platform',
+            level: 'Easy',
+            groupId: 'arrays__my-problems',
+            sectionId: 'arrays',
+            status: 'todo',
+            done: false,
+          },
+        },
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zCustom', 'arrays'), {
+        updatedAt: '2026-12-25T00:00:00.000Z',
+        items: {},
+        unexpectedGiantBlob: 'x'.repeat(200),
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'a2zSettings', 'main'), {
+        extraLinks: {
+          'arrays/faqs-medium/two-sum': Array.from({ length: 6 }, (_, i) => ({
+            url: `https://example.com/${i}`,
+            platform: 'other',
+          })),
+        },
       })
     );
   });

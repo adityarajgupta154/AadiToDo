@@ -8,6 +8,7 @@ import {
   Filter,
   FoldVertical,
   Flame,
+  Plus,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -28,7 +29,9 @@ import {
   Skeleton,
   useToast,
 } from '@/components/ui';
+import { computeEffectiveA2zProgress } from '@/data/a2z/customHelpers';
 import { resolveA2zItemLinks } from '@/data/a2z/links';
+import { A2Z_PLATFORMS } from '@/data/a2z/platforms';
 import { computeOverallA2zProgress } from '@/data/a2z/progress';
 import {
   buildA2zHash,
@@ -49,21 +52,45 @@ import {
   resolveA2zTrackerDifficulty,
   shouldAutoLogOnA2zTick,
 } from '@/data/a2z/trackerSync';
-import type { A2zGroup, A2zItem, A2zSection } from '@/data/a2z/types';
+import type {
+  A2zCustomItem,
+  A2zCustomStatus,
+  A2zGroup,
+  A2zItem,
+  A2zSection,
+} from '@/data/a2z/types';
 import { useAuth } from '@/features/auth/useAuth';
 import { DsaFormModal, type DsaFormPrefill } from '@/features/dsa/components/DsaFormModal';
 import { useLeetCode, useRoadmapMetrics } from '@/hooks/useRoadmapData';
 import { updateA2zItemProgress, type LeetCodeInput } from '@/lib/firestoreService';
 import { useMotion } from '@/motion';
+import { useRoadmapStore } from '@/store/useRoadmapStore';
 import type { LeetCodeQuestionDoc } from '@/types';
 import { A2zAnalyticsBlock } from './A2zAnalyticsBlock';
+import { A2zCustomNoteSheet } from './A2zCustomNoteSheet';
+import { A2zCustomRow } from './A2zCustomRow';
 import { A2zEditLinksModal } from './A2zEditLinksModal';
+import { A2zExtraLinksModal } from './A2zExtraLinksModal';
+import { A2zMyProblemsSummary } from './A2zMyProblemsSummary';
 import { A2zNoteModal } from './A2zNoteModal';
 import { A2zRow } from './A2zRow';
 import { A2zSectionCard } from './A2zSectionCard';
 import { A2zSectionRail } from './A2zSectionRail';
 import { RoadmapModeSwitch } from './RoadmapModeSwitch';
+import { loadAllCustomSectionsOnce, useA2zCustomStore } from './a2zCustomStore';
 import { useA2zStore, useA2zSyncEffect } from './a2zProgressStore';
+import {
+  addExtraLinkToOfficialItem,
+  deleteCustomA2zItemAction,
+  duplicateCustomA2zItem,
+  removeExtraLinkFromOfficialItem,
+  saveCustomA2zItem,
+  syncCustomA2zToTracker,
+  toggleCustomA2zBookmark,
+  toggleCustomA2zDone,
+  undoCustomA2zAction,
+  updateCustomA2zStatus,
+} from './useA2zCustomStore';
 import {
   recordA2zOpenedItem,
   resetA2zItemProgress,
@@ -120,17 +147,47 @@ function A2zUndoToast({ uid, onError }: { uid?: string; onError: (msg: string) =
   );
 }
 
+function A2zCustomUndoToast({ uid, onError }: { uid?: string; onError: (msg: string) => void }) {
+  const undoBanner = useA2zCustomStore((s) => s.undoBanner);
+  if (!undoBanner) return null;
+  const label =
+    undoBanner.kind === 'deleted'
+      ? `Deleted "${undoBanner.item.title}"`
+      : `Added "${undoBanner.item.title}"`;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      data-testid="a2z-custom-undo-toast"
+      className="fixed bottom-[calc(8.5rem+env(safe-area-inset-bottom))] left-1/2 z-50 flex w-[calc(100%-24px)] max-w-md -translate-x-1/2 items-center justify-between gap-3 rounded-2xl border-2 border-[#1F2430] bg-[#1F2430] px-4 py-2.5 text-xs font-bold text-white shadow-sticker md:bottom-6"
+    >
+      <span className="min-w-0 truncate">{label}</span>
+      <button
+        type="button"
+        onClick={() => void undoCustomA2zAction(uid, onError)}
+        data-testid="a2z-custom-undo-btn"
+        className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl bg-brand-gold px-3 py-1 font-display text-xs font-extrabold text-[#1F2430]"
+      >
+        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+        Undo
+      </button>
+    </div>
+  );
+}
+
 export function A2zSheetPage() {
   const { user } = useAuth();
   const { hash } = useLocation();
   const toast = useToast();
   const { level: funLevel, reduced } = useMotion();
   const isOff = reduced || funLevel === 'off';
+  const openA2zAddModal = useRoadmapStore((s) => s.openA2zAddModal);
 
   useA2zSyncEffect(0);
   const loading = useA2zStore((s) => s.loading);
   const error = useA2zStore((s) => s.error);
   const settings = useA2zStore((s) => s.settings);
+  const customBySection = useA2zCustomStore((s) => s.customBySection);
   const [settledProgress, setSettledProgress] = useState(
     () => useA2zStore.getState().progressBySection
   );
@@ -161,6 +218,8 @@ export function A2zSheetPage() {
 
   const [viewMode, setViewMode] = useState<ViewMode>('tree');
   const [filters, setFilters] = useState<A2zFilterCriteria>(DEFAULT_FILTERS);
+  const [originFilter, setOriginFilter] = useState<'all' | 'official' | 'mine'>('all');
+  const [platformFilter, setPlatformFilter] = useState<string>('all');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   const initialParsedHash = parseA2zHash(hash || (typeof window !== 'undefined' ? window.location.hash : ''));
@@ -190,6 +249,9 @@ export function A2zSheetPage() {
 
   const [noteModalItem, setNoteModalItem] = useState<A2zItem | null>(null);
   const [editLinksItem, setEditLinksItem] = useState<A2zItem | null>(null);
+  const [extraLinksItem, setExtraLinksItem] = useState<A2zItem | null>(null);
+  const [customNoteItem, setCustomNoteItem] = useState<A2zCustomItem | null>(null);
+  const [deleteCustomPrompt, setDeleteCustomPrompt] = useState<A2zCustomItem | null>(null);
   const [dsaModalState, setDsaModalState] = useState<{
     item: A2zItem;
     prefill: DsaFormPrefill;
@@ -269,10 +331,22 @@ export function A2zSheetPage() {
     return raw;
   }, [forcedOpenGroups, lastOpenedItemId, savedCollapsedGroups]);
 
-  // Overall, level breakdown, pace estimate, nextUp & resume targets (updated via settledProgress)
+  // Overall, effective (with optional extras), level breakdown, pace estimate, nextUp & resume targets
   const overall = useMemo(
     () => computeOverallA2zProgress(A2Z_SHEET, deferredProgress),
     [deferredProgress]
+  );
+
+  const effectiveProgress = useMemo(
+    () =>
+      computeEffectiveA2zProgress({
+        officialDone: overall.problemsDone,
+        officialTotal: overall.problemsTotal,
+        customCounts: settings?.customCounts,
+        customBySection,
+        includeExtras: Boolean(settings?.includeExtrasInProgress),
+      }),
+    [customBySection, overall.problemsDone, overall.problemsTotal, settings?.customCounts, settings?.includeExtrasInProgress]
   );
 
   const sectionSummaryMap = useMemo(
@@ -300,14 +374,68 @@ export function A2zSheetPage() {
     [settings?.lastOpenedItemId]
   );
 
-  const filtersActive = useMemo(() => hasActiveA2zFilters(filters), [filters]);
-  const filteredResults = useMemo(
-    () =>
-      filtersActive
-        ? filterA2zSheet(A2Z_SHEET, deferredProgress, settings, filters)
-        : null,
-    [deferredProgress, filters, filtersActive, settings]
+  const customFilterActive = originFilter !== 'all' || platformFilter !== 'all';
+  const filtersActive = useMemo(
+    () => hasActiveA2zFilters(filters) || customFilterActive,
+    [customFilterActive, filters]
   );
+
+  // Lazily load all custom sections only when user searches or filters by Mine/Platform
+  useEffect(() => {
+    if (filters.query.trim().length > 0 || customFilterActive) {
+      void loadAllCustomSectionsOnce(user?.uid);
+    }
+  }, [customFilterActive, filters.query, user?.uid]);
+
+  const filteredResults = useMemo(() => {
+    if (!filtersActive) return null;
+    if (originFilter === 'mine' || platformFilter !== 'all') return null;
+    return filterA2zSheet(A2Z_SHEET, deferredProgress, settings, filters);
+  }, [deferredProgress, filters, filtersActive, originFilter, platformFilter, settings]);
+
+  const filteredCustomGroups = useMemo(() => {
+    if (!filtersActive || originFilter === 'official') return [];
+    const q = filters.query.trim().toLowerCase();
+    const groups: Array<{ section: A2zSection; items: A2zCustomItem[] }> = [];
+
+    for (const section of A2Z_SHEET.sections) {
+      if (filters.sectionId !== 'all' && filters.sectionId !== section.id) continue;
+      const items = Object.values(customBySection[section.id]?.items ?? {}).filter(
+        (it): it is A2zCustomItem => Boolean(it)
+      );
+      const matched = items.filter((it) => {
+        if (platformFilter !== 'all' && it.platform !== platformFilter) return false;
+        if (filters.statuses.length > 0) {
+          const ok = filters.statuses.some((st) => {
+            if (st === 'done') return it.done || it.status === 'solved';
+            if (st === 'todo') return !it.done && it.status !== 'solved';
+            if (st === 'bookmarked') return it.bookmarked;
+            if (st === 'has-note') return Boolean(it.notes.trim() || it.approach.trim());
+            return true;
+          });
+          if (!ok) return false;
+        }
+        if (filters.levels.length > 0) {
+          const mapped = it.level === 'Easy' ? 'Basic' : it.level === 'Medium' ? 'Core' : 'Pro';
+          if (!filters.levels.includes(mapped)) return false;
+        }
+        if (q) {
+          const hay = `${it.title} ${it.tags.join(' ')} ${it.notes} ${it.approach} ${it.platform}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (matched.length > 0) {
+        matched.sort((a, b) => a.order - b.order);
+        groups.push({ section, items: matched });
+      }
+    }
+    return groups;
+  }, [customBySection, filters, filtersActive, originFilter, platformFilter]);
+
+  const totalFilteredMatches =
+    (filteredResults?.totalMatched ?? 0) +
+    filteredCustomGroups.reduce((sum, g) => sum + g.items.length, 0);
 
   // Scrollspy on section containers
   useEffect(() => {
@@ -636,6 +764,98 @@ export function A2zSheetPage() {
     void recordA2zOpenedItem(uidRef.current, item.id);
   }, []);
 
+  const handleOpenExtraLinks = useCallback((item: A2zItem) => {
+    setExtraLinksItem(item);
+  }, []);
+
+  const handleAddCustomProblem = useCallback(
+    (sectionId: string, groupId?: string) => {
+      openA2zAddModal({ sectionId, groupId, mode: 'single' });
+    },
+    [openA2zAddModal]
+  );
+
+  const handleToggleCustomDone = useCallback(
+    (item: A2zCustomItem, nextDone: boolean) => {
+      void toggleCustomA2zDone(uidRef.current, item, nextDone, toast.error);
+    },
+    [toast]
+  );
+
+  const handleToggleCustomBookmark = useCallback(
+    (item: A2zCustomItem) => {
+      void toggleCustomA2zBookmark(uidRef.current, item, toast.error);
+    },
+    [toast]
+  );
+
+  const handleEditCustom = useCallback(
+    (item: A2zCustomItem) => {
+      openA2zAddModal({
+        sectionId: item.sectionId,
+        groupId: item.groupId,
+        mode: 'edit',
+        editItemId: item.id,
+        editSectionId: item.sectionId,
+      });
+    },
+    [openA2zAddModal]
+  );
+
+  const handleMoveCustom = useCallback(
+    (item: A2zCustomItem) => {
+      openA2zAddModal({
+        sectionId: item.sectionId,
+        groupId: item.groupId,
+        mode: 'move',
+        editItemId: item.id,
+        editSectionId: item.sectionId,
+      });
+    },
+    [openA2zAddModal]
+  );
+
+  const handleLogCustomDsa = useCallback(
+    (item: A2zCustomItem) => {
+      if (!uidRef.current) {
+        toast.error('Sign in to sync with DSA Tracker.');
+        return;
+      }
+      void syncCustomA2zToTracker({
+        uid: uidRef.current,
+        item,
+        weekId: `w${currentWeekIndex}`,
+      })
+        .then((res) => {
+          if (res) {
+            toast.success(
+              res.created
+                ? `Logged "${item.title}" in DSA Tracker!`
+                : `Updated "${item.title}" in DSA Tracker!`
+            );
+          }
+        })
+        .catch((err) => toast.error((err as Error).message || 'Sync failed'));
+    },
+    [currentWeekIndex, toast]
+  );
+
+  const handleSetCustomStatus = useCallback(
+    (item: A2zCustomItem, status: A2zCustomStatus) => {
+      void updateCustomA2zStatus(uidRef.current, item, status, toast.error);
+    },
+    [toast]
+  );
+
+  const handleDuplicateCustom = useCallback(
+    (item: A2zCustomItem) => {
+      void duplicateCustomA2zItem(uidRef.current, item)
+        .then(() => toast.success(`Duplicated "${item.title}"`))
+        .catch((err) => toast.error((err as Error).message || 'Duplicate failed'));
+    },
+    [toast]
+  );
+
   const handleOpenLogDsa = useCallback(
     (item: A2zItem, statusOverride: 'Solved' | 'Stuck' = 'Solved') => {
       const uid = uidRef.current;
@@ -759,8 +979,23 @@ export function A2zSheetPage() {
         onRemove: () => setFilters((f) => ({ ...f, query: '' })),
       });
     }
+    if (originFilter !== 'all') {
+      chips.push({
+        key: 'origin',
+        label: originFilter === 'mine' ? 'Mine (Custom)' : 'Official Only',
+        onRemove: () => setOriginFilter('all'),
+      });
+    }
+    if (platformFilter !== 'all') {
+      const pLabel = A2Z_PLATFORMS.find((p) => p.id === platformFilter)?.label ?? platformFilter;
+      chips.push({
+        key: 'platform',
+        label: `Platform: ${pLabel}`,
+        onRemove: () => setPlatformFilter('all'),
+      });
+    }
     return chips;
-  }, [filters]);
+  }, [filters, originFilter, platformFilter]);
 
   return (
     <AppShell>
@@ -815,11 +1050,11 @@ export function A2zSheetPage() {
                   <Skeleton variant="circle" className="h-20 w-20" />
                 ) : (
                   <ProgressRing
-                    value={overall.percent}
+                    value={effectiveProgress.displayPercent}
                     size={84}
                     strokeWidth={8}
                     month={3}
-                    sublabel={`${overall.percent}%`}
+                    sublabel={`${effectiveProgress.displayPercent}%`}
                   />
                 )}
                 <div className="min-w-0 flex-1">
@@ -833,7 +1068,16 @@ export function A2zSheetPage() {
                     className="mt-1.5 font-display text-sm font-extrabold tabular-nums text-ink"
                     data-testid="a2z-overall-counter"
                   >
-                    {overall.problemsDone} / {overall.problemsTotal} problems ({overall.percent}%)
+                    {effectiveProgress.displayDone} / {effectiveProgress.displayTotal} problems (
+                    {effectiveProgress.displayPercent}%)
+                    {!effectiveProgress.includeExtras && effectiveProgress.extraTotal > 0 && (
+                      <span
+                        className="ml-1.5 rounded-full border border-purple-500/35 bg-purple-50 px-2 py-0.5 text-xs font-extrabold text-purple-800 dark:bg-purple-950/70 dark:text-purple-200"
+                        data-testid="a2z-extra-counter-pill"
+                      >
+                        + {effectiveProgress.extraTotal} extra
+                      </span>
+                    )}
                     <span className="ml-2 text-xs font-semibold text-ink-muted">
                       · {overall.lecturesDone}/{overall.lecturesTotal} theory
                     </span>
@@ -842,8 +1086,8 @@ export function A2zSheetPage() {
               </div>
 
               <ProgressBar
-                value={overall.problemsDone}
-                max={overall.problemsTotal}
+                value={effectiveProgress.displayDone}
+                max={effectiveProgress.displayTotal}
                 variant="poster"
                 label="Overall A2Z Problem Mastery"
                 showLabel
@@ -984,8 +1228,19 @@ export function A2zSheetPage() {
               />
             </div>
 
-            {/* View Switch & Expand/Collapse */}
+            {/* View Switch, Add Problem & Expand/Collapse */}
             <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                leftIcon={<Plus className="h-4 w-4" />}
+                onClick={() => openA2zAddModal({ mode: 'single' })}
+                data-testid="a2z-add-my-problem-btn"
+              >
+                Add my problem
+              </Button>
+
               <div
                 role="group"
                 aria-label="View mode"
@@ -1138,6 +1393,48 @@ export function A2zSheetPage() {
                 </option>
               ))}
             </select>
+
+            <button
+              type="button"
+              onClick={() => setOriginFilter((o) => (o === 'mine' ? 'all' : 'mine'))}
+              aria-pressed={originFilter === 'mine'}
+              data-testid="a2z-filter-origin-mine"
+              className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-extrabold transition-colors ${
+                originFilter === 'mine'
+                  ? 'border-[#1F2430] bg-purple-600 text-white'
+                  : 'border-purple-400/40 bg-purple-50 text-purple-900 hover:bg-purple-100 dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200'
+              }`}
+            >
+              Mine
+            </button>
+            <button
+              type="button"
+              onClick={() => setOriginFilter((o) => (o === 'official' ? 'all' : 'official'))}
+              aria-pressed={originFilter === 'official'}
+              data-testid="a2z-filter-origin-official"
+              className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
+                originFilter === 'official'
+                  ? 'border-[#1F2430] bg-ink text-white dark:bg-white dark:text-ink'
+                  : 'border-[#1F2430]/15 bg-white text-ink hover:bg-black/5 dark:border-white/15 dark:bg-[#182036]'
+              }`}
+            >
+              Official
+            </button>
+
+            <select
+              aria-label="Filter by platform"
+              value={platformFilter}
+              onChange={(e) => setPlatformFilter(e.target.value)}
+              data-testid="a2z-filter-platform-select"
+              className="min-h-[34px] rounded-full border border-[#1F2430]/20 bg-white px-3 py-1 text-xs font-bold text-ink dark:border-white/15 dark:bg-[#182036]"
+            >
+              <option value="all">All platforms</option>
+              {A2Z_PLATFORMS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Removable Active Filter Chips + Count */}
@@ -1147,7 +1444,7 @@ export function A2zSheetPage() {
                 className="mr-1 text-xs font-extrabold text-ink-muted"
                 data-testid="a2z-filter-count"
               >
-                {filteredResults?.totalMatched ?? 0} matching item(s):
+                {totalFilteredMatches} matching item(s):
               </span>
               {activeFilterChips.map((chip) => (
                 <button
@@ -1162,7 +1459,11 @@ export function A2zSheetPage() {
               ))}
               <button
                 type="button"
-                onClick={() => setFilters(DEFAULT_FILTERS)}
+                onClick={() => {
+                  setFilters(DEFAULT_FILTERS);
+                  setOriginFilter('all');
+                  setPlatformFilter('all');
+                }}
                 className="ml-1 inline-flex items-center gap-1 text-xs font-bold text-ink-muted underline hover:text-ink"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
@@ -1266,12 +1567,51 @@ export function A2zSheetPage() {
               </div>
             </div>
 
+            <div className="space-y-2">
+              <span className="block text-xs font-extrabold uppercase tracking-wide text-ink-muted">
+                Origin &amp; Platform
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {(['all', 'mine', 'official'] as const).map((o) => (
+                  <button
+                    key={o}
+                    type="button"
+                    onClick={() => setOriginFilter(o)}
+                    className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-extrabold capitalize ${
+                      originFilter === o
+                        ? 'border-[#1F2430] bg-purple-600 text-white'
+                        : 'border-[#1F2430]/20 bg-white text-ink dark:bg-[#182036]'
+                    }`}
+                  >
+                    {o === 'all' ? 'All Items' : o === 'mine' ? 'Mine (Custom)' : 'Official Only'}
+                  </button>
+                ))}
+              </div>
+              <select
+                aria-label="Filter by platform mobile"
+                value={platformFilter}
+                onChange={(e) => setPlatformFilter(e.target.value)}
+                className="min-h-[44px] w-full rounded-xl border border-[#1F2430]/20 bg-white px-3 text-base font-bold text-ink dark:border-white/15 dark:bg-[#182036]"
+              >
+                <option value="all">All platforms</option>
+                {A2Z_PLATFORMS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="flex items-center justify-between gap-2 pt-2">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => setFilters(DEFAULT_FILTERS)}
+                onClick={() => {
+                  setFilters(DEFAULT_FILTERS);
+                  setOriginFilter('all');
+                  setPlatformFilter('all');
+                }}
               >
                 Reset
               </Button>
@@ -1281,7 +1621,7 @@ export function A2zSheetPage() {
                 size="sm"
                 onClick={() => setMobileFilterOpen(false)}
               >
-                Show {filteredResults?.totalMatched ?? overall.problemsTotal} results
+                Show {filtersActive ? totalFilteredMatches : effectiveProgress.displayTotal} results
               </Button>
             </div>
           </div>
@@ -1299,9 +1639,21 @@ export function A2zSheetPage() {
           />
 
           <div className="min-w-0 flex-1 space-y-5">
-            {filteredResults ? (
-              /* Search / Filtered Grouped Results View */
-              filteredResults.groups.length === 0 ? (
+            {!filtersActive && (
+              <A2zMyProblemsSummary
+                sheet={A2Z_SHEET}
+                customBySection={customBySection}
+                extraTotalCount={effectiveProgress.extraTotal}
+                extraSolvedCount={effectiveProgress.extraDone}
+                onAddProblem={() => openA2zAddModal({ mode: 'single' })}
+                onLoadAll={() => void loadAllCustomSectionsOnce(user?.uid)}
+                onEditItem={handleEditCustom}
+              />
+            )}
+
+            {filtersActive ? (
+              /* Search / Filtered Grouped Results View (Official + Custom) */
+              totalFilteredMatches === 0 ? (
                 <Card accent="none" radius="md">
                   <div className="flex flex-col items-center gap-3 py-6 text-center">
                     <Mascot mood="thinking" size="lg" />
@@ -1315,7 +1667,11 @@ export function A2zSheetPage() {
                       type="button"
                       variant="primary"
                       size="sm"
-                      onClick={() => setFilters(DEFAULT_FILTERS)}
+                      onClick={() => {
+                        setFilters(DEFAULT_FILTERS);
+                        setOriginFilter('all');
+                        setPlatformFilter('all');
+                      }}
                     >
                       Reset all filters
                     </Button>
@@ -1323,7 +1679,36 @@ export function A2zSheetPage() {
                 </Card>
               ) : (
                 <div className="space-y-4" data-testid="a2z-filtered-results">
-                  {filteredResults.groups.map(({ section, matches }) => (
+                  {filteredCustomGroups.map(({ section, items }) => (
+                    <Card key={`custom-${section.id}`} accent="month4" radius="md">
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="font-display text-base font-extrabold text-ink">
+                          {section.title} · My Problems
+                        </h2>
+                        <Badge variant="info">{items.length} mine</Badge>
+                      </div>
+                      <div role="list" className="space-y-2">
+                        {items.map((item) => (
+                          <A2zCustomRow
+                            key={item.id}
+                            item={item}
+                            compact={viewMode === 'compact'}
+                            onToggleDone={handleToggleCustomDone}
+                            onToggleBookmark={handleToggleCustomBookmark}
+                            onOpenNote={setCustomNoteItem}
+                            onEdit={handleEditCustom}
+                            onMove={handleMoveCustom}
+                            onLogDsa={handleLogCustomDsa}
+                            onSetStatus={handleSetCustomStatus}
+                            onDuplicate={handleDuplicateCustom}
+                            onDelete={setDeleteCustomPrompt}
+                          />
+                        ))}
+                      </div>
+                    </Card>
+                  ))}
+
+                  {filteredResults?.groups.map(({ section, matches }) => (
                     <Card key={section.id} accent="red" radius="md">
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <h2 className="font-display text-base font-extrabold text-ink">
@@ -1347,6 +1732,7 @@ export function A2zSheetPage() {
                               onToggleBookmark={handleToggleBookmark}
                               onOpenNote={setNoteModalItem}
                               onOpenEditLinks={setEditLinksItem}
+                              onOpenExtraLinks={handleOpenExtraLinks}
                               onLogDsa={handleOpenLogDsa}
                               onQuickSyncFromTracker={handleQuickSyncFromTracker}
                               onResetItem={handleResetItem}
@@ -1365,6 +1751,7 @@ export function A2zSheetPage() {
                 {visibleSections.map((section) => (
                   <A2zSectionCard
                     key={section.id}
+                    uid={user?.uid}
                     section={section}
                     collapsedSet={collapsedSet}
                     compact={viewMode === 'compact'}
@@ -1375,10 +1762,21 @@ export function A2zSheetPage() {
                     onToggleBookmark={handleToggleBookmark}
                     onOpenNote={setNoteModalItem}
                     onOpenEditLinks={setEditLinksItem}
+                    onOpenExtraLinks={handleOpenExtraLinks}
                     onLogDsa={handleOpenLogDsa}
                     onQuickSyncFromTracker={handleQuickSyncFromTracker}
                     onResetItem={handleResetItem}
                     onOpenLink={handleOpenLink}
+                    onAddCustomProblem={handleAddCustomProblem}
+                    onToggleCustomDone={handleToggleCustomDone}
+                    onToggleCustomBookmark={handleToggleCustomBookmark}
+                    onOpenCustomNote={setCustomNoteItem}
+                    onEditCustom={handleEditCustom}
+                    onMoveCustom={handleMoveCustom}
+                    onLogCustomDsa={handleLogCustomDsa}
+                    onSetCustomStatus={handleSetCustomStatus}
+                    onDuplicateCustom={handleDuplicateCustom}
+                    onDeleteCustom={setDeleteCustomPrompt}
                   />
                 ))}
               </div>
@@ -1542,8 +1940,101 @@ export function A2zSheetPage() {
         )}
       </Modal>
 
-      {/* 5-second Undo Bar after ticking a problem (isolated store slice) */}
+      {/* 5-second Undo Bars after ticking official problem or adding/deleting custom problem */}
       <A2zUndoToast uid={user?.uid} onError={toast.error} />
+      <A2zCustomUndoToast uid={user?.uid} onError={toast.error} />
+
+      {/* Custom problem delete confirm modal */}
+      <Modal
+        open={Boolean(deleteCustomPrompt)}
+        onClose={() => setDeleteCustomPrompt(null)}
+        title="Delete custom problem?"
+        description="You can undo this for 5 seconds right after deleting."
+        size="sm"
+      >
+        {deleteCustomPrompt && (
+          <div className="space-y-4">
+            <p className="text-xs font-medium text-ink-muted">
+              Remove <strong className="text-ink">{deleteCustomPrompt.title}</strong> from your A2Z custom problems?
+            </p>
+            <div className="flex flex-col gap-2">
+              <Button
+                type="button"
+                variant="primary"
+                data-testid="a2z-delete-custom-keep-tracker-btn"
+                onClick={() => {
+                  const target = deleteCustomPrompt;
+                  setDeleteCustomPrompt(null);
+                  void deleteCustomA2zItemAction(user?.uid, target, {
+                    deleteTrackerEntry: false,
+                    onError: toast.error,
+                  });
+                }}
+              >
+                {deleteCustomPrompt.loggedQuestionId
+                  ? 'Delete here (Keep in DSA Tracker)'
+                  : 'Delete problem'}
+              </Button>
+              {deleteCustomPrompt.loggedQuestionId && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-rose-500 text-rose-700 hover:bg-rose-50 dark:text-rose-300"
+                  onClick={() => {
+                    const target = deleteCustomPrompt;
+                    setDeleteCustomPrompt(null);
+                    void deleteCustomA2zItemAction(user?.uid, target, {
+                      deleteTrackerEntry: true,
+                      onError: toast.error,
+                    });
+                  }}
+                >
+                  Delete here AND from DSA Tracker
+                </Button>
+              )}
+              <Button type="button" variant="ghost" onClick={() => setDeleteCustomPrompt(null)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Custom problem approach & notes sheet */}
+      <A2zCustomNoteSheet
+        item={customNoteItem}
+        onClose={() => setCustomNoteItem(null)}
+        onSave={async (patch) => {
+          if (!customNoteItem) return;
+          await saveCustomA2zItem(
+            user?.uid,
+            {
+              ...customNoteItem,
+              solvedOn: customNoteItem.solvedOn ?? undefined,
+              ...patch,
+            },
+            { onError: toast.error, suppressUndo: true }
+          );
+          toast.success('Approach & notes saved!');
+        }}
+      />
+
+      {/* Official item alternative solution links modal */}
+      <A2zExtraLinksModal
+        item={extraLinksItem}
+        links={extraLinksItem ? settings?.extraLinks?.[extraLinksItem.id] ?? [] : []}
+        onClose={() => setExtraLinksItem(null)}
+        onAdd={async (link) => {
+          if (!extraLinksItem) return;
+          await addExtraLinkToOfficialItem(user?.uid, extraLinksItem.id, link);
+          toast.success('Solution link attached!');
+        }}
+        onRemove={async (url) => {
+          if (!extraLinksItem) return;
+          await removeExtraLinkFromOfficialItem(user?.uid, extraLinksItem.id, url);
+          toast.info('Solution link removed.');
+        }}
+      />
 
       {/* Note Bottom Sheet / Modal */}
       <A2zNoteModal
