@@ -109,6 +109,8 @@ describe('Task R1 — v3 Safe JavaScript-Removal Migration', () => {
   let needsRoadmapMigration;
   let planRoadmapMigration;
   let runRoadmapMigrationWithAdapter;
+  let toFirestoreLogMarkerPayload;
+  let toIsoTimestampString;
   let buildActivityMap;
   let computeStreaks;
   let computeOverallProgress;
@@ -120,8 +122,13 @@ describe('Task R1 — v3 Safe JavaScript-Removal Migration', () => {
       logLevel: 'silent',
     });
     ({ ROADMAP_VERSION, SEED_TASKS, SEED_WEEKS } = await vite.ssrLoadModule('/src/data/roadmap.ts'));
-    ({ needsRoadmapMigration, planRoadmapMigration, runRoadmapMigrationWithAdapter } =
-      await vite.ssrLoadModule('/src/lib/roadmapMigration.ts'));
+    ({
+      needsRoadmapMigration,
+      planRoadmapMigration,
+      runRoadmapMigrationWithAdapter,
+      toFirestoreLogMarkerPayload,
+      toIsoTimestampString,
+    } = await vite.ssrLoadModule('/src/lib/roadmapMigration.ts'));
     ({ buildActivityMap, computeStreaks } = await vite.ssrLoadModule('/src/utils/studyStats.ts'));
     ({ computeOverallProgress } = await vite.ssrLoadModule('/src/utils/progress.ts'));
   });
@@ -381,5 +388,29 @@ describe('Task R1 — v3 Safe JavaScript-Removal Migration', () => {
     assert.equal(harness.snapshot().journal?.status, 'completed');
     assert.equal(harness.snapshot().tasks.some((t) => t.id === 'w1-js-01'), false);
     assert.equal(harness.snapshot().tasks.find((t) => t.id === 'w1-t1')?.notes, 'Safe!');
+  });
+
+  it('strips forbidden date field from log markers and parses Firestore Timestamp completedAt', () => {
+    const payload = toFirestoreLogMarkerPayload({
+      date: '2026-12-13',
+      hoursStudied: 0.25,
+      focusArea: 'Preserved study activity',
+      topicsDone: [],
+      mood: '',
+      note: 'Preserved',
+    });
+    assert.equal('date' in payload, false);
+    assert.deepEqual(Object.keys(payload).sort(), [
+      'focusArea',
+      'hoursStudied',
+      'mood',
+      'note',
+      'topicsDone',
+    ]);
+
+    const ts = { toDate: () => new Date('2026-12-13T16:38:26.357Z') };
+    assert.equal(toIsoTimestampString(ts), '2026-12-13T16:38:26.357Z');
+    assert.equal(toIsoTimestampString('2026-12-14T10:00:00.000Z'), '2026-12-14T10:00:00.000Z');
+    assert.equal(toIsoTimestampString(null), null);
   });
 });

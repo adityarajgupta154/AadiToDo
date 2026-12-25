@@ -408,6 +408,45 @@ export function chunkOperations<T>(items: T[], size = MAX_MIGRATION_BATCH_OPS): 
   return chunks;
 }
 
+/** Converts Firestore Timestamp objects or ISO strings to an ISO timestamp string. */
+export function toIsoTimestampString(value: unknown): string | null {
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object' && typeof (value as { toDate?: unknown }).toDate === 'function') {
+    const dt = (value as { toDate: () => Date }).toDate();
+    if (dt instanceof Date && !Number.isNaN(dt.getTime())) {
+      return dt.toISOString();
+    }
+  }
+  return null;
+}
+
+/**
+ * Strips document-ID-only `date` before writing to Firestore `logs/{dateKey}`,
+ * since `firestore.rules` `isValidLog` rejects unknown keys.
+ */
+export function toFirestoreLogMarkerPayload(data: Omit<StudyLogDoc, 'id'>) {
+  return {
+    hoursStudied: data.hoursStudied,
+    focusArea: data.focusArea,
+    topicsDone: data.topicsDone,
+    mood: data.mood,
+    note: data.note,
+  };
+}
+
+async function withMigrationStep<T>(step: string, action: () => Promise<T>): Promise<T> {
+  try {
+    return await action();
+  } catch (err) {
+    const baseMsg = err instanceof Error ? err.message : String(err);
+    const wrapped = new Error(`[${step}] ${baseMsg}`);
+    if (err && typeof err === 'object' && 'code' in err) {
+      (wrapped as Error & { code?: unknown }).code = (err as { code?: unknown }).code;
+    }
+    throw wrapped;
+  }
+}
+
 export interface MigrationPersistenceAdapter {
   readState: () => Promise<{
     previousVersion: number;
@@ -541,15 +580,23 @@ async function createFirestoreMigrationAdapter(uid: string): Promise<MigrationPe
         quizCacheSnap,
         journalSnap,
       ] = await Promise.all([
-        getDoc(doc(firestore, 'users', uid)),
-        getDocs(collection(firestore, 'users', uid, 'weeks')),
-        getDocs(collection(firestore, 'users', uid, 'tasks')),
-        getDocs(collection(firestore, 'users', uid, 'logs')),
-        getDocs(collection(firestore, 'users', uid, 'leetcode')),
-        getDocs(collection(firestore, 'users', uid, 'quizAttempts')),
-        getDocs(collection(firestore, 'users', uid, 'quizStats')),
-        getDocs(collection(firestore, 'users', uid, 'quizCache')),
-        getDoc(doc(firestore, 'users', uid, 'meta', 'migration')),
+        withMigrationStep('read users/{uid}', () => getDoc(doc(firestore, 'users', uid))),
+        withMigrationStep('read weeks', () => getDocs(collection(firestore, 'users', uid, 'weeks'))),
+        withMigrationStep('read tasks', () => getDocs(collection(firestore, 'users', uid, 'tasks'))),
+        withMigrationStep('read logs', () => getDocs(collection(firestore, 'users', uid, 'logs'))),
+        withMigrationStep('read leetcode', () => getDocs(collection(firestore, 'users', uid, 'leetcode'))),
+        withMigrationStep('read quizAttempts', () =>
+          getDocs(collection(firestore, 'users', uid, 'quizAttempts'))
+        ),
+        withMigrationStep('read quizStats', () =>
+          getDocs(collection(firestore, 'users', uid, 'quizStats'))
+        ),
+        withMigrationStep('read quizCache', () =>
+          getDocs(collection(firestore, 'users', uid, 'quizCache'))
+        ),
+        withMigrationStep('read meta/migration', () =>
+          getDoc(doc(firestore, 'users', uid, 'meta', 'migration'))
+        ),
       ]);
 
       const userData = userSnap.data() ?? {};
@@ -581,7 +628,7 @@ async function createFirestoreMigrationAdapter(uid: string): Promise<MigrationPe
           estMinutes: Number(d.estMinutes ?? 60),
           order: Number(d.order ?? 0),
           done: Boolean(d.done),
-          completedAt: typeof d.completedAt === 'string' ? d.completedAt : null,
+          completedAt: toIsoTimestampString(d.completedAt),
           notes: String(d.notes ?? ''),
           timeSpentMin: Number(d.timeSpentMin ?? 0),
           resourceLink: String(d.resourceLink ?? ''),
@@ -697,18 +744,27 @@ async function createFirestoreMigrationAdapter(uid: string): Promise<MigrationPe
         } else if (op.kind === 'deleteQuizCache') {
           batch.delete(doc(firestore, 'users', uid, 'quizCache', op.id));
         } else if (op.kind === 'setLogMarker') {
-          batch.set(doc(firestore, 'users', uid, 'logs', op.dateKey), op.data, { merge: true });
+          batch.set(
+            doc(firestore, 'users', uid, 'logs', op.dateKey),
+            toFirestoreLogMarkerPayload(op.data),
+            { merge: true }
+          );
         }
       }
-      await batch.commit();
+      const kinds = Array.from(new Set(ops.map((o) => o.kind))).join(', ');
+      await withMigrationStep(`commitBatch: ${kinds}`, () => batch.commit());
     },
 
     async writeJournal(journal) {
-      await setDoc(doc(firestore, 'users', uid, 'meta', 'migration'), journal);
+      await withMigrationStep('write meta/migration', () =>
+        setDoc(doc(firestore, 'users', uid, 'meta', 'migration'), journal)
+      );
     },
 
     async setUserRoadmapVersion(version) {
-      await updateDoc(doc(firestore, 'users', uid), { roadmapVersion: version });
+      await withMigrationStep('update users/{uid}.roadmapVersion', () =>
+        updateDoc(doc(firestore, 'users', uid), { roadmapVersion: version })
+      );
     },
   };
 }
