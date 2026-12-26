@@ -2,150 +2,141 @@ PLAYLIST: DSA Complete Series (Java) by CodeHelp - by Babbar
 PLAYLIST_ID: PLDzeHZWIZsTqNW1gvXXAicBgku9uPZeOC
 PLAYLIST_URL: https://www.youtube.com/playlist?list=PLDzeHZWIZsTqNW1gvXXAicBgku9uPZeOC
 SNAPSHOT_DATE: 2026-12-26 (playlist is still growing)
+START_LECTURE: 12
+ALREADY_STUDIED_EXCLUDE: Intro video and Lectures 1 to 11 (Flowchart/Pseudocode, How Java runs, IDE setup, First program, Variables, Data types, Operators, Input/Output, Conditionals, Loops, Pattern printing). I finished them already. DO NOT create tasks for them.
 FORMAT: index | lecture | duration | videoId | title
 NOTES:
-- index = position in the playlist (1-based). Order below is the playlist order. Some lectures appear out of number order in the playlist (63/64, 96/97/98, 112/113). Lecture 85 does not exist in the list. Lecture 140 has no duration in the snapshot.
-- videoId is known only for the intro and lectures 1-11 (taken from the links I copied). Leave the others empty; do not invent ids.
-- lecture 0 = the intro video of the playlist.
+- index = position in the playlist (1-based). Order below is the playlist order. Some lectures appear out of number order in the playlist (63/64, 96/97/98, 112/113). Lecture 85 does not exist. Schedule by lecture number; use index only for links.
+- videoId is not known for these lectures (leave empty, do not invent ids).
+- Lecture 140 = 20:54 and Lecture 141 = 40:20 (merged from two snapshots).
+- 129 lectures in this file: Lecture 12 to Lecture 141 (Lecture 85 does not exist).
 
-1 | 0 | 9:09 | X2NVOSNBbxU | DSA Complete Series: Data Structures & Algorithms, 150 day Challenge
-2 | 1 | 1:16:09 | qnDhYSj4uv0 | Flowchart & Pseudocode + Basics
-3 | 2 | 14:55 | n_5IuAS0PWI | How a Java Program Run
-4 | 3 | 8:29 | 8wg2xhs5At0 | IDE Setup for Coding
-5 | 4 | 22:38 | A7SWYqH4VSk | Write your FIRST Java Program
-6 | 5 | 15:17 | 6WOkDnYr-Ow | VARIABLES in Java
-7 | 6 | 27:37 | JT-MZoicmsk | DataTypes in Java
-8 | 7 | 30:29 | 1CJJ61ga0JU | Operators in Java
-9 | 8 | 12:01 | MmATIPs1gEk | Input/Output in Java
-10 | 9 | 34:38 | Xy18VW4oB1Q | Conditionals in Java
-11 | 10 | 1:08:59 | gc5p4SW71P8 | Loops in Java
-12 | 11 | 2:06:33 | AWHn2IimUiY | Solve any PATTERN Printing Problem using this TRICK
-13 | 12 | 58:17 | | Methods in Java
-14 | 13 | 1:19:23 | | Arrays in Java
-15 | 14 | 1:06:44 | | Strings in Java
-16 | 15 | 1:16:36 | | Basic Maths needed for DSA
-17 | 16 | 44:10 | | Intro to OOPs Concepts
-18 | 17 | 30:01 | | Classes, Objects, Constructors, Object Lifecycle in JAVA
-19 | 18 | 33:08 | | Encapsulation in JAVA
-20 | 19 | 1:35:58 | | Inheritance in Java
-21 | 20 | 38:10 | | Polymorphism in Java
-22 | 21 | 55:49 | | Abstraction in Java
-23 | 22 | 37:28 | | Time & Space Complexity
-24 | 23 | 1:24:47 | | Java Collection Framework (Part-1)
-25 | 24 | 57:46 | | Java Collection Framework (Part-2)
-26 | 25 | 1:05:07 | | Java Collection Framework (Part-3)
-27 | 26 | 59:21 | | Bitwise Operators in Java
-28 | 27 | 45:00 | | Array Problem Solving Part-1
-29 | 28 | 48:56 | | Array Manipulation Problems
-30 | 29 | 25:36 | | Array Problem Solving Part-3
-31 | 30 | 41:51 | | Array Problem Solving Part-4
-32 | 31 | 17:07 | | Missing Elements from an Array of Duplicates
-33 | 32 | 24:57 | | Maximum Sum Contiguous SubArray (Kadane's Algorithm)
-34 | 33 | 32:07 | | Solving 2D Array Problems
-35 | 34 | 45:56 | | Rotate and Spiral Print a Matrix
-36 | 35 | 43:50 | | Sorting Algorithms
-37 | 36 | 40:17 | | Binary Search in 1 Video
-38 | 37 | 34:33 | | Upper/Lower Bound, Number of Occurrences (Binary Search)
-39 | 38 | 18:49 | | Find PEAK of MOUNTAIN Array
-40 | 39 | 34:24 | | Search in a Rotated Sorted Array
-41 | 40 | 39:43 | | Binary Search on Answers PATTERN
-42 | 41 | 39:31 | | Book Allocation Problem (Min-Max Binary Search Pattern)
-43 | 42 | 37:30 | | Painter's Partition Problem
-44 | 43 | 32:41 | | Aggressive Cows Problem
-45 | 44 | 27:18 | | EKO SPOJ Problem (Binary Search)
-46 | 45 | 47:16 | | ROTI PRATA SPOJ Problem
-47 | 46 | 14:59 | | Search in Nearly Sorted Array (Binary Search)
-48 | 47 | 29:59 | | Find Single Non-Duplicate element using Binary Search
-49 | 48 | 23:08 | | Search in 2D Matrix I and II (Binary Search)
-50 | 49 | 29:20 | | Row with Maximum 1's (Binary Search)
-51 | 50 | 28:00 | | Unbounded Search using Binary Search Concept
-52 | 51 | 33:48 | | Reverse Words in a Strings
-53 | 52 | 36:02 | | String Interview Questions Part-2
-54 | 53 | 26:52 | | String Interview Problems Part-3
-55 | 54 | 1:00:22 | | Recursion Basics (Recursion Series Day-1)
-56 | 55 | 42:48 | | Recursive Time & Space Complexity (Recursion Day-2)
-57 | 56 | 15:00 | | Climbing Stairs problem (Recursion Day-3)
-58 | 57 | 54:42 | | Recursion Basics (Recursion Day-4)
-59 | 58 | 27:01 | | Recursive BINARY SEARCH (Recursion Day-5)
-60 | 59 | 26:49 | | Subsequences of String (Recursion Day-6)
-61 | 60 | 24:21 | | House Robber Problem (Recursion Day-7)
-62 | 61 | 31:01 | | Coin Change 2 Problem (Recursion Day-8)
-63 | 62 | 25:24 | | Coin Change I Problem (Recursion Day-9)
-64 | 64 | 25:29 | | Minimize the Difference Between Target and Chosen Elements (Recursion Day-11)
-65 | 63 | 20:06 | | Partition Equal Subset Sum Problem (Recursion Day-10)
-66 | 65 | 23:38 | | Jump Game Problem (Recursion Day-12)
-67 | 66 | 31:31 | | Leetcode Triangle Problem (Recursion Day-13)
-68 | 67 | 19:25 | | Subsequences with Sum K (Recursion Day-14)
-69 | 68 | 25:37 | | Subsets 1 & Subsets II Problem (Recursion Day-15)
-70 | 69 | 39:39 | | Combination Sum, all 3 variants (Recursion Day-16)
-71 | 70 | 24:57 | | Permutations of String (Recursion Day-17)
-72 | 71 | 59:46 | | Intro to Backtracking (Recursion Day-18)
-73 | 72 | 25:30 | | Phone Keypad Problem (Recursion Day-19)
-74 | 73 | 53:52 | | N-Queen Problem (Recursion Day-20)
-75 | 74 | 45:19 | | Sudoku Solver Problem (Recursion Day-21)
-76 | 75 | 1:03:26 | | Merge Sort in 1 Video (Recursion Day-22)
-77 | 76 | 35:28 | | Inversion Count in an Array (Recursion Day-23)
-78 | 77 | 41:40 | | Quick Sort in 1 Video (Recursion Day-24)
-79 | 78 | 2:04:29 | | Starting Linked List Series (Day-1)
-80 | 79 | 1:08:49 | | All about Doubly Linked List (LL Day-2)
-81 | 80 | 1:27:38 | | Circular Linked List (LL Day-3)
-82 | 81 | 27:43 | | Reverse a Linked List (LL Day-4)
-83 | 82 | 13:40 | | Middle Node of Linked List (LL Day-5)
-84 | 83 | 21:18 | | Check Palindrome Linked List (LL Day-6)
-85 | 84 | 16:48 | | Check Cycle in Linked List (LL Day-7)
-86 | 86 | 11:14 | | Remove Duplicate Nodes from LL (LL Day-9)
-87 | 87 | 16:52 | | Kth node from end of LL (LL Day-10)
-88 | 88 | 29:40 | | Odd-Even Linked List (LL Day-11)
-89 | 89 | 24:19 | | Merge Nodes in between Zeroes (LL Day-12)
-90 | 90 | 30:46 | | Add 1 to LL (LL Day-13)
-91 | 91 | 25:04 | | Intersection of 2 Linked List (LL Day-14)
-92 | 92 | 19:01 | | Rotate Linked List (LL Day-15)
-93 | 93 | 26:06 | | Sort LL of 0's, 1's and 2's (LL Day-16)
-94 | 94 | 16:35 | | Swap Nodes in LL (LL Day-17)
-95 | 95 | 23:56 | | Delete N Nodes After M Nodes (LL Day-18)
-96 | 97 | 29:27 | | DETECT Starting Node of CYCLE in Linked List (LL Day-20)
-97 | 98 | 16:00 | | Partition a Linked List (LL Day-22)
-98 | 96 | 13:41 | | Add 2 numbers in Linked List (LL Day-19)
-99 | 99 | 25:11 | | Split a LL into Parts (LL Day-22)
-100 | 100 | 19:12 | | Reverse LL in Groups of K (LL Day-23)
-101 | 101 | 25:26 | | Flatten a Multi-Level LL (LL Day-24)
-102 | 102 | 21:45 | | Find Nodes between Critical Points (LL Day-25)
-103 | 103 | 24:01 | | Double a Number in Linked List (LL Day-26)
-104 | 104 | 35:20 | | Deep Copy a Linked List (LL Day-27)
-105 | 105 | 47:59 | | Starting Stack Series (Day-1)
-106 | 106 | 1:15:33 | | STACK warm-up Coding Problems (Day-2)
-107 | 107 | 14:28 | | Check STACK is Sorted or Not (Stack Day-3)
-108 | 108 | 12:04 | | Insert Element in a Sorted Stack (Stack Day-4)
-109 | 109 | 16:28 | | Check String is VALID or NOT, Stack Problem (Stack Day-5)
-110 | 110 | 18:32 | | Min Addition to make Parentheses Valid (Stack Day-6)
-111 | 111 | 29:50 | | Minimum Bracket Reversal (Stack Day-7)
-112 | 113 | 14:26 | | Remove all Adjacent duplicates in String (Stack Day-9)
-113 | 112 | 38:10 | | Longest Valid Parentheses (Stack Day-8)
-114 | 114 | 18:50 | | Simplify Path (Stack Day-10)
-115 | 115 | 30:30 | | Decode String (Stack Day-11)
-116 | 116 | 29:21 | | Monotonic Stack Pattern Problem (Stack Day-12)
-117 | 117 | 23:05 | | Stock Span Problem (Stack Day-13)
-118 | 118 | 20:40 | | Next Greater Node in Linked List (Stack Day-14)
-119 | 119 | 27:10 | | Remove K Digits Problem (Stack Day-15)
-120 | 120 | 21:28 | | Celebrity Problem (Stack Day-16)
-121 | 121 | 26:34 | | Design Browser History (Stack Day-17)
-122 | 122 | 50:53 | | N Stacks in an Array (Stack Day-18)
-123 | 123 | 30:22 | | Asteroid Collision (Stack Day-19)
-124 | 124 | 35:59 | | Next/Previous Smaller/Greater Element (Stack 20)
-125 | 125 | 25:16 | | Largest area in a Histogram (Stack Day-21)
-126 | 126 | 13:17 | | Maximal Rectangle (Stack Day-22)
-127 | 127 | 51:07 | | Starting QUEUE Series (Complete JAVA Placement Course 2026)
-128 | 128 | 23:08 | | Implement Stack using Queue (Queue Day-2)
-129 | 129 | 13:42 | | Implement Queue using Stack (Queue Day-3)
-130 | 130 | 13:39 | | Queue Reversal (Queue Day-4)
-131 | 131 | 11:03 | | Reverse First K Queue (Queue Day-5)
-132 | 132 | 12:37 | | Interleave QUEUE halves (Queue Day-6)
-133 | 133 | 18:40 | | Recent Counter (Queue Day-7)
-134 | 134 | 32:04 | | First Negative Integer in Window of Size K (Queue Day-8)
-135 | 135 | 20:25 | | Sliding Window Maximum (Queue Day-9)
-136 | 136 | 23:37 | | Sum of Max/Min in Window of Size K (Queue Day-10)
-137 | 137 | 15:33 | | First Non-Repeating Character in a Stream (Queue Day-11)
-138 | 138 | 36:16 | | Strokes/Steps by KNIGHT (Queue Day-12)
-139 | 139 | 42:04 | | Introduction to Binary Trees (Tree Day-1)
-140 | 140 | | | Level Order Traversal on Binary Tree (Tree Day-2)
-141 | 141 | 40:20 | | InOrder, Preorder, Postorder Traversal on Binary Tree (Tree Day-3)
+13 | 12 | 58:17 |  | Methods in Java
+14 | 13 | 1:19:23 |  | Arrays in Java
+15 | 14 | 1:06:44 |  | Strings in Java
+16 | 15 | 1:16:36 |  | Basic Maths needed for DSA
+17 | 16 | 44:10 |  | Intro to OOPs Concepts
+18 | 17 | 30:01 |  | Classes, Objects, Constructors, Object Lifecycle in JAVA
+19 | 18 | 33:08 |  | Encapsulation in JAVA
+20 | 19 | 1:35:58 |  | Inheritance in Java
+21 | 20 | 38:10 |  | Polymorphism in Java
+22 | 21 | 55:49 |  | Abstraction in Java
+23 | 22 | 37:28 |  | Time & Space Complexity
+24 | 23 | 1:24:47 |  | Java Collection Framework (Part-1)
+25 | 24 | 57:46 |  | Java Collection Framework (Part-2)
+26 | 25 | 1:05:07 |  | Java Collection Framework (Part-3)
+27 | 26 | 59:21 |  | Bitwise Operators in Java
+28 | 27 | 45:00 |  | Array Problem Solving Part-1
+29 | 28 | 48:56 |  | Array Manipulation Problems
+30 | 29 | 25:36 |  | Array Problem Solving Part-3
+31 | 30 | 41:51 |  | Array Problem Solving Part-4
+32 | 31 | 17:07 |  | Missing Elements from an Array of Duplicates
+33 | 32 | 24:57 |  | Maximum Sum Contiguous SubArray (Kadane's Algorithm)
+34 | 33 | 32:07 |  | Solving 2D Array Problems
+35 | 34 | 45:56 |  | Rotate and Spiral Print a Matrix
+36 | 35 | 43:50 |  | Sorting Algorithms
+37 | 36 | 40:17 |  | Binary Search in 1 Video
+38 | 37 | 34:33 |  | Upper/Lower Bound, Number of Occurrences (Binary Search)
+39 | 38 | 18:49 |  | Find PEAK of MOUNTAIN Array
+40 | 39 | 34:24 |  | Search in a Rotated Sorted Array
+41 | 40 | 39:43 |  | Binary Search on Answers PATTERN
+42 | 41 | 39:31 |  | Book Allocation Problem (Min-Max Binary Search Pattern)
+43 | 42 | 37:30 |  | Painter's Partition Problem
+44 | 43 | 32:41 |  | Aggressive Cows Problem
+45 | 44 | 27:18 |  | EKO SPOJ Problem (Binary Search)
+46 | 45 | 47:16 |  | ROTI PRATA SPOJ Problem
+47 | 46 | 14:59 |  | Search in Nearly Sorted Array (Binary Search)
+48 | 47 | 29:59 |  | Find Single Non-Duplicate element using Binary Search
+49 | 48 | 23:08 |  | Search in 2D Matrix I and II (Binary Search)
+50 | 49 | 29:20 |  | Row with Maximum 1's (Binary Search)
+51 | 50 | 28:00 |  | Unbounded Search using Binary Search Concept
+52 | 51 | 33:48 |  | Reverse Words in a Strings
+53 | 52 | 36:02 |  | String Interview Questions Part-2
+54 | 53 | 26:52 |  | String Interview Problems Part-3
+55 | 54 | 1:00:22 |  | Recursion Basics (Recursion Series Day-1)
+56 | 55 | 42:48 |  | Recursive Time & Space Complexity (Recursion Day-2)
+57 | 56 | 15:00 |  | Climbing Stairs problem (Recursion Day-3)
+58 | 57 | 54:42 |  | Recursion Basics (Recursion Day-4)
+59 | 58 | 27:01 |  | Recursive BINARY SEARCH (Recursion Day-5)
+60 | 59 | 26:49 |  | Subsequences of String (Recursion Day-6)
+61 | 60 | 24:21 |  | House Robber Problem (Recursion Day-7)
+62 | 61 | 31:01 |  | Coin Change 2 Problem (Recursion Day-8)
+63 | 62 | 25:24 |  | Coin Change I Problem (Recursion Day-9)
+64 | 64 | 25:29 |  | Minimize the Difference Between Target and Chosen Elements (Recursion Day-11)
+65 | 63 | 20:06 |  | Partition Equal Subset Sum Problem (Recursion Day-10)
+66 | 65 | 23:38 |  | Jump Game Problem (Recursion Day-12)
+67 | 66 | 31:31 |  | Leetcode Triangle Problem (Recursion Day-13)
+68 | 67 | 19:25 |  | Subsequences with Sum K (Recursion Day-14)
+69 | 68 | 25:37 |  | Subsets 1 & Subsets II Problem (Recursion Day-15)
+70 | 69 | 39:39 |  | Combination Sum, all 3 variants (Recursion Day-16)
+71 | 70 | 24:57 |  | Permutations of String (Recursion Day-17)
+72 | 71 | 59:46 |  | Intro to Backtracking (Recursion Day-18)
+73 | 72 | 25:30 |  | Phone Keypad Problem (Recursion Day-19)
+74 | 73 | 53:52 |  | N-Queen Problem (Recursion Day-20)
+75 | 74 | 45:19 |  | Sudoku Solver Problem (Recursion Day-21)
+76 | 75 | 1:03:26 |  | Merge Sort in 1 Video (Recursion Day-22)
+77 | 76 | 35:28 |  | Inversion Count in an Array (Recursion Day-23)
+78 | 77 | 41:40 |  | Quick Sort in 1 Video (Recursion Day-24)
+79 | 78 | 2:04:29 |  | Starting Linked List Series (Day-1)
+80 | 79 | 1:08:49 |  | All about Doubly Linked List (LL Day-2)
+81 | 80 | 1:27:38 |  | Circular Linked List (LL Day-3)
+82 | 81 | 27:43 |  | Reverse a Linked List (LL Day-4)
+83 | 82 | 13:40 |  | Middle Node of Linked List (LL Day-5)
+84 | 83 | 21:18 |  | Check Palindrome Linked List (LL Day-6)
+85 | 84 | 16:48 |  | Check Cycle in Linked List (LL Day-7)
+86 | 86 | 11:14 |  | Remove Duplicate Nodes from LL (LL Day-9)
+87 | 87 | 16:52 |  | Kth node from end of LL (LL Day-10)
+88 | 88 | 29:40 |  | Odd-Even Linked List (LL Day-11)
+89 | 89 | 24:19 |  | Merge Nodes in between Zeroes (LL Day-12)
+90 | 90 | 30:46 |  | Add 1 to LL (LL Day-13)
+91 | 91 | 25:04 |  | Intersection of 2 Linked List (LL Day-14)
+92 | 92 | 19:01 |  | Rotate Linked List (LL Day-15)
+93 | 93 | 26:06 |  | Sort LL of 0's, 1's and 2's (LL Day-16)
+94 | 94 | 16:35 |  | Swap Nodes in LL (LL Day-17)
+95 | 95 | 23:56 |  | Delete N Nodes After M Nodes (LL Day-18)
+96 | 97 | 29:27 |  | DETECT Starting Node of CYCLE in Linked List (LL Day-20)
+97 | 98 | 16:00 |  | Partition a Linked List (LL Day-22)
+98 | 96 | 13:41 |  | Add 2 numbers in Linked List (LL Day-19)
+99 | 99 | 25:11 |  | Split a LL into Parts (LL Day-22)
+100 | 100 | 19:12 |  | Reverse LL in Groups of K (LL Day-23)
+101 | 101 | 25:26 |  | Flatten a Multi-Level LL (LL Day-24)
+102 | 102 | 21:45 |  | Find Nodes between Critical Points (LL Day-25)
+103 | 103 | 24:01 |  | Double a Number in Linked List (LL Day-26)
+104 | 104 | 35:20 |  | Deep Copy a Linked List (LL Day-27)
+105 | 105 | 47:59 |  | Starting Stack Series (Day-1)
+106 | 106 | 1:15:33 |  | STACK warm-up Coding Problems (Day-2)
+107 | 107 | 14:28 |  | Check STACK is Sorted or Not (Stack Day-3)
+108 | 108 | 12:04 |  | Insert Element in a Sorted Stack (Stack Day-4)
+109 | 109 | 16:28 |  | Check String is VALID or NOT, Stack Problem (Stack Day-5)
+110 | 110 | 18:32 |  | Min Addition to make Parentheses Valid (Stack Day-6)
+111 | 111 | 29:50 |  | Minimum Bracket Reversal (Stack Day-7)
+112 | 113 | 14:26 |  | Remove all Adjacent duplicates in String (Stack Day-9)
+113 | 112 | 38:10 |  | Longest Valid Parentheses (Stack Day-8)
+114 | 114 | 18:50 |  | Simplify Path (Stack Day-10)
+115 | 115 | 30:30 |  | Decode String (Stack Day-11)
+116 | 116 | 29:21 |  | Monotonic Stack Pattern Problem (Stack Day-12)
+117 | 117 | 23:05 |  | Stock Span Problem (Stack Day-13)
+118 | 118 | 20:40 |  | Next Greater Node in Linked List (Stack Day-14)
+119 | 119 | 27:10 |  | Remove K Digits Problem (Stack Day-15)
+120 | 120 | 21:28 |  | Celebrity Problem (Stack Day-16)
+121 | 121 | 26:34 |  | Design Browser History (Stack Day-17)
+122 | 122 | 50:53 |  | N Stacks in an Array (Stack Day-18)
+123 | 123 | 30:22 |  | Asteroid Collision (Stack Day-19)
+124 | 124 | 35:59 |  | Next/Previous Smaller/Greater Element (Stack 20)
+125 | 125 | 25:16 |  | Largest area in a Histogram (Stack Day-21)
+126 | 126 | 13:17 |  | Maximal Rectangle (Stack Day-22)
+127 | 127 | 51:07 |  | Starting QUEUE Series (Complete JAVA Placement Course 2026)
+128 | 128 | 23:08 |  | Implement Stack using Queue (Queue Day-2)
+129 | 129 | 13:42 |  | Implement Queue using Stack (Queue Day-3)
+130 | 130 | 13:39 |  | Queue Reversal (Queue Day-4)
+131 | 131 | 11:03 |  | Reverse First K Queue (Queue Day-5)
+132 | 132 | 12:37 |  | Interleave QUEUE halves (Queue Day-6)
+133 | 133 | 18:40 |  | Recent Counter (Queue Day-7)
+134 | 134 | 32:04 |  | First Negative Integer in Window of Size K (Queue Day-8)
+135 | 135 | 20:25 |  | Sliding Window Maximum (Queue Day-9)
+136 | 136 | 23:37 |  | Sum of Max/Min in Window of Size K (Queue Day-10)
+137 | 137 | 15:33 |  | First Non-Repeating Character in a Stream (Queue Day-11)
+138 | 138 | 36:16 |  | Steps by KNIGHT (Queue Day-12)
+139 | 139 | 42:04 |  | Introduction to Binary Trees (Tree Day-1)
+140 | 140 | 20:54 |  | Level Order Traversal on Binary Tree (Tree Day-2)
+141 | 141 | 40:20 |  | InOrder, Preorder, Postorder Traversal on Binary Tree (Tree Day-3)

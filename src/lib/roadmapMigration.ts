@@ -1,7 +1,8 @@
+import { START_LECTURE } from '@/data/playlists/codehelpJava';
 import {
   CODEHELP_SCHEDULE,
   PL1_KEPT_BASE_TASKS,
-  PL1_REPLACED_SEED_IDS,
+  PL2_REPLACED_SEED_IDS,
   ROADMAP_VERSION,
   SEED_TASKS,
   SEED_WEEKS,
@@ -641,6 +642,12 @@ async function createFirestoreMigrationAdapter(uid: string): Promise<MigrationPe
           resourceLink: String(d.resourceLink ?? ''),
           track: typeof d.track === 'string' ? (d.track as TaskTrack) : undefined,
           legacy: Boolean(d.legacy),
+          preCompleted: Boolean(d.preCompleted),
+          lectureNo: typeof d.lectureNo === 'number' ? d.lectureNo : undefined,
+          durationMin: typeof d.durationMin === 'number' ? d.durationMin : undefined,
+          source: d.source === 'codehelp-java' ? 'codehelp-java' : undefined,
+          a2zSection: typeof d.a2zSection === 'string' ? d.a2zSection : undefined,
+          quizTopic: typeof d.quizTopic === 'string' ? d.quizTopic : undefined,
           isCustom: Boolean(d.isCustom),
           userEdited: Boolean(d.userEdited),
           plannedForDate: typeof d.plannedForDate === 'string' ? d.plannedForDate : null,
@@ -805,16 +812,58 @@ export function isMissingPythonBasicsTasks(tasks: RoadmapTaskDoc[]): boolean {
 const PRE_PL1_REPLACED_META: Record<string, { title: string; estMinutes: number }> = {
   'w2-t1': { title: 'Java: learn methods, pass-by-value, 1D/2D arrays & StringBuilder', estMinutes: 90 },
   'w2-t2': { title: 'Java: write 5 programs on array traversal, matrix & string manipulation', estMinutes: 120 },
+  'w2-t3': { title: 'DSA: solve 8 easy array problems (two-sum, rotate, max subarray)', estMinutes: 150 },
+  'w2-t4': { title: 'DSA: implement linear search, second-largest & prefix sum from scratch', estMinutes: 90 },
   'w2-t5': { title: 'Code review: refactor Week 1-2 solutions into clean helper methods', estMinutes: 60 },
   'w3-t1': { title: 'Java OOP: study classes, objects, constructors & access modifiers', estMinutes: 90 },
   'w3-t2': { title: 'Java OOP: learn inheritance, polymorphism, encapsulation & abstraction', estMinutes: 105 },
   'w3-t3': { title: 'Java OOP: build 5 mini programs (BankAccount, Shape hierarchy, etc.)', estMinutes: 120 },
+  'w3-t4': { title: 'DSA: solve 8 string problems (palindrome, anagram, longest prefix)', estMinutes: 150 },
+  'w3-t5': { title: 'DSA: revisit 3 missed array problems from Week 2 without hints', estMinutes: 75 },
   'w4-t1': { title: 'DSA: master Big-O time & space complexity with recursion tree basics', estMinutes: 90 },
+  'w4-t4': { title: 'DSA: solve 8 mixed Arrays + Strings problems on LeetCode', estMinutes: 150 },
+  'w4-t5': { title: 'Analyze time & space complexity of all Month 1 solved problems', estMinutes: 75 },
   'w5-t1': { title: 'DSA: study Singly & Doubly Linked Lists (pointers, fast/slow)', estMinutes: 90 },
+  'w5-t3': { title: 'DSA: solve 8 Linked List problems on LeetCode (reverse, cycle, merge)', estMinutes: 150 },
+  'w5-t5': { title: 'DSA: review 3 tricky Month 1 array/string questions', estMinutes: 60 },
   'w6-t1': { title: 'DSA: study Stack, Queue, Monotonic Stack & Circular Queue patterns', estMinutes: 90 },
+  'w6-t3': { title: 'DSA: solve 9 Stack & Queue problems (valid parens, next greater element)', estMinutes: 150 },
   'w7-t1': { title: 'DSA: master Binary Search on arrays & Binary Search on answer space', estMinutes: 90 },
+  'w7-t4': { title: 'DSA: solve 9 Binary Search problems (rotated array, koko bananas)', estMinutes: 150 },
   'w8-t1': { title: 'DSA: study Binary Trees (DFS/BFS traversals) & BST operations', estMinutes: 105 },
+  'w8-t3': { title: 'DSA: solve 9 Tree/BST problems on LeetCode (level order, LCA, depth)', estMinutes: 150 },
+  'w9-t4': { title: 'DSA: solve 6 Recursion & Backtracking warm-up problems', estMinutes: 120 },
+  'w10-t4': { title: 'DSA: solve 6 Hashing & Sliding Window problems on LeetCode', estMinutes: 120 },
+  'w11-t4': { title: 'DSA: solve 6 Heap / Priority Queue & Two-Pointer problems', estMinutes: 120 },
+  'w12-t3': { title: 'DSA: solve 6 Graph traversal (BFS/DFS) starter problems', estMinutes: 120 },
+  'w13-t4': { title: 'DSA: solve 8 Dynamic Programming (1D DP: climb stairs, house robber)', estMinutes: 150 },
+  'w14-t4': { title: 'DSA: solve 8 2D DP & Greedy problems on LeetCode', estMinutes: 150 },
+  'w15-t4': { title: 'DSA: solve 8 Graph & Shortest Path / Topological Sort problems', estMinutes: 150 },
+  'w15-t5': { title: 'Revisit 4 medium DSA problems marked Revisit from Months 2-3', estMinutes: 75 },
+  'w16-t4': { title: 'DSA: solve 8 mixed Medium problems targeting 120+ cumulative Qs', estMinutes: 150 },
+  'w17-t4': { title: 'DSA: solve 5 mixed Interview Medium problems (Trees/Graphs/DP)', estMinutes: 120 },
+  'w18-t4': { title: 'DSA: solve 5 Trie / Sliding Window / Heap interview problems', estMinutes: 120 },
+  'w19-t4': { title: 'DSA: solve 5 Graph/DP LeetCode problems to stay sharp', estMinutes: 120 },
+  'w20-t4': { title: 'DSA: solve 5 timed LeetCode Medium problems (45 min cap)', estMinutes: 120 },
+  'w21-t4': { title: 'DSA: solve 5 Company-tagged Medium/Hard revision problems', estMinutes: 120 },
+  'w22-t4': { title: 'DSA: solve 5 blind-75 style mixed interview problems', estMinutes: 120 },
+  'w23-t4': { title: 'DSA: solve 5 timed interview problems focusing on clean optimal code', estMinutes: 120 },
+  'w24-t3': { title: 'DSA: clear remaining Revisit queue questions & review top patterns', estMinutes: 120 },
 };
+
+const PL2_NEW_ID_SET = new Set(CODEHELP_SCHEDULE.tasks.map((t) => t.id));
+
+export function isPl1ObsoleteTask(task: RoadmapTaskDoc): boolean {
+  if (task.source !== 'codehelp-java' && !task.id.startsWith('lec-')) return false;
+  if (task.isCustom || task.userEdited) return false;
+  // Any lecture task below START_LECTURE (Intro / 0..11) is obsolete
+  if (typeof task.lectureNo === 'number' && task.lectureNo < START_LECTURE) return true;
+  if (/^lec-0(?:0[0-9]|1[01])(?:-|$)/.test(task.id)) return true;
+  if (/^lec-prac-0(?:0[0-9]|1[01])/.test(task.id)) return true;
+  // Any PL1 task not present in the new PL2 schedule (or displaced)
+  if (!PL2_NEW_ID_SET.has(task.id)) return true;
+  return false;
+}
 
 export interface CodehelpPlaylistMigrationPlan {
   targetVersion: number;
@@ -835,14 +884,14 @@ export function planCodehelpPlaylistMigration(params: {
   existingTasks: RoadmapTaskDoc[];
   /** IDs of removable old tasks ticked for deletion in the modal. Undefined = all removable tasks. */
   selectedDeleteIds?: string[];
-  /** Pre-mark scheduled lectures 0..N as done: true, preCompleted: true, completedAt: null. */
+  /** Pre-mark scheduled lectures 12..N as done: true, preCompleted: true, completedAt: null. Minimum 11. */
   finishedUpToLecture?: number | null;
 }): CodehelpPlaylistMigrationPlan {
   const {
     previousVersion,
     existingTasks,
     selectedDeleteIds,
-    finishedUpToLecture = null,
+    finishedUpToLecture = 11,
   } = params;
 
   const existingById = new Map(existingTasks.map((t) => [t.id, t]));
@@ -855,10 +904,10 @@ export function planCodehelpPlaylistMigration(params: {
   const skippedTaskIds: string[] = [];
   const preCompletedTaskIds: string[] = [];
 
-  for (const id of PL1_REPLACED_SEED_IDS) {
+  // 1) Old seed Java/DSA tasks (W2..W24, ANY type: study/practice/revise/build)
+  for (const id of PL2_REPLACED_SEED_IDS) {
     const existing = existingById.get(id);
     if (!existing) continue;
-    // Never touch user-created or user-edited tasks
     if (existing.isCustom || existing.userEdited) continue;
     const oldMeta = PRE_PL1_REPLACED_META[id];
     const hasActivity =
@@ -874,6 +923,39 @@ export function planCodehelpPlaylistMigration(params: {
       removableTasks.push(existing);
     } else if (!existing.legacy) {
       legacyKeepTasks.push(existing);
+    }
+  }
+
+  // 2) Obsolete PL1 tasks (Lectures 0..11, old lec-prac-001-004, etc.) + untouched relocated lec-* tasks
+  for (const existing of existingTasks) {
+    if (PL2_REPLACED_SEED_IDS.has(existing.id)) continue;
+    if (existing.isCustom || existing.userEdited) continue;
+    const isPl1Task = existing.source === 'codehelp-java' || existing.id.startsWith('lec-');
+    if (!isPl1Task) continue;
+
+    const obsolete = isPl1ObsoleteTask(existing);
+    const matchesNewSchedule = PL2_NEW_ID_SET.has(existing.id);
+    const hasActivity =
+      existing.done ||
+      existing.notes.trim().length > 0 ||
+      (existing.timeSpentMin ?? 0) > 0;
+
+    if (obsolete) {
+      if (!hasActivity) {
+        removableTasks.push(existing);
+      } else if (!existing.legacy) {
+        legacyKeepTasks.push(existing);
+      }
+      continue;
+    }
+
+    // Matching PL2 ID: if user ALREADY ticked/noted it, keep it as-is where it sits!
+    if (matchesNewSchedule && !hasActivity) {
+      // If it's in the wrong week from PL1, replace it into its new PL2 week
+      const targetSeed = CODEHELP_SCHEDULE.tasks.find((s) => s.id === existing.id);
+      if (targetSeed && existing.weekId !== targetSeed.weekId) {
+        removableTasks.push(existing);
+      }
     }
   }
 
@@ -900,26 +982,33 @@ export function planCodehelpPlaylistMigration(params: {
     }
   }
 
-  // Strictly additive creation for CodeHelp scheduled tasks (never overwrite existing IDs)
+  // 3) Strictly additive creation for new PL2 tasks (NEVER < START_LECTURE 12)
   const validCutoff =
-    typeof finishedUpToLecture === 'number' && Number.isFinite(finishedUpToLecture) && finishedUpToLecture >= 0
-      ? Math.floor(finishedUpToLecture)
-      : null;
+    typeof finishedUpToLecture === 'number' && Number.isFinite(finishedUpToLecture)
+      ? Math.max(START_LECTURE - 1, Math.floor(finishedUpToLecture))
+      : START_LECTURE - 1;
 
   for (const seed of CODEHELP_SCHEDULE.tasks) {
-    if (existingById.has(seed.id)) {
+    // Hard safety guard: never create tasks for lectures below START_LECTURE (12)
+    if (typeof seed.lectureNo === 'number' && seed.lectureNo < START_LECTURE) continue;
+
+    const existing = existingById.get(seed.id);
+    const beingDeleted = deletedTaskIds.includes(seed.id);
+    if (existing && !beingDeleted) {
       skippedTaskIds.push(seed.id);
       continue;
     }
+
     const shouldPreComplete =
-      validCutoff !== null &&
+      validCutoff >= START_LECTURE &&
       typeof seed.lectureNo === 'number' &&
+      seed.lectureNo >= START_LECTURE &&
       seed.lectureNo <= validCutoff;
 
     ops.push({
       kind: 'setTask',
       id: seed.id,
-      mergeFalseOnly: true,
+      mergeFalseOnly: !beingDeleted,
       data: {
         weekId: seed.weekId,
         title: seed.title,
@@ -947,7 +1036,6 @@ export function planCodehelpPlaylistMigration(params: {
     if (shouldPreComplete) preCompletedTaskIds.push(seed.id);
   }
 
-  // Ensure kept base tasks count is never touched (safety invariant reference)
   void PL1_KEPT_BASE_TASKS;
 
   return {
@@ -1060,7 +1148,7 @@ export async function runCodehelpPlaylistMigrationWithAdapter(
   }
 }
 
-export async function applyCodehelpPlaylist(
+export async function rebuildCodehelpPlaylist(
   uid: string,
   options: { selectedDeleteIds?: string[]; finishedUpToLecture?: number | null } = {}
 ): Promise<{
@@ -1071,6 +1159,8 @@ export async function applyCodehelpPlaylist(
   const adapter = await createFirestoreMigrationAdapter(uid);
   return runCodehelpPlaylistMigrationWithAdapter(adapter, options);
 }
+
+export const applyCodehelpPlaylist = rebuildCodehelpPlaylist;
 
 export interface PythonBasicsPlan {
   targetVersion: number;

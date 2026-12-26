@@ -9,8 +9,39 @@ export function isChunkLoadError(err: unknown): boolean {
     /Failed to fetch dynamically imported module/i.test(msg) ||
     /Importing a module script failed/i.test(msg) ||
     /error loading dynamically imported module/i.test(msg) ||
-    /ChunkLoadError/i.test(msg)
+    /ChunkLoadError/i.test(msg) ||
+    /Cannot read properties of undefined \(reading '/i.test(msg) ||
+    /Lazy chunk resolved without a default export/i.test(msg)
   );
+}
+
+export async function clearChunkCaches(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  if ('caches' in window) {
+    try {
+      const names = await window.caches.keys();
+      await Promise.all(
+        names
+          .filter(
+            (name) =>
+              name.includes('route-chunks') ||
+              name.includes('lazy-chunks') ||
+              name.includes('workbox')
+          )
+          .map((name) => window.caches.delete(name))
+      );
+    } catch {
+      // Non-fatal cache clear error
+    }
+  }
+  if ('serviceWorker' in navigator) {
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.update()));
+    } catch {
+      // Non-fatal SW update error
+    }
+  }
 }
 
 export async function triggerOneTimeChunkReload(): Promise<boolean> {
@@ -26,18 +57,7 @@ export async function triggerOneTimeChunkReload(): Promise<boolean> {
     // Ignore storage errors in private browsing
   }
 
-  if ('caches' in window) {
-    try {
-      const names = await window.caches.keys();
-      await Promise.all(
-        names
-          .filter((name) => name.includes('lazy-chunks') || name.includes('workbox'))
-          .map((name) => window.caches.delete(name))
-      );
-    } catch {
-      // Non-fatal cache clear error
-    }
-  }
+  await clearChunkCaches();
 
   window.location.reload();
   return true;
@@ -57,7 +77,11 @@ export function lazyWithRetry<T extends ComponentType<any>>(
 
     for (let attempt = 0; attempt <= backoffMs.length; attempt += 1) {
       try {
-        return await factory();
+        const mod = await factory();
+        if (!mod || !mod.default) {
+          throw new Error('Lazy chunk resolved without a default export');
+        }
+        return mod;
       } catch (err) {
         lastError = err;
         if (!isChunkLoadError(err) || attempt === backoffMs.length) {

@@ -13,7 +13,6 @@ import { ROADMAP_VERSION } from '@/data/roadmapMeta';
 import { useAuth } from '@/features/auth/useAuth';
 import {
   addPythonBasics,
-  applyCodehelpPlaylist,
   hasLegacyJsTasks,
   isMissingPythonBasicsTasks,
   markWhatsNewPendingForUid,
@@ -21,6 +20,7 @@ import {
   planCodehelpPlaylistMigration,
   planPythonBasicsMigration,
   planRoadmapMigration,
+  rebuildCodehelpPlaylist,
   removeJavaScriptContent,
   type CodehelpPlaylistMigrationPlan,
   type MigrationPlan,
@@ -52,7 +52,7 @@ export function RoadmapMigrationModal({ onMigrated }: RoadmapMigrationModalProps
   const [completedForUid, setCompletedForUid] = useState<string | null>(null);
   const [selectedCustomIds, setSelectedCustomIds] = useState<Set<string>>(() => new Set());
   const [untickedReplaceIds, setUntickedReplaceIds] = useState<Set<string>>(() => new Set());
-  const [finishedUpToInput, setFinishedUpToInput] = useState('');
+  const [finishedUpToInput, setFinishedUpToInput] = useState('11');
 
   const uid = user?.uid ?? null;
   const completedLocally = uid !== null && completedForUid === uid;
@@ -130,17 +130,17 @@ export function RoadmapMigrationModal({ onMigrated }: RoadmapMigrationModalProps
     setMigrating(true);
     setErrorState(null);
     try {
-      const rawNum = finishedUpToInput.trim() === '' ? null : Number(finishedUpToInput);
-      const result = await applyCodehelpPlaylist(user.uid, {
+      const rawNum = finishedUpToInput.trim() === '' ? 11 : Number(finishedUpToInput);
+      const result = await rebuildCodehelpPlaylist(user.uid, {
         selectedDeleteIds: pl1Plan.deletedTaskIds,
         finishedUpToLecture:
-          rawNum !== null && Number.isFinite(rawNum) && rawNum >= 0 ? rawNum : null,
+          Number.isFinite(rawNum) && rawNum >= 11 ? rawNum : 11,
       });
       markWhatsNewPendingForUid(user.uid, ROADMAP_VERSION);
       setWhatsNewBannerVersion(ROADMAP_VERSION);
       setCompletedForUid(user.uid);
       onMigrated?.(result.plan);
-      toast.success('Playlist added from Week 2');
+      toast.success('Playlist updated: starts from Lecture 12');
     } catch (err) {
       setErrorState({
         uid: user.uid,
@@ -238,8 +238,8 @@ export function RoadmapMigrationModal({ onMigrated }: RoadmapMigrationModalProps
           // Explicit user confirmation required before updating roadmap
         }}
         size="md"
-        title="Roadmap update: CodeHelp Java playlist from Week 2"
-        description="Safe v5 update — Week 1, Python, React, ML, AI, DSA practice & custom tasks stay untouched"
+        title="Roadmap update: playlist starts from Lecture 12 (Week 2)"
+        description="Safe v6 update — replaces all old W2–W24 Java/DSA tasks & removes PL1 Lectures 0–11"
         footer={
           <>
             <Button
@@ -296,18 +296,18 @@ export function RoadmapMigrationModal({ onMigrated }: RoadmapMigrationModalProps
               I have already finished lectures up to number N (optional)
             </label>
             <p className="mt-0.5 text-[11px] text-ink-muted">
-              Leave blank to start fresh, or enter e.g. 5 to pre-mark Lectures 0–5 done with no XP or
-              streak change.
+              Default is 11 (Intro &amp; Lectures 1–11 are already excluded). Enter e.g. 15 to
+              pre-mark Lectures 12–15 done with 0 XP or streak change.
             </p>
             <input
               id="pl1-finished-up-to"
               data-testid="pl1-finished-input"
               type="number"
-              min={0}
+              min={11}
               max={141}
               value={finishedUpToInput}
               onChange={(e) => setFinishedUpToInput(e.target.value)}
-              placeholder="e.g. 5"
+              placeholder="11"
               className="mt-2 min-h-[44px] w-full rounded-xl border border-poster-border bg-white px-3 text-sm font-semibold text-ink focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20 sm:w-40"
             />
             {pl1Plan.preCompletedTaskIds.length > 0 && (

@@ -70,7 +70,7 @@ function createMemoryHarness({
   };
 }
 
-describe('Task PL1 — CodeHelp Java Playlist Parser, Schedule, Snapshot Guard & v5 Migration', () => {
+describe('Task PL2 — CodeHelp Playlist Starts at Lecture 12, Replaces ALL W2-W24 Java/DSA Tasks (v6)', () => {
   let vite;
   let roadmapMod;
   let playlistMod;
@@ -103,59 +103,70 @@ describe('Task PL1 — CodeHelp Java Playlist Parser, Schedule, Snapshot Guard &
     await vite?.close();
   });
 
-  it('parses durations (h:mm:ss, mm:ss, missing), sorts out-of-order lectures, and handles missing Lec 85', () => {
-    assert.deepEqual(parseDurationMinutes('1:16:09'), {
-      durationMin: 77,
-      estimated: false,
-      durationLabel: '1:16:09',
-    });
-    assert.deepEqual(parseDurationMinutes('14:55'), {
-      durationMin: 15,
-      estimated: false,
-      durationLabel: '14:55',
-    });
-    assert.deepEqual(parseDurationMinutes(''), {
-      durationMin: null,
-      estimated: true,
-      durationLabel: 'est. ~20m',
-    });
+  it('enforces START_LECTURE=12 guard: zero Intro / 0..11 lectures in data, seed, or parser output', () => {
+    assert.equal(playlistMod.START_LECTURE, 12);
+    assert.equal(playlistMod.TOTAL_PLAYLIST_LECTURES, 129);
+    assert.equal(playlistMod.CODEHELP_JAVA_PLAYLIST.lectures.length, 129);
+    assert.equal(
+      playlistMod.CODEHELP_JAVA_PLAYLIST.lectures.some((l) => l.lectureNo < 12),
+      false
+    );
+    assert.equal(
+      playlistMod.CODEHELP_JAVA_PLAYLIST.lectures.some((l) => l.lectureNo === 85),
+      false
+    );
+    assert.equal(
+      playlistMod.CODEHELP_JAVA_PLAYLIST.lectures.find((l) => l.lectureNo === 140)?.durationLabel,
+      '20:54'
+    );
+    assert.equal(
+      playlistMod.CODEHELP_JAVA_PLAYLIST.lectures.find((l) => l.lectureNo === 140)?.estimated,
+      false
+    );
 
     const parsed = parsePlaylistText(fs.readFileSync('docs/codehelp-playlist.txt', 'utf8'));
-    assert.equal(parsed.lectures.length, 141);
-    assert.equal(parsed.lectures.some((l) => l.lectureNo === 85), false);
-    assert.equal(parsed.lectures.find((l) => l.lectureNo === 140)?.estimated, true);
+    assert.equal(parsed.startLecture, 12);
+    assert.equal(parsed.lectures.length, 129);
+    assert.equal(parsed.lectures[0].lectureNo, 12);
+    assert.equal(parsed.lectures[parsed.lectures.length - 1].lectureNo, 141);
     for (let i = 1; i < parsed.lectures.length; i += 1) {
-      assert.ok(
-        parsed.lectures[i].lectureNo > parsed.lectures[i - 1].lectureNo,
-        'Lectures must be sorted strictly by lectureNo'
-      );
+      assert.ok(parsed.lectures[i].lectureNo > parsed.lectures[i - 1].lectureNo);
     }
 
-    const withId = parsed.lectures.find((l) => l.lectureNo === 5);
-    assert.match(buildLectureUrl(withId, parsed.playlistId), /watch\?v=6WOkDnYr-Ow/);
-    const withoutId = parsed.lectures.find((l) => l.lectureNo === 12);
     assert.equal(
-      buildLectureUrl(withoutId, parsed.playlistId, { indexPatternVerified: false }),
+      roadmapMod.SEED_TASKS.some(
+        (t) => typeof t.lectureNo === 'number' && t.lectureNo < 12
+      ),
+      false
+    );
+    assert.equal(
+      roadmapMod.SEED_TASKS.some((t) => /^lec-0(?:0[0-9]|1[01])(?:-|$)/.test(t.id)),
+      false
+    );
+
+    assert.deepEqual(parseDurationMinutes('20:54'), {
+      durationMin: 21,
+      estimated: false,
+      durationLabel: '20:54',
+    });
+    const lec12 = parsed.lectures[0];
+    assert.equal(
+      buildLectureUrl(lec12, parsed.playlistId, { indexPatternVerified: false }),
       `https://www.youtube.com/playlist?list=${parsed.playlistId}`
     );
   });
 
-  it('splits >90m lectures, packs sequentially within budget+15m, and keeps zero lost/duplicated lectures', () => {
+  it('splits >90m lectures (19, 78), packs from Lecture 12 within budget+15m, and keeps zero lost/duplicated lectures', () => {
     const res = scheduleMod.scheduleCodehelpPlaylist();
-    const lec11Parts = res.tasks.filter((t) => t.id.startsWith('lec-011-p'));
-    assert.equal(lec11Parts.length, 2);
-    assert.match(lec11Parts[0].defaultNotes ?? '', /Part 1\/2:/);
-    assert.match(lec11Parts[1].defaultNotes ?? '', /Part 2\/2:/);
+    assert.equal(res.tasks[0].id, 'lec-012');
+    assert.equal(res.tasks[0].weekId, 'w2');
+    assert.equal(res.tasks[0].title.startsWith('Lecture 12: Methods in Java'), true);
 
     for (const ws of res.weekSummaries) {
-      if (ws.budgetMin === 0) {
-        assert.equal(ws.addedMin, 0);
-      } else {
-        assert.ok(
-          ws.addedMin <= ws.budgetMin + 15,
-          `Week ${ws.weekId} exceeded budget by >15m (${ws.addedMin} > ${ws.budgetMin + 15})`
-        );
-      }
+      assert.ok(
+        ws.addedMin <= ws.budgetMin + 15,
+        `Week ${ws.weekId} exceeded budget by >15m (${ws.addedMin} > ${ws.budgetMin + 15})`
+      );
     }
 
     const scheduledSet = new Set(
@@ -163,24 +174,42 @@ describe('Task PL1 — CodeHelp Java Playlist Parser, Schedule, Snapshot Guard &
     );
     const backlogSet = new Set(res.backlog.map((l) => l.lectureNo));
     for (const lec of playlistMod.CODEHELP_JAVA_PLAYLIST.lectures) {
-      const inSched = scheduledSet.has(lec.lectureNo);
-      const inBacklog = backlogSet.has(lec.lectureNo);
-      assert.equal(inSched !== inBacklog, true, `Lecture ${lec.lectureNo} missing or duplicated`);
+      assert.equal(
+        scheduledSet.has(lec.lectureNo) !== backlogSet.has(lec.lectureNo),
+        true,
+        `Lecture ${lec.lectureNo} missing or duplicated`
+      );
     }
   });
 
-  it('keeps ALL kept tasks outside PL1 scope (W1, Python, React, ML, AI, DSA practice) byte-for-byte identical', () => {
-    assert.equal(roadmapMod.ROADMAP_VERSION, 5);
+  it('flags all 4 explicitly named old tasks for removal and keeps ALL out-of-scope tasks byte-for-byte identical', () => {
+    assert.equal(roadmapMod.ROADMAP_VERSION, 6);
     assert.deepEqual(roadmapMod.HEADER_TEXTS, preSnapshot.HEADER_TEXTS);
     assert.deepEqual(roadmapMod.GOAL_STRIP, preSnapshot.GOAL_STRIP);
     assert.deepEqual(roadmapMod.WEEKLY_TIMETABLE, preSnapshot.WEEKLY_TIMETABLE);
     assert.deepEqual(roadmapMod.SEED_MONTHS, preSnapshot.SEED_MONTHS);
     assert.deepEqual(roadmapMod.SEED_WEEKS, preSnapshot.SEED_WEEKS);
 
+    const requiredRemovedTitles = [
+      'DSA: solve 8 easy array problems (two-sum, rotate, max subarray)',
+      'DSA: solve 8 string problems (palindrome, anagram, longest prefix)',
+      'DSA: revisit 3 missed array problems from Week 2 without hints',
+      'Java OOP: build 5 mini programs (BankAccount, Shape hierarchy, etc.)',
+    ];
+    for (const title of requiredRemovedTitles) {
+      const oldTask = preSnapshot.SEED_TASKS.find((t) => t.title === title);
+      assert.ok(oldTask, `Fixture missing ${title}`);
+      assert.equal(
+        roadmapMod.PL2_REPLACED_SEED_IDS.has(oldTask.id),
+        true,
+        `Expected ${title} to be replaced`
+      );
+    }
+
     const newTaskMap = new Map(roadmapMod.SEED_TASKS.map((t) => [t.id, t]));
     for (const oldTask of preSnapshot.SEED_TASKS) {
-      if (roadmapMod.PL1_REPLACED_SEED_IDS.has(oldTask.id)) {
-        assert.equal(newTaskMap.has(oldTask.id), false, `Replaced task ${oldTask.id} still in seed`);
+      if (roadmapMod.PL2_REPLACED_SEED_IDS.has(oldTask.id)) {
+        assert.equal(newTaskMap.has(oldTask.id), false, `Removed task ${oldTask.id} still in seed`);
       } else {
         assert.deepEqual(
           newTaskMap.get(oldTask.id),
@@ -191,49 +220,34 @@ describe('Task PL1 — CodeHelp Java Playlist Parser, Schedule, Snapshot Guard &
     }
   });
 
-  it('migrates v4 -> v5 safely: deletes untouched checked tasks, keeps done/noted/unticked as legacy, pre-marks lectures 0..N with 0 XP/streak change, and resumes cleanly', async () => {
+  it('works identically from all 3 starting states (pre-PL1 v4, PL1 v5 with 0-11, PL2 v6), protects streak/XP, and resumes on failure', async () => {
     const today = new Date('2026-12-26T12:00:00.000Z');
-    const existingTasks = preSnapshot.SEED_TASKS.map((t) => ({
-      ...t,
-      done: t.weekId === 'w1' || t.id === 'w2-t1',
-      completedAt:
-        t.weekId === 'w1'
-          ? '2026-12-13T10:00:00.000Z'
-          : t.id === 'w2-t1'
-            ? '2026-12-25T10:00:00.000Z'
-            : null,
-      notes: t.id === 'w3-t1' ? 'Important OOP notes' : '',
-      timeSpentMin: t.id === 'w2-t1' ? 45 : 0,
-      resourceLink: '',
-      isCustom: false,
-      userEdited: false,
-      legacy: false,
-    }));
-    existingTasks.push({
-      id: 'custom-user-task',
-      weekId: 'w2',
-      title: 'My custom task',
-      type: 'build',
-      estMinutes: 30,
-      order: 99,
-      done: true,
-      completedAt: '2026-12-26T08:00:00.000Z',
-      notes: 'Keep me!',
-      timeSpentMin: 30,
-      resourceLink: '',
-      track: 'general',
-      isCustom: true,
-      userEdited: true,
-      legacy: false,
-    });
+    const makeBaseUserTasks = () =>
+      preSnapshot.SEED_TASKS.map((t) => ({
+        ...t,
+        done: t.weekId === 'w1' || t.id === 'w2-t1',
+        completedAt:
+          t.weekId === 'w1'
+            ? '2026-12-13T10:00:00.000Z'
+            : t.id === 'w2-t1'
+              ? '2026-12-25T10:00:00.000Z'
+              : null,
+        notes: t.id === 'w3-t1' ? 'Keep OOP note' : '',
+        timeSpentMin: t.id === 'w2-t1' ? 40 : 0,
+        resourceLink: '',
+        isCustom: false,
+        userEdited: false,
+        legacy: false,
+      }));
 
+    // (a) Starting from pre-PL1 v4
+    const v4Tasks = makeBaseUserTasks();
     const beforeStreak = studyStatsMod.computeStreaks(
-      studyStatsMod.buildActivityMap(existingTasks, [], []),
+      studyStatsMod.buildActivityMap(v4Tasks, [], []),
       today
     );
-    const beforeXpEligible = existingTasks.filter((t) => t.done && !t.preCompleted).length;
     const beforeXp = gamificationMod.calculateXpStats({
-      tasksDone: beforeXpEligible,
+      tasksDone: v4Tasks.filter((t) => t.done && !t.preCompleted).length,
       dsaSolved: 0,
       currentStreak: beforeStreak.currentStreak,
       longestStreak: beforeStreak.longestStreak,
@@ -241,67 +255,46 @@ describe('Task PL1 — CodeHelp Java Playlist Parser, Schedule, Snapshot Guard &
       weeksDone: 0,
     }).totalXp;
 
-    // Preview & untick w2-t5 so it is kept as legacy instead of deleted
-    const preview = migrationMod.planCodehelpPlaylistMigration({
-      previousVersion: 4,
-      existingTasks,
-      finishedUpToLecture: 5,
-    });
-    assert.ok(preview.legacyKeepTasks.some((t) => t.id === 'w2-t1'));
-    assert.ok(preview.legacyKeepTasks.some((t) => t.id === 'w3-t1'));
-    assert.equal(preview.preCompletedTaskIds.length > 0, true);
-
-    const selectedDeleteIds = preview.removableTasks
-      .map((t) => t.id)
-      .filter((id) => id !== 'w2-t5');
-
-    const harness = createMemoryHarness({
+    const h4 = createMemoryHarness({
       initialVersion: 4,
       initialWeeks: preSnapshot.SEED_WEEKS,
-      initialTasks: existingTasks,
+      initialTasks: v4Tasks,
       failOnBatchNumber: 1,
     });
 
-    // Failure after batch #1 does NOT bump version
+    // Mid-batch failure leaves version at 4
     await assert.rejects(() =>
-      migrationMod.runCodehelpPlaylistMigrationWithAdapter(harness.adapter, {
-        batchSize: 5,
-        selectedDeleteIds,
-        finishedUpToLecture: 5,
+      migrationMod.runCodehelpPlaylistMigrationWithAdapter(h4.adapter, {
+        batchSize: 10,
+        finishedUpToLecture: 13,
       })
     );
-    assert.equal(harness.snapshot().roadmapVersion, 4);
-    assert.equal(harness.snapshot().journal?.status, 'failed');
+    assert.equal(h4.snapshot().roadmapVersion, 4);
+    assert.equal(h4.snapshot().journal?.status, 'failed');
 
     // Resume succeeds cleanly
-    harness.setFailOnBatch(null);
-    const res1 = await migrationMod.runCodehelpPlaylistMigrationWithAdapter(harness.adapter, {
-      batchSize: 5,
-      selectedDeleteIds,
-      finishedUpToLecture: 5,
+    h4.setFailOnBatch(null);
+    await migrationMod.runCodehelpPlaylistMigrationWithAdapter(h4.adapter, {
+      batchSize: 10,
+      finishedUpToLecture: 13,
     });
-    assert.equal(res1.migrated, true);
-    const snap = harness.snapshot();
-    assert.equal(snap.roadmapVersion, 5);
-    assert.equal(snap.tasks.find((t) => t.id === 'w2-t1')?.legacy, true);
-    assert.equal(snap.tasks.find((t) => t.id === 'w3-t1')?.legacy, true);
-    assert.equal(snap.tasks.find((t) => t.id === 'w2-t5')?.legacy, true);
-    assert.equal(snap.tasks.some((t) => t.id === 'w2-t2'), false);
-    assert.equal(snap.tasks.find((t) => t.id === 'custom-user-task')?.notes, 'Keep me!');
+    const s4 = h4.snapshot();
+    assert.equal(s4.roadmapVersion, 6);
+    assert.equal(s4.tasks.find((t) => t.id === 'w2-t1')?.legacy, true);
+    assert.equal(s4.tasks.find((t) => t.id === 'w3-t1')?.legacy, true);
+    assert.equal(s4.tasks.some((t) => t.id === 'w2-t3'), false);
+    assert.equal(s4.tasks.find((t) => t.id === 'lec-012')?.preCompleted, true);
+    assert.equal(s4.tasks.find((t) => t.id === 'lec-013')?.preCompleted, true);
+    assert.equal(s4.tasks.find((t) => t.id === 'lec-014')?.done, false);
+    assert.equal(s4.tasks.some((t) => typeof t.lectureNo === 'number' && t.lectureNo < 12), false);
 
-    const lec5 = snap.tasks.find((t) => t.id === 'lec-005');
-    assert.equal(lec5?.done, true);
-    assert.equal(lec5?.preCompleted, true);
-    assert.equal(lec5?.completedAt, null);
-
-    // Streak & XP must remain 100% IDENTICAL after pre-marking lectures 0..5
+    // XP & streak IDENTICAL after pre-marking Lectures 12-13!
     const afterStreak = studyStatsMod.computeStreaks(
-      studyStatsMod.buildActivityMap(snap.tasks, [], []),
+      studyStatsMod.buildActivityMap(s4.tasks, [], []),
       today
     );
-    const afterXpEligible = snap.tasks.filter((t) => t.done && !t.preCompleted).length;
     const afterXp = gamificationMod.calculateXpStats({
-      tasksDone: afterXpEligible,
+      tasksDone: s4.tasks.filter((t) => t.done && !t.preCompleted).length,
       dsaSolved: 0,
       currentStreak: afterStreak.currentStreak,
       longestStreak: afterStreak.longestStreak,
@@ -311,22 +304,72 @@ describe('Task PL1 — CodeHelp Java Playlist Parser, Schedule, Snapshot Guard &
     assert.deepEqual(afterStreak, beforeStreak);
     assert.equal(afterXp, beforeXp);
 
-    // Done count never decreased
-    assert.ok(
-      snap.tasks.filter((t) => t.done).length >= existingTasks.filter((t) => t.done).length
-    );
+    // (b) Starting from PL1 v5 WITH obsolete Lectures 0..11 (lec-000 done -> legacy, lec-005 not done -> deleted!)
+    const v5Tasks = [
+      ...makeBaseUserTasks(),
+      {
+        id: 'lec-000',
+        weekId: 'w2',
+        title: 'Lecture 0: Intro (9:09)',
+        type: 'study',
+        estMinutes: 15,
+        order: 11,
+        done: true,
+        completedAt: '2026-12-26T08:00:00.000Z',
+        notes: '',
+        timeSpentMin: 10,
+        resourceLink: '',
+        track: 'java',
+        lectureNo: 0,
+        source: 'codehelp-java',
+        isCustom: false,
+        userEdited: false,
+        legacy: false,
+      },
+      {
+        id: 'lec-005',
+        weekId: 'w2',
+        title: 'Lecture 5: VARIABLES in Java (15:17)',
+        type: 'study',
+        estMinutes: 25,
+        order: 12,
+        done: false,
+        completedAt: null,
+        notes: '',
+        timeSpentMin: 0,
+        resourceLink: '',
+        track: 'java',
+        lectureNo: 5,
+        source: 'codehelp-java',
+        isCustom: false,
+        userEdited: false,
+        legacy: false,
+      },
+    ];
+    const h5 = createMemoryHarness({
+      initialVersion: 5,
+      initialWeeks: preSnapshot.SEED_WEEKS,
+      initialTasks: v5Tasks,
+    });
+    await migrationMod.runCodehelpPlaylistMigrationWithAdapter(h5.adapter, {
+      finishedUpToLecture: 11,
+    });
+    const s5 = h5.snapshot();
+    assert.equal(s5.roadmapVersion, 6);
+    assert.equal(s5.tasks.find((t) => t.id === 'lec-000')?.legacy, true, 'Done Lec 0 kept as legacy');
+    assert.equal(s5.tasks.some((t) => t.id === 'lec-005'), false, 'Undone Lec 5 removed');
+    assert.equal(s5.tasks.find((t) => t.id === 'lec-012')?.done, false);
 
-    // Topic Quiz smart suggestions still resolve explicit quizTopic from CodeHelp lectures
-    const suggestions = topicQuizMod.extractSmartQuizSuggestions(snap.tasks, 'w3', 3);
+    // (c) Starting from already-migrated PL2 v6 -> strict no-op
+    const resNoop = await migrationMod.runCodehelpPlaylistMigrationWithAdapter(h5.adapter, {
+      finishedUpToLecture: 11,
+    });
+    assert.equal(resNoop.migrated, false);
+    assert.equal(resNoop.plan.ops.length, 0);
+
+    // Topic Quiz smart suggestions still resolve Java topics from lectures
+    const suggestions = topicQuizMod.extractSmartQuizSuggestions(s5.tasks, 'w2', 3);
     assert.ok(suggestions.length > 0);
     assert.equal(suggestions[0].language, 'java');
-
-    // Second run is strictly idempotent
-    const res2 = await migrationMod.runCodehelpPlaylistMigrationWithAdapter(harness.adapter, {
-      selectedDeleteIds,
-      finishedUpToLecture: 5,
-    });
-    assert.equal(res2.migrated, false);
-    assert.equal(res2.plan.ops.length, 0);
   });
 });

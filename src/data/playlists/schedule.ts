@@ -1,29 +1,48 @@
 import type { SeedTask, TaskTrack } from '@/types';
 import {
   CODEHELP_JAVA_PLAYLIST,
+  START_LECTURE,
   getCodehelpLectureUrl,
   type CodehelpLecture,
 } from './codehelpJava';
 
 /**
  * Single knob to raise the minimum weekly lecture budget across W2–W24 later.
- * Default 0 = strictly match the total minutes of replaced tasks per week.
+ * Default 0 = strictly match the total minutes of ALL removed old Java/DSA tasks per week.
  */
 export const PLAYLIST_MIN_WEEKLY_MINUTES = 0;
 
 /** Max allowed minutes over a week's budget when packing a lecture sequentially. */
 export const MAX_WEEKLY_BUDGET_OVERFLOW_MIN = 15;
 
-/** Replaced-task minutes per week from the pre-PL1 v4 seed (W2–W8). */
+/** Exact minutes of ALL removed pre-PL1 Java/DSA tasks (study/practice/revise/build) per week W2–W24. */
 export const REPLACED_WEEKLY_BUDGETS: Record<string, number> = {
-  w2: 270, // w2-t1 (90) + w2-t2 (120) + w2-t5 (60)
-  w3: 315, // w3-t1 (90) + w3-t2 (105) + w3-t3 (120)
-  w4: 90,  // w4-t1 (90)
-  w5: 90,  // w5-t1 (90)
-  w6: 90,  // w6-t1 (90)
-  w7: 90,  // w7-t1 (90)
-  w8: 105, // w8-t1 (105)
+  w2: 510,
+  w3: 540,
+  w4: 315,
+  w5: 300,
+  w6: 240,
+  w7: 240,
+  w8: 255,
+  w9: 120,
+  w10: 120,
+  w11: 120,
+  w12: 120,
+  w13: 150,
+  w14: 150,
+  w15: 225,
+  w16: 150,
+  w17: 120,
+  w18: 120,
+  w19: 120,
+  w20: 120,
+  w21: 120,
+  w22: 120,
+  w23: 120,
+  w24: 120,
 };
+
+export const WEEKLY_REVISION_MINUTES = 45;
 
 export const A2Z_SECTION_LABELS: Record<string, string> = {
   'beginner-problems': 'Beginner Problems',
@@ -83,7 +102,11 @@ export function buildPlaylistItems(lectures: CodehelpLecture[]): {
   items: Array<Omit<ScheduledPlaylistTask, 'weekId' | 'order'>>;
   lectureClusterRanges: Array<{ first: number; last: number }>;
 } {
-  const sorted = [...lectures].sort((a, b) => a.lectureNo - b.lectureNo);
+  // Hard START_LECTURE guard: never create tasks for Intro or Lectures 0..11
+  const sorted = [...lectures]
+    .filter((l) => l.lectureNo >= START_LECTURE)
+    .sort((a, b) => a.lectureNo - b.lectureNo);
+
   const items: Array<Omit<ScheduledPlaylistTask, 'weekId' | 'order'>> = [];
   const lectureClusterRanges: Array<{ first: number; last: number }> = [];
 
@@ -180,18 +203,15 @@ export function buildPlaylistItems(lectures: CodehelpLecture[]): {
       });
     }
 
-    // Group related lectures (skip intro Lecture 0 from practice cluster)
-    if (lec.lectureNo > 0) {
-      if (
-        clusterLectures.length > 0 &&
-        clusterLectures[clusterLectures.length - 1].track !== lec.track
-      ) {
-        flushCluster();
-      }
-      clusterLectures.push(lec);
-      if (clusterLectures.length === 4) {
-        flushCluster();
-      }
+    if (
+      clusterLectures.length > 0 &&
+      clusterLectures[clusterLectures.length - 1].track !== lec.track
+    ) {
+      flushCluster();
+    }
+    clusterLectures.push(lec);
+    if (clusterLectures.length === 4) {
+      flushCluster();
     }
   }
   flushCluster();
@@ -205,7 +225,9 @@ export function scheduleCodehelpPlaylist(options?: {
   minWeeklyMinutes?: number;
   existingMaxOrderByWeek?: Record<string, number>;
 }): PlaylistScheduleResult {
-  const lectures = options?.lectures ?? CODEHELP_JAVA_PLAYLIST.lectures;
+  const lectures = (options?.lectures ?? CODEHELP_JAVA_PLAYLIST.lectures).filter(
+    (l) => l.lectureNo >= START_LECTURE
+  );
   const minWeekly = options?.minWeeklyMinutes ?? PLAYLIST_MIN_WEEKLY_MINUTES;
   const baseBudgets = options?.weeklyBudgets ?? REPLACED_WEEKLY_BUDGETS;
   const existingMaxOrder = options?.existingMaxOrderByWeek ?? {};
@@ -219,23 +241,22 @@ export function scheduleCodehelpPlaylist(options?: {
   for (let weekIdx = 2; weekIdx <= 24; weekIdx += 1) {
     const weekId = `w${weekIdx}`;
     const budget = Math.max(baseBudgets[weekId] ?? 0, minWeekly);
+    const weekItems: Array<Omit<ScheduledPlaylistTask, 'weekId' | 'order'>> = [];
     let used = 0;
     const weekLectureNos: number[] = [];
     const weekTaskIds: string[] = [];
     let nextOrder = (existingMaxOrder[weekId] ?? 0) + 1;
 
+    // Reserve 45m for the weekly revise slot when budget permits lectures too
+    const reserveRevise = budget >= 90 && itemCursor < items.length;
+    const lectureCap = reserveRevise ? budget - WEEKLY_REVISION_MINUTES : budget;
+
     if (budget > 0) {
       while (itemCursor < items.length) {
         const candidate = items[itemCursor];
-        if (used + candidate.estMinutes <= budget + MAX_WEEKLY_BUDGET_OVERFLOW_MIN) {
-          scheduledTasks.push({
-            ...candidate,
-            weekId,
-            order: nextOrder,
-          });
-          nextOrder += 1;
+        if (used + candidate.estMinutes <= lectureCap + MAX_WEEKLY_BUDGET_OVERFLOW_MIN) {
+          weekItems.push(candidate);
           used += candidate.estMinutes;
-          weekTaskIds.push(candidate.id);
           if (typeof candidate.lectureNo === 'number') {
             scheduledLectureSet.add(candidate.lectureNo);
             if (!weekLectureNos.includes(candidate.lectureNo)) {
@@ -247,6 +268,33 @@ export function scheduleCodehelpPlaylist(options?: {
           break;
         }
       }
+    }
+
+    // Add one short weekly revision task when lectures were scheduled in this week
+    if (weekItems.length > 0 && reserveRevise && used + WEEKLY_REVISION_MINUTES <= budget + MAX_WEEKLY_BUDGET_OVERFLOW_MIN) {
+      const javaCount = weekItems.filter((t) => t.track === 'java').length;
+      const dsaCount = weekItems.filter((t) => t.track === 'dsa').length;
+      const dominantTrack: TaskTrack = dsaCount > javaCount ? 'dsa' : 'java';
+      weekItems.push({
+        id: `lec-rev-${weekId}`,
+        title: "Revise: re-solve 3 problems from this week's lectures",
+        type: 'revise',
+        estMinutes: WEEKLY_REVISION_MINUTES,
+        track: dominantTrack,
+        source: 'codehelp-java',
+        defaultNotes: 'Re-solve 3 tricky problems from this week without looking at solutions.',
+      });
+      used += WEEKLY_REVISION_MINUTES;
+    }
+
+    for (const item of weekItems) {
+      scheduledTasks.push({
+        ...item,
+        weekId,
+        order: nextOrder,
+      });
+      nextOrder += 1;
+      weekTaskIds.push(item.id);
     }
 
     weekSummaries.push({

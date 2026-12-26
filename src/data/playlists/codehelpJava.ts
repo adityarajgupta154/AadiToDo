@@ -20,11 +20,14 @@ export interface CodehelpPlaylistData {
   title: string;
   channel: string;
   snapshotDate: string;
+  startLecture: number;
   /** Whether youtube.com/watch?list=<id>&index=<n> resolves directly to the lecture. */
   indexPatternVerified: boolean;
   lectures: CodehelpLecture[];
 }
 
+export const START_LECTURE = 12;
+export const TOTAL_PLAYLIST_LECTURES = 129;
 export const CODEHELP_PLAYLIST_ID = "PLDzeHZWIZsTqNW1gvXXAicBgku9uPZeOC";
 export const CODEHELP_PLAYLIST_URL = "https://www.youtube.com/playlist?list=PLDzeHZWIZsTqNW1gvXXAicBgku9uPZeOC";
 export const CODEHELP_ATTRIBUTION =
@@ -36,153 +39,9 @@ export const CODEHELP_JAVA_PLAYLIST: CodehelpPlaylistData = {
   title: "DSA Complete Series (Java) by CodeHelp -",
   channel: "Babbar",
   snapshotDate: "2026-12-26",
+  startLecture: START_LECTURE,
   indexPatternVerified: false,
   lectures: [
-  {
-    "lectureNo": 0,
-    "playlistIndex": 1,
-    "durationMin": 10,
-    "durationLabel": "9:09",
-    "estimated": false,
-    "title": "DSA Complete Series: Data Structures & Algorithms, 150 day Challenge",
-    "videoId": "X2NVOSNBbxU",
-    "topicTag": "Series Intro",
-    "track": "java"
-  },
-  {
-    "lectureNo": 1,
-    "playlistIndex": 2,
-    "durationMin": 77,
-    "durationLabel": "1:16:09",
-    "estimated": false,
-    "title": "Flowchart & Pseudocode + Basics",
-    "videoId": "qnDhYSj4uv0",
-    "topicTag": "Java Basics & Setup",
-    "track": "java"
-  },
-  {
-    "lectureNo": 2,
-    "playlistIndex": 3,
-    "durationMin": 15,
-    "durationLabel": "14:55",
-    "estimated": false,
-    "title": "How a Java Program Run",
-    "videoId": "n_5IuAS0PWI",
-    "topicTag": "Java Basics & Setup",
-    "track": "java"
-  },
-  {
-    "lectureNo": 3,
-    "playlistIndex": 4,
-    "durationMin": 9,
-    "durationLabel": "8:29",
-    "estimated": false,
-    "title": "IDE Setup for Coding",
-    "videoId": "8wg2xhs5At0",
-    "topicTag": "Java Basics & Setup",
-    "track": "java"
-  },
-  {
-    "lectureNo": 4,
-    "playlistIndex": 5,
-    "durationMin": 23,
-    "durationLabel": "22:38",
-    "estimated": false,
-    "title": "Write your FIRST Java Program",
-    "videoId": "A7SWYqH4VSk",
-    "topicTag": "Java Basics & Setup",
-    "track": "java"
-  },
-  {
-    "lectureNo": 5,
-    "playlistIndex": 6,
-    "durationMin": 16,
-    "durationLabel": "15:17",
-    "estimated": false,
-    "title": "VARIABLES in Java",
-    "videoId": "6WOkDnYr-Ow",
-    "topicTag": "Variables",
-    "track": "java",
-    "quizTopic": "java-variables",
-    "a2zSection": "beginner-problems"
-  },
-  {
-    "lectureNo": 6,
-    "playlistIndex": 7,
-    "durationMin": 28,
-    "durationLabel": "27:37",
-    "estimated": false,
-    "title": "DataTypes in Java",
-    "videoId": "JT-MZoicmsk",
-    "topicTag": "Data Types",
-    "track": "java",
-    "quizTopic": "java-variables",
-    "a2zSection": "beginner-problems"
-  },
-  {
-    "lectureNo": 7,
-    "playlistIndex": 8,
-    "durationMin": 31,
-    "durationLabel": "30:29",
-    "estimated": false,
-    "title": "Operators in Java",
-    "videoId": "1CJJ61ga0JU",
-    "topicTag": "Operators",
-    "track": "java",
-    "quizTopic": "java-operators",
-    "a2zSection": "beginner-problems"
-  },
-  {
-    "lectureNo": 8,
-    "playlistIndex": 9,
-    "durationMin": 13,
-    "durationLabel": "12:01",
-    "estimated": false,
-    "title": "Input/Output in Java",
-    "videoId": "MmATIPs1gEk",
-    "topicTag": "Input/Output",
-    "track": "java",
-    "a2zSection": "beginner-problems"
-  },
-  {
-    "lectureNo": 9,
-    "playlistIndex": 10,
-    "durationMin": 35,
-    "durationLabel": "34:38",
-    "estimated": false,
-    "title": "Conditionals in Java",
-    "videoId": "Xy18VW4oB1Q",
-    "topicTag": "Conditionals",
-    "track": "java",
-    "quizTopic": "java-conditionals",
-    "a2zSection": "beginner-problems"
-  },
-  {
-    "lectureNo": 10,
-    "playlistIndex": 11,
-    "durationMin": 69,
-    "durationLabel": "1:08:59",
-    "estimated": false,
-    "title": "Loops in Java",
-    "videoId": "gc5p4SW71P8",
-    "topicTag": "Loops",
-    "track": "java",
-    "quizTopic": "java-loops",
-    "a2zSection": "beginner-problems"
-  },
-  {
-    "lectureNo": 11,
-    "playlistIndex": 12,
-    "durationMin": 127,
-    "durationLabel": "2:06:33",
-    "estimated": false,
-    "title": "Solve any PATTERN Printing Problem using this TRICK",
-    "videoId": "AWHn2IimUiY",
-    "topicTag": "Patterns",
-    "track": "java",
-    "quizTopic": "java-loops",
-    "a2zSection": "beginner-problems"
-  },
   {
     "lectureNo": 12,
     "playlistIndex": 13,
@@ -1603,7 +1462,7 @@ export const CODEHELP_JAVA_PLAYLIST: CodehelpPlaylistData = {
     "durationMin": 37,
     "durationLabel": "36:16",
     "estimated": false,
-    "title": "Strokes/Steps by KNIGHT (Queue Day-12)",
+    "title": "Steps by KNIGHT (Queue Day-12)",
     "topicTag": "Queue",
     "track": "dsa",
     "a2zSection": "stack-queues"
@@ -1622,9 +1481,9 @@ export const CODEHELP_JAVA_PLAYLIST: CodehelpPlaylistData = {
   {
     "lectureNo": 140,
     "playlistIndex": 140,
-    "durationMin": null,
-    "durationLabel": "est. ~20m",
-    "estimated": true,
+    "durationMin": 21,
+    "durationLabel": "20:54",
+    "estimated": false,
     "title": "Level Order Traversal on Binary Tree (Tree Day-2)",
     "topicTag": "Binary Trees",
     "track": "dsa",

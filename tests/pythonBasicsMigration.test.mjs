@@ -350,7 +350,7 @@ describe('Task PY1 — Strict No-Change Guard & Additive Python Basics Migration
     assert.equal(res1.migrated, true);
 
     const snap = harness.snapshot();
-    assert.equal(snap.roadmapVersion, 5);
+    assert.equal(snap.roadmapVersion, 6);
     assert.equal(snap.tasks.length, existingTasks.length + 11);
     assert.equal(snap.tasks.find((t) => t.id === 'w1-t1')?.notes, 'Keep my notes safe!');
     assert.equal(snap.tasks.find((t) => t.id === 'custom-1')?.title, 'My custom practice task');
@@ -411,7 +411,7 @@ describe('Task PY1 — Strict No-Change Guard & Additive Python Basics Migration
       { batchSize: 5, todayKey: '2026-12-26' }
     );
     assert.equal(resumed.migrated, true);
-    assert.equal(harness.snapshot().roadmapVersion, 5);
+    assert.equal(harness.snapshot().roadmapVersion, 6);
     assert.equal(harness.snapshot().journal?.status, 'completed');
     assert.equal(harness.snapshot().tasks.length, 12);
   });

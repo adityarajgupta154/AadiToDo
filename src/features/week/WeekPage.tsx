@@ -42,6 +42,7 @@ import {
   type MonthNumber,
 } from '@/components/ui';
 import { EMPTY_STATE_COPY } from '@/data/copy';
+import { START_LECTURE, TOTAL_PLAYLIST_LECTURES } from '@/data/playlists/codehelpJava';
 import { WeekA2zCard } from '@/features/a2z/WeekA2zCard';
 import { useAuth } from '@/features/auth/useAuth';
 import {
@@ -170,9 +171,12 @@ export function WeekPage() {
   const activeTasks = tasks.filter((t) => !t.legacy);
   const legacyTasks = tasks.filter((t) => Boolean(t.legacy));
 
-  // CodeHelp Java Playlist summary (uses global tasksByWeek to count unique lectures watched out of 141)
-  const weekLectures = tasks.filter(
-    (t) => t.source === 'codehelp-java' && typeof t.lectureNo === 'number'
+  // CodeHelp Java Playlist summary (uses global tasksByWeek to count unique lectures >= START_LECTURE watched out of 129)
+  const weekLectures = activeTasks.filter(
+    (t) =>
+      t.source === 'codehelp-java' &&
+      typeof t.lectureNo === 'number' &&
+      t.lectureNo >= START_LECTURE
   );
   const weekLectureNos = Array.from(
     new Set(weekLectures.map((t) => t.lectureNo as number))
@@ -182,7 +186,12 @@ export function WeekPage() {
   const allLectureTasksByNo = new Map<number, RoadmapTaskDoc[]>();
   for (const list of Object.values(tasksByWeek)) {
     for (const t of list) {
-      if (t.source === 'codehelp-java' && typeof t.lectureNo === 'number') {
+      if (
+        !t.legacy &&
+        t.source === 'codehelp-java' &&
+        typeof t.lectureNo === 'number' &&
+        t.lectureNo >= START_LECTURE
+      ) {
         const arr = allLectureTasksByNo.get(t.lectureNo) ?? [];
         arr.push(t);
         allLectureTasksByNo.set(t.lectureNo, arr);
@@ -194,7 +203,6 @@ export function WeekPage() {
       watchedLectureNosGlobal.add(lecNo);
     }
   }
-  const TOTAL_PLAYLIST_LECTURES = 141;
   const totalWatchedPercent = Math.min(
     100,
     Math.round((watchedLectureNosGlobal.size / TOTAL_PLAYLIST_LECTURES) * 100)

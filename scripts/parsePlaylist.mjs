@@ -159,6 +159,7 @@ export function parsePlaylistText(rawText) {
   let title = '';
   let channel = '';
   let snapshotDate = '';
+  let startLecture = 12;
   const lectures = [];
 
   for (const line of lines) {
@@ -179,12 +180,20 @@ export function parsePlaylistText(rawText) {
       playlistId = trimmed.replace(/^PLAYLIST_ID:\s*/, '').trim();
       continue;
     }
+    if (trimmed.startsWith('START_LECTURE:')) {
+      const parsedStart = Number(trimmed.replace(/^START_LECTURE:\s*/, '').trim());
+      if (Number.isInteger(parsedStart) && parsedStart >= 0) {
+        startLecture = parsedStart;
+      }
+      continue;
+    }
     if (trimmed.startsWith('SNAPSHOT_DATE:')) {
       snapshotDate = trimmed.replace(/^SNAPSHOT_DATE:\s*/, '').replace(/\s*\(.*\)\s*$/, '').trim();
       continue;
     }
     if (
       trimmed.startsWith('PLAYLIST_URL:') ||
+      trimmed.startsWith('ALREADY_STUDIED_EXCLUDE:') ||
       trimmed.startsWith('FORMAT:') ||
       trimmed.startsWith('NOTES:') ||
       trimmed.startsWith('-')
@@ -197,6 +206,8 @@ export function parsePlaylistText(rawText) {
     const playlistIndex = Number(cols[0]);
     const lectureNo = Number(cols[1]);
     if (!Number.isFinite(playlistIndex) || !Number.isFinite(lectureNo)) continue;
+    // Binding START_LECTURE rule: exclude already-studied lectures completely
+    if (lectureNo < startLecture) continue;
 
     const { durationMin, estimated, durationLabel } = parseDurationMinutes(cols[2]);
     const videoId = cols[3] && /^[A-Za-z0-9_-]{11}$/.test(cols[3]) ? cols[3] : undefined;
@@ -227,6 +238,7 @@ export function parsePlaylistText(rawText) {
     title: title || 'DSA Complete Series (Java)',
     channel: channel || 'CodeHelp - by Babbar',
     snapshotDate,
+    startLecture,
     lectures,
   };
 }
@@ -256,11 +268,14 @@ export interface CodehelpPlaylistData {
   title: string;
   channel: string;
   snapshotDate: string;
+  startLecture: number;
   /** Whether youtube.com/watch?list=<id>&index=<n> resolves directly to the lecture. */
   indexPatternVerified: boolean;
   lectures: CodehelpLecture[];
 }
 
+export const START_LECTURE = ${JSON.stringify(parsed.startLecture)};
+export const TOTAL_PLAYLIST_LECTURES = ${JSON.stringify(parsed.lectures.length)};
 export const CODEHELP_PLAYLIST_ID = ${JSON.stringify(parsed.playlistId)};
 export const CODEHELP_PLAYLIST_URL = ${JSON.stringify(parsed.playlistUrl)};
 export const CODEHELP_ATTRIBUTION =
@@ -272,6 +287,7 @@ export const CODEHELP_JAVA_PLAYLIST: CodehelpPlaylistData = {
   title: ${JSON.stringify(parsed.title)},
   channel: ${JSON.stringify(parsed.channel)},
   snapshotDate: ${JSON.stringify(parsed.snapshotDate)},
+  startLecture: START_LECTURE,
   indexPatternVerified: ${JSON.stringify(indexPatternVerified)},
   lectures: ${serialized},
 };
@@ -306,12 +322,13 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const knownDur = parsed.lectures.filter((l) => l.durationMin !== null);
   const totalMin = knownDur.reduce((s, l) => s + l.durationMin, 0);
   const missing = [];
+  const minLec = parsed.lectures[0]?.lectureNo ?? parsed.startLecture;
   const maxLec = parsed.lectures[parsed.lectures.length - 1]?.lectureNo ?? 0;
   const set = new Set(parsed.lectures.map((l) => l.lectureNo));
-  for (let i = 0; i <= maxLec; i++) {
+  for (let i = minLec; i <= maxLec; i++) {
     if (!set.has(i)) missing.push(i);
   }
   console.log(
-    `[parsePlaylist] Wrote ${parsed.lectures.length} lectures (${(totalMin / 60).toFixed(2)}h known, ${parsed.lectures.filter((l) => l.estimated).length} estimated, missing numbers: [${missing.join(', ')}], videoIds: ${parsed.lectures.filter((l) => l.videoId).length})`
+    `[parsePlaylist] Wrote ${parsed.lectures.length} lectures (${minLec}-${maxLec}, ${(totalMin / 60).toFixed(2)}h known, ${parsed.lectures.filter((l) => l.estimated).length} estimated, missing numbers: [${missing.join(', ')}], videoIds: ${parsed.lectures.filter((l) => l.videoId).length})`
   );
 }

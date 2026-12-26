@@ -271,12 +271,14 @@ const BASE_SEED_TASKS: SeedTask[] = [
   ]),
 ];
 
-/** Pre-PL1 tasks in W2–W24 replaced by the CodeHelp Java playlist (all Java tasks + DSA study tasks). */
+/** Pre-PL1 tasks in W2–W24 replaced by CodeHelp Java playlist v2 (ALL Java & DSA tasks of any type). */
 export const PL1_REPLACED_SEED_IDS: ReadonlySet<string> = new Set(
   BASE_SEED_TASKS.filter(
-    (t) => t.weekId !== 'w1' && (t.track === 'java' || (t.track === 'dsa' && t.type === 'study'))
+    (t) => t.weekId !== 'w1' && (t.track === 'java' || t.track === 'dsa')
   ).map((t) => t.id)
 );
+
+export const PL2_REPLACED_SEED_IDS: ReadonlySet<string> = PL1_REPLACED_SEED_IDS;
 
 export const PL1_KEPT_BASE_TASKS: SeedTask[] = BASE_SEED_TASKS.filter(
   (t) => !PL1_REPLACED_SEED_IDS.has(t.id)

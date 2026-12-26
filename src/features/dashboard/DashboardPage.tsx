@@ -109,13 +109,13 @@ export function DashboardPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="info">What&apos;s New · v{ROADMAP_VERSION}</Badge>
                 <span className="font-display text-sm font-extrabold text-ink sm:text-base">
-                  Playlist added from Week 2
+                  Playlist updated: starts from Lecture 12
                 </span>
               </div>
               <p className="text-xs text-ink-muted">
-                CodeHelp Java playlist lectures (with Watch links &amp; practice clusters) now run
-                from Week 2 onwards. Week 1, Python, React, ML, AI, streak, XP, and badges are 100%
-                protected.
+                All old W2–W24 Java &amp; DSA tasks and Lectures 0–11 are replaced by the CodeHelp
+                playlist starting at Lecture 12 in Week 2 (129 lectures). Week 1, Python, React, ML,
+                AI, streak, XP, and badges stay 100% protected.
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Link to="/week/2" onClick={handleDismissWhatsNew}>
