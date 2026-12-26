@@ -213,8 +213,8 @@ describe('Task PY1 — Strict No-Change Guard & Additive Python Basics Migration
     await vite?.close();
   });
 
-  it('keeps EVERY pre-existing seed task, week, month, timetable, goal strip, and header byte-for-byte identical', () => {
-    assert.equal(roadmapMod.ROADMAP_VERSION, preSnapshot.ROADMAP_VERSION + 1);
+  it('keeps EVERY pre-existing non-replaced seed task, week, month, timetable, goal strip, and header byte-for-byte identical', () => {
+    assert.ok(roadmapMod.ROADMAP_VERSION >= preSnapshot.ROADMAP_VERSION + 1);
     assert.deepEqual(roadmapMod.HEADER_TEXTS, preSnapshot.HEADER_TEXTS);
     assert.deepEqual(roadmapMod.GOAL_STRIP, preSnapshot.GOAL_STRIP);
     assert.deepEqual(roadmapMod.WEEKLY_TIMETABLE, preSnapshot.WEEKLY_TIMETABLE);
@@ -223,8 +223,10 @@ describe('Task PY1 — Strict No-Change Guard & Additive Python Basics Migration
 
     const oldIds = new Set(preSnapshot.SEED_TASKS.map((t) => t.id));
     const newTaskMap = new Map(roadmapMod.SEED_TASKS.map((t) => [t.id, t]));
+    const pl1Replaced = roadmapMod.PL1_REPLACED_SEED_IDS ?? new Set();
 
     for (const oldTask of preSnapshot.SEED_TASKS) {
+      if (pl1Replaced.has(oldTask.id)) continue;
       assert.deepEqual(
         newTaskMap.get(oldTask.id),
         oldTask,
@@ -232,16 +234,17 @@ describe('Task PY1 — Strict No-Change Guard & Additive Python Basics Migration
       );
     }
 
-    const addedTasks = roadmapMod.SEED_TASKS.filter((t) => !oldIds.has(t.id));
-    assert.equal(addedTasks.length, 12);
-    assert.deepEqual(addedTasks, EXPECTED_NEW_PY_TASKS);
+    const addedPyTasks = roadmapMod.SEED_TASKS.filter(
+      (t) => !oldIds.has(t.id) && /^w[234]-py-0[1-4]$/.test(t.id)
+    );
+    assert.equal(addedPyTasks.length, 12);
+    assert.deepEqual(addedPyTasks, EXPECTED_NEW_PY_TASKS);
   });
 
   it('gives fresh users all 12 new Python tasks directly from seed', () => {
     const pyTasks = roadmapMod.SEED_TASKS.filter((t) => /^w[234]-py-0[1-4]$/.test(t.id));
     assert.equal(pyTasks.length, 12);
     assert.equal(pyTasks.every((t) => t.track === 'python'), true);
-    assert.equal(roadmapMod.SEED_TASKS.length, preSnapshot.SEED_TASKS.length + 12);
   });
 
   it('migrates an existing v3 user additively, preserves ticks/notes/custom tasks/streak, and skips pre-existing py IDs', async () => {
@@ -347,7 +350,7 @@ describe('Task PY1 — Strict No-Change Guard & Additive Python Basics Migration
     assert.equal(res1.migrated, true);
 
     const snap = harness.snapshot();
-    assert.equal(snap.roadmapVersion, 4);
+    assert.equal(snap.roadmapVersion, 5);
     assert.equal(snap.tasks.length, existingTasks.length + 11);
     assert.equal(snap.tasks.find((t) => t.id === 'w1-t1')?.notes, 'Keep my notes safe!');
     assert.equal(snap.tasks.find((t) => t.id === 'custom-1')?.title, 'My custom practice task');
@@ -408,7 +411,7 @@ describe('Task PY1 — Strict No-Change Guard & Additive Python Basics Migration
       { batchSize: 5, todayKey: '2026-12-26' }
     );
     assert.equal(resumed.migrated, true);
-    assert.equal(harness.snapshot().roadmapVersion, 4);
+    assert.equal(harness.snapshot().roadmapVersion, 5);
     assert.equal(harness.snapshot().journal?.status, 'completed');
     assert.equal(harness.snapshot().tasks.length, 12);
   });

@@ -272,6 +272,16 @@ describe('firestore.rules security & schema checks', () => {
       ...VALID_TASK,
       track: 'js',
     }));
+    await assertSucceeds(setDoc(doc(db, 'users', OWNER_UID, 'tasks', 'lec-005'), {
+      ...VALID_TASK,
+      track: 'java',
+      lectureNo: 5,
+      durationMin: 16,
+      source: 'codehelp-java',
+      preCompleted: true,
+      a2zSection: 'beginner-problems',
+      quizTopic: 'java-variables',
+    }));
     await assertSucceeds(
       setDoc(doc(db, 'users', OWNER_UID, 'settings', 'preferences'), {
         accentTheme: 'ocean-blue',
@@ -586,6 +596,18 @@ describe('firestore.rules security & schema checks', () => {
       setDoc(doc(db, 'users', OWNER_UID, 'tasks', 'bad-legacy'), {
         ...VALID_TASK,
         legacy: 'yes',
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'tasks', 'bad-source'), {
+        ...VALID_TASK,
+        source: 'unknown-playlist',
+      })
+    );
+    await assertFails(
+      setDoc(doc(db, 'users', OWNER_UID, 'tasks', 'bad-lecture-no'), {
+        ...VALID_TASK,
+        lectureNo: -1,
       })
     );
     await assertFails(

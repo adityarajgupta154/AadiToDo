@@ -21,7 +21,9 @@ import {
   ArrowRight,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   Plus,
+  Youtube,
 } from 'lucide-react';
 import { AppShell, Breadcrumbs } from '@/components/layout';
 import {
@@ -162,7 +164,41 @@ export function WeekPage() {
   const prog = weekProgress[weekId] ?? { done: 0, total: 0, percent: 0 };
   const [pourPulseKey, setPourPulseKey] = useState(0);
   const [trackFilter, setTrackFilter] = useState<'all' | 'java' | 'dsa' | 'python'>('all');
+  const [legacyOpen, setLegacyOpen] = useState(false);
   const status = weekStatus[weekId] ?? 'Upcoming';
+
+  const activeTasks = tasks.filter((t) => !t.legacy);
+  const legacyTasks = tasks.filter((t) => Boolean(t.legacy));
+
+  // CodeHelp Java Playlist summary (uses global tasksByWeek to count unique lectures watched out of 141)
+  const weekLectures = tasks.filter(
+    (t) => t.source === 'codehelp-java' && typeof t.lectureNo === 'number'
+  );
+  const weekLectureNos = Array.from(
+    new Set(weekLectures.map((t) => t.lectureNo as number))
+  ).sort((a, b) => a - b);
+  const nextUntickedLecture = weekLectures.find((t) => !t.done && t.resourceLink);
+  const watchedLectureNosGlobal = new Set<number>();
+  const allLectureTasksByNo = new Map<number, RoadmapTaskDoc[]>();
+  for (const list of Object.values(tasksByWeek)) {
+    for (const t of list) {
+      if (t.source === 'codehelp-java' && typeof t.lectureNo === 'number') {
+        const arr = allLectureTasksByNo.get(t.lectureNo) ?? [];
+        arr.push(t);
+        allLectureTasksByNo.set(t.lectureNo, arr);
+      }
+    }
+  }
+  for (const [lecNo, parts] of allLectureTasksByNo.entries()) {
+    if (parts.length > 0 && parts.every((p) => p.done)) {
+      watchedLectureNosGlobal.add(lecNo);
+    }
+  }
+  const TOTAL_PLAYLIST_LECTURES = 141;
+  const totalWatchedPercent = Math.min(
+    100,
+    Math.round((watchedLectureNosGlobal.size / TOTAL_PLAYLIST_LECTURES) * 100)
+  );
 
   const trackProgressSummary = (['java', 'dsa', 'python', 'react', 'ml', 'ai', 'devops', 'general'] as TaskTrack[])
     .map((tr) => {
@@ -185,8 +221,8 @@ export function WeekPage() {
 
   const filteredTasks =
     trackFilter === 'all'
-      ? tasks
-      : tasks.filter((t) => resolveTaskTrack(t) === trackFilter);
+      ? activeTasks
+      : activeTasks.filter((t) => resolveTaskTrack(t) === trackFilter);
   const pendingTaskIds = tasks.filter((t) => !t.done).map((t) => t.id);
   const allDone = tasks.length > 0 && pendingTaskIds.length === 0;
 
@@ -615,6 +651,55 @@ export function WeekPage() {
               </Card>
             )}
 
+            {weekLectureNos.length > 0 && (
+              <div
+                data-testid="codehelp-playlist-card"
+                className="mb-4 rounded-2xl border-2 border-red-500/35 bg-gradient-to-r from-red-50/90 via-white to-amber-50/60 p-3.5 dark:border-red-400/30 dark:from-[#261822] dark:via-[#192033] dark:to-[#222030]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Youtube className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
+                      <span className="font-display text-sm font-extrabold text-ink">
+                        CodeHelp Java playlist: lectures{' '}
+                        {weekLectureNos[0] === weekLectureNos[weekLectureNos.length - 1]
+                          ? weekLectureNos[0]
+                          : `${weekLectureNos[0]}–${weekLectureNos[weekLectureNos.length - 1]}`}{' '}
+                        this week
+                      </span>
+                      <Badge variant="red">
+                        {watchedLectureNosGlobal.size}/{TOTAL_PLAYLIST_LECTURES} total watched
+                      </Badge>
+                    </div>
+                    <p className="text-[11px] font-medium text-ink-muted">
+                      Playlist by CodeHelp - by Babbar. Not affiliated.
+                    </p>
+                  </div>
+                  {nextUntickedLecture && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="primary"
+                      leftIcon={<Youtube className="h-3.5 w-3.5" />}
+                      data-testid="playlist-watch-next-btn"
+                      onClick={() =>
+                        window.open(
+                          nextUntickedLecture.resourceLink,
+                          '_blank',
+                          'noopener,noreferrer'
+                        )
+                      }
+                    >
+                      Watch next
+                    </Button>
+                  )}
+                </div>
+                <div className="mt-2.5">
+                  <ProgressBar value={totalWatchedPercent} month={monthNum} size="sm" />
+                </div>
+              </div>
+            )}
+
             {trackProgressSummary.length > 0 && (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-poster-border/60 bg-poster-pink/35 px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
                 <div
@@ -695,11 +780,11 @@ export function WeekPage() {
                 onDragEnd={handleDragEnd}
               >
                 <SortableContext
-                  items={tasks.map((t) => t.id)}
+                  items={activeTasks.map((t) => t.id)}
                   strategy={verticalListSortingStrategy}
                 >
                   <ul className="space-y-2.5">
-                    {tasks.map((task) => (
+                    {activeTasks.map((task) => (
                       <SortableTaskRow
                         key={task.id}
                         task={task}
@@ -715,6 +800,45 @@ export function WeekPage() {
                   </ul>
                 </SortableContext>
               </DndContext>
+            )}
+
+            {legacyTasks.length > 0 && (
+              <div
+                className="mt-4 rounded-2xl border border-dashed border-poster-border/80 bg-black/[0.02] p-3 dark:border-white/15 dark:bg-white/[0.02]"
+                data-testid="legacy-tasks-section"
+              >
+                <button
+                  type="button"
+                  aria-expanded={legacyOpen}
+                  onClick={() => setLegacyOpen((v) => !v)}
+                  className="flex min-h-[38px] w-full items-center justify-between gap-2 text-left text-xs font-extrabold text-ink-muted hover:text-ink"
+                >
+                  <span>
+                    Old tasks (kept) · {legacyTasks.filter((t) => t.done).length}/{legacyTasks.length}
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${legacyOpen ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {legacyOpen && (
+                  <ul className="mt-2.5 space-y-2">
+                    {legacyTasks.map((task) => (
+                      <WeekTaskRow
+                        key={task.id}
+                        task={task}
+                        month={monthNum}
+                        onToggleDone={(id, next) => {
+                          if (next) setPourPulseKey((k) => k + 1);
+                          void toggleTask(id, next);
+                        }}
+                        onEditMeta={openEditTask}
+                        onDelete={setDeleteTarget}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </div>
             )}
 
             {/* Mobile: BottomSheet trigger; Desktop md+: inline add custom task form */}

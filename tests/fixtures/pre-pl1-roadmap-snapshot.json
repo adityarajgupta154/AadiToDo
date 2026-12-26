@@ -1,0 +1,1872 @@
+{
+  "ROADMAP_VERSION": 4,
+  "HEADER_TEXTS": {
+    "eyebrow": "B.TECH CSE • 6 MONTH CAREER ROADMAP",
+    "titlePrefix": "AI",
+    "titleRest": "Engineering & Applied AI",
+    "tagline": "Learn • Build • Innovate • Get Placed",
+    "quote": [
+      "Dream Big...",
+      "Build Better...",
+      "Achieve More..."
+    ],
+    "ribbonTitle": "6 Months Roadmap (24 Weeks) – Step by Step Plan",
+    "footerLine1": "Consistent Effort Today =",
+    "footerLine2": "A Dream Career Tomorrow"
+  },
+  "GOAL_STRIP": [
+    {
+      "id": "goal",
+      "label": "Your Goal",
+      "primary": "High-Package Job",
+      "secondary": "(Top Product Company)"
+    },
+    {
+      "id": "direction",
+      "label": "Your Career Direction",
+      "primary": "AI Engineer + Software Engineer",
+      "secondary": "(with DSA Strong)"
+    },
+    {
+      "id": "stack",
+      "label": "Your Tech Stack",
+      "primary": "Java | Python | React",
+      "secondary": "DSA | ML | LLM | RAG | FastAPI"
+    },
+    {
+      "id": "vision",
+      "label": "Long-Term Vision",
+      "primary": "Work on Cutting-Edge AI Products"
+    }
+  ],
+  "WEEKLY_TIMETABLE": [
+    {
+      "day": "Monday",
+      "shortDay": "Mon",
+      "focus": "Java + DSA",
+      "hours": 3.5
+    },
+    {
+      "day": "Tuesday",
+      "shortDay": "Tue",
+      "focus": "DSA + Python",
+      "hours": 3.5
+    },
+    {
+      "day": "Wednesday",
+      "shortDay": "Wed",
+      "focus": "React / Projects",
+      "hours": 3.5
+    },
+    {
+      "day": "Thursday",
+      "shortDay": "Thu",
+      "focus": "DSA + ML",
+      "hours": 3.5
+    },
+    {
+      "day": "Friday",
+      "shortDay": "Fri",
+      "focus": "AI / LLM + Dev",
+      "hours": 3.5
+    },
+    {
+      "day": "Saturday",
+      "shortDay": "Sat",
+      "focus": "Practice + Project",
+      "hours": 3.5
+    },
+    {
+      "day": "Sunday",
+      "shortDay": "Sun",
+      "focus": "Revision + Mock Test",
+      "hours": 3
+    }
+  ],
+  "SEED_MONTHS": [
+    {
+      "month": 1,
+      "title": "Month 1",
+      "weeksRange": "Weeks 1–4",
+      "weekIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4"
+      ],
+      "theme": "Programming Foundation",
+      "colourName": "Red",
+      "emoji": "💻",
+      "targetText": "25–30 DSA Qs, 15–20 Java programs",
+      "dsaTargetCumulative": 30,
+      "highlights": [
+        {
+          "title": "Java Fundamentals",
+          "subtitle": "(Variables, Loops, OOP)"
+        },
+        {
+          "title": "DSA Basics",
+          "subtitle": "(Arrays, Strings, Complexity)"
+        }
+      ]
+    },
+    {
+      "month": 2,
+      "title": "Month 2",
+      "weeksRange": "Weeks 5–8",
+      "weekIds": [
+        "w5",
+        "w6",
+        "w7",
+        "w8"
+      ],
+      "theme": "DSA + React + Python",
+      "colourName": "Gold/Orange",
+      "emoji": "🐍",
+      "targetText": "50–65 DSA Qs, 1 React project",
+      "dsaTargetCumulative": 65,
+      "projectTargetCount": 1,
+      "highlights": [
+        {
+          "title": "Linked List, Stack, Queue"
+        },
+        {
+          "title": "Binary Search, Trees"
+        },
+        {
+          "title": "React Foundations & Project"
+        },
+        {
+          "title": "Python Basics"
+        }
+      ]
+    },
+    {
+      "month": 3,
+      "title": "Month 3",
+      "weeksRange": "Weeks 9–12",
+      "weekIds": [
+        "w9",
+        "w10",
+        "w11",
+        "w12"
+      ],
+      "theme": "AI & ML Foundation",
+      "colourName": "Blue",
+      "emoji": "🧠",
+      "targetText": "1 ML project",
+      "projectTargetCount": 1,
+      "highlights": [
+        {
+          "title": "NumPy, Pandas"
+        },
+        {
+          "title": "Statistics & ML Basics"
+        },
+        {
+          "title": "Supervised/Unsupervised Learning"
+        },
+        {
+          "title": "Data Visualization"
+        }
+      ]
+    },
+    {
+      "month": 4,
+      "title": "Month 4",
+      "weeksRange": "Weeks 13–16",
+      "weekIds": [
+        "w13",
+        "w14",
+        "w15",
+        "w16"
+      ],
+      "theme": "Practical Machine Learning",
+      "colourName": "Purple",
+      "emoji": "📈",
+      "targetText": "2 ML projects, 120+ DSA Qs",
+      "dsaTargetCumulative": 120,
+      "projectTargetCount": 2,
+      "highlights": [
+        {
+          "title": "Regression, Classification"
+        },
+        {
+          "title": "Decision Trees, RF"
+        },
+        {
+          "title": "Clustering, KNN"
+        },
+        {
+          "title": "FastAPI"
+        }
+      ]
+    },
+    {
+      "month": 5,
+      "title": "Month 5",
+      "weeksRange": "Weeks 17–20",
+      "weekIds": [
+        "w17",
+        "w18",
+        "w19",
+        "w20"
+      ],
+      "theme": "Generative AI & LLM",
+      "colourName": "Green",
+      "emoji": "🌀",
+      "targetText": "1 RAG project",
+      "projectTargetCount": 1,
+      "highlights": [
+        {
+          "title": "Transformers, LLMs"
+        },
+        {
+          "title": "Embeddings, Vector DB"
+        },
+        {
+          "title": "RAG"
+        },
+        {
+          "title": "Prompt Engineering"
+        }
+      ]
+    },
+    {
+      "month": 6,
+      "title": "Month 6",
+      "weeksRange": "Weeks 21–24",
+      "weekIds": [
+        "w21",
+        "w22",
+        "w23",
+        "w24"
+      ],
+      "theme": "AI Agents + Deployment",
+      "colourName": "Cyan",
+      "emoji": "🤖",
+      "targetText": "1 deployed AI app, portfolio ready",
+      "projectTargetCount": 1,
+      "highlights": [
+        {
+          "title": "AI Agents, Tool Calling"
+        },
+        {
+          "title": "Multi-step Workflows"
+        },
+        {
+          "title": "Docker & Deployment"
+        },
+        {
+          "title": "Final Project"
+        }
+      ]
+    }
+  ],
+  "SEED_WEEKS": [
+    {
+      "id": "w1",
+      "index": 1,
+      "month": 1,
+      "title": "Week 1: Java Basics & Control Flow",
+      "theme": "Java fundamentals, conditionals, loops & starter DSA",
+      "summary": "Java basics (variables, operators, loops), 5 starter Java programs & basic math/loop DSA problems",
+      "dsaTargetCount": 6
+    },
+    {
+      "id": "w2",
+      "index": 2,
+      "month": 1,
+      "title": "Week 2: Methods, Arrays & Strings",
+      "theme": "Java methods/arrays/strings & DSA arrays foundation",
+      "summary": "Java methods, 1D/2D arrays, StringBuilder & 5 programs; 8 easy array DSA problems",
+      "dsaTargetCount": 8
+    },
+    {
+      "id": "w3",
+      "index": 3,
+      "month": 1,
+      "title": "Week 3: Java OOP & DSA Strings",
+      "theme": "OOP pillars in Java & string algorithms",
+      "summary": "Java OOP pillars & 5 mini programs; 8 string DSA problems & array revisits",
+      "dsaTargetCount": 8
+    },
+    {
+      "id": "w4",
+      "index": 4,
+      "month": 1,
+      "title": "Week 4: Big-O Complexity & Mixed DSA",
+      "theme": "Complexity analysis, mixed Arrays/Strings & Month 1 mock",
+      "summary": "Time and space complexity (Big-O); 8 mixed Arrays + Strings problems & Month 1 grand revision mock test",
+      "dsaTargetCount": 8
+    },
+    {
+      "id": "w5",
+      "index": 5,
+      "month": 2,
+      "title": "Week 5: Linked Lists & Python Basics",
+      "theme": "Pointer manipulation & Python syntax fundamentals",
+      "summary": "Linked List; Python basics (syntax, data structures) & utility scripts",
+      "dsaTargetCount": 8
+    },
+    {
+      "id": "w6",
+      "index": 6,
+      "month": 2,
+      "title": "Week 6: Stacks, Queues & React Basics",
+      "theme": "Linear ADTs & React UI components",
+      "summary": "Stack, Queue; Python deque practice; React components and props",
+      "dsaTargetCount": 9
+    },
+    {
+      "id": "w7",
+      "index": 7,
+      "month": 2,
+      "title": "Week 7: Binary Search, Python OOP & React State",
+      "theme": "Search reduction, Python OOP & React controlled state",
+      "summary": "Binary Search; Python OOP & file handling; React useState, forms & lifting state",
+      "dsaTargetCount": 9
+    },
+    {
+      "id": "w8",
+      "index": 8,
+      "month": 2,
+      "title": "Week 8: Trees, React Hooks & React App",
+      "theme": "Binary trees/BST & shipping 1 React app",
+      "summary": "Trees (traversals, BST); React useEffect & custom hooks; build & deploy 1 React project",
+      "dsaTargetCount": 9
+    },
+    {
+      "id": "w9",
+      "index": 9,
+      "month": 3,
+      "title": "Week 9: NumPy & Vectorized Computing",
+      "theme": "Arrays, broadcasting & linear algebra in NumPy",
+      "summary": "NumPy",
+      "dsaTargetCount": 6
+    },
+    {
+      "id": "w10",
+      "index": 10,
+      "month": 3,
+      "title": "Week 10: Pandas Data Wrangling",
+      "theme": "DataFrames, cleaning, joins & exploratory analysis",
+      "summary": "Pandas",
+      "dsaTargetCount": 6
+    },
+    {
+      "id": "w11",
+      "index": 11,
+      "month": 3,
+      "title": "Week 11: Statistics & ML Foundations",
+      "theme": "Probability, distributions, metrics & train/test splits",
+      "summary": "Statistics and ML basics",
+      "dsaTargetCount": 6
+    },
+    {
+      "id": "w12",
+      "index": 12,
+      "month": 3,
+      "title": "Week 12: ML Paradigms, Visualization & 1st ML Project",
+      "theme": "Supervised/unsupervised overview + Matplotlib/Seaborn + ML build",
+      "summary": "Supervised vs unsupervised learning; data visualization; build 1 ML project",
+      "dsaTargetCount": 6
+    },
+    {
+      "id": "w13",
+      "index": 13,
+      "month": 4,
+      "title": "Week 13: Linear & Regularized Regression",
+      "theme": "Predictive modeling, gradient descent, Ridge/Lasso",
+      "summary": "Regression",
+      "dsaTargetCount": 8
+    },
+    {
+      "id": "w14",
+      "index": 14,
+      "month": 4,
+      "title": "Week 14: Classification & Decision Trees",
+      "theme": "Logistic regression, ROC/AUC, Gini/Entropy trees",
+      "summary": "Classification; Decision Trees",
+      "dsaTargetCount": 8
+    },
+    {
+      "id": "w15",
+      "index": 15,
+      "month": 4,
+      "title": "Week 15: Ensembles, Clustering & KNN",
+      "theme": "Random Forest, K-Means, KNN & hyperparameter tuning",
+      "summary": "Random Forest; Clustering; KNN",
+      "dsaTargetCount": 8
+    },
+    {
+      "id": "w16",
+      "index": 16,
+      "month": 4,
+      "title": "Week 16: FastAPI & 2nd ML Project",
+      "theme": "Serving ML models via REST endpoints in FastAPI",
+      "summary": "FastAPI; build 2nd ML project (serve model via API)",
+      "dsaTargetCount": 8
+    },
+    {
+      "id": "w17",
+      "index": 17,
+      "month": 5,
+      "title": "Week 17: Transformers & LLM Internals",
+      "theme": "Self-attention, tokenization, context windows & LLM APIs",
+      "summary": "Transformers, LLMs",
+      "dsaTargetCount": 5
+    },
+    {
+      "id": "w18",
+      "index": 18,
+      "month": 5,
+      "title": "Week 18: Embeddings & Vector Databases",
+      "theme": "Dense vectors, cosine similarity, Chroma/FAISS/Pinecone",
+      "summary": "Embeddings, Vector DB",
+      "dsaTargetCount": 5
+    },
+    {
+      "id": "w19",
+      "index": 19,
+      "month": 5,
+      "title": "Week 19: End-to-End RAG Pipeline",
+      "theme": "Document chunking, hybrid retrieval & grounded generation",
+      "summary": "RAG pipeline",
+      "dsaTargetCount": 5
+    },
+    {
+      "id": "w20",
+      "index": 20,
+      "month": 5,
+      "title": "Week 20: Prompt Engineering & RAG Project Build",
+      "theme": "Structured outputs, few-shot prompts & shipping RAG app",
+      "summary": "Prompt engineering; build RAG project",
+      "dsaTargetCount": 5
+    },
+    {
+      "id": "w21",
+      "index": 21,
+      "month": 6,
+      "title": "Week 21: AI Agents & Tool Calling",
+      "theme": "ReAct loops, function/tool schemas & agent memory",
+      "summary": "AI agents, tool calling",
+      "dsaTargetCount": 5
+    },
+    {
+      "id": "w22",
+      "index": 22,
+      "month": 6,
+      "title": "Week 22: Multi-Step Agentic Workflows",
+      "theme": "LangGraph/stateful orchestration, retries & evals",
+      "summary": "Multi-step workflows",
+      "dsaTargetCount": 5
+    },
+    {
+      "id": "w23",
+      "index": 23,
+      "month": 6,
+      "title": "Week 23: Docker & Cloud Deployment",
+      "theme": "Containerizing FastAPI/React + deploying live AI services",
+      "summary": "Docker and deployment",
+      "dsaTargetCount": 5
+    },
+    {
+      "id": "w24",
+      "index": 24,
+      "month": 6,
+      "title": "Week 24: Capstone Polish & Interview Readiness",
+      "theme": "Final deployed AI app, READMEs, portfolio & mock interviews",
+      "summary": "Final project, portfolio polish",
+      "dsaTargetCount": 5
+    }
+  ],
+  "SEED_TASKS": [
+    {
+      "id": "w1-t1",
+      "weekId": "w1",
+      "title": "Java: study variables, primitive data types, and operators",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "java"
+    },
+    {
+      "id": "w1-t2",
+      "weekId": "w1",
+      "title": "Java: master if-else, switch, for/while/do-while loops",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "java"
+    },
+    {
+      "id": "w1-t3",
+      "weekId": "w1",
+      "title": "Java: write 5 programs on loops, primes, and number patterns",
+      "type": "build",
+      "estMinutes": 120,
+      "order": 3,
+      "track": "java"
+    },
+    {
+      "id": "w1-t4",
+      "weekId": "w1",
+      "title": "DSA: solve 6 basic math & loop problems (Striver A2Z Step 1)",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w1-t5",
+      "weekId": "w1",
+      "title": "Java: dry-run 10 nested loop & condition tracing snippets",
+      "type": "practice",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "java"
+    },
+    {
+      "id": "w1-t6",
+      "weekId": "w1",
+      "title": "Sunday revision & 45-min Java syntax & loops mock quiz",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w2-t1",
+      "weekId": "w2",
+      "title": "Java: learn methods, pass-by-value, 1D/2D arrays & StringBuilder",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "java"
+    },
+    {
+      "id": "w2-t2",
+      "weekId": "w2",
+      "title": "Java: write 5 programs on array traversal, matrix & string manipulation",
+      "type": "build",
+      "estMinutes": 120,
+      "order": 2,
+      "track": "java"
+    },
+    {
+      "id": "w2-t3",
+      "weekId": "w2",
+      "title": "DSA: solve 8 easy array problems (two-sum, rotate, max subarray)",
+      "type": "practice",
+      "estMinutes": 150,
+      "order": 3,
+      "track": "dsa"
+    },
+    {
+      "id": "w2-t4",
+      "weekId": "w2",
+      "title": "DSA: implement linear search, second-largest & prefix sum from scratch",
+      "type": "practice",
+      "estMinutes": 90,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w2-t5",
+      "weekId": "w2",
+      "title": "Code review: refactor Week 1-2 solutions into clean helper methods",
+      "type": "revise",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "java"
+    },
+    {
+      "id": "w2-t6",
+      "weekId": "w2",
+      "title": "Sunday revision & timed 2-problem array mock test",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w2-py-01",
+      "weekId": "w2",
+      "title": "Python: install Python 3 + VS Code, run first script & REPL, Python vs Java (dynamic typing, indentation, no semicolons)",
+      "type": "study",
+      "estMinutes": 45,
+      "order": 7,
+      "track": "python"
+    },
+    {
+      "id": "w2-py-02",
+      "weekId": "w2",
+      "title": "Python: variables, data types (int/float/str/bool), type conversion, input() & print() with f-strings",
+      "type": "study",
+      "estMinutes": 45,
+      "order": 8,
+      "track": "python"
+    },
+    {
+      "id": "w2-py-03",
+      "weekId": "w2",
+      "title": "Python: operators (arithmetic, comparison, logical, //, %, **) + write 5 small programs (calculator, even/odd, swap, simple interest, area)",
+      "type": "practice",
+      "estMinutes": 60,
+      "order": 9,
+      "track": "python"
+    },
+    {
+      "id": "w2-py-04",
+      "weekId": "w2",
+      "title": "Python: make a Java vs Python syntax cheat-sheet (types, printing, input, operators)",
+      "type": "revise",
+      "estMinutes": 30,
+      "order": 10,
+      "track": "python"
+    },
+    {
+      "id": "w3-t1",
+      "weekId": "w3",
+      "title": "Java OOP: study classes, objects, constructors & access modifiers",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "java"
+    },
+    {
+      "id": "w3-t2",
+      "weekId": "w3",
+      "title": "Java OOP: learn inheritance, polymorphism, encapsulation & abstraction",
+      "type": "study",
+      "estMinutes": 105,
+      "order": 2,
+      "track": "java"
+    },
+    {
+      "id": "w3-t3",
+      "weekId": "w3",
+      "title": "Java OOP: build 5 mini programs (BankAccount, Shape hierarchy, etc.)",
+      "type": "build",
+      "estMinutes": 120,
+      "order": 3,
+      "track": "java"
+    },
+    {
+      "id": "w3-t4",
+      "weekId": "w3",
+      "title": "DSA: solve 8 string problems (palindrome, anagram, longest prefix)",
+      "type": "practice",
+      "estMinutes": 150,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w3-t5",
+      "weekId": "w3",
+      "title": "DSA: revisit 3 missed array problems from Week 2 without hints",
+      "type": "practice",
+      "estMinutes": 75,
+      "order": 5,
+      "track": "dsa"
+    },
+    {
+      "id": "w3-t6",
+      "weekId": "w3",
+      "title": "Sunday revision & OOP concepts + string coding mock test",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w3-py-01",
+      "weekId": "w3",
+      "title": "Python: if/elif/else, nested conditions, truthy/falsy values",
+      "type": "study",
+      "estMinutes": 45,
+      "order": 7,
+      "track": "python"
+    },
+    {
+      "id": "w3-py-02",
+      "weekId": "w3",
+      "title": "Python: for (range) & while loops, break/continue, nested loops",
+      "type": "study",
+      "estMinutes": 45,
+      "order": 8,
+      "track": "python"
+    },
+    {
+      "id": "w3-py-03",
+      "weekId": "w3",
+      "title": "Python: solve 6 programs (table, factorial, prime check, fibonacci, reverse a number, star pattern)",
+      "type": "practice",
+      "estMinutes": 60,
+      "order": 9,
+      "track": "python"
+    },
+    {
+      "id": "w3-py-04",
+      "weekId": "w3",
+      "title": "Python: functions (def, parameters, default arguments, return values, scope basics)",
+      "type": "study",
+      "estMinutes": 30,
+      "order": 10,
+      "track": "python"
+    },
+    {
+      "id": "w4-t1",
+      "weekId": "w4",
+      "title": "DSA: master Big-O time & space complexity with recursion tree basics",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "dsa"
+    },
+    {
+      "id": "w4-t4",
+      "weekId": "w4",
+      "title": "DSA: solve 8 mixed Arrays + Strings problems on LeetCode",
+      "type": "practice",
+      "estMinutes": 150,
+      "order": 2,
+      "track": "dsa"
+    },
+    {
+      "id": "w4-t5",
+      "weekId": "w4",
+      "title": "Analyze time & space complexity of all Month 1 solved problems",
+      "type": "revise",
+      "estMinutes": 75,
+      "order": 3,
+      "track": "dsa"
+    },
+    {
+      "id": "w4-t6",
+      "weekId": "w4",
+      "title": "Sunday Month 1 grand revision + 60-min timed DSA mock test",
+      "type": "revise",
+      "estMinutes": 120,
+      "order": 4,
+      "track": "general"
+    },
+    {
+      "id": "w4-py-01",
+      "weekId": "w4",
+      "title": "Python: strings (indexing, slicing, common methods, f-strings) + palindrome/anagram check",
+      "type": "study",
+      "estMinutes": 45,
+      "order": 5,
+      "track": "python"
+    },
+    {
+      "id": "w4-py-02",
+      "weekId": "w4",
+      "title": "Python: lists & tuples basics (indexing, append/pop/sort, slicing, loops over lists)",
+      "type": "study",
+      "estMinutes": 45,
+      "order": 6,
+      "track": "python"
+    },
+    {
+      "id": "w4-py-03",
+      "weekId": "w4",
+      "title": "Python: dictionaries & sets basics (add/update/delete, iterate, frequency count, set operations)",
+      "type": "study",
+      "estMinutes": 45,
+      "order": 7,
+      "track": "python"
+    },
+    {
+      "id": "w4-py-04",
+      "weekId": "w4",
+      "title": "Python: mini programs (word counter, contact book with dict, unique elements, list statistics)",
+      "type": "practice",
+      "estMinutes": 45,
+      "order": 8,
+      "track": "python"
+    },
+    {
+      "id": "w5-t1",
+      "weekId": "w5",
+      "title": "DSA: study Singly & Doubly Linked Lists (pointers, fast/slow)",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "dsa"
+    },
+    {
+      "id": "w5-t2",
+      "weekId": "w5",
+      "title": "Python: learn syntax, lists, tuples, dicts, sets & comprehensions",
+      "type": "study",
+      "estMinutes": 105,
+      "order": 2,
+      "track": "python"
+    },
+    {
+      "id": "w5-t3",
+      "weekId": "w5",
+      "title": "DSA: solve 8 Linked List problems on LeetCode (reverse, cycle, merge)",
+      "type": "practice",
+      "estMinutes": 150,
+      "order": 3,
+      "track": "dsa"
+    },
+    {
+      "id": "w5-t4",
+      "weekId": "w5",
+      "title": "Python: write 5 utility scripts using dicts & list comprehensions",
+      "type": "build",
+      "estMinutes": 90,
+      "order": 4,
+      "track": "python"
+    },
+    {
+      "id": "w5-t5",
+      "weekId": "w5",
+      "title": "DSA: review 3 tricky Month 1 array/string questions",
+      "type": "revise",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "dsa"
+    },
+    {
+      "id": "w5-t6",
+      "weekId": "w5",
+      "title": "Sunday revision & Linked List timed mock test (2 mediums)",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w6-t1",
+      "weekId": "w6",
+      "title": "DSA: study Stack, Queue, Monotonic Stack & Circular Queue patterns",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "dsa"
+    },
+    {
+      "id": "w6-t2",
+      "weekId": "w6",
+      "title": "React: study JSX, functional components, props & conditional rendering",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "react"
+    },
+    {
+      "id": "w6-t3",
+      "weekId": "w6",
+      "title": "DSA: solve 9 Stack & Queue problems (valid parens, next greater element)",
+      "type": "practice",
+      "estMinutes": 150,
+      "order": 3,
+      "track": "dsa"
+    },
+    {
+      "id": "w6-t4",
+      "weekId": "w6",
+      "title": "React: build reusable ProfileCard & BadgeList UI components",
+      "type": "build",
+      "estMinutes": 90,
+      "order": 4,
+      "track": "react"
+    },
+    {
+      "id": "w6-t5",
+      "weekId": "w6",
+      "title": "Python: practice 5 stack/queue problems using collections.deque",
+      "type": "practice",
+      "estMinutes": 75,
+      "order": 5,
+      "track": "python"
+    },
+    {
+      "id": "w6-t6",
+      "weekId": "w6",
+      "title": "Sunday revision & Stack/Queue + React props mini mock review",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w7-t1",
+      "weekId": "w7",
+      "title": "DSA: master Binary Search on arrays & Binary Search on answer space",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "dsa"
+    },
+    {
+      "id": "w7-t2",
+      "weekId": "w7",
+      "title": "Python: learn functions, *args/**kwargs, OOP classes & file handling",
+      "type": "study",
+      "estMinutes": 105,
+      "order": 2,
+      "track": "python"
+    },
+    {
+      "id": "w7-t3",
+      "weekId": "w7",
+      "title": "React: master useState, controlled forms & lifting state up",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 3,
+      "track": "react"
+    },
+    {
+      "id": "w7-t4",
+      "weekId": "w7",
+      "title": "DSA: solve 9 Binary Search problems (rotated array, koko bananas)",
+      "type": "practice",
+      "estMinutes": 150,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w7-t5",
+      "weekId": "w7",
+      "title": "Python: build a CLI JSON/CSV expense tracker with file persistence",
+      "type": "build",
+      "estMinutes": 105,
+      "order": 5,
+      "track": "python"
+    },
+    {
+      "id": "w7-t6",
+      "weekId": "w7",
+      "title": "Sunday revision & Binary Search timed 2-question mock test",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w8-t1",
+      "weekId": "w8",
+      "title": "DSA: study Binary Trees (DFS/BFS traversals) & BST operations",
+      "type": "study",
+      "estMinutes": 105,
+      "order": 1,
+      "track": "dsa"
+    },
+    {
+      "id": "w8-t2",
+      "weekId": "w8",
+      "title": "React: master useEffect, custom hooks & API fetching states",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "react"
+    },
+    {
+      "id": "w8-t3",
+      "weekId": "w8",
+      "title": "DSA: solve 9 Tree/BST problems on LeetCode (level order, LCA, depth)",
+      "type": "practice",
+      "estMinutes": 150,
+      "order": 3,
+      "track": "dsa"
+    },
+    {
+      "id": "w8-t4",
+      "weekId": "w8",
+      "title": "Build 1 React project (API-driven multi-view app with clean state)",
+      "type": "build",
+      "estMinutes": 180,
+      "order": 4,
+      "track": "react"
+    },
+    {
+      "id": "w8-t5",
+      "weekId": "w8",
+      "title": "Deploy React project preview & document features in README",
+      "type": "build",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "react"
+    },
+    {
+      "id": "w8-t6",
+      "weekId": "w8",
+      "title": "Sunday Month 2 revision + 60-min mixed DSA mock test",
+      "type": "revise",
+      "estMinutes": 120,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w9-t1",
+      "weekId": "w9",
+      "title": "NumPy: study ndarrays, indexing, slicing, shapes & broadcasting",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "ml"
+    },
+    {
+      "id": "w9-t2",
+      "weekId": "w9",
+      "title": "NumPy: practice vectorized math, dot products & linear algebra ops",
+      "type": "practice",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "ml"
+    },
+    {
+      "id": "w9-t3",
+      "weekId": "w9",
+      "title": "NumPy: implement cosine similarity & normalization without Python loops",
+      "type": "build",
+      "estMinutes": 90,
+      "order": 3,
+      "track": "ml"
+    },
+    {
+      "id": "w9-t4",
+      "weekId": "w9",
+      "title": "DSA: solve 6 Recursion & Backtracking warm-up problems",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w9-t5",
+      "weekId": "w9",
+      "title": "Write a short NumPy cheat sheet comparing array vs list speed",
+      "type": "revise",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "ml"
+    },
+    {
+      "id": "w9-t6",
+      "weekId": "w9",
+      "title": "Sunday revision & NumPy + DSA timed practice session",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w10-t1",
+      "weekId": "w10",
+      "title": "Pandas: learn Series, DataFrames, loc/iloc & reading CSV/JSON",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "ml"
+    },
+    {
+      "id": "w10-t2",
+      "weekId": "w10",
+      "title": "Pandas: master missing values, groupby, merge/join & pivot tables",
+      "type": "study",
+      "estMinutes": 105,
+      "order": 2,
+      "track": "ml"
+    },
+    {
+      "id": "w10-t3",
+      "weekId": "w10",
+      "title": "Pandas: clean & analyze a messy Kaggle dataset end-to-end",
+      "type": "build",
+      "estMinutes": 120,
+      "order": 3,
+      "track": "ml"
+    },
+    {
+      "id": "w10-t4",
+      "weekId": "w10",
+      "title": "DSA: solve 6 Hashing & Sliding Window problems on LeetCode",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w10-t5",
+      "weekId": "w10",
+      "title": "Review NumPy + Pandas indexing pitfalls and memory types",
+      "type": "revise",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "ml"
+    },
+    {
+      "id": "w10-t6",
+      "weekId": "w10",
+      "title": "Sunday revision & EDA notebook check + DSA mock quiz",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w11-t1",
+      "weekId": "w11",
+      "title": "Stats: study mean, variance, std dev, correlation & covariance",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "ml"
+    },
+    {
+      "id": "w11-t2",
+      "weekId": "w11",
+      "title": "Stats: learn probability distributions, Bayes theorem & hypothesis testing",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "ml"
+    },
+    {
+      "id": "w11-t3",
+      "weekId": "w11",
+      "title": "ML Basics: understand bias-variance tradeoff, overfitting & CV splits",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 3,
+      "track": "ml"
+    },
+    {
+      "id": "w11-t4",
+      "weekId": "w11",
+      "title": "DSA: solve 6 Heap / Priority Queue & Two-Pointer problems",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w11-t5",
+      "weekId": "w11",
+      "title": "Implement train-test split & MSE/accuracy metrics from scratch in NumPy",
+      "type": "build",
+      "estMinutes": 90,
+      "order": 5,
+      "track": "ml"
+    },
+    {
+      "id": "w11-t6",
+      "weekId": "w11",
+      "title": "Sunday revision & Statistics + ML fundamentals mock test",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w12-t1",
+      "weekId": "w12",
+      "title": "ML: compare Supervised vs Unsupervised learning & scikit-learn Pipeline",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "ml"
+    },
+    {
+      "id": "w12-t2",
+      "weekId": "w12",
+      "title": "Data Viz: build insightful EDA charts with Matplotlib & Seaborn",
+      "type": "practice",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "ml"
+    },
+    {
+      "id": "w12-t3",
+      "weekId": "w12",
+      "title": "DSA: solve 6 Graph traversal (BFS/DFS) starter problems",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 3,
+      "track": "dsa"
+    },
+    {
+      "id": "w12-t4",
+      "weekId": "w12",
+      "title": "Build 1 ML project: full EDA + baseline scikit-learn model on real data",
+      "type": "build",
+      "estMinutes": 180,
+      "order": 4,
+      "track": "ml"
+    },
+    {
+      "id": "w12-t5",
+      "weekId": "w12",
+      "title": "Document model metrics, plots & learnings in project README",
+      "type": "build",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "ml"
+    },
+    {
+      "id": "w12-t6",
+      "weekId": "w12",
+      "title": "Sunday Month 3 revision + ML evaluation metrics & DSA mock test",
+      "type": "revise",
+      "estMinutes": 105,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w13-t1",
+      "weekId": "w13",
+      "title": "ML: study Linear, Polynomial Regression & Gradient Descent math",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "ml"
+    },
+    {
+      "id": "w13-t2",
+      "weekId": "w13",
+      "title": "ML: learn Ridge/Lasso regularization & RMSE/MAE/R² evaluation",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "ml"
+    },
+    {
+      "id": "w13-t3",
+      "weekId": "w13",
+      "title": "Build a housing/salary predictor notebook with feature engineering",
+      "type": "build",
+      "estMinutes": 120,
+      "order": 3,
+      "track": "ml"
+    },
+    {
+      "id": "w13-t4",
+      "weekId": "w13",
+      "title": "DSA: solve 8 Dynamic Programming (1D DP: climb stairs, house robber)",
+      "type": "practice",
+      "estMinutes": 150,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w13-t5",
+      "weekId": "w13",
+      "title": "Compare feature scaling (StandardScaler vs MinMaxScaler) impact",
+      "type": "practice",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "ml"
+    },
+    {
+      "id": "w13-t6",
+      "weekId": "w13",
+      "title": "Sunday revision & Regression + 1D DP timed mock test",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w14-t1",
+      "weekId": "w14",
+      "title": "ML: study Logistic Regression, precision/recall, F1 & ROC-AUC",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "ml"
+    },
+    {
+      "id": "w14-t2",
+      "weekId": "w14",
+      "title": "ML: learn Decision Trees (Gini impurity, entropy, pruning)",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "ml"
+    },
+    {
+      "id": "w14-t3",
+      "weekId": "w14",
+      "title": "Build a customer churn / credit risk classifier with confusion matrix",
+      "type": "build",
+      "estMinutes": 120,
+      "order": 3,
+      "track": "ml"
+    },
+    {
+      "id": "w14-t4",
+      "weekId": "w14",
+      "title": "DSA: solve 8 2D DP & Greedy problems on LeetCode",
+      "type": "practice",
+      "estMinutes": 150,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w14-t5",
+      "weekId": "w14",
+      "title": "Handle class imbalance using class_weight & stratified K-fold",
+      "type": "practice",
+      "estMinutes": 75,
+      "order": 5,
+      "track": "ml"
+    },
+    {
+      "id": "w14-t6",
+      "weekId": "w14",
+      "title": "Sunday revision & Classification metrics + DP mock test",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w15-t1",
+      "weekId": "w15",
+      "title": "ML: study Random Forest, bagging vs boosting & feature importance",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "ml"
+    },
+    {
+      "id": "w15-t2",
+      "weekId": "w15",
+      "title": "ML: learn K-Means clustering (elbow method) & KNN distance scaling",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "ml"
+    },
+    {
+      "id": "w15-t3",
+      "weekId": "w15",
+      "title": "Experiment with GridSearchCV / RandomizedSearchCV model tuning",
+      "type": "build",
+      "estMinutes": 105,
+      "order": 3,
+      "track": "ml"
+    },
+    {
+      "id": "w15-t4",
+      "weekId": "w15",
+      "title": "DSA: solve 8 Graph & Shortest Path / Topological Sort problems",
+      "type": "practice",
+      "estMinutes": 150,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w15-t5",
+      "weekId": "w15",
+      "title": "Revisit 4 medium DSA problems marked Revisit from Months 2-3",
+      "type": "revise",
+      "estMinutes": 75,
+      "order": 5,
+      "track": "dsa"
+    },
+    {
+      "id": "w15-t6",
+      "weekId": "w15",
+      "title": "Sunday revision & Tree Ensembles + Graph DSA mock test",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w16-t1",
+      "weekId": "w16",
+      "title": "FastAPI: study Pydantic schemas, path/query params & async endpoints",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "python"
+    },
+    {
+      "id": "w16-t2",
+      "weekId": "w16",
+      "title": "FastAPI: learn model serialization (joblib/pickle) & /predict validation",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "python"
+    },
+    {
+      "id": "w16-t3",
+      "weekId": "w16",
+      "title": "Build 2nd ML project: train model & serve predictions via FastAPI + Swagger",
+      "type": "build",
+      "estMinutes": 180,
+      "order": 3,
+      "track": "ml"
+    },
+    {
+      "id": "w16-t4",
+      "weekId": "w16",
+      "title": "DSA: solve 8 mixed Medium problems targeting 120+ cumulative Qs",
+      "type": "practice",
+      "estMinutes": 150,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w16-t5",
+      "weekId": "w16",
+      "title": "Write API tests with pytest/TestClient for prediction edge cases",
+      "type": "practice",
+      "estMinutes": 75,
+      "order": 5,
+      "track": "python"
+    },
+    {
+      "id": "w16-t6",
+      "weekId": "w16",
+      "title": "Sunday Month 4 grand revision + 60-min timed DSA mock test",
+      "type": "revise",
+      "estMinutes": 120,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w17-t1",
+      "weekId": "w17",
+      "title": "GenAI: study Transformer architecture (self-attention, positional encoding)",
+      "type": "study",
+      "estMinutes": 105,
+      "order": 1,
+      "track": "ai"
+    },
+    {
+      "id": "w17-t2",
+      "weekId": "w17",
+      "title": "LLMs: learn tokenization, temperature, top-p & structured JSON outputs",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "ai"
+    },
+    {
+      "id": "w17-t3",
+      "weekId": "w17",
+      "title": "Hands-on: call an LLM API via Python/FastAPI with streaming responses",
+      "type": "build",
+      "estMinutes": 105,
+      "order": 3,
+      "track": "ai"
+    },
+    {
+      "id": "w17-t4",
+      "weekId": "w17",
+      "title": "DSA: solve 5 mixed Interview Medium problems (Trees/Graphs/DP)",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w17-t5",
+      "weekId": "w17",
+      "title": "Summarize Transformer attention flow in personal architecture notes",
+      "type": "revise",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "ai"
+    },
+    {
+      "id": "w17-t6",
+      "weekId": "w17",
+      "title": "Sunday revision & LLM fundamentals + 2-problem DSA mock test",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w18-t1",
+      "weekId": "w18",
+      "title": "GenAI: study dense embeddings, chunking strategies & cosine similarity",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "ai"
+    },
+    {
+      "id": "w18-t2",
+      "weekId": "w18",
+      "title": "Vector DB: learn Chroma / FAISS / Pinecone indexing & metadata filters",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "ai"
+    },
+    {
+      "id": "w18-t3",
+      "weekId": "w18",
+      "title": "Build semantic search over 50+ PDF/Markdown notes with local/API embeddings",
+      "type": "build",
+      "estMinutes": 120,
+      "order": 3,
+      "track": "ai"
+    },
+    {
+      "id": "w18-t4",
+      "weekId": "w18",
+      "title": "DSA: solve 5 Trie / Sliding Window / Heap interview problems",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w18-t5",
+      "weekId": "w18",
+      "title": "Benchmark chunk sizes (300 vs 800 tokens) on retrieval relevance",
+      "type": "practice",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "ai"
+    },
+    {
+      "id": "w18-t6",
+      "weekId": "w18",
+      "title": "Sunday revision & Embeddings/Vector DB check + DSA mock test",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w19-t1",
+      "weekId": "w19",
+      "title": "RAG: design end-to-end ingestion -> retrieval -> rerank -> synthesis flow",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "ai"
+    },
+    {
+      "id": "w19-t2",
+      "weekId": "w19",
+      "title": "RAG: handle citations, source grounding & \"I don't know\" guardrails",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "ai"
+    },
+    {
+      "id": "w19-t3",
+      "weekId": "w19",
+      "title": "Build core RAG backend endpoint with PDF upload & cited answers",
+      "type": "build",
+      "estMinutes": 150,
+      "order": 3,
+      "track": "ai"
+    },
+    {
+      "id": "w19-t4",
+      "weekId": "w19",
+      "title": "DSA: solve 5 Graph/DP LeetCode problems to stay sharp",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w19-t5",
+      "weekId": "w19",
+      "title": "Evaluate retrieval recall on 10 curated test questions",
+      "type": "practice",
+      "estMinutes": 75,
+      "order": 5,
+      "track": "ai"
+    },
+    {
+      "id": "w19-t6",
+      "weekId": "w19",
+      "title": "Sunday revision & RAG pipeline architecture walkthrough",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w20-t1",
+      "weekId": "w20",
+      "title": "Prompting: master few-shot, chain-of-thought & system prompt hardening",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "ai"
+    },
+    {
+      "id": "w20-t2",
+      "weekId": "w20",
+      "title": "RAG Project: build clean React + FastAPI frontend for AI Document Assistant",
+      "type": "build",
+      "estMinutes": 180,
+      "order": 2,
+      "track": "ai"
+    },
+    {
+      "id": "w20-t3",
+      "weekId": "w20",
+      "title": "Add prompt evaluation test cases & latency/token logging",
+      "type": "build",
+      "estMinutes": 90,
+      "order": 3,
+      "track": "ai"
+    },
+    {
+      "id": "w20-t4",
+      "weekId": "w20",
+      "title": "DSA: solve 5 timed LeetCode Medium problems (45 min cap)",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w20-t5",
+      "weekId": "w20",
+      "title": "Polish RAG project README with architecture diagram & demo screenshots",
+      "type": "revise",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "ai"
+    },
+    {
+      "id": "w20-t6",
+      "weekId": "w20",
+      "title": "Sunday Month 5 revision & RAG project end-to-end demo check",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w21-t1",
+      "weekId": "w21",
+      "title": "Agents: study ReAct loop, tool schemas & structured function calling",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "ai"
+    },
+    {
+      "id": "w21-t2",
+      "weekId": "w21",
+      "title": "Agents: implement short-term conversation memory & safe tool sandboxing",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "ai"
+    },
+    {
+      "id": "w21-t3",
+      "weekId": "w21",
+      "title": "Build a Python AI agent with 3 tools (web/doc search, calculator, DB query)",
+      "type": "build",
+      "estMinutes": 150,
+      "order": 3,
+      "track": "ai"
+    },
+    {
+      "id": "w21-t4",
+      "weekId": "w21",
+      "title": "DSA: solve 5 Company-tagged Medium/Hard revision problems",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w21-t5",
+      "weekId": "w21",
+      "title": "Trace & debug failure cases when LLM outputs malformed tool arguments",
+      "type": "practice",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "ai"
+    },
+    {
+      "id": "w21-t6",
+      "weekId": "w21",
+      "title": "Sunday revision & Agent tool-calling design + DSA mock test",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w22-t1",
+      "weekId": "w22",
+      "title": "Workflows: study multi-step agent graphs (planner -> executor -> verifier)",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "ai"
+    },
+    {
+      "id": "w22-t2",
+      "weekId": "w22",
+      "title": "Workflows: add retries, fallback models & human-in-the-loop checkpoints",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "ai"
+    },
+    {
+      "id": "w22-t3",
+      "weekId": "w22",
+      "title": "Build a multi-step research/code-helper workflow with trace logging",
+      "type": "build",
+      "estMinutes": 150,
+      "order": 3,
+      "track": "ai"
+    },
+    {
+      "id": "w22-t4",
+      "weekId": "w22",
+      "title": "DSA: solve 5 blind-75 style mixed interview problems",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w22-t5",
+      "weekId": "w22",
+      "title": "Write automated eval checks for multi-step workflow completion accuracy",
+      "type": "practice",
+      "estMinutes": 75,
+      "order": 5,
+      "track": "ai"
+    },
+    {
+      "id": "w22-t6",
+      "weekId": "w22",
+      "title": "Sunday revision & System Design for AI Apps mock session",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w23-t1",
+      "weekId": "w23",
+      "title": "Docker: write multi-stage Dockerfile & docker-compose for React + FastAPI",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 1,
+      "track": "devops"
+    },
+    {
+      "id": "w23-t2",
+      "weekId": "w23",
+      "title": "Deployment: configure env vars, CORS, healthchecks & cloud hosting",
+      "type": "study",
+      "estMinutes": 90,
+      "order": 2,
+      "track": "devops"
+    },
+    {
+      "id": "w23-t3",
+      "weekId": "w23",
+      "title": "Deploy your AI app publicly (Render/Railway/Fly + Vercel/Firebase Hosting)",
+      "type": "build",
+      "estMinutes": 180,
+      "order": 3,
+      "track": "devops"
+    },
+    {
+      "id": "w23-t4",
+      "weekId": "w23",
+      "title": "DSA: solve 5 timed interview problems focusing on clean optimal code",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 4,
+      "track": "dsa"
+    },
+    {
+      "id": "w23-t5",
+      "weekId": "w23",
+      "title": "Verify production logs, error handling & cold-start latency on phone",
+      "type": "practice",
+      "estMinutes": 60,
+      "order": 5,
+      "track": "devops"
+    },
+    {
+      "id": "w23-t6",
+      "weekId": "w23",
+      "title": "Sunday revision & Deployment + CI/CD checklist review",
+      "type": "revise",
+      "estMinutes": 90,
+      "order": 6,
+      "track": "general"
+    },
+    {
+      "id": "w24-t1",
+      "weekId": "w24",
+      "title": "Capstone: finalize UI polish, empty states & sample prompts on live AI app",
+      "type": "build",
+      "estMinutes": 150,
+      "order": 1,
+      "track": "ai"
+    },
+    {
+      "id": "w24-t2",
+      "weekId": "w24",
+      "title": "Portfolio: update GitHub profile, pinned repos, live links & resume bullets",
+      "type": "build",
+      "estMinutes": 120,
+      "order": 2,
+      "track": "devops"
+    },
+    {
+      "id": "w24-t3",
+      "weekId": "w24",
+      "title": "DSA: clear remaining Revisit queue questions & review top patterns",
+      "type": "practice",
+      "estMinutes": 120,
+      "order": 3,
+      "track": "dsa"
+    },
+    {
+      "id": "w24-t4",
+      "weekId": "w24",
+      "title": "Record a 2-min walkthrough video/GIF for your flagship AI project",
+      "type": "build",
+      "estMinutes": 60,
+      "order": 4,
+      "track": "general"
+    },
+    {
+      "id": "w24-t5",
+      "weekId": "w24",
+      "title": "Run full mock interview (1 DSA + 1 ML/RAG architecture deep-dive)",
+      "type": "revise",
+      "estMinutes": 120,
+      "order": 5,
+      "track": "general"
+    },
+    {
+      "id": "w24-t6",
+      "weekId": "w24",
+      "title": "Sunday celebration review: reflect on 24-week journey & next career steps",
+      "type": "revise",
+      "estMinutes": 60,
+      "order": 6,
+      "track": "general"
+    }
+  ]
+}

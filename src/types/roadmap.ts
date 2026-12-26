@@ -82,6 +82,13 @@ export interface SeedTask {
   estMinutes: number;
   order: number;
   track?: TaskTrack;
+  resourceLink?: string;
+  lectureNo?: number;
+  durationMin?: number;
+  source?: 'codehelp-java';
+  preCompleted?: boolean;
+  a2zSection?: string;
+  quizTopic?: string;
 }
 
 export interface SeedWeek {
@@ -208,6 +215,12 @@ export interface RoadmapTaskDoc {
   resourceLink: string;
   track?: TaskTrack;
   legacy?: boolean;
+  preCompleted?: boolean;
+  lectureNo?: number;
+  durationMin?: number;
+  source?: 'codehelp-java';
+  a2zSection?: string;
+  quizTopic?: string;
   isCustom?: boolean;
   userEdited?: boolean;
   plannedForDate?: string | null; // yyyy-MM-dd when pinned for today

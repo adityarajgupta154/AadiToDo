@@ -96,7 +96,7 @@ export function extractSmartQuizSuggestions(
   for (const task of prioritized) {
     if (suggestions.length >= maxSuggestions) break;
     const track = resolveTaskTrack(task);
-    if (track !== 'java') continue;
+    if (track !== 'java' && !task.quizTopic) continue;
 
     const language: QuizLanguage = 'java';
     const topics = getTopicsForLanguage(language);
@@ -105,6 +105,20 @@ export function extractSmartQuizSuggestions(
 
     let bestTopic: QuizTopicMeta | null = null;
     let bestScore = 0;
+
+    if (task.quizTopic) {
+      const explicit = topics.find((t) => t.id === task.quizTopic);
+      if (explicit && !seenTopics.has(explicit.id)) {
+        seenTopics.add(explicit.id);
+        suggestions.push({
+          language,
+          topicId: explicit.id,
+          topicName: explicit.name,
+          reasonTaskTitle: task.title,
+        });
+        continue;
+      }
+    }
 
     for (const topic of topics) {
       let score = 0;

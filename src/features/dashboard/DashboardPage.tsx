@@ -109,12 +109,13 @@ export function DashboardPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="info">What&apos;s New · v{ROADMAP_VERSION}</Badge>
                 <span className="font-display text-sm font-extrabold text-ink sm:text-base">
-                  Python added from Week 2
+                  Playlist added from Week 2
                 </span>
               </div>
               <p className="text-xs text-ink-muted">
-                12 beginner Python tasks were added across Weeks 2–4 alongside Java &amp; DSA. Your
-                existing tasks, notes, streak, XP, badges, and Weeks 5–8 are 100% untouched.
+                CodeHelp Java playlist lectures (with Watch links &amp; practice clusters) now run
+                from Week 2 onwards. Week 1, Python, React, ML, AI, streak, XP, and badges are 100%
+                protected.
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Link to="/week/2" onClick={handleDismissWhatsNew}>

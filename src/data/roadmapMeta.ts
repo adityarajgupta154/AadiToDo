@@ -7,7 +7,7 @@ import type {
   TimetableEntry,
 } from '@/types';
 
-export const ROADMAP_VERSION = 4;
+export const ROADMAP_VERSION = 5;
 
 export const HEADER_TEXTS: HeaderTexts = {
   eyebrow: 'B.TECH CSE • 6 MONTH CAREER ROADMAP',

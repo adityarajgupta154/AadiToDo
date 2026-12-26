@@ -1,4 +1,11 @@
-import { ROADMAP_VERSION, SEED_TASKS, SEED_WEEKS } from '@/data/roadmap';
+import {
+  CODEHELP_SCHEDULE,
+  PL1_KEPT_BASE_TASKS,
+  PL1_REPLACED_SEED_IDS,
+  ROADMAP_VERSION,
+  SEED_TASKS,
+  SEED_WEEKS,
+} from '@/data/roadmap';
 import { OLD_V1_WEEK_TITLES } from '@/data/roadmapLegacyV1';
 import { getFirestoreDb } from '@/lib/firebaseDb';
 import type {
@@ -788,6 +795,281 @@ const PYTHON_BASICS_ID_SET = new Set<string>(PYTHON_BASICS_TASK_IDS);
 
 export function hasLegacyJsTasks(tasks: RoadmapTaskDoc[]): boolean {
   return tasks.some((t) => isJsSeedTask(t));
+}
+
+export function isMissingPythonBasicsTasks(tasks: RoadmapTaskDoc[]): boolean {
+  const ids = new Set(tasks.map((t) => t.id));
+  return PYTHON_BASICS_TASK_IDS.some((id) => !ids.has(id));
+}
+
+const PRE_PL1_REPLACED_META: Record<string, { title: string; estMinutes: number }> = {
+  'w2-t1': { title: 'Java: learn methods, pass-by-value, 1D/2D arrays & StringBuilder', estMinutes: 90 },
+  'w2-t2': { title: 'Java: write 5 programs on array traversal, matrix & string manipulation', estMinutes: 120 },
+  'w2-t5': { title: 'Code review: refactor Week 1-2 solutions into clean helper methods', estMinutes: 60 },
+  'w3-t1': { title: 'Java OOP: study classes, objects, constructors & access modifiers', estMinutes: 90 },
+  'w3-t2': { title: 'Java OOP: learn inheritance, polymorphism, encapsulation & abstraction', estMinutes: 105 },
+  'w3-t3': { title: 'Java OOP: build 5 mini programs (BankAccount, Shape hierarchy, etc.)', estMinutes: 120 },
+  'w4-t1': { title: 'DSA: master Big-O time & space complexity with recursion tree basics', estMinutes: 90 },
+  'w5-t1': { title: 'DSA: study Singly & Doubly Linked Lists (pointers, fast/slow)', estMinutes: 90 },
+  'w6-t1': { title: 'DSA: study Stack, Queue, Monotonic Stack & Circular Queue patterns', estMinutes: 90 },
+  'w7-t1': { title: 'DSA: master Binary Search on arrays & Binary Search on answer space', estMinutes: 90 },
+  'w8-t1': { title: 'DSA: study Binary Trees (DFS/BFS traversals) & BST operations', estMinutes: 105 },
+};
+
+export interface CodehelpPlaylistMigrationPlan {
+  targetVersion: number;
+  previousVersion: number;
+  ops: MigrationOp[];
+  removableTasks: RoadmapTaskDoc[];
+  legacyKeepTasks: RoadmapTaskDoc[];
+  deletedTaskIds: string[];
+  legacyFlagTaskIds: string[];
+  addedTaskIds: string[];
+  skippedTaskIds: string[];
+  preCompletedTaskIds: string[];
+  finishedUpToLecture: number | null;
+}
+
+export function planCodehelpPlaylistMigration(params: {
+  previousVersion: number;
+  existingTasks: RoadmapTaskDoc[];
+  /** IDs of removable old tasks ticked for deletion in the modal. Undefined = all removable tasks. */
+  selectedDeleteIds?: string[];
+  /** Pre-mark scheduled lectures 0..N as done: true, preCompleted: true, completedAt: null. */
+  finishedUpToLecture?: number | null;
+}): CodehelpPlaylistMigrationPlan {
+  const {
+    previousVersion,
+    existingTasks,
+    selectedDeleteIds,
+    finishedUpToLecture = null,
+  } = params;
+
+  const existingById = new Map(existingTasks.map((t) => [t.id, t]));
+  const ops: MigrationOp[] = [];
+  const removableTasks: RoadmapTaskDoc[] = [];
+  const legacyKeepTasks: RoadmapTaskDoc[] = [];
+  const deletedTaskIds: string[] = [];
+  const legacyFlagTaskIds: string[] = [];
+  const addedTaskIds: string[] = [];
+  const skippedTaskIds: string[] = [];
+  const preCompletedTaskIds: string[] = [];
+
+  for (const id of PL1_REPLACED_SEED_IDS) {
+    const existing = existingById.get(id);
+    if (!existing) continue;
+    // Never touch user-created or user-edited tasks
+    if (existing.isCustom || existing.userEdited) continue;
+    const oldMeta = PRE_PL1_REPLACED_META[id];
+    const hasActivity =
+      existing.done ||
+      existing.notes.trim().length > 0 ||
+      (existing.timeSpentMin ?? 0) > 0;
+    const isUnmodified =
+      oldMeta !== undefined &&
+      existing.title.trim() === oldMeta.title.trim() &&
+      existing.estMinutes === oldMeta.estMinutes;
+
+    if (!hasActivity && isUnmodified) {
+      removableTasks.push(existing);
+    } else if (!existing.legacy) {
+      legacyKeepTasks.push(existing);
+    }
+  }
+
+  const deleteSet =
+    selectedDeleteIds !== undefined
+      ? new Set(selectedDeleteIds)
+      : new Set(removableTasks.map((t) => t.id));
+
+  for (const t of removableTasks) {
+    if (deleteSet.has(t.id)) {
+      ops.push({ kind: 'deleteTask', id: t.id });
+      deletedTaskIds.push(t.id);
+    } else if (!t.legacy) {
+      ops.push({ kind: 'updateTask', id: t.id, patch: { legacy: true } });
+      legacyFlagTaskIds.push(t.id);
+      legacyKeepTasks.push(t);
+    }
+  }
+
+  for (const t of legacyKeepTasks) {
+    if (!t.legacy && !legacyFlagTaskIds.includes(t.id)) {
+      ops.push({ kind: 'updateTask', id: t.id, patch: { legacy: true } });
+      legacyFlagTaskIds.push(t.id);
+    }
+  }
+
+  // Strictly additive creation for CodeHelp scheduled tasks (never overwrite existing IDs)
+  const validCutoff =
+    typeof finishedUpToLecture === 'number' && Number.isFinite(finishedUpToLecture) && finishedUpToLecture >= 0
+      ? Math.floor(finishedUpToLecture)
+      : null;
+
+  for (const seed of CODEHELP_SCHEDULE.tasks) {
+    if (existingById.has(seed.id)) {
+      skippedTaskIds.push(seed.id);
+      continue;
+    }
+    const shouldPreComplete =
+      validCutoff !== null &&
+      typeof seed.lectureNo === 'number' &&
+      seed.lectureNo <= validCutoff;
+
+    ops.push({
+      kind: 'setTask',
+      id: seed.id,
+      mergeFalseOnly: true,
+      data: {
+        weekId: seed.weekId,
+        title: seed.title,
+        type: seed.type,
+        estMinutes: seed.estMinutes,
+        order: seed.order,
+        done: shouldPreComplete,
+        completedAt: null,
+        notes: seed.defaultNotes ?? '',
+        timeSpentMin: 0,
+        resourceLink: seed.resourceLink ?? '',
+        track: seed.track ?? 'java',
+        ...(typeof seed.lectureNo === 'number' ? { lectureNo: seed.lectureNo } : {}),
+        ...(typeof seed.durationMin === 'number' ? { durationMin: seed.durationMin } : {}),
+        ...(seed.source ? { source: seed.source } : {}),
+        ...(seed.a2zSection ? { a2zSection: seed.a2zSection } : {}),
+        ...(seed.quizTopic ? { quizTopic: seed.quizTopic } : {}),
+        isCustom: false,
+        userEdited: false,
+        legacy: false,
+        preCompleted: shouldPreComplete,
+      },
+    });
+    addedTaskIds.push(seed.id);
+    if (shouldPreComplete) preCompletedTaskIds.push(seed.id);
+  }
+
+  // Ensure kept base tasks count is never touched (safety invariant reference)
+  void PL1_KEPT_BASE_TASKS;
+
+  return {
+    targetVersion: ROADMAP_VERSION,
+    previousVersion,
+    ops,
+    removableTasks,
+    legacyKeepTasks,
+    deletedTaskIds,
+    legacyFlagTaskIds,
+    addedTaskIds,
+    skippedTaskIds,
+    preCompletedTaskIds,
+    finishedUpToLecture: validCutoff,
+  };
+}
+
+export async function runCodehelpPlaylistMigrationWithAdapter(
+  adapter: MigrationPersistenceAdapter,
+  options: {
+    batchSize?: number;
+    selectedDeleteIds?: string[];
+    finishedUpToLecture?: number | null;
+  } = {}
+): Promise<{
+  migrated: boolean;
+  plan: CodehelpPlaylistMigrationPlan;
+  journal: MigrationJournalDoc;
+}> {
+  const batchSize = Math.min(
+    MAX_MIGRATION_BATCH_OPS,
+    Math.max(1, options.batchSize ?? MAX_MIGRATION_BATCH_OPS)
+  );
+  const state = await adapter.readState();
+  const plan = planCodehelpPlaylistMigration({
+    previousVersion: state.previousVersion,
+    existingTasks: state.existingTasks,
+    selectedDeleteIds: options.selectedDeleteIds,
+    finishedUpToLecture: options.finishedUpToLecture,
+  });
+
+  const nowIso = () => new Date().toISOString();
+  const startedAt =
+    state.existingJournal?.status === 'failed' || state.existingJournal?.status === 'in_progress'
+      ? state.existingJournal.startedAt
+      : nowIso();
+
+  if (state.previousVersion >= ROADMAP_VERSION && plan.ops.length === 0) {
+    const noopJournal: MigrationJournalDoc = state.existingJournal ?? {
+      status: 'completed',
+      targetVersion: ROADMAP_VERSION,
+      previousVersion: state.previousVersion,
+      totalOps: 0,
+      appliedOps: 0,
+      addedCount: 0,
+      updatedCount: 0,
+      deletedCount: 0,
+      legacyCount: plan.legacyFlagTaskIds.length,
+      startedAt,
+      updatedAt: nowIso(),
+      errorMessage: null,
+    };
+    return { migrated: false, plan, journal: noopJournal };
+  }
+
+  let appliedOps = 0;
+  const journal: MigrationJournalDoc = {
+    status: 'in_progress',
+    targetVersion: ROADMAP_VERSION,
+    previousVersion: state.previousVersion,
+    totalOps: plan.ops.length,
+    appliedOps: 0,
+    addedCount: plan.addedTaskIds.length,
+    updatedCount: plan.legacyFlagTaskIds.length,
+    deletedCount: plan.deletedTaskIds.length,
+    legacyCount: plan.legacyKeepTasks.length,
+    startedAt,
+    updatedAt: nowIso(),
+    errorMessage: null,
+  };
+
+  await adapter.writeJournal(journal);
+
+  const chunks = chunkOperations(plan.ops, batchSize);
+  try {
+    for (const chunk of chunks) {
+      await adapter.commitBatch(chunk);
+      appliedOps += chunk.length;
+      journal.appliedOps = appliedOps;
+      journal.updatedAt = nowIso();
+      await adapter.writeJournal(journal);
+    }
+
+    await adapter.setUserRoadmapVersion(ROADMAP_VERSION);
+    journal.status = 'completed';
+    journal.updatedAt = nowIso();
+    await adapter.writeJournal(journal);
+    return { migrated: true, plan, journal };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'CodeHelp playlist migration failed.';
+    journal.status = 'failed';
+    journal.updatedAt = nowIso();
+    journal.errorMessage = message.slice(0, 1900);
+    try {
+      await adapter.writeJournal(journal);
+    } catch {
+      // Preserve primary failure
+    }
+    throw err;
+  }
+}
+
+export async function applyCodehelpPlaylist(
+  uid: string,
+  options: { selectedDeleteIds?: string[]; finishedUpToLecture?: number | null } = {}
+): Promise<{
+  migrated: boolean;
+  plan: CodehelpPlaylistMigrationPlan;
+  journal: MigrationJournalDoc;
+}> {
+  const adapter = await createFirestoreMigrationAdapter(uid);
+  return runCodehelpPlaylistMigrationWithAdapter(adapter, options);
 }
 
 export interface PythonBasicsPlan {

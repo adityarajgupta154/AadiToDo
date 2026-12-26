@@ -10,6 +10,7 @@ import {
   useQuizAttempts,
   useRewards,
   useRoadmapMetrics,
+  useTasks,
 } from '@/hooks/useRoadmapData';
 import type { EarnedBadgeDoc } from '@/types';
 import {
@@ -32,11 +33,17 @@ export interface GamificationSummary {
 
 export function useGamificationStats(): GamificationSummary {
   const { loading, overall, dsaSolvedCount, streaks, weekStatus } = useRoadmapMetrics();
+  const { tasks } = useTasks();
   const { questions } = useLeetCode();
   const rewards = useRewards();
   const { projects } = useProjects();
   const { badges, badgesReady, recentlyUnlockedBadgeIds } = useBadges();
   const quizAttempts = useQuizAttempts();
+  const preCompletedCount = useMemo(
+    () => tasks.filter((t) => t.done && t.preCompleted).length,
+    [tasks]
+  );
+  const xpEligibleTasksDone = Math.max(0, overall.done - preCompletedCount);
   const a2zProgressBySection = useA2zStore((s) => s.progressBySection);
   const a2zCustomBySection = useA2zCustomStore((s) => s.customBySection);
   const [a2zLevelMap, setA2zLevelMap] = useState<Map<string, A2zDifficultyLevel | undefined> | null>(null);
@@ -164,7 +171,7 @@ export function useGamificationStats(): GamificationSummary {
 
   const stats: GamificationMetricsInput = useMemo(
     () => ({
-      tasksDone: overall.done,
+      tasksDone: xpEligibleTasksDone,
       dsaSolved: dsaSolvedCount,
       dsaEasy: dsaCounts.easy,
       dsaMedium: dsaCounts.medium,
@@ -185,13 +192,13 @@ export function useGamificationStats(): GamificationSummary {
       dsaCounts.hard,
       dsaCounts.medium,
       dsaSolvedCount,
-      overall.done,
       projectsDone,
       quizCounts.high,
       quizCounts.perfect,
       streaks.currentStreak,
       streaks.longestStreak,
       weeksDone,
+      xpEligibleTasksDone,
     ]
   );
 

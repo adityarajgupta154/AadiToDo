@@ -156,6 +156,12 @@ service cloud.firestore {
           'resourceLink',
           'track',
           'legacy',
+          'preCompleted',
+          'lectureNo',
+          'durationMin',
+          'source',
+          'a2zSection',
+          'quizTopic',
           'isCustom',
           'userEdited',
           'plannedForDate',
@@ -185,6 +191,12 @@ service cloud.firestore {
         && isStr(d.resourceLink, 2000)
         && (!('track' in d) || d.track in ['java', 'dsa', 'js', 'python', 'react', 'ml', 'ai', 'devops', 'general'])
         && (!('legacy' in d) || d.legacy is bool)
+        && (!('preCompleted' in d) || d.preCompleted is bool)
+        && (!('lectureNo' in d) || d.lectureNo == null || (d.lectureNo is int && d.lectureNo >= 0 && d.lectureNo <= 10000))
+        && (!('durationMin' in d) || d.durationMin == null || (d.durationMin is number && d.durationMin >= 0 && d.durationMin <= 10000))
+        && (!('source' in d) || d.source == null || d.source in ['codehelp-java'])
+        && isOptStr(d, 'a2zSection', 80)
+        && isOptStr(d, 'quizTopic', 80)
         && (!('isCustom' in d) || d.isCustom is bool)
         && (!('userEdited' in d) || d.userEdited is bool)
         && isOptStr(d, 'plannedForDate', 32)

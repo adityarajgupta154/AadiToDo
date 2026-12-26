@@ -11,7 +11,9 @@ import {
   Play,
   Save,
   Trash2,
+  Youtube,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import {
   Badge,
   BottomSheet,
@@ -298,6 +300,7 @@ export function WeekTaskRow({
             <Badge variant={TYPE_BADGE[task.type]}>{task.type}</Badge>
             <Badge variant="default">{task.estMinutes}m</Badge>
             {task.legacy && <Badge variant="default">Legacy</Badge>}
+            {task.preCompleted && <Badge variant="default">Pre-done</Badge>}
 
             {task.timeSpentMin > 0 && (
               <Badge variant="info">
@@ -307,7 +310,35 @@ export function WeekTaskRow({
             )}
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
+            {typeof task.lectureNo === 'number' && task.resourceLink && (
+              <button
+                type="button"
+                title="Watch on YouTube"
+                aria-label={`Watch on YouTube: Lecture ${task.lectureNo}`}
+                data-testid={`task-watch-btn-${task.id}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.open(task.resourceLink, '_blank', 'noopener,noreferrer');
+                }}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border border-red-500/35 bg-red-50 px-2.5 text-xs font-extrabold text-red-700 transition-colors hover:bg-red-600 hover:text-white dark:bg-red-950/35 dark:text-red-300 dark:hover:bg-red-600 dark:hover:text-white sm:min-h-[34px] sm:min-w-[34px] sm:text-[11px]"
+              >
+                <Youtube className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                <span>Watch</span>
+              </button>
+            )}
+            {task.a2zSection && (
+              <Link
+                to={`/roadmap/a2z#${task.a2zSection}`}
+                title="Open A2Z section"
+                aria-label={`Open A2Z section ${task.a2zSection}`}
+                data-testid={`task-a2z-link-${task.id}`}
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-indigo-500/30 bg-indigo-50 px-2.5 text-xs font-extrabold text-indigo-700 transition-colors hover:bg-indigo-600 hover:text-white dark:bg-indigo-950/35 dark:text-indigo-300 sm:min-h-[34px] sm:text-[11px]"
+              >
+                <span>A2Z</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </Link>
+            )}
             {!task.done && (
               <button
                 type="button"

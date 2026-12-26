@@ -16,6 +16,7 @@ import {
   WEEKLY_TIMETABLE,
   getWeeksByMonth,
 } from './roadmapMeta';
+import { scheduleCodehelpPlaylist } from './playlists/schedule';
 
 export {
   GOAL_STRIP,
@@ -54,7 +55,7 @@ function createTasks(weekId: string, entries: TaskTuple[]): SeedTask[] {
 // Metadata constants (HEADER_TEXTS, GOAL_STRIP, WEEKLY_TIMETABLE, SEED_MONTHS, SEED_WEEKS)
 // now live in `./roadmapMeta` so UI routes avoid bundling 170+ seed tasks upfront.
 
-export const SEED_TASKS: SeedTask[] = [
+const BASE_SEED_TASKS: SeedTask[] = [
   // Month 1
   ...createTasks('w1', [
     ['w1-t1', 'Java: study variables, primitive data types, and operators', 'study', 90, 'java'],
@@ -268,6 +269,48 @@ export const SEED_TASKS: SeedTask[] = [
     ['w24-t5', 'Run full mock interview (1 DSA + 1 ML/RAG architecture deep-dive)', 'revise', 120, 'general'],
     ['w24-t6', 'Sunday celebration review: reflect on 24-week journey & next career steps', 'revise', 60, 'general'],
   ]),
+];
+
+/** Pre-PL1 tasks in W2–W24 replaced by the CodeHelp Java playlist (all Java tasks + DSA study tasks). */
+export const PL1_REPLACED_SEED_IDS: ReadonlySet<string> = new Set(
+  BASE_SEED_TASKS.filter(
+    (t) => t.weekId !== 'w1' && (t.track === 'java' || (t.track === 'dsa' && t.type === 'study'))
+  ).map((t) => t.id)
+);
+
+export const PL1_KEPT_BASE_TASKS: SeedTask[] = BASE_SEED_TASKS.filter(
+  (t) => !PL1_REPLACED_SEED_IDS.has(t.id)
+);
+
+const EXISTING_MAX_ORDER_BY_WEEK: Record<string, number> = {};
+for (const t of PL1_KEPT_BASE_TASKS) {
+  EXISTING_MAX_ORDER_BY_WEEK[t.weekId] = Math.max(
+    EXISTING_MAX_ORDER_BY_WEEK[t.weekId] ?? 0,
+    t.order
+  );
+}
+
+export const CODEHELP_SCHEDULE = scheduleCodehelpPlaylist({
+  existingMaxOrderByWeek: EXISTING_MAX_ORDER_BY_WEEK,
+});
+
+export const SEED_TASKS: SeedTask[] = [
+  ...PL1_KEPT_BASE_TASKS,
+  ...CODEHELP_SCHEDULE.tasks.map((t) => ({
+    id: t.id,
+    weekId: t.weekId,
+    title: t.title,
+    type: t.type,
+    estMinutes: t.estMinutes,
+    order: t.order,
+    track: t.track,
+    ...(t.resourceLink ? { resourceLink: t.resourceLink } : {}),
+    ...(typeof t.lectureNo === 'number' ? { lectureNo: t.lectureNo } : {}),
+    ...(typeof t.durationMin === 'number' ? { durationMin: t.durationMin } : {}),
+    ...(t.source ? { source: t.source } : {}),
+    ...(t.a2zSection ? { a2zSection: t.a2zSection } : {}),
+    ...(t.quizTopic ? { quizTopic: t.quizTopic } : {}),
+  })),
 ];
 
 export const KEY_PROJECTS: SeedProject[] = [
