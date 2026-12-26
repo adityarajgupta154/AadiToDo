@@ -137,8 +137,8 @@ describe('Task R1 — v3 Safe JavaScript-Removal Migration', () => {
     await vite?.close();
   });
 
-  it('has zero JS tasks or js track values in the new v3 seed data', () => {
-    assert.equal(ROADMAP_VERSION, 3);
+  it('has zero JS tasks or js track values in the current seed data', () => {
+    assert.equal(ROADMAP_VERSION, 4);
     assert.equal(SEED_TASKS.some((t) => /^w\d+-js-\d+/i.test(t.id)), false);
     assert.equal(SEED_TASKS.some((t) => t.track === 'js'), false);
     assert.equal(SEED_TASKS.some((t) => /\b(javascript|vanilla js)\b/i.test(t.title)), false);
@@ -298,7 +298,7 @@ describe('Task R1 — v3 Safe JavaScript-Removal Migration', () => {
     const res1 = await runRoadmapMigrationWithAdapter('2026-12-21', harness.adapter);
     assert.equal(res1.migrated, true);
     const snap = harness.snapshot();
-    assert.equal(snap.roadmapVersion, 3);
+    assert.equal(snap.roadmapVersion, 4);
     assert.equal(snap.tasks.some((t) => t.id === 'w1-js-01'), false);
     assert.ok(snap.tasks.some((t) => t.id === 'custom-js-note'), 'Custom JS task preserved when unchecked');
     const javaTask = snap.tasks.find((t) => t.id === 'w1-t1');
@@ -384,7 +384,7 @@ describe('Task R1 — v3 Safe JavaScript-Removal Migration', () => {
       batchSize: 10,
     });
     assert.equal(resumed.migrated, true);
-    assert.equal(harness.snapshot().roadmapVersion, 3);
+    assert.equal(harness.snapshot().roadmapVersion, 4);
     assert.equal(harness.snapshot().journal?.status, 'completed');
     assert.equal(harness.snapshot().tasks.some((t) => t.id === 'w1-js-01'), false);
     assert.equal(harness.snapshot().tasks.find((t) => t.id === 'w1-t1')?.notes, 'Safe!');

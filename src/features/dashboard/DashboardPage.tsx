@@ -109,23 +109,22 @@ export function DashboardPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="info">What&apos;s New · v{ROADMAP_VERSION}</Badge>
                 <span className="font-display text-sm font-extrabold text-ink sm:text-base">
-                  Roadmap Updated: JavaScript Removed
+                  Python added from Week 2
                 </span>
               </div>
               <p className="text-xs text-ink-muted">
-                JavaScript learning tasks, quizzes, and resources have been cleanly removed so your
-                plan focuses on Java, DSA, Python, React, ML, and AI. Your streak, XP, badges, and
-                non-JS progress are 100% preserved.
+                12 beginner Python tasks were added across Weeks 2–4 alongside Java &amp; DSA. Your
+                existing tasks, notes, streak, XP, badges, and Weeks 5–8 are 100% untouched.
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <Link to="/week/1" onClick={handleDismissWhatsNew}>
+                <Link to="/week/2" onClick={handleDismissWhatsNew}>
                   <Button
                     type="button"
                     size="sm"
                     variant="primary"
                     rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
                   >
-                    Open Week 1
+                    Open Week 2
                   </Button>
                 </Link>
                 <Button type="button" size="sm" variant="ghost" onClick={handleDismissWhatsNew}>

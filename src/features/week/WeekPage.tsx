@@ -161,7 +161,7 @@ export function WeekPage() {
   const tasks = tasksByWeek[weekId] ?? [];
   const prog = weekProgress[weekId] ?? { done: 0, total: 0, percent: 0 };
   const [pourPulseKey, setPourPulseKey] = useState(0);
-  const [trackFilter, setTrackFilter] = useState<'all' | 'java' | 'dsa'>('all');
+  const [trackFilter, setTrackFilter] = useState<'all' | 'java' | 'dsa' | 'python'>('all');
   const status = weekStatus[weekId] ?? 'Upcoming';
 
   const trackProgressSummary = (['java', 'dsa', 'python', 'react', 'ml', 'ai', 'devops', 'general'] as TaskTrack[])
@@ -177,6 +177,11 @@ export function WeekPage() {
       };
     })
     .filter((item): item is NonNullable<typeof item> => item !== null);
+
+  const weekTrackFilterOptions: Array<{ id: 'all' | 'java' | 'dsa' | 'python'; label: string }> =
+    trackProgressSummary.some((item) => item.track === 'python')
+      ? [...CORE_TRACK_FILTER_OPTIONS, { id: 'python', label: 'Python' }]
+      : CORE_TRACK_FILTER_OPTIONS;
 
   const filteredTasks =
     trackFilter === 'all'
@@ -617,7 +622,7 @@ export function WeekPage() {
                   role="group"
                   aria-label="Filter week tasks by track"
                 >
-                  {CORE_TRACK_FILTER_OPTIONS.map((opt) => {
+                  {weekTrackFilterOptions.map((opt) => {
                     const active = trackFilter === opt.id;
                     return (
                       <button

@@ -71,6 +71,10 @@ export const SEED_TASKS: SeedTask[] = [
     ['w2-t4', 'DSA: implement linear search, second-largest & prefix sum from scratch', 'practice', 90, 'dsa'],
     ['w2-t5', 'Code review: refactor Week 1-2 solutions into clean helper methods', 'revise', 60, 'java'],
     ['w2-t6', 'Sunday revision & timed 2-problem array mock test', 'revise', 90, 'general'],
+    ['w2-py-01', 'Python: install Python 3 + VS Code, run first script & REPL, Python vs Java (dynamic typing, indentation, no semicolons)', 'study', 45, 'python'],
+    ['w2-py-02', 'Python: variables, data types (int/float/str/bool), type conversion, input() & print() with f-strings', 'study', 45, 'python'],
+    ['w2-py-03', 'Python: operators (arithmetic, comparison, logical, //, %, **) + write 5 small programs (calculator, even/odd, swap, simple interest, area)', 'practice', 60, 'python'],
+    ['w2-py-04', 'Python: make a Java vs Python syntax cheat-sheet (types, printing, input, operators)', 'revise', 30, 'python'],
   ]),
   ...createTasks('w3', [
     ['w3-t1', 'Java OOP: study classes, objects, constructors & access modifiers', 'study', 90, 'java'],
@@ -79,12 +83,20 @@ export const SEED_TASKS: SeedTask[] = [
     ['w3-t4', 'DSA: solve 8 string problems (palindrome, anagram, longest prefix)', 'practice', 150, 'dsa'],
     ['w3-t5', 'DSA: revisit 3 missed array problems from Week 2 without hints', 'practice', 75, 'dsa'],
     ['w3-t6', 'Sunday revision & OOP concepts + string coding mock test', 'revise', 90, 'general'],
+    ['w3-py-01', 'Python: if/elif/else, nested conditions, truthy/falsy values', 'study', 45, 'python'],
+    ['w3-py-02', 'Python: for (range) & while loops, break/continue, nested loops', 'study', 45, 'python'],
+    ['w3-py-03', 'Python: solve 6 programs (table, factorial, prime check, fibonacci, reverse a number, star pattern)', 'practice', 60, 'python'],
+    ['w3-py-04', 'Python: functions (def, parameters, default arguments, return values, scope basics)', 'study', 30, 'python'],
   ]),
   ...createTasks('w4', [
     ['w4-t1', 'DSA: master Big-O time & space complexity with recursion tree basics', 'study', 90, 'dsa'],
     ['w4-t4', 'DSA: solve 8 mixed Arrays + Strings problems on LeetCode', 'practice', 150, 'dsa'],
     ['w4-t5', 'Analyze time & space complexity of all Month 1 solved problems', 'revise', 75, 'dsa'],
     ['w4-t6', 'Sunday Month 1 grand revision + 60-min timed DSA mock test', 'revise', 120, 'general'],
+    ['w4-py-01', 'Python: strings (indexing, slicing, common methods, f-strings) + palindrome/anagram check', 'study', 45, 'python'],
+    ['w4-py-02', 'Python: lists & tuples basics (indexing, append/pop/sort, slicing, loops over lists)', 'study', 45, 'python'],
+    ['w4-py-03', 'Python: dictionaries & sets basics (add/update/delete, iterate, frequency count, set operations)', 'study', 45, 'python'],
+    ['w4-py-04', 'Python: mini programs (word counter, contact book with dict, unique elements, list statistics)', 'practice', 45, 'python'],
   ]),
 
   // Month 2

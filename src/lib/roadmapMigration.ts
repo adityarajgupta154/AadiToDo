@@ -769,6 +769,214 @@ async function createFirestoreMigrationAdapter(uid: string): Promise<MigrationPe
   };
 }
 
+export const PYTHON_BASICS_TASK_IDS = [
+  'w2-py-01',
+  'w2-py-02',
+  'w2-py-03',
+  'w2-py-04',
+  'w3-py-01',
+  'w3-py-02',
+  'w3-py-03',
+  'w3-py-04',
+  'w4-py-01',
+  'w4-py-02',
+  'w4-py-03',
+  'w4-py-04',
+] as const;
+
+const PYTHON_BASICS_ID_SET = new Set<string>(PYTHON_BASICS_TASK_IDS);
+
+export function hasLegacyJsTasks(tasks: RoadmapTaskDoc[]): boolean {
+  return tasks.some((t) => isJsSeedTask(t));
+}
+
+export interface PythonBasicsPlan {
+  targetVersion: number;
+  previousVersion: number;
+  ops: Array<{ kind: 'setTask'; id: string; data: Omit<RoadmapTaskDoc, 'id'>; mergeFalseOnly: true }>;
+  addedTaskIds: string[];
+  skippedTaskIds: string[];
+  week2PastDeadline: boolean;
+  week2EndDate: string;
+}
+
+export function planPythonBasicsMigration(params: {
+  startDate: string;
+  previousVersion: number;
+  existingWeeks: RoadmapWeekDoc[];
+  existingTasks: RoadmapTaskDoc[];
+  todayKey?: string;
+}): PythonBasicsPlan {
+  const {
+    startDate,
+    previousVersion,
+    existingWeeks,
+    existingTasks,
+    todayKey = formatDateKey(new Date()),
+  } = params;
+
+  const existingIds = new Set(existingTasks.map((t) => t.id));
+  const ops: PythonBasicsPlan['ops'] = [];
+  const addedTaskIds: string[] = [];
+  const skippedTaskIds: string[] = [];
+
+  for (const seed of SEED_TASKS) {
+    if (!PYTHON_BASICS_ID_SET.has(seed.id)) continue;
+    if (existingIds.has(seed.id)) {
+      skippedTaskIds.push(seed.id);
+      continue;
+    }
+    ops.push({
+      kind: 'setTask',
+      id: seed.id,
+      mergeFalseOnly: true,
+      data: {
+        weekId: seed.weekId,
+        title: seed.title,
+        type: seed.type,
+        estMinutes: seed.estMinutes,
+        order: seed.order,
+        done: false,
+        completedAt: null,
+        notes: '',
+        timeSpentMin: 0,
+        resourceLink: '',
+        track: 'python',
+        isCustom: false,
+        userEdited: false,
+        legacy: false,
+      },
+    });
+    addedTaskIds.push(seed.id);
+  }
+
+  const w2 = existingWeeks.find((w) => w.id === 'w2');
+  const week2EndDate = w2?.endDate || computeWeekDates(startDate, 2).endDate;
+  const week2PastDeadline = Boolean(week2EndDate && todayKey > week2EndDate);
+
+  return {
+    targetVersion: ROADMAP_VERSION,
+    previousVersion,
+    ops,
+    addedTaskIds,
+    skippedTaskIds,
+    week2PastDeadline,
+    week2EndDate,
+  };
+}
+
+export async function runPythonBasicsMigrationWithAdapter(
+  startDate: string,
+  adapter: MigrationPersistenceAdapter,
+  options: { batchSize?: number; todayKey?: string } = {}
+): Promise<{ migrated: boolean; plan: PythonBasicsPlan; journal: MigrationJournalDoc }> {
+  const batchSize = Math.min(
+    MAX_MIGRATION_BATCH_OPS,
+    Math.max(1, options.batchSize ?? MAX_MIGRATION_BATCH_OPS)
+  );
+  const state = await adapter.readState();
+  const plan = planPythonBasicsMigration({
+    startDate,
+    previousVersion: state.previousVersion,
+    existingWeeks: state.existingWeeks,
+    existingTasks: state.existingTasks,
+    todayKey: options.todayKey,
+  });
+
+  const nowIso = () => new Date().toISOString();
+  const startedAt =
+    state.existingJournal?.status === 'failed' || state.existingJournal?.status === 'in_progress'
+      ? state.existingJournal.startedAt
+      : nowIso();
+
+  if (state.previousVersion >= ROADMAP_VERSION && plan.ops.length === 0) {
+    const noopJournal: MigrationJournalDoc = state.existingJournal ?? {
+      status: 'completed',
+      targetVersion: ROADMAP_VERSION,
+      previousVersion: state.previousVersion,
+      totalOps: 0,
+      appliedOps: 0,
+      addedCount: 0,
+      updatedCount: 0,
+      deletedCount: 0,
+      legacyCount: plan.skippedTaskIds.length,
+      startedAt,
+      updatedAt: nowIso(),
+      errorMessage: null,
+    };
+    return { migrated: false, plan, journal: noopJournal };
+  }
+
+  let appliedOps = 0;
+  const journal: MigrationJournalDoc = {
+    status: 'in_progress',
+    targetVersion: ROADMAP_VERSION,
+    previousVersion: state.previousVersion,
+    totalOps: plan.ops.length,
+    appliedOps: 0,
+    addedCount: plan.addedTaskIds.length,
+    updatedCount: 0,
+    deletedCount: 0,
+    legacyCount: plan.skippedTaskIds.length,
+    startedAt,
+    updatedAt: nowIso(),
+    errorMessage: null,
+  };
+
+  await adapter.writeJournal(journal);
+
+  const chunks = chunkOperations(plan.ops, batchSize);
+  try {
+    for (const chunk of chunks) {
+      await adapter.commitBatch(chunk);
+      appliedOps += chunk.length;
+      journal.appliedOps = appliedOps;
+      journal.updatedAt = nowIso();
+      await adapter.writeJournal(journal);
+    }
+
+    await adapter.setUserRoadmapVersion(ROADMAP_VERSION);
+    journal.status = 'completed';
+    journal.updatedAt = nowIso();
+    await adapter.writeJournal(journal);
+    return { migrated: true, plan, journal };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Python basics migration failed.';
+    journal.status = 'failed';
+    journal.updatedAt = nowIso();
+    journal.errorMessage = message.slice(0, 1900);
+    try {
+      await adapter.writeJournal(journal);
+    } catch {
+      // Preserve primary failure
+    }
+    throw err;
+  }
+}
+
+export async function addPythonBasics(
+  uid: string,
+  options: { startDate?: string; todayKey?: string } = {}
+): Promise<{ migrated: boolean; plan: PythonBasicsPlan; journal: MigrationJournalDoc }> {
+  const firestore = await getFirestoreDb();
+  if (!firestore) {
+    throw new Error('Firebase Firestore is not configured.');
+  }
+  let startDate = options.startDate;
+  if (!startDate) {
+    const { doc, getDoc } = await import('firebase/firestore');
+    const userSnap = await withMigrationStep('read users/{uid}', () =>
+      getDoc(doc(firestore, 'users', uid))
+    );
+    const rawDate = userSnap.data()?.startDate;
+    startDate = typeof rawDate === 'string' && rawDate ? rawDate : new Date().toISOString().slice(0, 10);
+  }
+  const adapter = await createFirestoreMigrationAdapter(uid);
+  return runPythonBasicsMigrationWithAdapter(startDate, adapter, {
+    todayKey: options.todayKey,
+  });
+}
+
 export async function removeJavaScriptContent(
   uid: string,
   options: { startDate?: string; deleteCustomTaskIds?: string[]; forceEvenIfCurrent?: boolean } = {}
