@@ -18,6 +18,7 @@ import {
   NOTEBOOK_DURATIONS,
   NOTEBOOK_EASINGS,
   OrbitText,
+  PAGE_FLIP_CONFIG,
   PaperLift,
   PourScroll,
   PushStack,
@@ -168,6 +169,177 @@ function N2MicroInteractionsGallery() {
               🤖
             </MascotReactions>
             <span className="text-xs text-nb-ink-2">Bobs gently, tilts on hover, pauses off-screen.</span>
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function PageFlipLabPreview() {
+  const level = useMotionLevel();
+  const [durationMs, setDurationMs] = useState<number>(PAGE_FLIP_CONFIG.desktopDurationMs);
+  const [perspectivePx, setPerspectivePx] = useState<number>(PAGE_FLIP_CONFIG.desktopPerspectivePx);
+  const [scrubAngle, setScrubAngle] = useState<number>(0);
+  const [lastFps, setLastFps] = useState<number | null>(null);
+  const [pageIdx, setPageIdx] = useState(0);
+  const [isFlipping, setIsFlipping] = useState(false);
+
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const leafRef = useRef<HTMLDivElement | null>(null);
+  const frontLightRef = useRef<HTMLDivElement | null>(null);
+  const edgeShadowRef = useRef<HTMLDivElement | null>(null);
+  const baseShadowRef = useRef<HTMLDivElement | null>(null);
+  const pages = [
+    { title: 'Dashboard', tint: 'var(--tint-rose)', desc: "Today's mission, streak sticky & stat tiles." },
+    { title: 'Roadmap', tint: 'var(--tint-yellow)', desc: 'M1–M6 divider tabs & 24-week checklist.' },
+    { title: 'DSA Journal', tint: 'var(--tint-sky)', desc: 'Solved, Revisit & Stuck counters with PaperTable.' },
+    { title: 'Analytics', tint: 'var(--tint-sage)', desc: 'Weekly study hours & difficulty split on graph paper.' },
+  ];
+
+  const runFlip = async (direction: 'forward' | 'backward') => {
+    if (isFlipping || !stageRef.current || !leafRef.current) return;
+    setIsFlipping(true);
+    setScrubAngle(0);
+    const { startNotebookPageFlip } = await import('@/motion/pageFlipEngine');
+    const nextIdx =
+      direction === 'forward'
+        ? (pageIdx + 1) % pages.length
+        : (pageIdx - 1 + pages.length) % pages.length;
+
+    const ctrl = startNotebookPageFlip({
+      stageEl: stageRef.current,
+      baseEl: stageRef.current,
+      leafEl: leafRef.current,
+      frontLightEl: frontLightRef.current,
+      edgeShadowEl: edgeShadowRef.current,
+      baseShadowEl: baseShadowRef.current,
+      spineShadowEl: null,
+      direction,
+      mode: level === 'lite' ? 'lite' : 'full',
+      isDesktop: true,
+      durationOverrideMs: durationMs,
+      perspectiveOverridePx: perspectivePx,
+      onCleanup: () => {
+        setPageIdx(nextIdx);
+        setIsFlipping(false);
+      },
+    });
+    const metrics = await ctrl.done;
+    if (metrics) setLastFps(metrics.avgFps);
+  };
+
+  const cur = pages[pageIdx];
+  const next = pages[(pageIdx + 1) % pages.length];
+
+  return (
+    <Card accent="red" radius="md">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="font-heading text-base font-bold text-nb-ink">
+            N1b True 3D Notebook Page-Flip Lab
+          </h2>
+          <p className="text-xs text-nb-ink-2">
+            Two-face WAAPI leaf turning around the left spiral edge
+            {lastFps ? ` · Last flip: ~${lastFps} FPS` : ''}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="primary" disabled={isFlipping} onClick={() => void runFlip('forward')}>
+            Flip Forward →
+          </Button>
+          <Button size="sm" variant="outline" disabled={isFlipping} onClick={() => void runFlip('backward')}>
+            ← Flip Back
+          </Button>
+        </div>
+      </div>
+
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <label className="block rounded-[10px] border border-nb-border bg-nb-paper-2/60 p-2.5 text-xs">
+          <div className="mb-1 flex justify-between font-mono text-[11px]">
+            <span>Duration</span>
+            <strong>{durationMs} ms</strong>
+          </div>
+          <input
+            type="range"
+            min={260}
+            max={1100}
+            step={20}
+            value={durationMs}
+            onChange={(e) => setDurationMs(Number(e.target.value))}
+            className="w-full accent-nb-red"
+          />
+        </label>
+        <label className="block rounded-[10px] border border-nb-border bg-nb-paper-2/60 p-2.5 text-xs">
+          <div className="mb-1 flex justify-between font-mono text-[11px]">
+            <span>Perspective</span>
+            <strong>{perspectivePx} px</strong>
+          </div>
+          <input
+            type="range"
+            min={800}
+            max={2200}
+            step={50}
+            value={perspectivePx}
+            onChange={(e) => setPerspectivePx(Number(e.target.value))}
+            className="w-full accent-nb-red"
+          />
+        </label>
+        <label className="block rounded-[10px] border border-nb-border bg-nb-paper-2/60 p-2.5 text-xs">
+          <div className="mb-1 flex justify-between font-mono text-[11px]">
+            <span>Frame Scrub</span>
+            <strong>{scrubAngle}°</strong>
+          </div>
+          <input
+            type="range"
+            min={-180}
+            max={0}
+            step={5}
+            value={scrubAngle}
+            onChange={(e) => setScrubAngle(Number(e.target.value))}
+            className="w-full accent-nb-red"
+          />
+        </label>
+      </div>
+
+      <div className="mx-auto flex max-w-lg overflow-hidden rounded-[12px] border border-nb-ink/30 bg-nb-paper">
+        <div className="notebook-spiral w-7 shrink-0" aria-hidden="true" />
+        <div
+          ref={stageRef}
+          style={{ perspective: `${perspectivePx}px`, perspectiveOrigin: 'left center' }}
+          className="relative h-44 flex-1 bg-nb-paper"
+        >
+          {/* Base underneath */}
+          <div className="absolute inset-0 flex flex-col justify-center p-5" style={{ backgroundColor: next.tint }}>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-nb-ink-2">Base Page (Next)</span>
+            <div className="font-hand text-3xl font-bold text-nb-ink">{next.title}</div>
+            <p className="mt-1 text-xs text-nb-ink-2">{next.desc}</p>
+          </div>
+
+          <div ref={baseShadowRef} className="nb-flip-base-shadow" aria-hidden="true" />
+
+          {/* Rotating 3D Leaf */}
+          <div
+            ref={leafRef}
+            style={{
+              height: '100%',
+              transform: !isFlipping && scrubAngle !== 0 ? `rotateY(${scrubAngle}deg)` : undefined,
+            }}
+            className="nb-flip-leaf"
+          >
+            <div
+              className="nb-flip-face nb-flip-front nb-flip-front--thick flex flex-col justify-center p-5"
+              style={{ backgroundColor: cur.tint }}
+            >
+              <span className="font-mono text-[10px] uppercase tracking-wider text-nb-ink-2">Front Leaf (Current)</span>
+              <div className="font-hand text-3xl font-bold text-nb-ink">{cur.title}</div>
+              <p className="mt-1 text-xs text-nb-ink-2">{cur.desc}</p>
+              <div ref={frontLightRef} className="nb-flip-front-light" aria-hidden="true" />
+              <div ref={edgeShadowRef} className="nb-flip-edge-shadow" aria-hidden="true" />
+            </div>
+            <div className="nb-flip-face nb-flip-back">
+              <div className="nb-flip-back-tint" />
+            </div>
           </div>
         </div>
       </div>
@@ -427,9 +599,10 @@ export function MotionLabPage() {
         </Button>
       </div>
 
-      <RibbonBanner title="Task U2 / N1 / N2 — Motion Engine Lab" />
+      <RibbonBanner title="Task U2 / N1b / N2 — Motion Engine Lab" />
 
       <div className="mt-6 space-y-6">
+        <PageFlipLabPreview />
         <NotebookTransitionPreview />
         <N2MicroInteractionsGallery />
 

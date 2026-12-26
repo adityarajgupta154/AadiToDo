@@ -41,6 +41,16 @@ export {
 export { MotionProvider } from './MotionProvider';
 export { useMotion, useMotionLevel, type MotionContextValue } from './useMotion';
 export { PageTransition, type PageTransitionKind, type PageTransitionProps } from './PageTransition';
+export { PageFlip, type PageFlipProps } from './PageFlip';
+export {
+  PAGE_FLIP_CONFIG,
+  computeFlipDirection,
+  resolveNavIndex,
+  resolveRouteDepth,
+  resolveRouteTitle,
+  type FlipDirection,
+  type FlipMetricsSnapshot,
+} from './pageFlipMeta';
 export {
   CheckStampAnimated,
   CountUpNumber,

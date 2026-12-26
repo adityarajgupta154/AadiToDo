@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { lazyWithRetry } from '@/utils/lazyWithRetry';
 import { AppSplashScreen } from '@/components/layout/AppSplashScreen';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
@@ -24,6 +24,9 @@ const LoginPage = lazyWithRetry(() =>
 );
 const ProtectedRoute = lazyWithRetry(() =>
   import('@/features/auth/ProtectedRoute').then((m) => ({ default: m.ProtectedRoute }))
+);
+const PersistentAppShell = lazyWithRetry(() =>
+  import('@/components/layout/AppShell').then((m) => ({ default: m.PersistentAppShell }))
 );
 const DashboardPage = lazyWithRetry(() =>
   import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage }))
@@ -129,10 +132,16 @@ function MotionProfileSync() {
   return null;
 }
 
-function HomeGate({ appEntry = false }: { appEntry?: boolean }) {
+/**
+ * Unified authenticated layout route so moving between Dashboard, Roadmap,
+ * DSA Journal, Practice Library, Projects, Study Log, Analytics, Resources,
+ * Settings, Month, Week, and A2Z keeps ONE persistent shell mounted while only
+ * `<PageFlip>` turns inside `<main>`.
+ */
+function AuthenticatedShellGate() {
   const { user, loading } = useAuth();
+  const { pathname } = useLocation();
   const isAppMode = useAppMode();
-  // Hold an active splash briefly (min 300ms) so fast cache restores don't flicker sub-100ms.
   const [hadBootLoading] = useState(() => loading);
   const [minElapsed, setMinElapsed] = useState(!loading);
 
@@ -145,17 +154,23 @@ function HomeGate({ appEntry = false }: { appEntry?: boolean }) {
   if (loading || (hadBootLoading && !minElapsed)) {
     return <AppSplashScreen phase={loading ? 'auth' : 'data'} progress={loading ? 0.6 : 1} />;
   }
-  if (user) {
-    return (
-      <ProtectedRoute>
-        <DashboardPage />
-      </ProtectedRoute>
-    );
-  }
-  if (appEntry || isAppMode) {
+
+  if (!user) {
+    if (pathname === '/' && !isAppMode) {
+      return <LandingPage />;
+    }
     return <Navigate to="/login" replace />;
   }
-  return <LandingPage />;
+
+  return (
+    <ProtectedRoute>
+      <PersistentAppShell>
+        <Suspense fallback={<RouteSkeletonFallback />}>
+          <Outlet />
+        </Suspense>
+      </PersistentAppShell>
+    </ProtectedRoute>
+  );
 }
 
 export function App() {
@@ -181,9 +196,6 @@ export function App() {
             <RouteProgressBar />
             <Suspense fallback={<RouteSkeletonFallback />}>
               <Routes>
-                <Route path="/" element={<HomeGate />} />
-                <Route path="/app" element={<HomeGate appEntry />} />
-                <Route path="/dashboard" element={<HomeGate appEntry />} />
                 <Route path="/login" element={<LoginPage />} />
                 {import.meta.env.DEV && StyleGuidePage && (
                   <Route path="/styleguide" element={<StyleGuidePage />} />
@@ -198,7 +210,10 @@ export function App() {
                   <Route path="/motion-lab" element={<MotionLabPage />} />
                 )}
 
-                <Route element={<ProtectedRoute />}>
+                <Route element={<AuthenticatedShellGate />}>
+                  <Route path="/" element={<DashboardPage />} />
+                  <Route path="/app" element={<DashboardPage />} />
+                  <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/roadmap" element={<RoadmapPage />} />
                   <Route path="/roadmap/a2z" element={<A2zSheetPage />} />
                   <Route path="/month/:n" element={<MonthPage />} />

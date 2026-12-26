@@ -201,6 +201,17 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     setAdaptiveDowngraded(false);
   }, []);
 
+  const downgradeToSmoothMode = useCallback(
+    (toastText = 'Smooth mode on') => {
+      if (osReduced || preference !== 'auto' || adaptiveDowngraded) return;
+      setAdaptiveDowngraded(true);
+      void import('@/components/ui/Toast').then(({ useToastStore }) => {
+        useToastStore.getState().push(toastText, 'info', 4500);
+      });
+    },
+    [adaptiveDowngraded, osReduced, preference]
+  );
+
   const value = useMemo<MotionContextValue>(
     () => ({
       preference,
@@ -216,10 +227,12 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       particleScale: level === 'full' ? 1 : level === 'lite' ? 0.4 : 0,
       setPreference,
       restoreFullMotion,
+      downgradeToSmoothMode,
     }),
     [
       adaptiveDowngraded,
       autoDetectedLevel,
+      downgradeToSmoothMode,
       fpsEstimate,
       isTabHidden,
       level,

@@ -1,4 +1,4 @@
-export { AppShell, type AppShellProps } from './AppShell';
+export { AppShell, PersistentAppShell, type AppShellProps } from './AppShell';
 export { AppSplashScreen } from './AppSplashScreen';
 export { BottomTabBar } from './BottomTabBar';
 export { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs';

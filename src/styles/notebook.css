@@ -393,3 +393,270 @@ html[data-fun-level='off'] .nb-bookmark-swing {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Task N1b — True 3D Notebook Page-Flip (WAAPI transform & opacity only)
+   Clipping stays on the outer stage (.nb-flip-stage), NEVER on preserve-3d.
+   ========================================================================== */
+
+.nb-flip-stage {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-x: clip;
+  isolation: isolate;
+  contain: layout style;
+}
+
+.nb-flip-stage--active {
+  contain: paint layout style;
+}
+
+/* Crisp spine crease flush with the left edge of the content sheet during a flip */
+.nb-flip-spine-shadow {
+  position: absolute;
+  top: -20px;
+  bottom: 0;
+  left: -16px;
+  width: 24px;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0;
+  background: linear-gradient(
+    to right,
+    rgba(32, 43, 66, 0.22) 0%,
+    rgba(32, 43, 66, 0.08) 45%,
+    transparent 100%
+  );
+}
+
+.dark .nb-flip-spine-shadow {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.5) 0%,
+    rgba(0, 0, 0, 0.2) 45%,
+    transparent 100%
+  );
+}
+
+/* Moving cast shadow sweeping across the stationary BASE page from the spine (no hard seam) */
+.nb-flip-base-shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  transform-origin: left center;
+  background: linear-gradient(
+    to right,
+    rgba(32, 43, 66, 0.24) 0%,
+    rgba(32, 43, 66, 0.12) 22%,
+    rgba(32, 43, 66, 0.03) 50%,
+    transparent 78%
+  );
+}
+
+.dark .nb-flip-base-shadow {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.48) 0%,
+    rgba(0, 0, 0, 0.22) 24%,
+    rgba(0, 0, 0, 0.05) 52%,
+    transparent 80%
+  );
+}
+
+/* Clipped visible viewport snapshot container for frozen outgoing/base page */
+.nb-flip-snapshot-clip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--paper);
+}
+
+/* Disable looping/draw animations inside frozen leaf snapshots */
+.nb-flip-snapshot-clip *,
+.nb-flip-snapshot-clip *::before,
+.nb-flip-snapshot-clip *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* 3D rotating leaf (NEVER overflow: hidden here for iOS Safari preserve-3d) */
+.nb-flip-leaf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.nb-flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+.nb-flip-front {
+  background-color: var(--paper);
+  overflow: hidden;
+}
+
+.nb-flip-front--thick {
+  border-right: 2px solid var(--border);
+}
+
+/* Fake lighting gradient on front face as angle approaches 90deg */
+.nb-flip-front-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to right,
+    rgba(32, 43, 66, 0.14) 0%,
+    rgba(32, 43, 66, 0.04) 38%,
+    rgba(255, 253, 247, 0.22) 92%,
+    rgba(32, 43, 66, 0.16) 100%
+  );
+}
+
+.dark .nb-flip-front-light {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.34) 0%,
+    rgba(0, 0, 0, 0.08) 40%,
+    rgba(242, 238, 228, 0.12) 92%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+}
+
+/* Cream ruled paper BACK face (no blurred DOM clone, lightweight flat tint) */
+.nb-flip-back {
+  transform: rotateY(180deg) translateZ(0);
+  -webkit-transform: rotateY(180deg) translateZ(0);
+  overflow: hidden;
+  background-color: var(--paper-2);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--line);
+  background-image:
+    /* Subtle flat show-through band mimicking ruled journal paper */
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 27px,
+      rgba(230, 221, 208, 0.72) 27px,
+      rgba(230, 221, 208, 0.72) 28px
+    ),
+    /* Faint ink edge along right (which sits at the spine when flipped 180deg) */
+    linear-gradient(
+      to left,
+      rgba(32, 43, 66, 0.14) 0%,
+      rgba(32, 43, 66, 0.04) 10%,
+      transparent 28%
+    );
+}
+
+.dark .nb-flip-back {
+  background-color: #1D2234;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 27px,
+      rgba(52, 60, 85, 0.72) 27px,
+      rgba(52, 60, 85, 0.72) 28px
+    ),
+    linear-gradient(
+      to left,
+      rgba(0, 0, 0, 0.35) 0%,
+      rgba(0, 0, 0, 0.1) 12%,
+      transparent 30%
+    );
+}
+
+/* Punched spiral holes on the back face's spine edge (right side pre-flip) */
+.nb-flip-back::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 22px;
+  background-image: radial-gradient(
+    circle at 12px 14px,
+    var(--paper-desk) 4px,
+    rgba(32, 43, 66, 0.25) 4.5px,
+    rgba(32, 43, 66, 0.25) 5.2px,
+    transparent 5.7px
+  );
+  background-size: 22px 28px;
+  background-repeat: repeat-y;
+}
+
+.dark .nb-flip-back::after {
+  background-image: radial-gradient(
+    circle at 12px 14px,
+    var(--paper-desk) 4px,
+    rgba(242, 238, 228, 0.2) 4.5px,
+    rgba(242, 238, 228, 0.2) 5.2px,
+    transparent 5.7px
+  );
+}
+
+/* Subtle free-edge contact shadow line along the turning leaf's outer border */
+.nb-flip-edge-shadow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 14px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to left,
+    rgba(32, 43, 66, 0.24) 0%,
+    rgba(32, 43, 66, 0.08) 45%,
+    transparent 100%
+  );
+}
+
+.dark .nb-flip-edge-shadow {
+  background: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.5) 0%,
+    rgba(0, 0, 0, 0.16) 45%,
+    transparent 100%
+  );
+}
+
+/* Soft back-face subtle tint simulating 6% ink show-through (flat tint only, no blur) */
+.nb-flip-back-tint {
+  position: absolute;
+  inset: 28px 36px 28px 24px;
+  opacity: 0.06;
+  border-radius: 6px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--ink) 0px,
+    var(--ink) 12px,
+    transparent 12px,
+    transparent 28px
+  );
+}
+
+/* Spine strip z-index guarantee above flipping leaf */
+.notebook-spiral {
+  position: relative;
+  z-index: 35;
+}

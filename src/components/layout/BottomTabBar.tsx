@@ -1,6 +1,7 @@
 import { m as motion } from 'framer-motion';
 import { NOTEBOOK_DURATIONS, NOTEBOOK_EASINGS } from '@/motion/tokens';
 import { useMotionLevel } from '@/motion/useMotion';
+import { prefetchRoute } from '@/utils/prefetchRoutes';
 import { useState, useSyncExternalStore } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -83,6 +84,9 @@ export function BottomTabBar() {
                 key={tab.to}
                 to={tab.to}
                 aria-current={active ? 'page' : undefined}
+                onPointerEnter={() => prefetchRoute(tab.to)}
+                onFocus={() => prefetchRoute(tab.to)}
+                onTouchStart={() => prefetchRoute(tab.to)}
                 className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold"
               >
                 <span className="relative flex h-7 w-12 items-center justify-center overflow-hidden rounded-full">

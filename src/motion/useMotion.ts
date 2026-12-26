@@ -23,6 +23,7 @@ export interface MotionContextValue {
   particleScale: number;
   setPreference: (next: FunLevelPreference) => void;
   restoreFullMotion: () => void;
+  downgradeToSmoothMode: (toastText?: string) => void;
 }
 
 const DEFAULT_CONTEXT: MotionContextValue = {
@@ -39,6 +40,7 @@ const DEFAULT_CONTEXT: MotionContextValue = {
   particleScale: 1,
   setPreference: () => {},
   restoreFullMotion: () => {},
+  downgradeToSmoothMode: () => {},
 };
 
 export const MotionContext = createContext<MotionContextValue>(DEFAULT_CONTEXT);

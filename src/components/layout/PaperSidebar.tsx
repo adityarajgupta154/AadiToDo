@@ -4,6 +4,7 @@ import { HandDrawnUnderline, StickyNote } from '@/components/notebook';
 import { Mascot } from '@/components/ui/Mascot';
 import { NOTEBOOK_DURATIONS, NOTEBOOK_EASINGS } from '@/motion/tokens';
 import { useMotionLevel } from '@/motion/useMotion';
+import { prefetchRoute } from '@/utils/prefetchRoutes';
 import { EmblemA } from './EmblemA';
 import { SIDEBAR_NAV_ITEMS } from './navItems';
 
@@ -44,6 +45,9 @@ export function PaperSidebar() {
               to={item.to}
               title={item.label}
               aria-current={active ? 'page' : undefined}
+              onPointerEnter={() => prefetchRoute(item.to)}
+              onFocus={() => prefetchRoute(item.to)}
+              onTouchStart={() => prefetchRoute(item.to)}
               className={`group relative flex min-h-[44px] items-center justify-center gap-3 overflow-hidden rounded-[10px] px-2.5 py-2 text-sm font-medium transition-colors xl:justify-start ${
                 active
                   ? 'font-semibold text-nb-ink'
