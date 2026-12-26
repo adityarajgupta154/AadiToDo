@@ -56,7 +56,7 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          className="stroke-gray-200/90 dark:stroke-white/10"
+          className="stroke-nb-line"
           strokeWidth={strokeWidth}
         />
         <motion.circle
@@ -70,19 +70,19 @@ export function ProgressRing({
           strokeDasharray={circumference}
           initial={reduced ? { strokeDashoffset: dashOffset } : { strokeDashoffset: circumference }}
           animate={{ strokeDashoffset: dashOffset }}
-          transition={reduced ? { duration: 0 } : { duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          transition={reduced ? { duration: 0 } : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span
-          className={`toy-stat-number font-display font-extrabold tabular-nums leading-none text-ink ${
+          className={`font-heading font-bold tabular-nums leading-none text-nb-ink ${
             size <= 80 ? 'text-sm' : 'text-lg'
           }`}
         >
           {label ?? <CountUp value={pct} suffix="%" />}
         </span>
         {sublabel && (
-          <span className="mt-0.5 text-[10px] font-bold text-ink-muted">{sublabel}</span>
+          <span className="mt-0.5 text-[10px] font-medium text-nb-ink-2">{sublabel}</span>
         )}
       </div>
     </div>

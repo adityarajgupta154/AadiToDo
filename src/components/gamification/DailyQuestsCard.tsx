@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { m as motion } from 'framer-motion';
 import { CheckCircle2, Gift, Sparkles } from 'lucide-react';
-import { Button, useToast } from '@/components/ui';
+import { InkProgressBar, MarkerButton, PaperCard, StickerBadge } from '@/components/notebook';
+import { useToast } from '@/components/ui';
 import { useA2zStore } from '@/features/a2z/a2zProgressStore';
 import { useA2zCustomStore } from '@/features/a2z/a2zCustomStore';
 import { useAuth } from '@/features/auth/useAuth';
@@ -162,21 +163,22 @@ export function DailyQuestsCard() {
   };
 
   return (
-    <div
+    <PaperCard
+      tint="paper"
+      hero
+      padding="md"
       data-testid="daily-quests-card"
-      className="toy-card rounded-2xl border-poster-border/80 bg-white p-4 dark:border-[#2E3B61] dark:bg-[#141B30]"
+      className="h-full"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#1F2430] bg-month-2 text-ink shadow-[0_2px_0_#1F2430]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[9px] border border-nb-ink/70 bg-[var(--tint-yellow)] text-nb-ink">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <h3 className="font-display text-sm font-extrabold text-ink sm:text-base">
-              Daily Quests
-            </h3>
-            <p className="text-[11px] font-semibold text-ink-muted">
-              Resets at local midnight · {evaluated.completedCount}/3 complete
+            <h3 className="font-heading text-base font-bold text-nb-ink">Daily Quests</h3>
+            <p className="font-mono text-[10.5px] text-nb-ink-2">
+              {evaluated.completedCount}/3 complete · resets midnight
             </p>
             <span className="sr-only" aria-live="polite">
               {evaluated.completedCount} of 3 daily quests complete
@@ -186,30 +188,30 @@ export function DailyQuestsCard() {
 
         {evaluated.allDone && !evaluated.nextDoc.bonusChestClaimed ? (
           <motion.div
-            animate={isOff ? undefined : { scale: [1, 1.05, 1] }}
-            transition={{ repeat: Infinity, duration: 1.4 }}
+            animate={isOff ? undefined : { scale: [1, 1.04, 1] }}
+            transition={{ repeat: Infinity, duration: 1.5 }}
           >
-            <Button
-              variant="gold"
+            <MarkerButton
+              variant="highlighter"
               size="sm"
               disabled={claiming}
               onClick={() => void handleClaimChest()}
               data-testid="claim-quest-chest-btn"
             >
-              <Gift className="h-3.5 w-3.5" />
-              {claiming ? 'Opening...' : `Open Chest (+${BONUS_CHEST_XP} XP)`}
-            </Button>
+              <Gift className="h-3.5 w-3.5" aria-hidden="true" />
+              {claiming ? 'Opening...' : `Chest +${BONUS_CHEST_XP} XP`}
+            </MarkerButton>
           </motion.div>
         ) : evaluated.nextDoc.bonusChestClaimed ? (
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
-            <Gift className="h-3.5 w-3.5" />
-            Chest Claimed!
-          </span>
+          <StickerBadge tone="sage">
+            <Gift className="h-3 w-3" aria-hidden="true" />
+            Claimed!
+          </StickerBadge>
         ) : (
-          <span className="inline-flex items-center gap-1 rounded-full bg-month-2-tint px-2.5 py-1 text-[11px] font-extrabold text-ink dark:bg-amber-500/20 dark:text-amber-200">
-            <Gift className="h-3.5 w-3.5 text-brand-red" />
-            Chest +{BONUS_CHEST_XP} XP
-          </span>
+          <StickerBadge tone="yellow">
+            <Gift className="h-3 w-3 text-nb-red" aria-hidden="true" />
+            +{BONUS_CHEST_XP} XP
+          </StickerBadge>
         )}
       </div>
 
@@ -220,84 +222,84 @@ export function DailyQuestsCard() {
             <div
               key={q.id}
               data-testid={`quest-item-${q.kind}`}
-              className={`rounded-xl border px-3 py-2 transition ${
+              className={`rounded-[10px] border px-3 py-2 transition-colors ${
                 q.completed
-                  ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-500/40 dark:bg-emerald-950/30'
-                  : 'border-poster-border/60 bg-poster-pink/40 dark:border-[#2E3B61] dark:bg-[#1B2440]/60'
+                  ? 'border-nb-sage bg-[var(--tint-sage)]'
+                  : 'border-nb-line bg-nb-paper-2/60'
               }`}
             >
-              <div className="mb-1 flex items-center justify-between gap-2 text-xs font-extrabold">
-                <span className="flex min-w-0 items-center gap-1.5 text-ink">
+              <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold">
+                <span className="flex min-w-0 items-center gap-2 text-nb-ink">
                   {q.completed ? (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1D4E2B] dark:text-[#BBF7D0]" aria-hidden="true" />
                   ) : (
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand-red" />
+                    <span className="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-nb-ink/60 bg-nb-paper" aria-hidden="true" />
                   )}
                   <span className="truncate">{q.title}</span>
                 </span>
-                <span className="shrink-0 tabular-nums text-[11px] text-ink-muted">
-                  {q.progress}/{q.target} · +{q.xpReward} XP
+                <span
+                  className="shrink-0 font-mono text-[11px] tabular-nums text-nb-ink-2"
+                  title={`Reward: +${q.xpReward} XP`}
+                >
+                  {q.progress}/{q.target}
                 </span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-                <div
-                  style={{ width: `${pct}%` }}
-                  className={`h-full rounded-full transition-all duration-300 ${
-                    q.completed ? 'bg-emerald-500' : 'bg-brand-red'
-                  }`}
-                />
-              </div>
+              <InkProgressBar
+                value={pct}
+                color={q.completed ? 'var(--sage)' : 'var(--marker-red)'}
+                className="h-1.5"
+              />
             </div>
           );
         })}
 
-        {/* Optional A2Z Quest row (when primary #2 quest is DSA Tracker) */}
+        {/* Optional A2Z Quest row */}
         {!evaluated.nextDoc.quests.some((q) => q.kind === 'a2z') && (
           <div
             data-testid="quest-item-a2z-optional"
-            className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 transition ${
+            className={`flex items-center justify-between gap-2 rounded-[10px] border border-dashed px-3 py-2 transition-colors ${
               a2zDoneToday >= 2
-                ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-500/40 dark:bg-emerald-950/30'
-                : 'border-dashed border-poster-border/80 bg-white/75 dark:border-[#2E3B61] dark:bg-[#1B2440]/45'
+                ? 'border-nb-sage bg-[var(--tint-sage)]'
+                : 'border-nb-border bg-nb-paper'
             }`}
           >
-            <span className="flex min-w-0 items-center gap-1.5 text-xs font-extrabold text-ink">
+            <span className="flex min-w-0 items-center gap-2 text-xs font-semibold text-nb-ink">
               {a2zDoneToday >= 2 ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1D4E2B] dark:text-[#BBF7D0]" aria-hidden="true" />
               ) : (
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#1F2430]/40 bg-sky-400" />
+                <span className="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-nb-sky bg-[var(--tint-sky)]" aria-hidden="true" />
               )}
               <span className="truncate">Solve 2 A2Z problems</span>
             </span>
             <Link
               to="/roadmap/a2z"
-              className="shrink-0 rounded-lg bg-sky-100 px-2 py-0.5 text-[11px] font-extrabold text-sky-900 hover:bg-sky-200 dark:bg-sky-950/70 dark:text-sky-200"
+              className="shrink-0 rounded-full border border-nb-sky/80 bg-[var(--tint-sky)] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-nb-ink hover:opacity-90"
             >
-              {Math.min(2, a2zDoneToday)}/2 · Open A2Z →
+              {Math.min(2, a2zDoneToday)}/2 · A2Z →
             </Link>
           </div>
         )}
 
-        {/* Optional Daily Quiz Tick (non-blocking bonus quest) */}
+        {/* Optional Daily Quiz Tick */}
         <div
           data-testid="quest-item-quiz"
-          className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 transition ${
+          className={`flex items-center justify-between gap-2 rounded-[10px] border border-dashed px-3 py-2 transition-colors ${
             quizDoneToday
-              ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-500/40 dark:bg-emerald-950/30'
-              : 'border-dashed border-poster-border/80 bg-white/75 dark:border-[#2E3B61] dark:bg-[#1B2440]/45'
+              ? 'border-nb-sage bg-[var(--tint-sage)]'
+              : 'border-nb-border bg-nb-paper'
           }`}
         >
-          <span className="flex min-w-0 items-center gap-1.5 text-xs font-extrabold text-ink">
+          <span className="flex min-w-0 items-center gap-2 text-xs font-semibold text-nb-ink">
             {quizDoneToday ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1D4E2B] dark:text-[#BBF7D0]" aria-hidden="true" />
             ) : (
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#1F2430]/40 bg-month-2" />
+              <span className="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-nb-yellow bg-[var(--tint-yellow)]" aria-hidden="true" />
             )}
             <span className="truncate">Quiz done (Optional)</span>
           </span>
           {quizDoneToday ? (
-            <span className="shrink-0 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
-              1/1 · Bonus XP
+            <span className="shrink-0 font-mono text-[10.5px] font-semibold text-[#1D4E2B] dark:text-[#BBF7D0]">
+              1/1 · Done
             </span>
           ) : (
             <button
@@ -306,13 +308,13 @@ export function DailyQuestsCard() {
                 playSfx('pop');
                 openTopicQuiz();
               }}
-              className="shrink-0 rounded-lg bg-month-2-tint px-2 py-0.5 text-[11px] font-extrabold text-ink hover:bg-month-2 dark:bg-amber-400/20 dark:text-amber-200"
+              className="shrink-0 rounded-full border border-nb-yellow bg-[var(--tint-yellow)] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-nb-ink hover:opacity-90"
             >
               Take Quiz →
             </button>
           )}
         </div>
       </div>
-    </div>
+    </PaperCard>
   );
 }

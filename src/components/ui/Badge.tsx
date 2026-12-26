@@ -19,19 +19,14 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  default:
-    'bg-gray-100 text-ink border-[1.5px] border-[#1F2430]/20 dark:bg-white/10 dark:text-gray-100 dark:border-white/20',
-  red: 'bg-month-1-tint text-brand-red-deep border-[1.5px] border-[#1F2430]/25 dark:border-red-400/45 dark:text-red-200',
-  gold: 'bg-month-2-tint text-[#925800] border-[1.5px] border-[#1F2430]/25 dark:border-amber-400/45 dark:text-amber-200',
-  yellow:
-    'bg-[#FEF08A] text-[#713F12] border-[1.5px] border-[#1F2430]/25 dark:bg-yellow-500/20 dark:text-yellow-200 dark:border-yellow-400/50',
-  success:
-    'bg-month-5-tint text-[#1D6F34] border-[1.5px] border-[#1F2430]/25 dark:border-emerald-400/45 dark:text-emerald-200',
-  warning:
-    'bg-amber-50 text-amber-800 border-[1.5px] border-[#1F2430]/25 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-400/45',
-  danger:
-    'bg-red-50 text-brand-red-deep border-[1.5px] border-[#1F2430]/25 dark:bg-red-950/70 dark:text-red-200 dark:border-red-400/45',
-  info: 'bg-month-3-tint text-[#1E4E9A] border-[1.5px] border-[#1F2430]/25 dark:border-blue-400/45 dark:text-blue-200',
+  default: 'bg-nb-paper-2 text-nb-ink border border-nb-border',
+  red: 'bg-[var(--tint-rose)] text-[#8A2222] border border-nb-rose/70 dark:text-[#FCA5A5]',
+  gold: 'bg-[var(--tint-yellow)] text-[#6B4A00] border border-nb-yellow/80 dark:text-[#FDE68A]',
+  yellow: 'bg-[var(--tint-sticky)] text-[#5C3D00] border border-nb-yellow/90 dark:text-[#FEF08A]',
+  success: 'bg-[var(--tint-sage)] text-[#1D4E2B] border border-nb-sage/80 dark:text-[#BBF7D0]',
+  warning: 'bg-[var(--tint-yellow)] text-[#6B4A00] border border-nb-yellow/80 dark:text-[#FDE68A]',
+  danger: 'bg-[var(--tint-rose)] text-[#8A2222] border border-nb-rose/80 dark:text-[#FCA5A5]',
+  info: 'bg-[var(--tint-sky)] text-[#1B426E] border border-nb-sky/80 dark:text-[#BFDBFE]',
 };
 
 export function Badge({
@@ -43,13 +38,13 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const colorClasses = month
-    ? `${MONTH_THEMES[month].tintClass} border-[1.5px] ${MONTH_THEMES[month].borderClass} text-ink`
+    ? `${MONTH_THEMES[month].tintClass} border ${MONTH_THEMES[month].borderClass} text-nb-ink`
     : VARIANT_CLASSES[variant];
 
   return (
     <span
-      className={`toy-chip inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold leading-tight ${colorClasses} ${
-        sticker ? 'comic-sticker-sm' : ''
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold leading-tight ${colorClasses} ${
+        sticker ? 'shadow-xs' : ''
       } ${className}`}
       {...props}
     >

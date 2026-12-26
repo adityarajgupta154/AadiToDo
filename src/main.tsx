@@ -4,7 +4,15 @@ import { registerSW } from 'virtual:pwa-register';
 import { initPwaInstallListeners } from '@/lib/pwaInstallStore';
 import { triggerOneTimeChunkReload } from '@/utils/lazyWithRetry';
 import App from './App';
+import '@fontsource/caveat/600.css';
+import '@fontsource/caveat/700.css';
+import '@fontsource/nunito-sans/700.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/jetbrains-mono/500.css';
 import '@/styles/depth.css';
+import '@/styles/notebook.css';
 import '@/styles/index.css';
 
 interface PwaWindow extends Window {

@@ -261,7 +261,7 @@ export function FloatingActions() {
       {!overlayActive && (
         <div
           data-testid="floating-actions-container"
-          className={`pointer-events-none fixed bottom-[calc(4.9rem+env(safe-area-inset-bottom))] right-3 flex flex-col items-end gap-3 sm:right-4 md:bottom-6 md:right-6 ${
+          className={`pointer-events-none fixed bottom-[calc(4.9rem+env(safe-area-inset-bottom))] right-3 flex flex-col items-end gap-3 sm:right-4 lg:bottom-6 lg:right-6 ${
             menuOpen ? 'z-50' : 'z-30'
           }`}
         >
@@ -278,7 +278,7 @@ export function FloatingActions() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={isOff ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: 8 }}
                 transition={{ duration: isOff ? 0.05 : 0.16, ease: 'easeOut' }}
-                className="pointer-events-auto flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-2 border-[#1F2430] bg-white/95 text-brand-red-deep shadow-sticker-sm transition-colors hover:bg-ribbon-red hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red dark:border-amber-400/70 dark:bg-[#151a26]/95"
+                className="pointer-events-auto flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-[1.25px] border-nb-ink/80 bg-nb-paper text-nb-ink notebook-shadow transition-colors hover:bg-nb-paper-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nb-red/60"
               >
                 <ArrowUp className="h-5 w-5" aria-hidden="true" />
               </motion.button>
@@ -304,11 +304,11 @@ export function FloatingActions() {
                       type="button"
                       onClick={act.onClick}
                       data-testid={`quick-add-${act.id}`}
-                      className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border-2 border-[#1F2430] bg-white px-3.5 py-1.5 text-xs font-extrabold text-ink shadow-[0_3px_0_#1F2430] transition-transform hover:-translate-y-0.5 dark:border-amber-300/70 dark:bg-[#141B30] dark:text-white"
+                      className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border-[1.25px] border-nb-ink/80 bg-nb-paper px-3.5 py-1.5 text-xs font-semibold text-nb-ink notebook-shadow transition-transform hover:-translate-y-0.5"
                     >
                       <span className="whitespace-nowrap">{act.label}</span>
                       <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#1F2430] ${act.color}`}
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-nb-ink/70 ${act.color}`}
                       >
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
@@ -326,7 +326,7 @@ export function FloatingActions() {
             aria-expanded={menuOpen}
             aria-label="Quick add menu"
             data-testid="quick-add-fab"
-            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border-[2.5px] border-[#1F2430] bg-ribbon-red text-white shadow-[0_4px_0_#1F2430] transition-transform active:translate-y-0.5 dark:border-amber-300"
+            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] border-nb-ink bg-nb-red text-white notebook-shadow transition-transform active:translate-y-0.5"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Plus className="h-6 w-6" />}
           </button>

@@ -20,19 +20,19 @@ interface RippleItem {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-ribbon-red text-white toy-pressable toy-pressable-red focus-visible:ring-brand-red/60',
+    'bg-nb-red text-white border-[1.25px] border-nb-ink/85 hover:opacity-95 focus-visible:ring-nb-ink/50',
   gold:
-    'bg-month-2 text-ink font-bold toy-pressable toy-pressable-gold focus-visible:ring-brand-gold/60',
+    'bg-[var(--tint-sticky)] text-nb-ink font-semibold border-[1.25px] border-nb-ink/85 hover:bg-nb-yellow focus-visible:ring-nb-ink/50',
   outline:
-    'bg-white text-ink toy-pressable toy-pressable-outline hover:bg-month-1-tint dark:bg-[#1B2440] dark:text-gray-100 focus-visible:ring-brand-red/45',
+    'bg-nb-paper text-nb-ink border border-nb-ink/35 hover:bg-nb-paper-2 focus-visible:ring-nb-ink/40',
   ghost:
-    'bg-transparent text-ink hover:bg-black/5 active:translate-y-0.5 active:opacity-85 dark:hover:bg-white/10 focus-visible:ring-brand-red/35',
+    'bg-transparent text-nb-ink-2 hover:bg-nb-paper-2 hover:text-nb-ink focus-visible:ring-nb-ink/30',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-[44px] sm:min-h-0 sm:h-9 px-3.5 text-xs gap-1.5 rounded-2xl',
-  md: 'min-h-[44px] sm:min-h-0 sm:h-10 px-4 text-sm gap-2 rounded-2xl',
-  lg: 'min-h-[48px] px-5 text-base gap-2 rounded-[20px]',
+  sm: 'min-h-[44px] sm:min-h-0 sm:h-9 px-3.5 text-xs gap-1.5 rounded-[10px]',
+  md: 'min-h-[44px] sm:min-h-0 sm:h-10 px-4 text-sm gap-2 rounded-[10px]',
+  lg: 'min-h-[48px] px-5 text-base gap-2 rounded-[10px]',
 };
 
 export function Button({

@@ -82,12 +82,9 @@ export interface A2zRowProps {
 }
 
 const LEVEL_STYLES: Record<A2zDifficultyLevel, string> = {
-  Basic:
-    'border-[#15803D]/35 bg-[#DCFCE7] text-[#14532D] dark:border-emerald-400/40 dark:bg-emerald-950/80 dark:text-emerald-200',
-  Core:
-    'border-[#B45309]/35 bg-[#FEF3C7] text-[#78350F] dark:border-amber-400/45 dark:bg-amber-950/80 dark:text-amber-200',
-  Pro:
-    'border-[#9D174D]/35 bg-[#FCE7F3] text-[#831843] dark:border-pink-400/45 dark:bg-pink-950/80 dark:text-pink-200',
+  Basic: 'border-nb-sage bg-[var(--tint-sage)] text-[#1D4E2B] dark:text-[#BBF7D0]',
+  Core: 'border-nb-yellow bg-[var(--tint-yellow)] text-[#6B4A00] dark:text-[#FDE68A]',
+  Pro: 'border-nb-rose bg-[var(--tint-rose)] text-[#8A2222] dark:text-[#FCA5A5]',
 };
 
 export const A2zRow = memo(function A2zRow({

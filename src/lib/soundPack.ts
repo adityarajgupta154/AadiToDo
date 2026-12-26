@@ -1,6 +1,6 @@
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 
-export type SfxKind = 'tick' | 'levelUp' | 'pour' | 'pop' | 'error';
+export type SfxKind = 'tick' | 'levelUp' | 'pour' | 'pop' | 'error' | 'pageFlip';
 export type AmbientSoundKind = 'none' | 'rain' | 'lofi' | 'white-noise';
 
 interface AmbientController {
@@ -161,6 +161,30 @@ export function playSfx(kind: SfxKind, forcePlay = false): void {
         osc.start(start);
         osc.stop(start + 0.45);
       });
+    } else if (kind === 'pageFlip') {
+      // Subtle crisp notebook paper turn (< 110ms bandpass noise burst)
+      const len = Math.floor(ctx.sampleRate * 0.1);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.exponentialRampToValueAtTime(2800, now + 0.09);
+      filter.Q.value = 1.4;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.28, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(master);
+      src.start(now);
+      src.stop(now + 0.1);
     } else if (kind === 'error') {
       const freqs = [280, 195];
       freqs.forEach((freq, idx) => {

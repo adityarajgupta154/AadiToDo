@@ -18,6 +18,7 @@ import {
   useToast,
   type MonthNumber,
 } from '@/components/ui';
+import { Flame } from 'lucide-react';
 import { ERROR_COPY } from '@/data/copy';
 import { useStreakNotifications } from '@/hooks/useStreakNotifications';
 import { shareProgressSummary } from '@/utils/share';
@@ -28,7 +29,6 @@ import {
   useToggleTask,
   useWeeks,
 } from '@/hooks/useRoadmapData';
-import { WaterfillLogo } from '@/motion';
 import type { TaskType, WeekStatus } from '@/types';
 import { formatDateKey } from '@/utils/progress';
 import {
@@ -228,22 +228,13 @@ export function LiveOverviewAndTasks() {
                 active={streaks.currentStreak > 0}
                 streakLength={streaks.currentStreak}
               >
-                <WaterfillLogo
-                  shape="flame"
-                  progress={
-                    dailyTargetHours > 0
-                      ? Math.min(1, (existingTodayLog?.hoursStudied ?? 0) / dailyTargetHours)
-                      : 0
-                  }
-                  size={38}
-                  colour={
+                <Flame
+                  className={`h-7 w-7 ${
                     streakReport.status === 'at_risk' || streakReport.status === 'broken'
-                      ? '#DC2626'
-                      : '#F97316'
-                  }
-                  accentColour="#FDE047"
-                  enableTilt={false}
-                  label={`Today study hours ${(existingTodayLog?.hoursStudied ?? 0).toFixed(1)} of ${dailyTargetHours}h target`}
+                      ? 'text-nb-red'
+                      : 'text-amber-500'
+                  }`}
+                  aria-hidden="true"
                 />
               </PulseFlame>
               <Mascot

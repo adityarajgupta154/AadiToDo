@@ -100,11 +100,16 @@ function MotionProfileSync() {
   const { setPreference } = useMotion();
   const accentTheme = useRoadmapStore((s) => s.preferences.accentTheme);
   const hapticsEnabled = useRoadmapStore((s) => s.preferences.hapticsEnabled);
+  const handwrittenAccents = useRoadmapStore((s) => s.preferences.handwrittenAccents ?? true);
   const syncedUidRef = useRef<string | null>(null);
 
   useEffect(() => {
     applyAccentTheme(accentTheme);
   }, [accentTheme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.handwritten = handwrittenAccents ? 'true' : 'false';
+  }, [handwrittenAccents]);
 
   useEffect(() => {
     setHapticsEnabled(hapticsEnabled);

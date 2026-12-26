@@ -17,7 +17,12 @@ import {
 } from 'recharts';
 import { Link } from 'react-router-dom';
 import { CHART_TOOLTIP_STYLE, ChartCard } from '@/components/charts';
-import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
+import { AppShell, Breadcrumbs } from '@/components/layout';
+import {
+  HandDrawnUnderline,
+  StatTile,
+  StickyNote,
+} from '@/components/notebook';
 import { Badge, Button, Card, CountUp, ScrollRow, StaggerGrid, StaggerItem } from '@/components/ui';
 import { computeA2zPaceEstimate } from '@/data/a2z/selectors';
 import { A2Z_SHEET } from '@/data/a2z/sheet';
@@ -122,37 +127,37 @@ export function AnalyticsPage() {
           >
             <defs>
               <linearGradient id="toyBarRed" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#FF536A" />
-                <stop offset="100%" stopColor="#B3122A" />
+                <stop offset="0%" stopColor="#A9C6E5" />
+                <stop offset="100%" stopColor="#7F9DBE" />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#F3E5E7" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
             <XAxis
               dataKey="week"
               interval={isMobile ? 'preserveStartEnd' : 0}
               minTickGap={isMobile ? 22 : 10}
-              tick={{ fontSize: isMobile ? 10 : 11, fill: '#6B7280' }}
+              tick={{ fontSize: isMobile ? 10 : 11, fill: 'var(--ink-2)', fontFamily: 'var(--font-mono)' }}
             />
             <YAxis
               unit="h"
               hide={isMobile}
-              tick={{ fontSize: 11, fill: '#6B7280' }}
+              tick={{ fontSize: 11, fill: 'var(--ink-2)', fontFamily: 'var(--font-mono)' }}
             />
             <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
             <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
             <ReferenceLine
               y={hoursSummary.weeklyTargetHours}
-              stroke="#F5B301"
-              strokeWidth={2}
+              stroke="#D94A4A"
+              strokeWidth={1.5}
               strokeDasharray="5 4"
             />
             <Bar
               dataKey="hours"
               name="Hours Studied"
               fill="url(#toyBarRed)"
-              stroke="#1F2430"
-              strokeWidth={1.6}
-              radius={[10, 10, 4, 4]}
+              stroke="var(--ink)"
+              strokeWidth={1.2}
+              radius={[6, 6, 2, 2]}
               maxBarSize={38}
             />
           </BarChart>
@@ -406,19 +411,19 @@ export function AnalyticsPage() {
             data={trackHoursData}
             margin={{ top: 10, right: 12, left: isMobile ? 4 : -10, bottom: 4 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#F3E5E7" />
-            <XAxis dataKey="label" tick={{ fontSize: isMobile ? 10 : 12, fill: '#1F2430' }} />
-            <YAxis hide={isMobile} unit="h" tick={{ fontSize: 11, fill: '#6B7280' }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
+            <XAxis dataKey="label" tick={{ fontSize: isMobile ? 10 : 12, fill: 'var(--ink)', fontFamily: 'var(--font-mono)' }} />
+            <YAxis hide={isMobile} unit="h" tick={{ fontSize: 11, fill: 'var(--ink-2)', fontFamily: 'var(--font-mono)' }} />
             <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
             <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-            <Bar dataKey="plannedHours" name="Planned (h)" fill="#CBD5E1" radius={[6, 6, 0, 0]} />
+            <Bar dataKey="plannedHours" name="Planned (h)" fill="#DED5C8" radius={[4, 4, 0, 0]} />
             <Bar
               dataKey="completedHours"
               name="Completed / Spent (h)"
-              fill="#F5B301"
-              stroke="#1F2430"
-              strokeWidth={1.5}
-              radius={[6, 6, 0, 0]}
+              fill="#A6C5A6"
+              stroke="var(--ink)"
+              strokeWidth={1.2}
+              radius={[4, 4, 0, 0]}
             />
           </BarChart>
         </ResponsiveContainer>
@@ -429,24 +434,23 @@ export function AnalyticsPage() {
   return (
     <AppShell>
       <Breadcrumbs items={[{ label: 'Analytics' }]} />
-      <div className="mb-5">
-        <RibbonBanner title="Roadmap & DSA Analytics" />
-      </div>
 
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="fluid-h2 font-display font-extrabold text-ink">
-            Progress &amp; Performance Analytics
+          <h1 className="font-hand text-[34px] font-bold leading-[1.08] text-nb-ink sm:text-[42px]">
+            <span className="relative inline-block">
+              Analytics
+              <HandDrawnUnderline color="var(--marker-red)" className="mt-0.5" />
+            </span>
           </h1>
-          <p className="text-sm text-ink-muted sm:text-xs">
-            Weekly study velocity, DSA growth curve, difficulty split, weak topics, and monthly
-            completion rates.
+          <p className="mt-2 text-sm text-nb-ink-2">
+            Your learning performance, progress and insights.
           </p>
         </div>
 
-        {/* Optional Mobile Chart Layout Toggle: Stacked vs Horizontal Swipe */}
+        {/* Mobile Chart Layout Toggle */}
         <div
-          className="inline-flex rounded-xl border border-poster-border/75 bg-white p-0.5 lg:hidden"
+          className="inline-flex rounded-[10px] border border-nb-border bg-nb-paper-2/75 p-0.5 lg:hidden"
           role="group"
           aria-label="Chart layout mode"
         >
@@ -454,10 +458,10 @@ export function AnalyticsPage() {
             type="button"
             onClick={() => setMobileChartMode('stack')}
             aria-pressed={mobileChartMode === 'stack'}
-            className={`min-h-[44px] rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
+            className={`min-h-[40px] rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors ${
               mobileChartMode === 'stack'
-                ? 'bg-ribbon-red text-white shadow-sm'
-                : 'text-ink-muted hover:text-ink'
+                ? 'bg-nb-paper text-nb-ink notebook-shadow'
+                : 'text-nb-ink-2 hover:text-nb-ink'
             }`}
           >
             Stacked
@@ -466,10 +470,10 @@ export function AnalyticsPage() {
             type="button"
             onClick={() => setMobileChartMode('swipe')}
             aria-pressed={mobileChartMode === 'swipe'}
-            className={`min-h-[44px] rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
+            className={`min-h-[40px] rounded-[8px] px-3 py-1.5 text-xs font-semibold transition-colors ${
               mobileChartMode === 'swipe'
-                ? 'bg-ribbon-red text-white shadow-sm'
-                : 'text-ink-muted hover:text-ink'
+                ? 'bg-nb-paper text-nb-ink notebook-shadow'
+                : 'text-nb-ink-2 hover:text-nb-ink'
             }`}
           >
             Swipe
@@ -477,8 +481,44 @@ export function AnalyticsPage() {
         </div>
       </div>
 
-      {/* Summary KPI Row (2x2 on mobile -> 4 cols lg+) */}
-      <StaggerGrid className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* Four Tinted StatTiles + Top Focus Area Sticky Note */}
+      <div className="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_220px]">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatTile tint="rose" value={`${overall.percent}%`} label="Roadmap" />
+          <StatTile tint="sage" value={`${hoursSummary.totalHours.toFixed(1)}h`} label="Study Hours" />
+          <StatTile tint="sky" value={dsaSummary.totalSolved} label="DSA Solved" />
+          <StatTile
+            tint="yellow"
+            value={
+              sortedQuizTopics.length > 0
+                ? `${Math.round(
+                    (sortedQuizTopics.reduce((acc, s) => acc + s.bestScore, 0) /
+                      (sortedQuizTopics.length * 5)) *
+                      100
+                  )}%`
+                : '0%'
+            }
+            label="Quiz Mastery"
+          />
+        </div>
+
+        <StickyNote tint="sticky" tilt={2} tape className="flex flex-col justify-center p-3.5 text-center">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-nb-ink-2">
+            Top Focus Area
+          </div>
+          <div className="mt-1 font-hand text-2xl font-bold leading-tight text-nb-ink">
+            {weakTopicsData[0]?.tag ?? 'All Clear!'}
+          </div>
+          <p className="mt-0.5 text-[10.5px] text-nb-ink-2">
+            {weakTopicsData[0]
+              ? `${weakTopicsData[0].totalWeak} revisit/stuck items`
+              : 'No weak topics right now'}
+          </p>
+        </StickyNote>
+      </div>
+
+      {/* Keep legacy summary hidden cleanly while preserving DOM data hooks */}
+      <StaggerGrid className="hidden">
         <StaggerItem>
           <Card accent="month1" tinted hoverable radius="md" padding="sm" className="h-full">
             <div className="text-xs font-bold text-ink-muted">Overall Roadmap</div>

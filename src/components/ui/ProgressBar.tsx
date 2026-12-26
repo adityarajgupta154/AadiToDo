@@ -28,19 +28,19 @@ export function ProgressBar({
 
   const fillStyle =
     variant === 'timetable'
-      ? { background: 'linear-gradient(90deg, #F59E0B 0%, #86D18B 55%, #3B82F6 100%)' }
+      ? { backgroundColor: '#A9C6E5' }
       : variant === 'poster'
-        ? { background: 'linear-gradient(90deg, #D7263D 0%, #F5B301 100%)' }
+        ? { backgroundColor: '#D94A4A' }
         : { backgroundColor: MONTH_THEMES[month].accentHex };
 
-  const heightClass = size === 'sm' ? 'h-2.5' : 'h-3.5';
+  const heightClass = size === 'sm' ? 'h-2' : 'h-2.5';
 
   return (
     <div className={`w-full ${className}`}>
       {(showLabel || label) && (
-        <div className="mb-1 flex items-center justify-between text-xs font-medium text-ink-muted">
+        <div className="mb-1 flex items-center justify-between text-xs font-medium text-nb-ink-2">
           <span>{label}</span>
-          {showLabel && <span className="toy-stat-number tabular-nums text-ink">{pct}%</span>}
+          {showLabel && <span className="font-mono font-semibold tabular-nums text-nb-ink">{pct}%</span>}
         </div>
       )}
       <div
@@ -49,13 +49,13 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={label ?? 'Progress'}
-        className={`toy-progress-track w-full overflow-hidden rounded-full bg-gray-200/85 dark:bg-white/10 ${heightClass}`}
+        className={`w-full overflow-hidden rounded-full border border-nb-ink/70 bg-nb-paper-2 ${heightClass}`}
       >
         <motion.div
-          className="toy-progress-tube h-full w-full origin-left rounded-full"
+          className="h-full w-full origin-left rounded-full"
           initial={reduced ? { scaleX: pct / 100 } : { scaleX: 0 }}
           animate={{ scaleX: pct / 100 }}
-          transition={reduced ? { duration: 0 } : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          transition={reduced ? { duration: 0 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           style={fillStyle}
         />
       </div>

@@ -33,18 +33,18 @@ export function PwaUpdateToast() {
     <div
       role="status"
       aria-live="polite"
-      className="toy-speech-bubble fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-4 right-4 z-[80] mx-auto max-w-md rounded-2xl bg-white p-3.5 dark:bg-[#181d29] md:bottom-6 md:left-auto md:right-5"
+      className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-4 right-4 z-[60] mx-auto max-w-md rounded-[12px] border-[1.25px] border-nb-ink/85 bg-nb-paper p-3.5 notebook-shadow lg:bottom-6 lg:left-auto lg:right-5"
     >
       <div className="flex items-center justify-between gap-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-month-1-tint text-brand-red">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-nb-ink/30 bg-[var(--tint-rose)] text-nb-red">
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="font-display text-xs font-extrabold text-ink sm:text-sm">
+            <p className="font-heading text-xs font-bold text-nb-ink sm:text-sm">
               Update available
             </p>
-            <p className="truncate text-[11px] text-ink-muted">
+            <p className="truncate text-[11px] text-nb-ink-2">
               Refresh to load the latest app version.
             </p>
           </div>
@@ -58,7 +58,7 @@ export function PwaUpdateToast() {
               setVisible(false);
               applyRef.current?.();
             }}
-            className="min-h-[44px] sm:min-h-[36px]"
+            className="min-h-[44px] sm:min-h-[38px]"
           >
             Refresh
           </Button>
@@ -66,7 +66,7 @@ export function PwaUpdateToast() {
             type="button"
             onClick={() => setVisible(false)}
             aria-label="Dismiss update notification"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-ink-muted hover:bg-black/5 hover:text-ink"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] text-nb-ink-2 hover:bg-nb-paper-2 hover:text-nb-ink"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

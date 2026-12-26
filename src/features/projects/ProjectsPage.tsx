@@ -1,6 +1,15 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ExternalLink, Github, Globe, Pencil, Plus, Trash2 } from 'lucide-react';
-import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
+import { AppShell, Breadcrumbs } from '@/components/layout';
+import {
+  HandDrawnUnderline,
+  InkProgressBar,
+  MarkerButton,
+  PaperCard,
+  StickerBadge,
+  WashiTape,
+  type PaperTint,
+} from '@/components/notebook';
 import {
   Badge,
   Button,
@@ -47,6 +56,9 @@ const TARGET_MONTHS = SEED_MONTHS.filter((m) => (m.projectTargetCount ?? 0) > 0)
 function makeMilestoneId() {
   return `ms-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 }
+
+const SCRAPBOOK_TINTS: PaperTint[] = ['sky', 'rose', 'sage', 'yellow', 'lavender', 'paper-2'];
+const TAPE_COLORS = ['yellow', 'rose', 'sage', 'sky', 'lavender'] as const;
 
 export function ProjectsPage() {
   const { user } = useAuth();
@@ -114,25 +126,25 @@ export function ProjectsPage() {
   return (
     <AppShell>
       <Breadcrumbs items={[{ label: 'Projects' }]} />
-      <div className="mb-6">
-        <RibbonBanner title="Key Projects & Portfolio Builds" />
-      </div>
 
-      {/* Header */}
+      {/* Header — "Projects Workshop" matching DESIGN.md 7.5 */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-xl font-extrabold text-ink">
-            Projects &amp; Month Targets
+          <h1 className="font-hand text-[34px] font-bold leading-[1.08] text-nb-ink sm:text-[42px]">
+            <span className="relative inline-block">
+              Projects Workshop
+              <HandDrawnUnderline color="var(--marker-red)" className="mt-0.5" />
+            </span>
           </h1>
-          <p className="text-xs text-ink-muted">
-            Ship real React, ML, RAG, and AI Agent apps — ticking milestones updates progress and
-            month completion automatically.
+          <p className="mt-2 text-sm text-nb-ink-2">
+            Build, track and ship real-world projects for your portfolio.
           </p>
         </div>
 
-        <Button
+        <MarkerButton
           variant="primary"
-          leftIcon={<Plus className="h-4 w-4" />}
+          size="md"
+          leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
           onClick={() => {
             setEditingProject(null);
             setDefaultMonth(2);
@@ -140,7 +152,7 @@ export function ProjectsPage() {
           }}
         >
           Add Project
-        </Button>
+        </MarkerButton>
       </div>
 
       {/* Month-wise Project Targets (ScrollRow mobile -> grid desktop) */}
@@ -283,31 +295,45 @@ export function ProjectsPage() {
           {filteredProjects.map((project, idx) => {
             const prog = computeProjectProgress(project);
             const msOpen = Boolean(expandedMilestones[project.id]);
+            const tint = SCRAPBOOK_TINTS[idx % SCRAPBOOK_TINTS.length];
+            const tapeColor = TAPE_COLORS[idx % TAPE_COLORS.length];
             return (
               <StaggerItem key={project.id} className="h-full">
-              <Card
-                accent={`month${project.month}`}
-                hoverable
-                radius="md"
-                className="flex h-full flex-col justify-between gap-4"
+              <PaperCard
+                tint="paper"
+                hero
+                padding="md"
+                className="relative flex h-full flex-col justify-between gap-4 pt-5"
               >
+                <span className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2">
+                  <WashiTape color={tapeColor} />
+                </span>
                 <div>
-                  {/* Header with Custom Project Sticker */}
-                  <div className="flex items-start gap-3">
-                    <div className="relative shrink-0">
-                      <ProjectStickerIllustration size={38} />
-                      <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-[#1F2430] bg-brand-gold font-display text-[10px] font-black text-ink">
-                        {idx + 1}
-                      </span>
+                  {/* Scrapbook Cover Header with Pastel Tint */}
+                  <div className={`mb-3 flex items-center justify-between rounded-[10px] border border-nb-line p-3 ${
+                    tint === 'sky' ? 'bg-[var(--tint-sky)]' :
+                    tint === 'rose' ? 'bg-[var(--tint-rose)]' :
+                    tint === 'sage' ? 'bg-[var(--tint-sage)]' :
+                    tint === 'yellow' ? 'bg-[var(--tint-yellow)]' :
+                    tint === 'lavender' ? 'bg-[var(--tint-lavender)]' : 'bg-nb-paper-2'
+                  }`}>
+                    <ProjectStickerIllustration size={44} />
+                    <div className="flex flex-col items-end gap-1">
+                      <StickerBadge tone="neutral">Month {project.month}</StickerBadge>
+                      <Badge variant={STATUS_BADGE[project.status]}>{project.status}</Badge>
                     </div>
+                  </div>
+                  <div className="flex items-start gap-3">
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge month={project.month}>Month {project.month}</Badge>
-                        <Badge variant={STATUS_BADGE[project.status]}>{project.status}</Badge>
-                      </div>
-                      <h2 className="mt-1.5 font-display text-base font-extrabold leading-snug text-ink">
+                      <h2 className="font-heading text-base font-bold leading-snug text-nb-ink">
                         {project.name}
                       </h2>
+                      <div className="mt-1.5 flex items-center gap-2">
+                        <span className="font-mono text-[11px] font-semibold text-nb-ink-2">
+                          {prog.done}/{prog.total} milestones ({prog.percent}%)
+                        </span>
+                      </div>
+                      <InkProgressBar value={prog.percent} className="mt-1.5 h-2" />
                     </div>
                   </div>
 
@@ -478,7 +504,7 @@ export function ProjectsPage() {
                     Delete
                   </Button>
                 </div>
-                </Card>
+                </PaperCard>
               </StaggerItem>
             );
           })}

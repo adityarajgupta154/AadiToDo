@@ -1,5 +1,102 @@
 import type { Variants } from 'framer-motion';
-import { DURATIONS, EASINGS, SPRINGS, type FunLevel } from './tokens';
+import {
+  DURATIONS,
+  EASINGS,
+  NOTEBOOK_DURATIONS,
+  NOTEBOOK_EASINGS,
+  SPRINGS,
+  type FunLevel,
+} from './tokens';
+
+/* ==========================================================================
+   Notebook / Sketchbook Motion Variants (DESIGN.md Section 9 / Task N1)
+   GPU-composited transform + opacity only.
+   ========================================================================== */
+
+export const pageIn: Variants = {
+  hidden: (dir: number = 1) => ({
+    opacity: 0.25,
+    x: dir >= 0 ? 22 : -22,
+    rotateY: dir >= 0 ? 5 : -5,
+    scale: 0.992,
+  }),
+  visible: {
+    opacity: 1,
+    x: 0,
+    rotateY: 0,
+    scale: 1,
+    transition: {
+      duration: NOTEBOOK_DURATIONS.desktopPage,
+      ease: NOTEBOOK_EASINGS.paperSettle,
+    },
+  },
+};
+
+export const pageOut: Variants = {
+  visible: { opacity: 1, x: 0, rotateY: 0 },
+  exit: (dir: number = 1) => ({
+    opacity: 0,
+    x: dir >= 0 ? -18 : 18,
+    rotateY: dir >= 0 ? -14 : 14,
+    transition: {
+      duration: NOTEBOOK_DURATIONS.desktopPage * 0.85,
+      ease: NOTEBOOK_EASINGS.paperTurnOut,
+    },
+  }),
+};
+
+export const tabSwap: Variants = {
+  hidden: { opacity: 0, y: 6 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: NOTEBOOK_DURATIONS.tab,
+      ease: NOTEBOOK_EASINGS.paperSettle,
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: -4,
+    transition: { duration: NOTEBOOK_DURATIONS.lite },
+  },
+};
+
+export const stampPop: Variants = {
+  hidden: { opacity: 0, scale: 1.35, rotate: -6 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    rotate: 0,
+    transition: NOTEBOOK_EASINGS.stampSpring,
+  },
+};
+
+export const inkFill: Variants = {
+  hidden: { scaleX: 0, originX: 0 },
+  visible: {
+    scaleX: 1,
+    originX: 0,
+    transition: {
+      duration: NOTEBOOK_DURATIONS.highlighter,
+      ease: NOTEBOOK_EASINGS.highlighterSwipe,
+    },
+  },
+};
+
+export const stickyDrop: Variants = {
+  hidden: { opacity: 0, y: -10, rotate: -3, scale: 0.96 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    rotate: -1,
+    scale: 1,
+    transition: {
+      duration: NOTEBOOK_DURATIONS.sticky,
+      ease: NOTEBOOK_EASINGS.paperSettle,
+    },
+  },
+};
 
 export const fadeUp: Variants = {
   hidden: { opacity: 0, y: 16 },

@@ -35,12 +35,12 @@ export function EmptyState({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduced ? 0 : 0.25, ease: 'easeOut' }}
     >
-      <Card accent="red" className={`comic-halftone-red py-10 text-center ${className}`}>
+      <Card accent="none" className={`bg-nb-paper py-10 text-center ${className}`}>
         <div className="flex justify-center">
           <Mascot mood={mood} size="md" />
         </div>
-        <h3 className="mt-3 font-display text-lg font-extrabold text-ink">{title}</h3>
-        <p className="mx-auto mt-1 max-w-md text-xs font-medium leading-relaxed text-ink-muted">
+        <h3 className="mt-3 font-heading text-lg font-bold text-nb-ink">{title}</h3>
+        <p className="mx-auto mt-1 max-w-md text-xs font-medium leading-relaxed text-nb-ink-2">
           {description}
         </p>
         {actionLabel && actionTo && (

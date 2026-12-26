@@ -10,7 +10,8 @@ import {
   Target,
   Tv,
 } from 'lucide-react';
-import { Button, SkeletonCard, useToast } from '@/components/ui';
+import { InkProgressBar, MarkerButton, PaperCard, StickerBadge } from '@/components/notebook';
+import { SkeletonCard, useToast } from '@/components/ui';
 import { DailyQuestsCard } from '@/components/gamification/DailyQuestsCard';
 import { TopicQuizCard } from '@/features/quiz/TopicQuizCard';
 
@@ -113,43 +114,50 @@ export function SmartTodaySection() {
     }
   };
 
-  const hoursPct = Math.min(100, Math.round((plan.hoursLoggedToday / Math.max(0.5, plan.targetHours)) * 100));
+  const todayDone = plan.tasksForToday.filter((t) => t.done).length;
+  const todayTotal = plan.tasksForToday.length;
+  const missionPct =
+    todayTotal > 0
+      ? Math.round((todayDone / todayTotal) * 100)
+      : Math.min(100, Math.round((plan.hoursLoggedToday / Math.max(0.5, plan.targetHours)) * 100));
 
   return (
     <section
       aria-label="Smart Today Command Center"
       data-testid="smart-today-section"
-      className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12"
+      className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12"
     >
-      {/* Left 7 cols: Next Best Action + Today Plan + Focus Launch */}
-      <div className="toy-card flex flex-col justify-between gap-4 rounded-2xl border-2 border-poster-border/90 bg-white p-4 dark:border-[#2E3B61] dark:bg-[#141B30] lg:col-span-7">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
+      {/* Left 7 cols: Today's Mission (pink paper card matching reference) */}
+      <PaperCard
+        tint="rose"
+        hero
+        padding="md"
+        className="flex flex-col justify-between gap-4 lg:col-span-7"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 sm:flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-red/10 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-brand-red">
-                <Target className="h-3 w-3" />
-                Today · {plan.shortDay}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-month-2-tint px-2.5 py-0.5 text-[11px] font-extrabold text-ink dark:bg-amber-500/20 dark:text-amber-200">
-                <Flame className="h-3 w-3 text-brand-red" />
+              <StickerBadge tone="red">
+                <Target className="h-3 w-3" aria-hidden="true" />
+                Today&apos;s Mission · {plan.shortDay}
+              </StickerBadge>
+              <StickerBadge tone="yellow">
+                <Flame className="h-3 w-3 text-nb-red" aria-hidden="true" />
                 {streaks.currentStreak}d Streak
-              </span>
-              <span
-                title="Weekly Streak Freeze tokens"
-                className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-extrabold text-sky-900 dark:bg-sky-500/20 dark:text-sky-200"
-              >
-                <ShieldCheck className="h-3 w-3 text-sky-600 dark:text-sky-300" />
+              </StickerBadge>
+              <StickerBadge tone="sky" className="shrink-0">
+                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                 {rewards?.freezeTokens ?? 1} Freeze
-              </span>
+              </StickerBadge>
             </div>
-            <h2 className="mt-2 font-display text-lg font-black text-ink sm:text-xl">
+            <h2 className="mt-2.5 font-heading text-xl font-bold text-nb-ink sm:text-2xl">
               {plan.focus}
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
+            <MarkerButton
+              variant="secondary"
               size="sm"
               onClick={() => {
                 playSfx('pop');
@@ -157,10 +165,10 @@ export function SmartTodaySection() {
               }}
               data-testid="open-weekly-story-btn"
             >
-              <Tv className="h-3.5 w-3.5 text-brand-red" />
+              <Tv className="h-3.5 w-3.5 text-nb-red" aria-hidden="true" />
               {isSunday ? 'Sunday Wrap-Up!' : 'Weekly Story'}
-            </Button>
-            <Button
+            </MarkerButton>
+            <MarkerButton
               variant="primary"
               size="md"
               onClick={() => {
@@ -171,101 +179,107 @@ export function SmartTodaySection() {
               }}
               data-testid="today-start-focus-btn"
             >
-              <Play className="h-4 w-4 fill-current" />
+              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
               Start Focus
-            </Button>
+            </MarkerButton>
           </div>
+        </div>
+
+        {/* Mission Progress Bar (x / y tasks matching reference) */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between font-mono text-xs font-medium text-nb-ink">
+            <span>
+              {todayTotal > 0
+                ? `${todayDone} / ${todayTotal} tasks`
+                : `${plan.hoursLoggedToday.toFixed(1)}h / ${plan.targetHours}h today`}
+            </span>
+            <span className="tabular-nums font-semibold">{missionPct}%</span>
+          </div>
+          <InkProgressBar value={missionPct} color="var(--marker-red)" />
         </div>
 
         {/* Next Best Action Spotlight */}
         <div
           data-testid="next-best-action-card"
           data-priority-kind={nextBest.kind}
-          className="rounded-2xl border-2 border-[#1F2430] bg-gradient-to-br from-poster-pink via-white to-month-2-tint/50 p-3.5 shadow-[0_3px_0_rgba(31,36,48,0.14)] dark:border-amber-400/50 dark:from-[#1B2440] dark:via-[#141B30] dark:to-[#1F2544]"
+          className="rounded-[10px] border border-nb-border bg-nb-paper p-3.5"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#1F2430]/20 bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-brand-red dark:border-amber-300/30 dark:bg-[#0B1020]">
-              <Sparkles className="h-3 w-3" />
-              Next Best Action · {nextBest.badge}
+          <div className="flex flex-wrap items-center gap-2">
+            <StickerBadge tone="neutral">
+              <Sparkles className="h-3 w-3 shrink-0 text-nb-red" aria-hidden="true" />
+              Next Best Action
+            </StickerBadge>
+            <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-nb-ink-2">
+              {nextBest.badge}
             </span>
           </div>
-          <p className="mt-1.5 font-display text-base font-extrabold text-ink">
+          <p className="mt-2 font-heading text-base font-bold text-nb-ink">
             {nextBest.title}
           </p>
-          <p className="text-xs font-medium text-ink-muted">{nextBest.subtitle}</p>
+          <p className="mt-0.5 text-xs text-nb-ink-2">{nextBest.subtitle}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {nextBest.task && (
-              <Button
-                variant="gold"
+              <MarkerButton
+                variant="highlighter"
                 size="sm"
                 onClick={() =>
                   openFocusWithTask({ id: nextBest.task!.id, title: nextBest.task!.title })
                 }
               >
-                <Play className="h-3.5 w-3.5 fill-current" />
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                 Focus on this
-              </Button>
+              </MarkerButton>
             )}
-            <Button
-              variant="outline"
+            <MarkerButton
+              variant="secondary"
               size="sm"
               onClick={() => navigate(nextBest.route)}
             >
               {nextBest.ctaLabel}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="outline"
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </MarkerButton>
+            <MarkerButton
+              variant="ghost"
               size="sm"
               onClick={() => openA2zAddModal({ mode: 'single' })}
               data-testid="today-add-a2z-problem-btn"
             >
-              + Add problem I solved today
-            </Button>
+              + Add problem solved
+            </MarkerButton>
           </div>
         </div>
 
-        {/* Today's Time Goal Progress + Streak Freeze Offer */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between text-xs font-extrabold">
-            <span className="text-ink-muted">Today&apos;s Study Goal</span>
-            <span className="tabular-nums text-ink">
-              {plan.hoursLoggedToday.toFixed(1)}h / {plan.targetHours}h ({hoursPct}%)
+        {canFreezeYesterday && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-nb-sky bg-[var(--tint-sky)] px-3 py-2 text-xs">
+            <span className="font-semibold text-nb-ink">
+              Missed {yesterdayKey}? Protect your streak with 1 weekly Freeze shield!
             </span>
+            <MarkerButton
+              variant="secondary"
+              size="sm"
+              disabled={freezing}
+              onClick={() => void handleUseStreakFreeze()}
+              data-testid="use-streak-freeze-btn"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-nb-ink" aria-hidden="true" />
+              {freezing ? 'Freezing...' : 'Freeze Yesterday'}
+            </MarkerButton>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-            <div
-              style={{ width: `${hoursPct}%` }}
-              className="h-full rounded-full bg-brand-red transition-all duration-300"
-            />
-          </div>
+        )}
+      </PaperCard>
 
-          {canFreezeYesterday && (
-            <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-400/50 bg-sky-50 px-3 py-2 text-xs dark:bg-sky-950/40">
-              <span className="font-bold text-sky-900 dark:text-sky-200">
-                Missed {yesterdayKey}? Protect your streak with 1 weekly Freeze shield!
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={freezing}
-                onClick={() => void handleUseStreakFreeze()}
-                data-testid="use-streak-freeze-btn"
-              >
-                <ShieldCheck className="h-3.5 w-3.5 text-sky-600" />
-                {freezing ? 'Freezing...' : 'Freeze Yesterday'}
-              </Button>
-            </div>
-          )}
-        </div>
+      {/* Right 5 cols: Daily Quests */}
+      <div className="flex flex-col gap-4 lg:col-span-5">
+        <DailyQuestsCard />
       </div>
 
-      {/* Right 5 cols: Daily Quests, DSA from A2Z & Topic Quiz */}
-      <div className="space-y-4 lg:col-span-5">
-        <DailyQuestsCard />
+      {/* Secondary Smart Cards below the primary fold row */}
+      <div className="lg:col-span-6">
         <Suspense fallback={<SkeletonCard className="min-h-[96px]" />}>
           <TodayA2zSuggestionCard weekId={plan.currentWeekId} />
         </Suspense>
+      </div>
+      <div className="lg:col-span-6">
         <TopicQuizCard />
       </div>
     </section>

@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
-import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
+import { AppShell, Breadcrumbs } from '@/components/layout';
+import { HandDrawnUnderline } from '@/components/notebook';
 import { PracticeFinderContent } from './PracticeFinderContent';
 
 export function PracticePage() {
@@ -8,17 +9,16 @@ export function PracticePage() {
 
   return (
     <AppShell>
-      <Breadcrumbs items={[{ label: 'Practice Finder' }]} />
-      <div className="mb-6">
-        <RibbonBanner title="Topic-Based LeetCode Practice Finder" />
-      </div>
-      <div className="mb-4">
-        <h1 className="font-display text-xl font-extrabold text-ink sm:text-2xl">
-          DSA Practice Finder
+      <Breadcrumbs items={[{ label: 'Practice Library' }]} />
+      <div className="mb-5">
+        <h1 className="font-hand text-[34px] font-bold leading-[1.08] text-nb-ink sm:text-[42px]">
+          <span className="relative inline-block">
+            Practice Library
+            <HandDrawnUnderline color="var(--marker-red)" className="mt-0.5" />
+          </span>
         </h1>
-        <p className="text-xs text-ink-muted">
-          Browse curated Blind 75, NeetCode 150 &amp; Striver LeetCode questions by topic and log
-          them straight to your tracker.
+        <p className="mt-2 text-sm text-nb-ink-2">
+          Curated problem sets: Blind 75, NeetCode 150, Striver &amp; more.
         </p>
       </div>
       <PracticeFinderContent initialTopic={topicParam} />

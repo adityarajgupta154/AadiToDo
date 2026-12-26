@@ -1,6 +1,5 @@
 export { AppShell, type AppShellProps } from './AppShell';
 export { AppSplashScreen } from './AppSplashScreen';
-export { BackToTopButton } from './BackToTopButton';
 export { BottomTabBar } from './BottomTabBar';
 export { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs';
 export { CommandPalette } from './CommandPalette';

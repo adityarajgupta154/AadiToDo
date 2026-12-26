@@ -50,29 +50,17 @@ function PulseVoiceButton({
         </motion.span>
       )}
       <div className={`relative inline-flex ${fullWidthMobile ? 'w-full sm:w-auto' : ''}`}>
-        {!reduced && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-1 animate-ping rounded-xl bg-brand-red/25"
-          />
-        )}
-        <motion.div
-          animate={reduced ? undefined : { scale: [1, 1.02, 1] }}
-          transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
-          className={fullWidthMobile ? 'w-full sm:w-auto' : ''}
+        <Button
+          size="md"
+          variant="primary"
+          leftIcon={<Volume2 className="h-4 w-4 shrink-0" />}
+          onClick={onPlay}
+          className={`relative min-h-[48px] whitespace-normal text-center leading-tight sm:min-h-[40px] sm:whitespace-nowrap ${
+            fullWidthMobile ? 'w-full sm:w-auto' : ''
+          }`}
         >
-          <Button
-            size="md"
-            variant="primary"
-            leftIcon={<Volume2 className={`h-4 w-4 shrink-0 ${reduced ? '' : 'animate-pulse'}`} />}
-            onClick={onPlay}
-            className={`relative min-h-[48px] whitespace-normal text-center leading-tight shadow-md ring-2 ring-brand-gold/80 sm:min-h-[40px] sm:whitespace-nowrap ${
-              fullWidthMobile ? 'w-full sm:w-auto' : ''
-            }`}
-          >
-            Voice Suno (Click Here)
-          </Button>
-        </motion.div>
+          Voice Suno (Click Here)
+        </Button>
       </div>
     </div>
   );
@@ -130,12 +118,12 @@ export function StreakAlertBanners() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: reduced ? 0.08 : 0.2 }}
-            className="relative flex flex-col gap-3 rounded-poster-sm border-2 border-[#F8DC88] bg-month-2-tint/90 p-4 shadow-poster sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+            className="relative flex flex-col gap-3 rounded-[12px] border border-nb-yellow bg-[var(--tint-yellow)] p-4 notebook-shadow sm:flex-row sm:items-center sm:justify-between sm:gap-4"
           >
             <TouchTarget
               onClick={dismissEnableSoundPrompt}
               aria-label="Dismiss special voice prompt"
-              className="absolute right-1.5 top-1.5 text-ink-muted hover:bg-black/5 hover:text-ink"
+              className="absolute right-1.5 top-1.5 text-nb-ink-2 hover:bg-nb-paper-2 hover:text-nb-ink"
             >
               <X className="h-4 w-4" />
             </TouchTarget>
@@ -155,7 +143,7 @@ export function StreakAlertBanners() {
                 <Mascot mood="worried" size="sm" animate={false} />
               </motion.div>
               <div className="min-w-0 flex-1 [overflow-wrap:break-word]">
-                <h2 className="font-display text-base font-extrabold leading-snug text-ink">
+                <h2 className="font-heading text-base font-bold leading-snug text-nb-ink">
                   <span className="sm:hidden">
                     Streak tut gaya? <span className="whitespace-nowrap">Voice suno 🔊</span>
                   </span>
@@ -164,7 +152,7 @@ export function StreakAlertBanners() {
                     kuch hai!
                   </span>
                 </h2>
-                <p className="mt-1 text-sm font-medium leading-snug text-ink-muted">
+                <p className="mt-1 text-sm font-medium leading-snug text-nb-ink-2">
                   Special voice message sunne aur daily alerts on karne ke liye voice button par
                   click karein.
                 </p>
@@ -192,16 +180,16 @@ export function StreakAlertBanners() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
             transition={{ duration: reduced ? 0.08 : 0.22 }}
-            className={`relative flex flex-col gap-3.5 rounded-poster border-2 p-4 shadow-poster sm:gap-4 ${
+            className={`relative flex flex-col gap-3.5 rounded-[12px] border p-4 notebook-shadow sm:gap-4 ${
               isBroken
-                ? 'border-[#F8DC88] bg-month-2-tint'
-                : 'border-brand-red/65 bg-month-1-tint'
+                ? 'border-nb-yellow bg-[var(--tint-yellow)]'
+                : 'border-nb-rose bg-[var(--tint-rose)]'
             }`}
           >
             <TouchTarget
               onClick={dismissAutoAlert}
               aria-label="Dismiss streak alert banner"
-              className="absolute right-1.5 top-1.5 text-ink-muted hover:bg-black/5 hover:text-ink"
+              className="absolute right-1.5 top-1.5 text-nb-ink-2 hover:bg-nb-paper-2 hover:text-nb-ink"
             >
               <X className="h-4 w-4" />
             </TouchTarget>
@@ -229,7 +217,7 @@ export function StreakAlertBanners() {
                   {import.meta.env.DEV && report.isSimulated && <Badge variant="info">Simulated</Badge>}
                 </div>
 
-                <p className="mt-1.5 font-display text-base font-extrabold leading-snug text-ink">
+                <p className="mt-1.5 font-heading text-base font-bold leading-snug text-nb-ink">
                   <span className="sm:hidden">
                     {isBroken ? (
                       <>
@@ -249,7 +237,7 @@ export function StreakAlertBanners() {
                   </span>
                 </p>
 
-                <p className="mt-1 text-sm font-medium leading-snug text-ink-muted">
+                <p className="mt-1 text-sm font-medium leading-snug text-nb-ink-2">
                   {message.body}
                 </p>
 

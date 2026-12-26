@@ -22,7 +22,12 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
+import { AppShell, Breadcrumbs } from '@/components/layout';
+import {
+  HandDrawnUnderline,
+  PaperCard,
+  PaperToggle,
+} from '@/components/notebook';
 import { Badge, Button, Card, Mascot, Modal, Skeleton, useToast } from '@/components/ui';
 import { useGamificationStats } from '@/components/gamification/useGamificationStats';
 import { useAuth } from '@/features/auth/useAuth';
@@ -43,6 +48,7 @@ import {
   exportUserBackup,
 } from '@/utils/backupExport';
 import { playSfx, unlockSoundPack } from '@/lib/soundPack';
+import { readPageFlipSoundEnabled, writePageFlipSoundEnabled } from '@/motion/tokens';
 import { ACCENT_THEMES, MASCOT_OUTFITS } from '@/utils/themeEngine';
 import {
   clearPendingImportBackup,
@@ -388,9 +394,47 @@ export function SettingsPage() {
   return (
     <AppShell>
       <Breadcrumbs items={[{ label: 'Settings' }]} />
-      <div className="mb-6">
-        <RibbonBanner title="Settings, Backup & Customisation" />
+
+      <div className="mb-5">
+        <h1 className="font-hand text-[34px] font-bold leading-[1.08] text-nb-ink sm:text-[42px]">
+          <span className="relative inline-block">
+            Settings
+            <HandDrawnUnderline color="var(--marker-red)" className="mt-0.5" />
+          </span>
+        </h1>
+        <p className="mt-2 text-sm text-nb-ink-2">
+          Customize your workspace and experience.
+        </p>
       </div>
+
+      {/* Notebook Appearance quick card — Handwritten Accents toggle wired to store */}
+      <PaperCard tint="rose" hero padding="md" className="mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h2 className="font-heading text-base font-bold text-nb-ink">
+              Handwritten Accents
+            </h2>
+            <p className="mt-0.5 text-xs text-nb-ink-2">
+              Use Caveat handwriting for page titles, stat numbers, and sticky notes (turn OFF for Nunito Sans bold).
+            </p>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono text-xs font-semibold text-nb-ink">
+              {preferences.handwrittenAccents ?? true ? 'ON' : 'OFF'}
+            </span>
+            <PaperToggle
+              id="handwritten-accents-toggle"
+              checked={preferences.handwrittenAccents ?? true}
+              label="Toggle Handwritten Accents font"
+              onChange={(next) => {
+                document.documentElement.dataset.handwritten = next ? 'true' : 'false';
+                void updatePreferences({ handwrittenAccents: next });
+                toast.info(next ? 'Handwritten Accents enabled (Caveat).' : 'Using clean bold headings (Nunito Sans).');
+              }}
+            />
+          </div>
+        </div>
+      </PaperCard>
 
       {/* Top Grid: Schedule + Preferences + Backup/Reset */}
       <div className="grid gap-6 lg:grid-cols-2">
@@ -399,9 +443,9 @@ export function SettingsPage() {
           <div>
             <div className="flex items-center gap-2">
               <Calendar className="h-5 w-5 text-brand-red" aria-hidden="true" />
-              <h1 className="font-display text-lg font-extrabold text-ink">
+              <h2 className="font-heading text-lg font-bold text-nb-ink">
                 Schedule &amp; Daily Target
-              </h1>
+              </h2>
             </div>
             <p className="mt-1 text-xs text-ink-muted">
               Start date drives all 24 weekly deadlines; daily target drives log &amp; analytics bars.
@@ -910,6 +954,9 @@ export function SettingsPage() {
                 </Button>
               </div>
             </div>
+
+            {/* Optional Paper-Flip Page Transition Sound (Task N1, default OFF) */}
+            <PageFlipSoundRow />
           </div>
 
           {importJournal?.status === 'in_progress' && (
@@ -1311,5 +1358,58 @@ export function SettingsPage() {
         </div>
       </Modal>
     </AppShell>
+  );
+}
+
+function PageFlipSoundRow() {
+  const [enabled, setEnabled] = useState(() => readPageFlipSoundEnabled());
+
+  const handleToggle = (next: boolean) => {
+    setEnabled(next);
+    writePageFlipSoundEnabled(next);
+    if (next) {
+      unlockSoundPack();
+      playSfx('pageFlip', true);
+    }
+  };
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-nb-border bg-nb-paper px-3.5 py-2.5">
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-bold text-nb-ink">Page-flip sound</div>
+          <div className="text-[11px] text-nb-ink-2">
+            Optional soft paper-turn sound (&lt; 110ms) when switching pages. Default OFF.
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              unlockSoundPack();
+              playSfx('pageFlip', true);
+            }}
+          >
+            Test Flip
+          </Button>
+          <PaperToggle
+            checked={enabled}
+            onChange={handleToggle}
+            label={enabled ? 'ON' : 'OFF'}
+          />
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-dashed border-nb-border bg-nb-paper-2/60 px-3.5 py-2 text-[11px] text-nb-ink-2">
+        <span>
+          <strong className="text-nb-ink">Motion levels:</strong> Full (page turns, ink strokes &amp; paper confetti) · Lite (fades &amp; fills only) · Off (instant static UI).
+        </span>
+        {import.meta.env.DEV && (
+          <Link to="/motion-lab" className="font-semibold text-nb-red underline">
+            Open Motion Lab →
+          </Link>
+        )}
+      </div>
+    </div>
   );
 }

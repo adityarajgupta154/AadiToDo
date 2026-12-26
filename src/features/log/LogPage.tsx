@@ -1,6 +1,11 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { CalendarDays, Clock, Flame, Minus, Plus, Trash2, Trophy } from 'lucide-react';
-import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
+import { AppShell, Breadcrumbs } from '@/components/layout';
+import {
+  HandDrawnUnderline,
+  StatTile,
+  StickyNote,
+} from '@/components/notebook';
 import {
   Badge,
   Button,
@@ -145,12 +150,62 @@ export function LogPage() {
   return (
     <AppShell>
       <Breadcrumbs items={[{ label: 'Study Log' }]} />
-      <div className="mb-6">
-        <RibbonBanner title="Study Log, Streaks & 24-Week Heatmap" />
+
+      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <h1 className="font-hand text-[34px] font-bold leading-[1.08] text-nb-ink sm:text-[42px]">
+            <span className="relative inline-block">
+              Study Log
+              <HandDrawnUnderline color="var(--marker-red)" className="mt-0.5" />
+            </span>
+          </h1>
+          <p className="mt-2 text-sm text-nb-ink-2">
+            Your daily study diary and habit tracker.
+          </p>
+        </div>
+
+        {/* Current & Longest Streak Sticky Notes */}
+        <div className="flex items-center gap-3">
+          <StickyNote tint="sticky" tilt={-2} className="min-w-[122px] px-3.5 py-2 text-center">
+            <div className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase text-nb-ink-2">
+              <Flame className="h-3 w-3 text-nb-red" aria-hidden="true" />
+              Current Streak
+            </div>
+            <div className="font-hand text-3xl font-bold leading-none text-nb-ink">
+              {streaks.currentStreak}d
+            </div>
+          </StickyNote>
+
+          <StickyNote tint="yellow" tilt={2} className="min-w-[122px] px-3.5 py-2 text-center">
+            <div className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase text-nb-ink-2">
+              <Trophy className="h-3 w-3 text-nb-ink" aria-hidden="true" />
+              Longest Streak
+            </div>
+            <div className="font-hand text-3xl font-bold leading-none text-nb-ink">
+              {streaks.longestStreak}d
+            </div>
+          </StickyNote>
+        </div>
       </div>
 
-      {/* Top KPI Cards (2x2 on mobile -> 4 cols lg+) */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      {/* Top KPI Tiles */}
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <StatTile tint="rose" value={`${streaks.currentStreak}d`} label="Current Streak" />
+        <StatTile tint="yellow" value={`${streaks.longestStreak}d`} label="Longest Streak" />
+        <StatTile tint="sky" value={`${hoursSummary.totalHours.toFixed(1)}h`} label="Total Hours" />
+        <StatTile tint="sage" value={logs.length} label="Days Logged" />
+      </div>
+
+      {/* Hidden unused ref sentinel keeping existing imports clean */}
+      <div className="hidden" aria-hidden="true">
+        <PulseFlame active={false}>
+          <span />
+        </PulseFlame>
+        <CountUp value={0} />
+      </div>
+
+      {/* Keep legacy header structure replaced */}
+      <div className="hidden">
         <Card accent="month1" tinted radius="md" padding="sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-ink-muted">Current Streak</span>
@@ -213,10 +268,10 @@ export function LogPage() {
       </div>
 
       {/* Form + Weekly Hours Summary */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <Card accent="red" radius="md" className="w-full min-w-0 max-w-full overflow-hidden lg:col-span-7">
-          <h1 className="font-display text-lg font-extrabold text-ink">Daily Study Log</h1>
-          <p className="mt-0.5 text-xs text-ink-muted">
+      <div className="mt-2 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <Card accent="none" radius="md" className="notebook-ruled w-full min-w-0 max-w-full overflow-hidden border border-nb-border lg:col-span-7">
+          <h2 className="font-hand text-2xl font-bold text-nb-ink">Daily Study Diary</h2>
+          <p className="mt-0.5 text-xs text-nb-ink-2">
             Focus area defaults from your timetable; ticked tasks from that day auto-populate below.
           </p>
 

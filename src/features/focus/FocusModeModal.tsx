@@ -395,19 +395,19 @@ export function FocusModeModal() {
       aria-modal="true"
       aria-label="Focus Mode Pomodoro Timer"
       data-testid="focus-mode-modal"
-      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-gradient-to-b from-[#0B1020] via-[#131B33] to-[#1A1330] text-white"
+      className="notebook-desk-bg fixed inset-0 z-50 flex flex-col overflow-y-auto text-nb-ink"
     >
       {/* Top Bar */}
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 pb-2 pt-[calc(0.9rem+env(safe-area-inset-top))]">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-amber-300">
-            <Flame className="h-3.5 w-3.5 text-brand-red" />
-            {pomodoro.phase === 'break' ? 'Recharge Break' : 'Focus Mode'}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-nb-border bg-nb-paper px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-nb-ink">
+            <Flame className="h-3.5 w-3.5 text-nb-red" />
+            {pomodoro.phase === 'break' ? 'Recharge Break' : 'Focus Desk'}
           </span>
           {isRunning && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-              Active &amp; Awake
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-nb-sage bg-[var(--tint-sage)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#1D4E2B] dark:text-[#BBF7D0]">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#1D4E2B] dark:bg-[#BBF7D0]" />
+              Awake
             </span>
           )}
         </div>
@@ -417,13 +417,13 @@ export function FocusModeModal() {
           onClick={() => setOpen(false)}
           aria-label="Minimize focus timer"
           data-testid="focus-close-btn"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-nb-border bg-nb-paper text-nb-ink transition hover:bg-nb-paper-2"
         >
           <X className="h-5 w-5" />
         </button>
       </header>
 
-      {/* Main Focus Stage */}
+      {/* Main Focus Stage — Distraction-free writing desk */}
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-5 px-4 pb-8 pt-2">
         {/* Preset Selector (locked while running) */}
         <div className="flex flex-wrap items-center justify-center gap-2">
@@ -436,10 +436,10 @@ export function FocusModeModal() {
                 disabled={isRunning}
                 onClick={() => handleSelectMode(preset)}
                 data-testid={`focus-mode-${preset.id}`}
-                className={`rounded-xl border-2 px-3.5 py-1.5 text-xs font-extrabold transition ${
+                className={`rounded-[10px] border px-3.5 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? 'border-amber-300 bg-brand-red text-white shadow-[0_3px_0_rgba(0,0,0,0.45)]'
-                    : 'border-white/20 bg-white/10 text-slate-200 hover:bg-white/15'
+                    ? 'border-nb-ink bg-nb-red text-white'
+                    : 'border-nb-border bg-nb-paper text-nb-ink-2 hover:bg-nb-paper-2 hover:text-nb-ink'
                 } disabled:opacity-60`}
               >
                 {preset.label} min
@@ -449,8 +449,8 @@ export function FocusModeModal() {
         </div>
 
         {pomodoro.mode === 'custom' && !isRunning && (
-          <div className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs">
-            <label className="flex items-center gap-2 font-bold text-slate-200">
+          <div className="flex flex-wrap items-center justify-center gap-3 rounded-[11px] border border-nb-border bg-nb-paper px-4 py-2.5 text-xs">
+            <label className="flex items-center gap-2 font-semibold text-nb-ink">
               Focus (m)
               <input
                 type="number"
@@ -462,10 +462,10 @@ export function FocusModeModal() {
                   setCustomFocusMin(val);
                   setPomodoroState({ focusMinutes: val, pausedRemainingMs: null, endTimestamp: null });
                 }}
-                className="no-toy-input w-16 rounded-lg border border-white/25 bg-[#0B1020] px-2 py-1 text-center font-extrabold text-white"
+                className="w-16 rounded-[8px] border border-nb-border bg-nb-paper-2 px-2 py-1 text-center font-bold text-nb-ink"
               />
             </label>
-            <label className="flex items-center gap-2 font-bold text-slate-200">
+            <label className="flex items-center gap-2 font-semibold text-nb-ink">
               Break (m)
               <input
                 type="number"
@@ -477,7 +477,7 @@ export function FocusModeModal() {
                   setCustomBreakMin(val);
                   setPomodoroState({ breakMinutes: val });
                 }}
-                className="no-toy-input w-16 rounded-lg border border-white/25 bg-[#0B1020] px-2 py-1 text-center font-extrabold text-white"
+                className="w-16 rounded-[8px] border border-nb-border bg-nb-paper-2 px-2 py-1 text-center font-bold text-nb-ink"
               />
             </label>
           </div>
@@ -499,89 +499,88 @@ export function FocusModeModal() {
                 taskTitle: match ? match.title : null,
               });
             }}
-            className="no-toy-input w-full rounded-xl border-2 border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white"
+            className="w-full rounded-[10px] border border-nb-border bg-nb-paper px-3 py-2 text-xs font-semibold text-nb-ink"
           >
-            <option value="" className="bg-[#141B30] text-white">
-              ⚡ Free Deep Work (logs to daily study hours)
-            </option>
+            <option value="">Free Deep Work (logs to daily study hours)</option>
             {pendingTasks.map((t) => (
-              <option key={t.id} value={t.id} className="bg-[#141B30] text-white">
+              <option key={t.id} value={t.id}>
                 {t.weekId.toUpperCase()} · {t.title} ({t.estMinutes}m)
               </option>
             ))}
           </select>
         </div>
 
-        {/* Focused Mascot + Timer Progress */}
-        <div className="relative flex flex-col items-center gap-3 rounded-3xl border-2 border-white/15 bg-white/5 px-8 py-6 backdrop-blur-md">
-          <div className="flex flex-col items-center justify-center gap-3">
-            <Mascot
-              mood={
-                sessionCompletedSummary
-                  ? 'celebrating'
-                  : isRunning
-                    ? 'focused'
-                    : 'happy'
-              }
-              size="xl"
-              speech={
-                sessionCompletedSummary
-                  ? `Shabash! +${sessionCompletedSummary.xpEarned} XP ⚡`
-                  : isRunning
-                    ? 'Zero distractions!'
-                    : 'Ready when you are!'
-              }
-              speechPlacement="top"
-            />
-            <div
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(progressRatio * 100)}
-              aria-label="Focus session progress"
-              className="h-2.5 w-48 overflow-hidden rounded-full border border-white/20 bg-white/10"
-            >
-              <div
-                className="h-full rounded-full transition-all duration-300"
-                style={{
-                  width: `${Math.round(progressRatio * 100)}%`,
-                  backgroundColor: pomodoro.phase === 'break' ? '#34D399' : '#F5B301',
-                }}
-              />
-            </div>
-          </div>
+        {/* Cream Paper Writing Desk Timer Card */}
+        <div className="relative flex w-full max-w-md flex-col items-center gap-3.5 rounded-[14px] border-[1.25px] border-nb-ink/80 bg-nb-paper px-8 py-7 notebook-shadow">
+          <Mascot
+            mood={
+              sessionCompletedSummary
+                ? 'celebrating'
+                : isRunning
+                  ? 'focused'
+                  : 'happy'
+            }
+            size="lg"
+            speech={
+              sessionCompletedSummary
+                ? `Shabash! +${sessionCompletedSummary.xpEarned} XP`
+                : isRunning
+                  ? 'Zero distractions.'
+                  : 'Ready when you are.'
+            }
+            speechPlacement="top"
+          />
 
-          {/* Big Countdown */}
+          {/* Big Caveat Timer */}
           <div
             data-testid="focus-countdown-display"
-            className="font-display text-5xl font-black tracking-tight tabular-nums text-white sm:text-6xl"
+            className="font-hand text-7xl font-bold leading-none tracking-tight tabular-nums text-nb-ink sm:text-8xl"
           >
             {formatMmSs(remainingSec)}
           </div>
-          <p className="max-w-sm truncate text-xs font-semibold text-slate-300">
-            {pomodoro.taskTitle ? `Mission: ${pomodoro.taskTitle}` : 'Deep Focus Sprint · Auto-logs on completion'}
+
+          {/* Thin Ink Progress Line */}
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progressRatio * 100)}
+            aria-label="Focus session progress"
+            className="h-1.5 w-full overflow-hidden rounded-full border border-nb-line bg-nb-paper-2"
+          >
+            <div
+              className="h-full rounded-full transition-all duration-300"
+              style={{
+                width: `${Math.round(progressRatio * 100)}%`,
+                backgroundColor: pomodoro.phase === 'break' ? 'var(--sage)' : 'var(--marker-red)',
+              }}
+            />
+          </div>
+
+          <p className="max-w-sm truncate text-center text-xs font-medium text-nb-ink-2">
+            {pomodoro.taskTitle ? `Working on: ${pomodoro.taskTitle}` : 'Deep Focus Sprint · Auto-logs on completion'}
           </p>
 
           {/* Session Completed Celebration Card */}
           {sessionCompletedSummary && (
             <div
               data-testid="focus-complete-banner"
-              className="flex w-full items-center justify-between gap-3 rounded-2xl border-2 border-emerald-400/50 bg-emerald-500/20 px-4 py-3 text-xs font-bold text-emerald-100"
+              className="flex w-full items-center justify-between gap-3 rounded-[11px] border border-nb-sage bg-[var(--tint-sage)] px-4 py-3 text-xs font-semibold text-nb-ink"
             >
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-300" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1D4E2B] dark:text-[#BBF7D0]" />
                 <div>
-                  <p className="font-extrabold">
+                  <p className="font-bold">
                     +{sessionCompletedSummary.minutes}m Logged &amp; +{sessionCompletedSummary.xpEarned} XP!
                   </p>
                   {sessionCompletedSummary.taskTitle && (
-                    <p className="text-[11px] text-emerald-200/90">
+                    <p className="text-[11px] text-nb-ink-2">
                       Added to {sessionCompletedSummary.taskTitle}
                     </p>
                   )}
                 </div>
               </div>
-              <Sparkles className="h-4 w-4 text-amber-300" />
+              <Sparkles className="h-4 w-4 text-nb-red" />
             </div>
           )}
 
@@ -614,7 +613,6 @@ export function FocusModeModal() {
               size="md"
               onClick={handleReset}
               data-testid="focus-reset-btn"
-              className="!border-white/30 !bg-white/10 !text-white hover:!bg-white/20"
             >
               <RotateCcw className="h-4 w-4" />
               Reset
@@ -627,7 +625,6 @@ export function FocusModeModal() {
                 disabled={submitting}
                 onClick={handleCompleteNow}
                 data-testid="focus-finish-now-btn"
-                className="!border-emerald-400/50 !bg-emerald-500/20 !text-emerald-100 hover:!bg-emerald-500/30"
               >
                 <Square className="h-3.5 w-3.5 fill-current" />
                 {submitting ? 'Saving...' : 'Finish & Log'}
@@ -637,13 +634,13 @@ export function FocusModeModal() {
         </div>
 
         {/* Ambient Sound Selector */}
-        <div className="w-full max-w-md rounded-2xl border border-white/15 bg-white/5 p-3.5">
-          <div className="mb-2 flex items-center justify-between gap-2 text-xs font-extrabold text-slate-200">
+        <div className="w-full max-w-md rounded-[12px] border border-nb-border bg-nb-paper p-3.5">
+          <div className="mb-2 flex items-center justify-between gap-2 text-xs font-semibold text-nb-ink">
             <span className="inline-flex items-center gap-1.5">
-              <Headphones className="h-3.5 w-3.5 text-amber-300" />
+              <Headphones className="h-3.5 w-3.5 text-nb-red" />
               Ambient Focus Soundscape
             </span>
-            <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
+            <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-nb-ink-2">
               <Volume2 className="h-3.5 w-3.5" />
               <input
                 type="range"
@@ -657,7 +654,7 @@ export function FocusModeModal() {
                   setAmbientVol(v);
                   setAmbientVolume(v);
                 }}
-                className="w-20 accent-amber-400"
+                className="w-20 accent-[#D94A4A]"
               />
             </label>
           </div>
@@ -673,10 +670,10 @@ export function FocusModeModal() {
                     setPomodoroState({ ambientSound: opt.id });
                   }}
                   data-testid={`ambient-${opt.id}`}
-                  className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition ${
+                  className={`rounded-[9px] border px-2.5 py-1.5 text-[11px] font-semibold transition ${
                     selected
-                      ? 'border-amber-300 bg-amber-400/20 text-amber-200'
-                      : 'border-white/15 bg-white/5 text-slate-300 hover:bg-white/10'
+                      ? 'border-nb-ink/75 bg-[var(--tint-yellow)] text-nb-ink'
+                      : 'border-nb-line bg-nb-paper-2/60 text-nb-ink-2 hover:bg-nb-paper-2 hover:text-nb-ink'
                   }`}
                 >
                   {opt.emoji} {opt.label}

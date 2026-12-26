@@ -2,6 +2,8 @@
 
 Unified animation architecture powering both the public landing page and installed PWA screens via `src/motion/`, combining Framer Motion, lazy-loaded GSAP + ScrollTrigger (plus Lenis on desktop Full mode), and hardware/reduced-motion awareness.
 
+> **Personal Engineering Notebook Update (D0–D7):** Production routes now follow the lightweight **Notebook** motion rules (`DESIGN.md` Section 9): `150–250ms` `ease-out` `transform`/`opacity` transitions, handwritten `.animate-ink-draw` check stamps, floating `+XP` hints, flat ink progress bars, and `html[data-handwritten='false']` font swaps. Heavy decorative components (`OrbitText`, `WaterfillLogo` flame/drop, `PourScroll` glass tubes, `MonthTower3D`, `TrophyShelf3D`, and glossy 3D button pressables) are **retired from production routes** and remain only in the DEV-only `/motion-lab` sandbox.
+
 ---
 
 ## 1. Fun Level System (`MotionProvider` & `useMotion`)

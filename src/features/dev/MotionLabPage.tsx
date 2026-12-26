@@ -1,29 +1,313 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, Gauge, Magnet, RotateCcw, Smartphone, Sparkles, Vibrate } from 'lucide-react';
 import { AppShell, RibbonBanner } from '@/components/layout';
 import { Badge, Button, Card, FlipCard3D, type MonthNumber } from '@/components/ui';
 import { HeroLogo3D, MonthTower3D, TrophyShelf3D } from '@/three';
+import { m as motion } from 'framer-motion';
 import {
+  CheckStampAnimated,
+  CountUpNumber,
+  DrawArrow,
+  DrawCircle,
+  DrawUnderline,
+  InkFillBar,
+  InkFillRing,
+  LineBoil,
+  MascotReactions,
+  NOTEBOOK_DURATIONS,
+  NOTEBOOK_EASINGS,
   OrbitText,
+  PaperLift,
   PourScroll,
   PushStack,
   Reveal,
   ScrollScene,
+  SketchLoader,
   Stagger,
   StaggerItem,
+  StickyDrop,
   WaterfillLogo,
+  XpPop,
+  stampPop,
+  tabSwap,
   toggleFpsMeterOverlay,
   useAnimationLoop,
   useHaptics,
   useInView,
   useMagnetic,
   useMotion,
+  useMotionLevel,
   useScrollProgress,
   useTilt,
   type FunLevelPreference,
   type WaterfillShape,
 } from '@/motion';
+import { playSfx, unlockSoundPack } from '@/lib/soundPack';
+
+const LazyPaperConfetti = lazy(() =>
+  import('@/motion/PaperConfetti').then((m) => ({ default: m.PaperConfetti }))
+);
+
+function N2MicroInteractionsGallery() {
+  const [checked, setChecked] = useState(false);
+  const [xpKey, setXpKey] = useState(0);
+  const [confettiOn, setConfettiOn] = useState(false);
+  const [pct, setPct] = useState(68);
+  const [stickyKey, setStickyKey] = useState(0);
+
+  return (
+    <Card accent="gold" radius="md">
+      <Suspense fallback={null}>
+        <LazyPaperConfetti active={confettiOn} onDone={() => setConfettiOn(false)} />
+      </Suspense>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="font-heading text-base font-bold text-nb-ink">
+            N2 Sketchbook Micro-Interactions Gallery
+          </h2>
+          <p className="text-xs text-nb-ink-2">
+            All reusable primitives respecting Full / Lite / Off &amp; reduced motion
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="gold" onClick={() => setConfettiOn(true)}>
+            Paper Confetti
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setPct((p) => (p >= 95 ? 25 : p + 25))}>
+            Ink Fill ({pct}%)
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Strokes */}
+        <div className="rounded-[10px] border border-nb-border bg-nb-paper p-3">
+          <div className="font-mono text-[10px] uppercase text-nb-ink-2">Draw Strokes</div>
+          <div className="mt-2 font-hand text-2xl font-bold text-nb-ink">
+            <DrawCircle>Great!</DrawCircle>
+          </div>
+          <DrawUnderline className="mt-1" />
+          <DrawArrow className="mt-2" />
+        </div>
+
+        {/* Ink Fill + CountUp */}
+        <div className="rounded-[10px] border border-nb-border bg-nb-paper p-3">
+          <div className="font-mono text-[10px] uppercase text-nb-ink-2">InkFill + CountUp</div>
+          <div className="mt-2 flex items-center gap-3">
+            <InkFillRing value={pct} size={56} />
+            <div className="flex-1 space-y-2">
+              <div className="font-hand text-2xl font-bold text-nb-ink">
+                <CountUpNumber value={pct * 10} suffix=" XP" />
+              </div>
+              <InkFillBar value={pct} />
+            </div>
+          </div>
+        </div>
+
+        {/* CheckStamp + XpPop */}
+        <div className="rounded-[10px] border border-nb-border bg-nb-paper p-3">
+          <div className="font-mono text-[10px] uppercase text-nb-ink-2">CheckStamp + XpPop</div>
+          <div className="relative mt-2 flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setChecked((c) => !c);
+                if (!checked) setXpKey((k) => k + 1);
+              }}
+              data-testid="n2-demo-check"
+              className="flex min-h-[44px] items-center gap-2 rounded-[8px] border border-nb-border px-3 text-xs font-semibold text-nb-ink"
+            >
+              <CheckStampAnimated checked={checked} />
+              <span className={checked ? 'nb-pencil-strike text-nb-ink-2' : ''}>
+                Solve Two Sum
+              </span>
+            </button>
+            {xpKey > 0 && <XpPop triggerKey={xpKey} label="+10 XP" className="absolute -top-3 right-2" />}
+          </div>
+        </div>
+
+        {/* StickyDrop + PaperLift */}
+        <div className="rounded-[10px] border border-nb-border bg-nb-paper p-3">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase text-nb-ink-2">StickyDrop + PaperLift</span>
+            <button
+              type="button"
+              onClick={() => setStickyKey((k) => k + 1)}
+              className="text-[11px] font-semibold text-nb-red underline"
+            >
+              Replay
+            </button>
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <StickyDrop key={stickyKey} tilt={-2} className="rounded-[4px] border border-nb-ink/80 bg-[var(--tint-sticky)] px-2.5 py-1.5 font-hand text-base font-bold text-nb-ink notebook-shadow">
+              Pinned!
+            </StickyDrop>
+            <PaperLift className="rounded-[8px] border border-nb-border bg-nb-paper-2 px-3 py-2 text-xs font-semibold text-nb-ink">
+              Hover Lift
+            </PaperLift>
+          </div>
+        </div>
+
+        {/* SketchLoader + LineBoil */}
+        <div className="rounded-[10px] border border-nb-border bg-nb-paper p-3">
+          <div className="font-mono text-[10px] uppercase text-nb-ink-2">SketchLoader + LineBoil</div>
+          <div className="mt-2 flex items-center gap-4">
+            <SketchLoader size={44} />
+            <LineBoil className="rounded-[8px] border border-nb-ink/70 bg-[var(--tint-sky)] px-3 py-1.5 font-hand text-xl font-bold text-nb-ink">
+              Boil!
+            </LineBoil>
+          </div>
+        </div>
+
+        {/* MascotReactions */}
+        <div className="rounded-[10px] border border-nb-border bg-nb-paper p-3">
+          <div className="font-mono text-[10px] uppercase text-nb-ink-2">MascotReactions</div>
+          <div className="mt-2 flex items-center gap-3">
+            <MascotReactions className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-nb-ink/70 bg-[var(--tint-rose)] text-xl">
+              🤖
+            </MascotReactions>
+            <span className="text-xs text-nb-ink-2">Bobs gently, tilts on hover, pauses off-screen.</span>
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function NotebookTransitionPreview() {
+  const level = useMotionLevel();
+  const [pageIdx, setPageIdx] = useState(0);
+  const [dir, setDir] = useState<'forward' | 'backward' | 'deeper' | 'shallower'>('forward');
+  const [activeTab, setActiveTab] = useState(0);
+  const [stampKey, setStampKey] = useState(0);
+  const pages = ['Dashboard', 'Roadmap', 'DSA Journal', 'Practice Library'];
+  const tabs = ['24-Week Plan', 'A2Z Sheet', 'Settings'];
+
+  const trigger = (nextDir: typeof dir, delta: number) => {
+    setDir(nextDir);
+    setPageIdx((i) => (i + delta + pages.length) % pages.length);
+  };
+
+  const isForward = dir === 'forward' || dir === 'deeper';
+  const isStack = dir === 'deeper' || dir === 'shallower';
+
+  return (
+    <Card accent="red" radius="md">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="font-heading text-base font-bold text-nb-ink">
+            N1 Notebook Page-Switch Preview
+          </h2>
+          <p className="text-xs text-nb-ink-2">
+            Active level: <strong>{level.toUpperCase()}</strong> · Transform &amp; opacity only
+          </p>
+        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            unlockSoundPack();
+            playSfx('pageFlip', true);
+          }}
+        >
+          Test Page-Flip Sound
+        </Button>
+      </div>
+
+      <div className="mb-3 flex flex-wrap gap-2">
+        <Button size="sm" variant="primary" onClick={() => trigger('forward', 1)}>
+          Forward Turn →
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => trigger('backward', -1)}>
+          ← Back Turn
+        </Button>
+        <Button size="sm" variant="gold" onClick={() => trigger('deeper', 1)}>
+          Stack Deeper ↗
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => trigger('shallower', -1)}>
+          Pop Back ↙
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setStampKey((k) => k + 1)}>
+          Stamp Pop
+        </Button>
+      </div>
+
+      <div style={level === 'full' ? { perspective: '1400px' } : undefined}>
+        <motion.div
+          key={`${pageIdx}-${dir}`}
+          initial={
+            level === 'off'
+              ? { opacity: 1 }
+              : level === 'lite'
+                ? { opacity: 0.35, y: 8 }
+                : isStack
+                  ? { opacity: 0.4, x: dir === 'deeper' ? 28 : -18, scale: dir === 'deeper' ? 0.985 : 1.01 }
+                  : { opacity: 0.25, x: isForward ? 18 : -18, rotateY: isForward ? -10 : 10, scale: 0.992 }
+          }
+          animate={{ opacity: 1, x: 0, y: 0, rotateY: 0, scale: 1 }}
+          transition={
+            level === 'off'
+              ? { duration: 0 }
+              : {
+                  duration: level === 'lite' ? NOTEBOOK_DURATIONS.lite : NOTEBOOK_DURATIONS.desktopPage,
+                  ease: NOTEBOOK_EASINGS.paperSettle,
+                }
+          }
+          style={{ transformOrigin: isStack ? 'center center' : 'left center' }}
+          className="rounded-[12px] border border-nb-ink/70 bg-nb-paper p-4 notebook-shadow"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <span className="font-mono text-[10px] uppercase tracking-wider text-nb-ink-2">
+                {dir} · {level}
+              </span>
+              <div className="font-hand text-3xl font-bold text-nb-ink">{pages[pageIdx]}</div>
+            </div>
+            <motion.span
+              key={stampKey}
+              variants={stampPop}
+              initial={level === 'off' ? 'visible' : 'hidden'}
+              animate="visible"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-nb-ink/80 bg-[var(--tint-sage)] font-mono text-xs font-bold text-nb-ink"
+            >
+              ✓
+            </motion.span>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Tab Swap preview */}
+      <div className="mt-4">
+        <div className="inline-flex gap-1 rounded-[10px] border border-nb-border bg-nb-paper-2 p-1">
+          {tabs.map((label, idx) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setActiveTab(idx)}
+              className={`min-h-[36px] rounded-[8px] px-3 text-xs font-semibold ${
+                activeTab === idx
+                  ? 'border border-nb-ink/70 bg-nb-paper text-nb-ink notebook-shadow'
+                  : 'text-nb-ink-2'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <motion.div
+          key={activeTab}
+          variants={tabSwap}
+          initial={level === 'off' ? 'visible' : 'hidden'}
+          animate="visible"
+          className="mt-2 rounded-[10px] border border-nb-border bg-nb-paper-2/60 p-3 text-xs text-nb-ink"
+        >
+          Tab content: <strong>{tabs[activeTab]}</strong>
+        </motion.div>
+      </div>
+    </Card>
+  );
+}
 
 function ParticleLoopDemo() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -143,9 +427,12 @@ export function MotionLabPage() {
         </Button>
       </div>
 
-      <RibbonBanner title="Task U2 — Motion Engine Lab" />
+      <RibbonBanner title="Task U2 / N1 / N2 — Motion Engine Lab" />
 
       <div className="mt-6 space-y-6">
+        <NotebookTransitionPreview />
+        <N2MicroInteractionsGallery />
+
         {/* 1. Fun Level Controller */}
         <Card accent="red" radius="md">
           <div className="flex flex-wrap items-center justify-between gap-3">

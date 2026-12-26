@@ -61,7 +61,6 @@ import {
   updateWeekMeta,
 } from '@/lib/firestoreService';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
-import { PourScroll } from '@/motion';
 import type { RoadmapTaskDoc, TaskTrack, TaskType, WeekStatus } from '@/types';
 import { getDeadlineCountdown } from '@/utils/progress';
 import {
@@ -163,7 +162,6 @@ export function WeekPage() {
   const mt = MONTH_THEMES[monthNum];
   const tasks = tasksByWeek[weekId] ?? [];
   const prog = weekProgress[weekId] ?? { done: 0, total: 0, percent: 0 };
-  const [pourPulseKey, setPourPulseKey] = useState(0);
   const [trackFilter, setTrackFilter] = useState<'all' | 'java' | 'dsa' | 'python'>('all');
   const [legacyOpen, setLegacyOpen] = useState(false);
   const status = weekStatus[weekId] ?? 'Upcoming';
@@ -615,21 +613,11 @@ export function WeekPage() {
                 <h2 className="font-display text-base font-extrabold text-ink">
                   Tasks Checklist ({prog.done}/{prog.total})
                 </h2>
-                <p className="text-xs text-ink-muted">
-                  Tick tasks as you complete them — each tick pours liquid into your Week Cup.
+                <p className="text-xs text-nb-ink-2">
+                  Tick tasks as you complete them — each tick stamps your checklist and logs XP.
                 </p>
               </div>
               <div className="flex items-center gap-2.5">
-                <div className="sticky top-[4.5rem] z-10">
-                  <PourScroll
-                    variant="mini-glass"
-                    progress={prog.total > 0 ? prog.done / prog.total : 0}
-                    colour={mt.accentHex}
-                    pourPulseKey={pourPulseKey}
-                    title={`W${week.index} Cup`}
-                    subtitle={`${prog.done}/${prog.total} ticked`}
-                  />
-                </div>
                 <Badge month={monthNum}>{prog.percent}% done</Badge>
               </div>
             </div>
@@ -773,7 +761,7 @@ export function WeekPage() {
                     task={task}
                     month={monthNum}
                     onToggleDone={(id, next) => {
-                      if (next) setPourPulseKey((k) => k + 1);
+                      
                       void toggleTask(id, next);
                     }}
                     onEditMeta={openEditTask}
@@ -798,7 +786,7 @@ export function WeekPage() {
                         task={task}
                         month={monthNum}
                         onToggleDone={(id, next) => {
-                          if (next) setPourPulseKey((k) => k + 1);
+                          
                           void toggleTask(id, next);
                         }}
                         onEditMeta={openEditTask}
@@ -837,7 +825,7 @@ export function WeekPage() {
                         task={task}
                         month={monthNum}
                         onToggleDone={(id, next) => {
-                          if (next) setPourPulseKey((k) => k + 1);
+                          
                           void toggleTask(id, next);
                         }}
                         onEditMeta={openEditTask}

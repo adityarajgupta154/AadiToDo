@@ -40,7 +40,7 @@ export function GoalStrip() {
             return (
               <div
                 key={item.id}
-                className="toy-card flex w-[76vw] max-w-[270px] shrink-0 snap-start items-center gap-3 rounded-poster-sm border-[#1F2430]/20 bg-white/95 px-3.5 py-3 dark:border-navy-border dark:bg-[#151a26]/95"
+                className="flex w-[76vw] max-w-[270px] shrink-0 snap-start items-center gap-3 rounded-[11px] border border-nb-border bg-nb-paper px-3.5 py-3"
               >
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${wrapClass}`}
@@ -48,10 +48,10 @@ export function GoalStrip() {
                   <Icon className={`h-5 w-5 ${iconClass}`} aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-extrabold text-ink">{item.label}</div>
-                  <div className="truncate text-xs font-semibold text-ink/90">{item.primary}</div>
+                  <div className="text-xs font-extrabold text-nb-ink">{item.label}</div>
+                  <div className="truncate text-xs font-semibold text-nb-ink/90">{item.primary}</div>
                   {item.secondary && (
-                    <div className="truncate text-[11px] leading-tight text-ink-muted">
+                    <div className="truncate text-[11px] leading-tight text-nb-ink-2">
                       {item.secondary}
                     </div>
                   )}
@@ -62,7 +62,7 @@ export function GoalStrip() {
         </div>
 
         {/* Tablet (2x2 on sm-md) & Desktop (4 cols on lg+) */}
-        <div className="toy-card hidden rounded-poster border-[#1F2430]/20 bg-white/95 dark:border-navy-border dark:bg-[#151a26]/95 sm:block">
+        <div className="hidden rounded-[12px] border border-nb-border bg-nb-paper sm:block">
           <div className="grid sm:grid-cols-2 sm:divide-y sm:divide-black/5 lg:grid-cols-4 lg:divide-x lg:divide-y-0 lg:divide-black/10 dark:divide-white/10">
             {GOAL_STRIP.map((item) => {
               const { Icon, wrapClass, iconClass } = ICON_CONFIG[item.id];

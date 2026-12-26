@@ -4,13 +4,13 @@ import { m as motion, useReducedMotion } from 'framer-motion';
 import { Button, Card, Mascot, RevealSection, Skeleton } from '@/components/ui';
 
 export const CHART_TOOLTIP_STYLE: CSSProperties = {
-  backgroundColor: '#FFFFFF',
-  border: '2.5px solid #1F2430',
-  borderRadius: '16px',
-  boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,0.8), 0 4px 0 #1F2430',
+  backgroundColor: 'var(--paper)',
+  border: '1.25px solid var(--ink)',
+  borderRadius: '10px',
+  boxShadow: 'var(--notebook-shadow)',
   fontSize: '12px',
-  fontWeight: 700,
-  color: '#1F2430',
+  fontWeight: 600,
+  color: 'var(--ink)',
 };
 
 interface ChartCardProps {
@@ -76,7 +76,7 @@ export function ChartCard({
           )}
         </motion.div>
       ) : (
-        <div className="min-w-0 flex-1">{children}</div>
+        <div className="notebook-graph min-w-0 flex-1 rounded-[10px] border border-nb-line p-2.5">{children}</div>
       )}
       </Card>
     </RevealSection>

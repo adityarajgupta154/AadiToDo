@@ -145,22 +145,22 @@ export function LandingPage() {
     <div
       ref={rootRef}
       onClick={handleRootClick}
-      className="min-h-dvh-fallback relative bg-white text-ink dark:bg-[#0B1020]"
+      className="notebook-desk-bg min-h-dvh-fallback relative text-nb-ink"
       style={{ overflowX: 'clip' }}
     >
-      {/* 3px Top Scroll Progress Line */}
+      {/* 3px Top Ink Scroll Progress Line */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 right-0 top-0 z-50 h-1 bg-transparent"
+        className="pointer-events-none fixed left-0 right-0 top-0 z-50 h-[3px] bg-transparent"
       >
         <div
-          className="h-full origin-left bg-gradient-to-r from-brand-red via-brand-gold to-month-4 transition-transform duration-75"
+          className="h-full origin-left bg-nb-red transition-transform duration-75"
           style={{ transform: `scaleX(${scrollPct})` }}
         />
       </div>
 
       {/* 1. Sticky Navbar with reserved layout height (never overlaps Hero content) */}
-      <header className="sticky top-0 z-40 border-b border-[#1F2430]/12 bg-white/95 backdrop-blur-md transition-[padding] duration-200 dark:border-white/10 dark:bg-[#0B1020]/95">
+      <header className="sticky top-0 z-40 border-b border-nb-line bg-nb-paper transition-[padding] duration-200">
         <div
           className={`mx-auto flex max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 transition-all duration-200 ${
             navCompact ? 'h-[58px]' : 'h-[68px]'

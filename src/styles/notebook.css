@@ -1,0 +1,395 @@
+/* ==========================================================================
+   Personal Engineering Notebook — Design Tokens & Paper Textures (DESIGN.md 4)
+   ========================================================================== */
+
+:root {
+  --paper-desk: #F5F0E5;
+  --paper: #FFFDF7;
+  --paper-2: #F9F4E9;
+  --ink: #202B42;
+  --ink-2: #77736C;
+  --line: #E6DDD0;
+  --border: #DED5C8;
+
+  --marker-red: #D94A4A;
+  --highlighter: #F5D98A;
+  --sage: #A6C5A6;
+  --sky: #A9C6E5;
+  --rose: #E7B7B7;
+  --lavender: #C7B6DC;
+
+  /* Sampled light pastel paper tints (35–45% over --paper) */
+  --tint-yellow: #FFF8D1;
+  --tint-sticky: #FFEEB7;
+  --tint-sage: #DDF3D5;
+  --tint-sky: #E9F4FF;
+  --tint-rose: #FAE0E4;
+  --tint-lavender: #EBE1FD;
+
+  --font-hand: 'Caveat', 'Nunito Sans', cursive;
+  --font-heading: 'Nunito Sans', 'Inter', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --notebook-shadow: 0 1px 0 rgba(32, 43, 66, 0.06), 0 8px 16px -10px rgba(32, 43, 66, 0.28);
+  --notebook-stacked: 0 1px 0 rgba(32, 43, 66, 0.06), 0 8px 16px -10px rgba(32, 43, 66, 0.28),
+    3px 4px 0 -1px rgba(32, 43, 66, 0.07);
+}
+
+.dark {
+  --paper-desk: #171B2A;
+  --paper: #20263A;
+  --paper-2: #272E46;
+  --ink: #F2EEE4;
+  --ink-2: #A9A59C;
+  --line: #343C55;
+  --border: #3A4360;
+
+  --marker-red: #D45D5D;
+  --highlighter: #C7B06B;
+  --sage: #7E9D7E;
+  --sky: #7F9DBE;
+  --rose: #B88B8B;
+  --lavender: #9B8AB2;
+
+  --tint-yellow: #2D2A24;
+  --tint-sticky: #353022;
+  --tint-sage: #213027;
+  --tint-sky: #1E2B3E;
+  --tint-rose: #34232A;
+  --tint-lavender: #2A253D;
+
+  --notebook-shadow: 0 1px 0 rgba(0, 0, 0, 0.28), 0 10px 20px -12px rgba(0, 0, 0, 0.5);
+  --notebook-stacked: 0 1px 0 rgba(0, 0, 0, 0.28), 0 10px 20px -12px rgba(0, 0, 0, 0.5),
+    3px 4px 0 -1px rgba(0, 0, 0, 0.25);
+}
+
+html[data-handwritten='false'] {
+  --font-hand: 'Nunito Sans', 'Inter', sans-serif;
+}
+
+html[data-handwritten='false'] .font-hand {
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+
+body {
+  background-color: var(--paper-desk);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* Warm desk background with subtle 6% dot grid */
+.notebook-desk-bg {
+  background-color: var(--paper-desk);
+  background-image: radial-gradient(rgba(32, 43, 66, 0.065) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dark .notebook-desk-bg {
+  background-image: radial-gradient(rgba(242, 238, 228, 0.06) 1px, transparent 1px);
+}
+
+/* Ruled notebook lines (28px spacing) */
+.notebook-ruled {
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    var(--line) 27px,
+    var(--line) 28px
+  );
+}
+
+/* Graph paper grid (24px) for charts and heatmap */
+.notebook-graph {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Spiral binding strip (desktop >= 1024px) — punched paper holes + thin ink coil rings */
+.notebook-spiral {
+  background-color: var(--paper-2);
+  border-right: 1px solid var(--line);
+  background-image:
+    radial-gradient(circle at 16px 14px, var(--paper-desk) 4.5px, rgba(32, 43, 66, 0.35) 5px, rgba(32, 43, 66, 0.35) 5.8px, transparent 6.3px),
+    linear-gradient(
+      to bottom,
+      transparent 11.5px,
+      rgba(32, 43, 66, 0.58) 11.5px,
+      rgba(32, 43, 66, 0.58) 14.5px,
+      transparent 14.5px
+    );
+  background-size: 28px 28px, 16px 28px;
+  background-position: 0 4px, 0 4px;
+  background-repeat: repeat-y, repeat-y;
+}
+
+.dark .notebook-spiral {
+  background-image:
+    radial-gradient(circle at 16px 14px, var(--paper-desk) 4.5px, rgba(242, 238, 228, 0.32) 5px, rgba(242, 238, 228, 0.32) 5.8px, transparent 6.3px),
+    linear-gradient(
+      to bottom,
+      transparent 11.5px,
+      rgba(242, 238, 228, 0.45) 11.5px,
+      rgba(242, 238, 228, 0.45) 14.5px,
+      transparent 14.5px
+    );
+}
+
+.notebook-shadow {
+  box-shadow: var(--notebook-shadow);
+}
+
+.notebook-stacked {
+  box-shadow: var(--notebook-stacked);
+}
+
+/* Handwritten ink stamp tick animation */
+@keyframes ink-draw {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-ink-draw {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 0;
+  animation: ink-draw 200ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ink-draw {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Task N2 — Sketchbook Micro-Interactions (transform/opacity/stroke only)
+   Respects prefers-reduced-motion, html[data-fun-level='off'], and tab pause.
+   ========================================================================== */
+
+/* Smooth theme crossfade across root paper variables only (200ms) */
+html,
+body {
+  transition: background-color 200ms ease-out, color 200ms ease-out;
+}
+
+/* Hand-drawn SVG stroke draw-in */
+@keyframes nb-stroke-draw {
+  from {
+    stroke-dashoffset: var(--nb-stroke-len, 240);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.nb-draw-stroke {
+  stroke-dasharray: var(--nb-stroke-len, 240);
+  stroke-dashoffset: 0;
+  animation: nb-stroke-draw 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Paper card subtle lift on hover (pointer devices only) + press settle */
+@media (hover: hover) and (pointer: fine) {
+  .nb-paper-lift {
+    transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+  }
+  .nb-paper-lift:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+  .nb-sticky-wobble:hover {
+    transform: rotate(0deg) translate3d(0, -2px, 0);
+  }
+}
+
+.nb-paper-lift:active {
+  transform: translate3d(0, 1px, 0);
+}
+
+/* Sticky note hover transition */
+.nb-sticky-wobble {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease-out;
+}
+
+/* Subtle 2-frame pencil line boil (Full only, pauses off-screen/hidden) */
+@keyframes nb-line-boil {
+  0%,
+  49% {
+    transform: translate3d(0, 0, 0) rotate(-0.35deg);
+  }
+  50%,
+  100% {
+    transform: translate3d(0.4px, -0.3px, 0) rotate(0.35deg);
+  }
+}
+
+.nb-line-boil {
+  animation: nb-line-boil 520ms steps(2, end) infinite;
+}
+
+/* Heatmap stamp wave (CSS-only delay, zero JS per cell) */
+@keyframes nb-heatmap-stamp {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.nb-heatmap-stamp {
+  animation: nb-heatmap-stamp 220ms ease-out both;
+}
+
+/* Notification bell ring once */
+@keyframes nb-bell-ring {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+
+.nb-bell-ring {
+  transform-origin: top center;
+  animation: nb-bell-ring 520ms ease-out 1;
+}
+
+/* Pencil strike-through draw across row text */
+@keyframes nb-pencil-strike {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.nb-pencil-strike {
+  position: relative;
+}
+
+.nb-pencil-strike::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 1.5px;
+  background-color: var(--ink-2);
+  transform-origin: left center;
+  animation: nb-pencil-strike 200ms ease-out forwards;
+}
+
+/* Sketch loader SVG outline draw + fill */
+@keyframes nb-sketch-outline {
+  from {
+    stroke-dashoffset: 180;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.nb-sketch-a-stroke {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 0;
+  animation: nb-sketch-outline 900ms cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+}
+
+/* Pale pencil-sketch shimmer for skeletons */
+@keyframes nb-sketch-shimmer {
+  0% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.65;
+  }
+}
+
+.nb-sketch-skeleton {
+  animation: nb-sketch-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Bookmark gentle single swing */
+@keyframes nb-bookmark-swing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-6deg);
+  }
+  65% {
+    transform: rotate(4deg);
+  }
+}
+
+.nb-bookmark-swing {
+  transform-origin: top center;
+  animation: nb-bookmark-swing 560ms ease-out 1;
+}
+
+/* Pause looping micro-animations when tab is hidden or in Lite/Off mode */
+html.motion-paused .nb-line-boil,
+html.motion-paused .nb-sketch-a-stroke,
+html.motion-paused .nb-sketch-skeleton {
+  animation-play-state: paused !important;
+}
+
+html[data-fun-level='lite'] .nb-line-boil {
+  animation: none !important;
+}
+
+html[data-fun-level='off'] .nb-draw-stroke,
+html[data-fun-level='off'] .nb-line-boil,
+html[data-fun-level='off'] .nb-heatmap-stamp,
+html[data-fun-level='off'] .nb-bell-ring,
+html[data-fun-level='off'] .nb-pencil-strike::after,
+html[data-fun-level='off'] .nb-sketch-a-stroke,
+html[data-fun-level='off'] .nb-sketch-skeleton,
+html[data-fun-level='off'] .nb-bookmark-swing {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-draw-stroke,
+  .nb-line-boil,
+  .nb-heatmap-stamp,
+  .nb-bell-ring,
+  .nb-pencil-strike::after,
+  .nb-sketch-a-stroke,
+  .nb-sketch-skeleton,
+  .nb-bookmark-swing,
+  .nb-paper-lift,
+  .nb-sticky-wobble {
+    animation: none !important;
+    transition: none !important;
+  }
+}

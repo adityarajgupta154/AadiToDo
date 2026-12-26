@@ -24,7 +24,7 @@ import { TopicQuizCard } from '@/features/quiz/TopicQuizCard';
 import { useToggleTask } from '@/hooks/useRoadmapData';
 import { playPraiseSound } from '@/lib/audio';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
-import { PushStack, WaterfillLogo, type PushStackStep } from '@/motion';
+import { PushStack, type PushStackStep } from '@/motion';
 import type { TaskType } from '@/types';
 import { triggerWeekConfetti } from '@/utils/confetti';
 import { loadCachedNotificationSettings } from '@/utils/streakNotifications';
@@ -588,13 +588,9 @@ export function DailyBriefing() {
           </div>
 
           <div className="flex items-center gap-2">
-            <WaterfillLogo
-              shape="flame"
-              progress={hoursPct / 100}
-              size={44}
-              colour={plan.streak.hasActivityToday ? '#F97316' : '#DC2626'}
-              accentColour="#FDE047"
-              enableTilt={false}
+            <Flame
+              className={`h-8 w-8 ${plan.streak.hasActivityToday ? 'text-amber-500' : 'text-nb-red'}`}
+              aria-hidden="true"
             />
             <Mascot
               mood={plan.streak.hasActivityToday ? 'celebrating' : 'worried'}
@@ -633,49 +629,39 @@ export function DailyBriefing() {
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.98 }}
             transition={{ duration: reduced ? 0.08 : 0.24, ease: 'easeOut' }}
             style={{ maxHeight: '94dvh' }}
-            className="relative z-10 flex h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-poster-lg border border-poster-border bg-white shadow-poster dark:border-white/10 dark:bg-[#151a26] sm:h-auto sm:max-h-[90vh] sm:rounded-poster-lg"
+            className="relative z-10 flex h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[16px] border-[1.25px] border-nb-ink/85 bg-nb-paper notebook-shadow sm:h-auto sm:max-h-[90dvh] sm:rounded-[16px]"
           >
-            {/* Mobile Swipe-Down Drag Handle + Poster Header */}
+            {/* Mobile Swipe-Down Drag Handle + Morning Page Header */}
             <div
               onTouchStart={handleHeaderTouchStart}
               onTouchEnd={handleHeaderTouchEnd}
-              className="shrink-0 bg-ribbon-red text-white"
+              className="shrink-0 border-b border-nb-line bg-[var(--tint-yellow)] text-nb-ink"
             >
               <div className="flex justify-center pt-2 sm:hidden" aria-hidden="true">
-                <span className="h-1 w-10 rounded-full bg-white/45" />
+                <span className="h-1 w-10 rounded-full bg-nb-border" />
               </div>
 
               <div className="flex items-start justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex items-start gap-3">
-                  <motion.div
-                    animate={
-                      reduced
-                        ? undefined
-                        : { rotate: [0, -7, 8, -5, 4, 0], y: [0, -2, 0] }
-                    }
-                    transition={
-                      reduced ? undefined : { duration: 1.2, repeat: Infinity, repeatDelay: 2.5 }
-                    }
-                    className="shrink-0 rounded-2xl border-2 border-[#1F2430] bg-white p-1 shadow-sticker-sm"
-                  >
+                  <div className="shrink-0 rounded-[12px] border border-nb-ink/30 bg-nb-paper p-1">
                     <Mascot mood="cheering" size="sm" animate={false} />
-                  </motion.div>
+                  </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider">
-                        Today&apos;s Briefing
+                      <span className="rounded-full border border-nb-ink/30 bg-nb-paper px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-nb-red">
+                        Morning Page · Today&apos;s Plan
                       </span>
-                      <span className="text-xs font-semibold opacity-90">
+                      <span className="font-mono text-[11px] font-medium text-nb-ink-2">
                         {plan.todayDateLabel}
                       </span>
                     </div>
                     <h2
                       id="briefing-heading"
-                      className="mt-1 font-display text-lg font-extrabold leading-snug sm:text-xl"
+                      className="mt-1 font-hand text-2xl font-bold leading-snug text-nb-ink sm:text-3xl"
                     >
                       <TypewriterGreeting text={plan.greeting} active={open} />
                     </h2>
-                    <p className="mt-0.5 text-xs font-semibold text-white/90">
+                    <p className="mt-0.5 text-xs font-medium text-nb-ink-2">
                       {HERO_GREETINGS.briefingSub}
                     </p>
                   </div>
@@ -685,15 +671,15 @@ export function DailyBriefing() {
                   type="button"
                   onClick={() => handleClose()}
                   aria-label="Close Daily Briefing"
-                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[10px] text-nb-ink-2 transition-colors hover:bg-nb-paper hover:text-nb-ink"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
             </div>
 
-            {/* Scrollable PushStack Briefing Deck (Goal -> Tasks -> DSA -> Streak) */}
-            <div className="flex-1 overflow-y-auto bg-poster-pink/30 p-4 sm:p-6">
+            {/* Scrollable Morning Page Deck (ruled feel) */}
+            <div className="notebook-ruled flex-1 overflow-y-auto p-4 sm:p-6">
               <PushStack
                 mode="step-deck"
                 steps={briefingSteps}
@@ -706,7 +692,7 @@ export function DailyBriefing() {
 
             {/* Thumb-friendly Footer Controls */}
             <div
-              className="flex shrink-0 flex-col gap-3 border-t border-black/5 bg-white px-4 py-3.5 dark:border-white/10 dark:bg-[#151a26] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6"
+              className="flex shrink-0 flex-col gap-3 border-t border-nb-line bg-nb-paper-2/80 px-4 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6"
               style={{ paddingBottom: 'max(0.875rem, env(safe-area-inset-bottom))' }}
             >
               <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-medium text-ink-muted sm:min-h-[36px]">

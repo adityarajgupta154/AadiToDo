@@ -40,10 +40,9 @@ export interface A2zCustomRowProps {
 }
 
 const DIFF_STYLE: Record<A2zCustomDifficulty, string> = {
-  Easy: 'border-[#15803D]/35 bg-[#DCFCE7] text-[#14532D] dark:border-emerald-400/40 dark:bg-emerald-950/80 dark:text-emerald-200',
-  Medium:
-    'border-[#B45309]/35 bg-[#FEF3C7] text-[#78350F] dark:border-amber-400/45 dark:bg-amber-950/80 dark:text-amber-200',
-  Hard: 'border-[#9D174D]/35 bg-[#FCE7F3] text-[#831843] dark:border-pink-400/45 dark:bg-pink-950/80 dark:text-pink-200',
+  Easy: 'border-nb-sage bg-[var(--tint-sage)] text-[#1D4E2B] dark:text-[#BBF7D0]',
+  Medium: 'border-nb-yellow bg-[var(--tint-yellow)] text-[#6B4A00] dark:text-[#FDE68A]',
+  Hard: 'border-nb-rose bg-[var(--tint-rose)] text-[#8A2222] dark:text-[#FCA5A5]',
 };
 
 const STATUS_STYLE: Record<A2zCustomStatus, { label: string; cls: string }> = {
@@ -110,8 +109,8 @@ export const A2zCustomRow = memo(function A2zCustomRow({
         menuOpen ? 'z-30' : ''
       } ${compact ? 'py-1.5' : 'py-2.5'} ${
         item.done
-          ? 'border-emerald-300/65 bg-emerald-50/40 dark:border-emerald-500/25 dark:bg-emerald-950/20'
-          : 'border-purple-400/35 bg-purple-50/25 hover:border-purple-500/50 dark:border-purple-400/25 dark:bg-[#161930] dark:hover:border-purple-400/45'
+          ? 'border-nb-sage bg-[var(--tint-sage)]/55'
+          : 'border-nb-lavender/80 bg-[var(--tint-lavender)]/35 hover:bg-[var(--tint-lavender)]/55'
       }`}
     >
       {/* Left: Checkbox + Title + Mine/Platform/Difficulty/Status badges */}

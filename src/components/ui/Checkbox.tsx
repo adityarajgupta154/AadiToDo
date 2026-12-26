@@ -97,19 +97,16 @@ export function Checkbox({
             reduced
               ? undefined
               : checked
-                ? { scale: [0.85, 1.25, 0.94, 1.05, 1] }
+                ? { scale: [0.9, 1.12, 1] }
                 : { scale: 1 }
           }
-          transition={{ duration: 0.3, ease: 'easeOut' }}
+          transition={{ duration: 0.22, ease: 'easeOut' }}
           style={{
-            backgroundColor: checked ? accentColor : '#FFFFFF',
-            borderColor: checked ? '#1F2430' : `${accentColor}CC`,
-            boxShadow: checked
-              ? 'inset 0 1.5px 0 rgba(255,255,255,0.55), 0 2.5px 0 #1F2430'
-              : 'inset 0 2px 0 rgba(31,36,48,0.08), 0 2px 0 rgba(31,36,48,0.16)',
+            backgroundColor: checked ? accentColor : 'var(--paper)',
+            borderColor: checked ? 'var(--ink)' : 'var(--border)',
           }}
-          className={`relative flex items-center justify-center rounded-full border-2 transition-colors duration-150 ${
-            isLarge ? 'h-7 w-7' : 'h-5 w-5'
+          className={`relative flex items-center justify-center rounded-[6px] border-[1.25px] transition-colors duration-150 ${
+            isLarge ? 'h-6 w-6' : 'h-5 w-5'
           }`}
         >
           <svg

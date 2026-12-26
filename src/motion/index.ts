@@ -5,12 +5,17 @@ export {
   FPS_LOW_THRESHOLD,
   FULL_LOOP_FPS,
   LITE_LOOP_FPS,
+  NOTEBOOK_DURATIONS,
+  NOTEBOOK_EASINGS,
+  PAGE_FLIP_SOUND_KEY,
   SPRINGS,
   detectAutoFunLevel,
   readBrowserHardwareSignals,
   readCachedFpsProbe,
+  readPageFlipSoundEnabled,
   readStoredFunPreference,
   runFirstLaunchFpsProbe,
+  writePageFlipSoundEnabled,
   writeStoredFunPreference,
   type AnimationLevel,
   type FunLevel,
@@ -19,16 +24,38 @@ export {
 } from './tokens';
 export {
   fadeUp,
+  inkFill,
+  pageIn,
+  pageOut,
   pushIn,
   pushOut,
   resolveVariantsForLevel,
   scaleIn,
   stagger,
+  stampPop,
   stampSlam,
+  stickyDrop,
+  tabSwap,
   type MotionPresetName,
 } from './variants';
 export { MotionProvider } from './MotionProvider';
-export { useMotion, type MotionContextValue } from './useMotion';
+export { useMotion, useMotionLevel, type MotionContextValue } from './useMotion';
+export { PageTransition, type PageTransitionKind, type PageTransitionProps } from './PageTransition';
+export {
+  CheckStampAnimated,
+  CountUpNumber,
+  DrawArrow,
+  DrawCircle,
+  DrawUnderline,
+  InkFillBar,
+  InkFillRing,
+  LineBoil,
+  MascotReactions,
+  PaperLift,
+  SketchLoader,
+  StickyDrop,
+  XpPop,
+} from './sketchbook';
 export { toggleFpsMeterOverlay } from './tokens';
 export { Reveal, type RevealProps } from './Reveal';
 export { Stagger, StaggerItem, type StaggerProps } from './Stagger';

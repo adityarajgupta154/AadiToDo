@@ -10,8 +10,9 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
-import { Badge, Card, RevealSection, TiltCard, Trophy3D } from '@/components/ui';
-import { TrophyShelf3D } from '@/three';
+import { Award } from 'lucide-react';
+import { PaperCard, StickerBadge } from '@/components/notebook';
+import { RevealSection } from '@/components/ui';
 import {
   BADGE_CATALOG,
   type AchievementDefinition,
@@ -133,33 +134,27 @@ export function AchievementsSection({ demoUnlockedIds }: AchievementsSectionProp
 
   return (
     <RevealSection>
-      <section id="achievements-section" aria-label="Hero Achievements" className="mt-6">
-        <Card accent="red" radius="lg" className="comic-sticker relative overflow-hidden">
+      <section id="achievements-section" aria-label="Sticker Achievements" className="mt-6">
+        <PaperCard tint="paper" hero padding="md">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <Trophy3D size={30} />
-                <h2 className="font-display text-lg font-extrabold text-ink sm:text-xl">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[9px] border border-nb-yellow bg-[var(--tint-yellow)] text-nb-ink">
+                  <Award className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <h2 className="font-heading text-lg font-bold text-nb-ink sm:text-xl">
                   Sticker Achievements
                 </h2>
-                <Badge variant="gold">
+                <StickerBadge tone="yellow">
                   <Sparkles className="h-3 w-3" aria-hidden="true" />
                   {displayUnlockedCount}/{totalCount} Unlocked
-                </Badge>
+                </StickerBadge>
               </div>
-              <p className="mt-0.5 text-xs text-ink-muted">
-                Tasks, DSA streaks aur projects poore karke rare comic stickers collect karo!
+              <p className="mt-0.5 text-xs text-nb-ink-2">
+                Tasks, DSA streaks and projects unlock collectible stickers!
               </p>
             </div>
           </div>
-
-          <TrophyShelf3D
-            stats={stats}
-            earnedById={earnedById}
-            recentlyUnlockedBadgeIds={recentlyUnlockedBadgeIds}
-            demoUnlockedIds={demoUnlockedIds}
-            className="mb-4"
-          />
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {BADGE_CATALOG.map((badge) => {
@@ -170,14 +165,14 @@ export function AchievementsSection({ demoUnlockedIds }: AchievementsSectionProp
               const palette = TONE_CLASSES[badge.tone];
 
               return (
-                <TiltCard key={badge.id} className="h-full rounded-2xl">
-                  <div
-                    className={`relative flex h-full items-center gap-3 rounded-2xl p-3 transition-transform sm:flex-col sm:text-center ${
-                      unlocked
-                        ? `comic-sticker-sm ${palette.unlockedBg} ${isNew ? 'badge-pop' : ''}`
-                        : 'border-2 border-dashed border-ink/20 bg-gray-50/80 opacity-75 dark:border-white/15 dark:bg-[#141926]'
-                    }`}
-                  >
+                <div
+                  key={badge.id}
+                  className={`relative flex h-full items-center gap-3 rounded-[12px] p-3 transition-transform sm:flex-col sm:text-center ${
+                    unlocked
+                      ? `border-[1.25px] border-nb-ink/75 ${palette.unlockedBg} ${isNew ? 'badge-pop' : ''}`
+                      : 'border border-dashed border-nb-border bg-nb-paper-2/50 opacity-75'
+                  }`}
+                >
                     {isNew && (
                       <span className="absolute -right-1.5 -top-2 rounded-full border-2 border-[#1F2430] bg-brand-red px-1.5 py-0.5 font-comic text-[10px] tracking-wider text-white">
                         NAYA!
@@ -199,11 +194,10 @@ export function AchievementsSection({ demoUnlockedIds }: AchievementsSectionProp
                       </p>
                     </div>
                   </div>
-                </TiltCard>
               );
             })}
           </div>
-        </Card>
+        </PaperCard>
       </section>
     </RevealSection>
   );

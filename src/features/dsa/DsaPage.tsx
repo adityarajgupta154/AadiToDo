@@ -14,7 +14,14 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
+import { AppShell, Breadcrumbs } from '@/components/layout';
+import {
+  HandDrawnUnderline,
+  InkProgressBar,
+  MarkerButton,
+  PaperCard,
+  StickyNote,
+} from '@/components/notebook';
 import {
   Badge,
   BottomSheet,
@@ -24,7 +31,6 @@ import {
   EmptyState,
   FlipCard3D,
   Modal,
-  ProgressBar,
   ResponsiveTable,
   ScrollRow,
   Skeleton,
@@ -443,114 +449,153 @@ export function DsaPage() {
     [selectedIds, toggleSelect, openEditQuestion, openDeleteQuestion]
   );
 
+  const topicIndexCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const q of questions) {
+      for (const tag of q.topicTags) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      }
+    }
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+  }, [questions]);
+
   return (
     <AppShell>
-      <Breadcrumbs items={[{ label: 'DSA Tracker' }]} />
-      <div className="mb-5">
-        <RibbonBanner title="LeetCode / DSA Practice Tracker" />
-      </div>
+      <Breadcrumbs items={[{ label: 'DSA Journal' }]} />
 
-      {/* Top Action + Target Counters */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="fluid-h2 font-display font-extrabold text-ink">DSA Target Progress</h1>
-          <p className="text-sm text-ink-muted sm:text-xs">
-            Log every question, track weak patterns, and hit cumulative Month 1, 2 &amp; 4 targets.
+      {/* Title + 3 Sticky Counters (Solved / Revisit / Stuck) matching DESIGN.md 7.3 */}
+      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-hand text-[34px] font-bold leading-[1.08] text-nb-ink sm:text-[42px]">
+            <span className="relative inline-block">
+              DSA Journal
+              <HandDrawnUnderline color="var(--marker-red)" className="mt-0.5" />
+            </span>
+          </h1>
+          <p className="mt-2 text-sm text-nb-ink-2">
+            Track, solve and revise DSA problems systematically.
           </p>
-        </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="gold"
-            size="md"
-            leftIcon={<Compass className="h-4 w-4" />}
-            onClick={() =>
-              openPracticeFinder(
-                tagFilter !== 'All'
-                  ? tagFilter
-                  : WEEK_DSA_TOPICS[`w${currentWeekIndex}`] ?? 'Array'
-              )
-            }
-            className="min-h-[44px] flex-1 sm:min-h-[38px] sm:flex-none"
-          >
-            Practice Finder
-          </Button>
-          <Button
-            variant="outline"
-            size="md"
-            leftIcon={<Download className="h-4 w-4" />}
-            disabled={filteredQuestions.length === 0}
-            onClick={() => downloadDsaCsv(filteredQuestions)}
-            className="min-h-[44px] flex-1 sm:min-h-[38px] sm:flex-none"
-          >
-            Export CSV
-          </Button>
-          <Button
-            variant="primary"
-            size="md"
-            leftIcon={<Plus className="h-4 w-4" />}
-            onClick={() => {
-              setEditingQuestion(null);
-              setFormOpen(true);
-            }}
-            className="hidden md:inline-flex"
-          >
-            Log Question
-          </Button>
-        </div>
-      </div>
-
-      {/* Month Target Counters: Horizontal ScrollRow on mobile -> 3-col grid on sm+ */}
-      <div className="sm:hidden">
-        <ScrollRow ariaLabel="Monthly DSA target counters">
-          {dsaSummary.milestones.map((m) => (
-            <Card
-              key={m.month}
-              accent={`month${m.month}`}
-              tinted
-              radius="md"
-              padding="sm"
-              className="w-[74vw] max-w-[270px] shrink-0 snap-start"
+          <div className="mt-3 flex flex-wrap gap-2">
+            <MarkerButton
+              variant="highlighter"
+              size="sm"
+              leftIcon={<Compass className="h-4 w-4" aria-hidden="true" />}
+              onClick={() =>
+                openPracticeFinder(
+                  tagFilter !== 'All'
+                    ? tagFilter
+                    : WEEK_DSA_TOPICS[`w${currentWeekIndex}`] ?? 'Array'
+                )
+              }
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-sm font-extrabold text-ink">{m.label}</span>
-                <Badge month={m.month}>
-                  {m.solved} / {m.targetMax}
-                </Badge>
+              Practice Finder
+            </MarkerButton>
+            <MarkerButton
+              variant="secondary"
+              size="sm"
+              leftIcon={<Download className="h-4 w-4" aria-hidden="true" />}
+              disabled={filteredQuestions.length === 0}
+              onClick={() => downloadDsaCsv(filteredQuestions)}
+            >
+              Export CSV
+            </MarkerButton>
+            <MarkerButton
+              variant="primary"
+              size="sm"
+              leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => {
+                setEditingQuestion(null);
+                setFormOpen(true);
+              }}
+            >
+              Log Question
+            </MarkerButton>
+          </div>
+        </div>
+
+        {/* Three Sticky Notes: Solved / Revisit / Stuck (real counts!) */}
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:w-[340px] lg:shrink-0">
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'Solved' ? 'All' : 'Solved')}
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nb-ink"
+          >
+            <StickyNote
+              tint="sage"
+              tilt={-1}
+              className={`px-3 py-2 text-center transition-transform hover:-translate-y-0.5 ${
+                statusFilter === 'Solved' ? 'ring-2 ring-nb-ink/70' : ''
+              }`}
+            >
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wide text-nb-ink-2">
+                Solved
               </div>
-              <ProgressBar
-                value={m.percent}
-                variant="month"
-                month={m.month}
-                size="md"
-                showLabel
-                label={`Target min: ${m.targetMin} Qs`}
-                className="mt-2.5"
-              />
-            </Card>
-          ))}
-        </ScrollRow>
+              <div className="font-hand text-3xl font-bold leading-none text-nb-ink">
+                {dsaSummary.totalSolved}
+              </div>
+            </StickyNote>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'Revisit' ? 'All' : 'Revisit')}
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nb-ink"
+          >
+            <StickyNote
+              tint="sticky"
+              tilt={1}
+              className={`px-3 py-2 text-center transition-transform hover:-translate-y-0.5 ${
+                statusFilter === 'Revisit' ? 'ring-2 ring-nb-ink/70' : ''
+              }`}
+            >
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wide text-nb-ink-2">
+                Revisit
+              </div>
+              <div className="font-hand text-3xl font-bold leading-none text-nb-ink">
+                {dsaSummary.revisitCount}
+              </div>
+            </StickyNote>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'Stuck' ? 'All' : 'Stuck')}
+            className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nb-ink"
+          >
+            <StickyNote
+              tint="rose"
+              tilt={-1}
+              className={`px-3 py-2 text-center transition-transform hover:-translate-y-0.5 ${
+                statusFilter === 'Stuck' ? 'ring-2 ring-nb-ink/70' : ''
+              }`}
+            >
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wide text-nb-ink-2">
+                Stuck
+              </div>
+              <div className="font-hand text-3xl font-bold leading-none text-nb-ink">
+                {dsaSummary.stuckCount}
+              </div>
+            </StickyNote>
+          </button>
+        </div>
       </div>
 
-      <div className="hidden gap-4 sm:grid sm:grid-cols-3">
+      {/* Month Target Bars */}
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {dsaSummary.milestones.map((m) => (
-          <Card key={m.month} accent={`month${m.month}`} tinted radius="md" padding="sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-display text-sm font-extrabold text-ink">{m.label}</span>
-              <Badge month={m.month}>
-                {m.solved} / {m.targetMax}
-              </Badge>
+          <PaperCard key={m.month} tint="paper" padding="sm">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-heading font-bold text-nb-ink">{m.label}</span>
+              <span className="font-mono font-semibold tabular-nums text-nb-ink-2">
+                {m.solved}/{m.targetMax}
+              </span>
             </div>
-            <ProgressBar
-              value={m.percent}
-              variant="month"
-              month={m.month}
-              size="md"
-              showLabel
-              label={`Target min: ${m.targetMin} Qs`}
-              className="mt-2.5"
-            />
-          </Card>
+            <InkProgressBar value={m.percent} className="mt-2 h-2" />
+            <p className="mt-1 font-mono text-[10px] text-nb-ink-2">
+              Target min: {m.targetMin} Qs ({m.percent}%)
+            </p>
+          </PaperCard>
         ))}
       </div>
 
@@ -907,17 +952,55 @@ export function DsaPage() {
           </div>
         )}
 
-        {/* Question List (<ResponsiveTable>: table on md+, expandable stacked cards on mobile) */}
-        <div className="mt-4">
-          {loading ? (
-            <div className="space-y-2.5">
-              <Skeleton variant="rect" className="h-14" />
-              <Skeleton variant="rect" className="h-14" />
-              <Skeleton variant="rect" className="h-14" />
-            </div>
-          ) : (
-            <ResponsiveTable
-              data={filteredQuestions}
+        {/* Topic Index Card (desktop left column matching DESIGN.md 7.3) + Question List */}
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[200px_1fr]">
+          <aside className="hidden lg:block" aria-label="Topic index">
+            <PaperCard tint="paper-2" padding="sm" className="sticky top-20 max-h-[68vh] overflow-y-auto">
+              <div className="mb-2 px-2 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-nb-ink-2">
+                Topics
+              </div>
+              <div className="space-y-0.5">
+                <button
+                  type="button"
+                  onClick={() => setTagFilter('All')}
+                  className={`flex w-full items-center justify-between rounded-[8px] px-2.5 py-1.5 text-left text-xs font-semibold transition-colors ${
+                    tagFilter === 'All'
+                      ? 'bg-[var(--tint-yellow)] text-nb-ink'
+                      : 'text-nb-ink-2 hover:bg-nb-paper hover:text-nb-ink'
+                  }`}
+                >
+                  <span className="truncate">All Topics</span>
+                  <span className="font-mono text-[10.5px] tabular-nums">{questions.length}</span>
+                </button>
+                {topicIndexCounts.map(([tag, count]) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setTagFilter(tagFilter === tag ? 'All' : tag)}
+                    className={`flex w-full items-center justify-between rounded-[8px] px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+                      tagFilter === tag
+                        ? 'bg-[var(--tint-yellow)] font-semibold text-nb-ink'
+                        : 'text-nb-ink-2 hover:bg-nb-paper hover:text-nb-ink'
+                    }`}
+                  >
+                    <span className="truncate">{tag}</span>
+                    <span className="font-mono text-[10.5px] tabular-nums">{count}</span>
+                  </button>
+                ))}
+              </div>
+            </PaperCard>
+          </aside>
+
+          <div className="min-w-0">
+            {loading ? (
+              <div className="space-y-2.5">
+                <Skeleton variant="rect" className="h-14" />
+                <Skeleton variant="rect" className="h-14" />
+                <Skeleton variant="rect" className="h-14" />
+              </div>
+            ) : (
+              <ResponsiveTable
+                data={filteredQuestions}
               columns={tableColumns}
               keyExtractor={(q) => q.id}
               emptyState={
@@ -1069,21 +1152,9 @@ export function DsaPage() {
               }}
             />
           )}
+          </div>
         </div>
       </Card>
-
-      {/* Mobile Floating "+" Log Question FAB above BottomTabBar */}
-      <button
-        type="button"
-        aria-label="Log new DSA question"
-        onClick={() => {
-          setEditingQuestion(null);
-          setFormOpen(true);
-        }}
-        className="fixed bottom-[calc(8.5rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-ribbon-red text-white shadow-poster transition-transform hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red md:hidden"
-      >
-        <Plus className="h-6 w-6" aria-hidden="true" />
-      </button>
 
       {/* Mobile Filter BottomSheet */}
       <BottomSheet

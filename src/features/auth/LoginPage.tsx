@@ -125,8 +125,10 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] relative flex flex-col pt-safe-top pb-safe-bottom pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-      <PosterBackground />
+    <div className="notebook-desk-bg min-h-[100dvh] relative flex flex-col pt-safe-top pb-safe-bottom pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+      <div className="hidden" aria-hidden="true">
+        <PosterBackground />
+      </div>
 
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-between px-4 py-3 sm:px-6 sm:py-8">
         {/* Top Utility Strip (hides browser landing link in installed app mode) */}

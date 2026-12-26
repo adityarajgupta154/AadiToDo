@@ -1,6 +1,22 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { BookOpen, ChevronDown, ExternalLink, Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react';
-import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
+import {
+  BookOpen,
+  BrainCircuit,
+  ChevronDown,
+  Code2,
+  ExternalLink,
+  Globe,
+  Layers,
+  Lightbulb,
+  Pencil,
+  Plus,
+  Search,
+  Server,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import { AppShell, Breadcrumbs } from '@/components/layout';
+import { HandDrawnUnderline, MarkerButton, PaperCard, StickerBadge } from '@/components/notebook';
 import { Badge, Button, Card, Modal, Skeleton, StaggerGrid, StaggerItem, TouchTarget, useToast } from '@/components/ui';
 import { IMPORTANT_RULES } from '@/data/roadmapMeta';
 import { useAuth } from '@/features/auth/useAuth';
@@ -21,6 +37,15 @@ const DEFAULT_CATEGORIES = [
   'DevOps',
   'System Design',
 ] as const;
+
+const CATEGORY_ICONS: Record<string, typeof BookOpen> = {
+  'Java + DSA': Code2,
+  'Web Dev': Globe,
+  'Python + ML': BrainCircuit,
+  'Generative AI': Sparkles,
+  DevOps: Server,
+  'System Design': Layers,
+};
 
 const CATEGORY_ACCENTS: Record<string, 'month4' | 'month5' | 'month3' | 'month1' | 'month6' | 'month2'> = {
   'Java + DSA': 'month4',
@@ -62,18 +87,28 @@ export function ResourcesPage() {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     'Java + DSA': true,
   });
+  const [searchQuery, setSearchQuery] = useState('');
 
   const grouped = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     const allCats = Array.from(
       new Set([...DEFAULT_CATEGORIES, ...resources.map((r) => r.category)])
     );
     return allCats
       .map((cat) => ({
         category: cat,
-        items: resources.filter((r) => r.category === cat),
+        items: resources.filter((r) => {
+          if (r.category !== cat) return false;
+          if (!q) return true;
+          return r.title.toLowerCase().includes(q) || r.category.toLowerCase().includes(q);
+        }),
       }))
-      .filter((g) => g.items.length > 0 || DEFAULT_CATEGORIES.includes(g.category as (typeof DEFAULT_CATEGORIES)[number]));
-  }, [resources]);
+      .filter(
+        (g) =>
+          g.items.length > 0 ||
+          (!q && DEFAULT_CATEGORIES.includes(g.category as (typeof DEFAULT_CATEGORIES)[number]))
+      );
+  }, [resources, searchQuery]);
 
   const openModal = (res?: ResourceDoc, defaultCategory = 'Java + DSA') => {
     setFormError('');
@@ -157,28 +192,66 @@ export function ResourcesPage() {
 
   return (
     <AppShell>
-      <Breadcrumbs items={[{ label: 'Resources' }]} />
-      <div className="mb-6">
-        <RibbonBanner title="Learning Resources & Study Rules" />
-      </div>
+      <Breadcrumbs items={[{ label: 'Resources Library' }]} />
 
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-xl font-extrabold text-ink">
-            Curated &amp; Custom Resources
+          <h1 className="font-hand text-[34px] font-bold leading-[1.08] text-nb-ink sm:text-[42px]">
+            <span className="relative inline-block">
+              Resources Library
+              <HandDrawnUnderline color="var(--marker-red)" className="mt-0.5" />
+            </span>
           </h1>
-          <p className="text-xs text-ink-muted">
-            All study links from your 24-week roadmap — add custom docs, sheets, or tutorials anytime.
+          <p className="mt-2 text-sm text-nb-ink-2">
+            Curated learning resources for your AI Engineering journey.
           </p>
         </div>
 
-        <Button
+        <MarkerButton
           variant="primary"
-          leftIcon={<Plus className="h-4 w-4" />}
+          size="md"
+          leftIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
           onClick={() => openModal()}
         >
           Add Resource
-        </Button>
+        </MarkerButton>
+      </div>
+
+      {/* Search bar matching DESIGN.md 7.8 */}
+      <div className="relative mb-5 max-w-md">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-nb-ink-2" aria-hidden="true" />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search resources..."
+          aria-label="Search resources"
+          className="min-h-[44px] w-full rounded-[10px] border border-nb-border bg-nb-paper py-2 pl-9 pr-3 text-sm text-nb-ink focus:border-nb-ink focus:outline-none focus:ring-2 focus:ring-nb-ink/15"
+        />
+      </div>
+
+      {/* Category Index Cards (pastel tiles matching reference art) */}
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {grouped.map((g, i) => {
+          const tint = (['rose', 'yellow', 'sage', 'sky', 'lavender', 'paper-2'] as const)[i % 6];
+          const CatIcon = CATEGORY_ICONS[g.category] ?? BookOpen;
+          return (
+            <button
+              key={g.category}
+              type="button"
+              onClick={() => setOpenGroups((prev) => ({ ...prev, [g.category]: true }))}
+              className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nb-ink"
+            >
+              <PaperCard tint={tint} padding="sm" className="h-full text-center transition-transform hover:-translate-y-0.5">
+                <CatIcon className="mx-auto h-5 w-5 text-nb-ink" aria-hidden="true" />
+                <div className="mt-1.5 font-heading text-xs font-bold text-nb-ink">{g.category}</div>
+                <StickerBadge tone="neutral" className="mt-1">
+                  {g.items.length} {g.items.length === 1 ? 'link' : 'links'}
+                </StickerBadge>
+              </PaperCard>
+            </button>
+          );
+        })}
       </div>
 
       {loading ? (

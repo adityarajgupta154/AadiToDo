@@ -4,9 +4,8 @@ interface EmblemAProps {
   className?: string;
 }
 
-export function EmblemA({ size = 28, variant = 'on-red', className = '' }: EmblemAProps) {
-  const stroke = variant === 'on-red' ? '#FFFFFF' : '#B3122A';
-  const ringBg = variant === 'on-red' ? 'rgba(255,255,255,0.16)' : '#FDECEE';
+export function EmblemA({ size = 28, variant = 'on-light', className = '' }: EmblemAProps) {
+  const isLight = variant === 'on-light';
 
   return (
     <svg
@@ -14,17 +13,24 @@ export function EmblemA({ size = 28, variant = 'on-red', className = '' }: Emble
       height={size}
       viewBox="0 0 36 36"
       fill="none"
-      className={`shrink-0 ${className}`}
+      className={`shrink-0 ${isLight ? 'text-[#D94A4A] dark:text-[#F2EEE4]' : 'text-white'} ${className}`}
       aria-hidden="true"
     >
-      <circle cx="18" cy="18" r="16" fill={ringBg} stroke={stroke} strokeWidth="2.2" />
+      <circle
+        cx="18"
+        cy="18"
+        r="16"
+        className={isLight ? 'fill-[#FAE0E4] dark:fill-white/10' : 'fill-white/15'}
+        stroke="currentColor"
+        strokeWidth="2.2"
+      />
       <path
         d="M18 7.5L10.5 27H14.5L16.2 22.2H21.8L23.5 27H27.5L18 7.5Z"
-        stroke={stroke}
+        stroke="currentColor"
         strokeWidth="2.1"
         strokeLinejoin="round"
       />
-      <path d="M13 19.5H24.5" stroke={stroke} strokeWidth="2.1" strokeLinecap="round" />
+      <path d="M13 19.5H24.5" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
     </svg>
   );
 }

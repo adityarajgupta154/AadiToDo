@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Code2, Flame, Sparkles } from 'lucide-react';
-import { Badge, Button, Card, ProgressRing } from '@/components/ui';
+import { InkRing, MarkerButton, PaperCard, StickerBadge } from '@/components/notebook';
 import { A2Z_SHEET } from '@/data/a2z/sheet';
 import { computeOverallA2zProgress } from '@/data/a2z/progress';
 import {
@@ -37,81 +37,79 @@ export function A2zDashboardCard() {
     : '/roadmap/a2z';
 
   return (
-    <Card
-      accent="month3"
-      radius="md"
-      className="mt-5"
+    <PaperCard
+      tint="sky"
+      padding="md"
+      className="mt-4"
       data-testid="a2z-dashboard-card"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-4">
-          <ProgressRing
+          <InkRing
             value={overall.percent}
-            size={84}
-            strokeWidth={8}
-            month={3}
-            sublabel={`${overall.problemsDone}/${overall.problemsTotal}`}
+            size={74}
+            label={`${overall.percent}%`}
           />
 
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-month-3 text-white shadow-sm">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-[7px] border border-nb-ink/30 bg-nb-paper text-nb-ink">
                 <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
-              <h2 className="font-display text-base font-extrabold text-ink sm:text-lg">
+              <h2 className="font-heading text-base font-bold text-nb-ink sm:text-lg">
                 Striver&apos;s A2Z DSA Sheet
               </h2>
-              <Badge variant={todaySolved > 0 ? 'success' : 'info'}>
+              <StickerBadge tone={todaySolved > 0 ? 'sage' : 'sky'}>
                 {todaySolved} solved today
-              </Badge>
+              </StickerBadge>
               {streaks.currentStreak > 0 && (
-                <Badge variant="yellow">
-                  <Flame className="mr-1 inline h-3 w-3" aria-hidden="true" />
-                  {streaks.currentStreak}d streak
-                </Badge>
+                <StickerBadge tone="yellow">
+                  <Flame className="h-3 w-3 text-nb-red" aria-hidden="true" />
+                  {streaks.currentStreak}d
+                </StickerBadge>
               )}
             </div>
 
             {nextUp ? (
-              <p className="text-xs text-ink-muted sm:text-sm">
-                <span className="font-bold text-ink">Next up ({nextUp.section.title}):</span>{' '}
-                <span className="font-semibold text-ink">{nextUp.item.title}</span>
+              <p className="text-xs text-nb-ink-2 sm:text-sm">
+                <span className="font-semibold text-nb-ink">Next up ({nextUp.section.title}):</span>{' '}
+                <span className="font-medium text-nb-ink">{nextUp.item.title}</span>
                 {nextUp.item.level && (
-                  <span className="ml-1.5 text-[11px] font-bold text-ink-muted">
+                  <span className="ml-1.5 font-mono text-[11px] text-nb-ink-2">
                     · {nextUp.item.level}
                   </span>
                 )}
               </p>
             ) : (
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4E2B] dark:text-[#BBF7D0]">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 Every available problem in the A2Z sheet is solved!
               </p>
             )}
 
-            <p className="text-[11px] text-ink-muted">
+            <p className="font-mono text-[11px] text-nb-ink-2">
               {loading
                 ? 'Syncing sheet progress…'
-                : `${overall.problemsDone} of ${overall.problemsTotal} problems · ${overall.lecturesDone}/${overall.lecturesTotal} theory lessons`}
+                : `${overall.problemsDone}/${overall.problemsTotal} problems · ${overall.lecturesDone}/${overall.lecturesTotal} theory`}
             </p>
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
           <Link to={continueHref} className="w-full sm:w-auto">
-            <Button
+            <MarkerButton
               type="button"
               variant="primary"
               size="sm"
               className="w-full sm:w-auto"
-              rightIcon={<ArrowRight className="h-4 w-4" />}
               data-testid="a2z-dashboard-continue"
             >
-              Continue
-            </Button>
+              <span>Continue</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </MarkerButton>
           </Link>
         </div>
       </div>
-    </Card>
+    </PaperCard>
   );
 }

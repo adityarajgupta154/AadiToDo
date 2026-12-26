@@ -635,20 +635,20 @@ function A2zAddProblemModalInner({
               : 'Add my DSA problem to A2Z Sheet'
         }
         data-testid="a2z-add-modal"
-        className="flex h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border-[3px] border-[#1F2430] bg-white shadow-[0_12px_40px_rgba(0,0,0,0.35)] dark:border-amber-400/70 dark:bg-[#0F1526] md:h-auto md:max-h-[90dvh] md:rounded-3xl"
+        className="flex h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[16px] border-[1.25px] border-nb-ink/85 bg-nb-paper notebook-shadow md:h-auto md:max-h-[90dvh] md:rounded-[14px]"
       >
         {/* Header */}
-        <header className="shrink-0 border-b-2 border-[#1F2430]/12 bg-poster-bg px-4 py-3 dark:border-white/10 dark:bg-[#141B30] sm:px-5">
+        <header className="shrink-0 border-b border-nb-line bg-nb-paper-2 px-4 py-3 sm:px-5">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="font-display text-lg font-extrabold text-ink sm:text-xl">
+              <h2 className="font-heading text-lg font-bold text-nb-ink sm:text-xl">
                 {isMoveMode
                   ? `Move: ${editItem?.title}`
                   : isEditMode
                     ? 'Edit My Problem'
                     : 'Add My DSA Problem'}
               </h2>
-              <p className="truncate text-xs font-semibold text-ink-muted">
+              <p className="truncate text-xs font-medium text-nb-ink-2">
                 {isMoveMode
                   ? 'Pick the new section & group'
                   : `Topic: ${selectedSection.title} · ${selectedGroupLabel}`}
@@ -659,7 +659,7 @@ function A2zAddProblemModalInner({
               onClick={onClose}
               aria-label="Close modal"
               data-testid="a2z-add-close"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#1F2430]/20 bg-white text-ink hover:border-brand-red dark:border-white/15 dark:bg-[#0F1526]"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-nb-border bg-nb-paper text-nb-ink hover:bg-nb-paper-2"
             >
               <X className="h-5 w-5" />
             </button>
@@ -1505,7 +1505,7 @@ function A2zAddProblemModalInner({
         </div>
 
         {/* Sticky Footer */}
-        <footer className="shrink-0 border-t-2 border-[#1F2430]/12 bg-poster-bg px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] dark:border-white/10 dark:bg-[#141B30] sm:px-5">
+        <footer className="shrink-0 border-t border-nb-line bg-nb-paper-2 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-5">
           {activeTab === 'bulk' && !isEditMode && !isMoveMode ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Button type="button" variant="outline" size="sm" onClick={onClose}>

@@ -16,7 +16,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { AppShell, Breadcrumbs, RibbonBanner } from '@/components/layout';
+import { AppShell, Breadcrumbs } from '@/components/layout';
 import {
   Badge,
   BottomSheet,
@@ -1009,8 +1009,11 @@ export function A2zSheetPage() {
 
         <RoadmapModeSwitch />
 
-        <div className="mb-5">
-          <RibbonBanner title="Striver's A2Z DSA Sheet · Step-by-Step Tracker" />
+        <div className="mb-4">
+          <h1 className="font-hand text-[34px] font-bold leading-[1.08] text-nb-ink sm:text-[42px]">
+            Striver&apos;s A2Z DSA Sheet
+          </h1>
+          <p className="mt-1 font-mono text-xs text-nb-ink-2">{A2Z_ATTRIBUTION}</p>
         </div>
 
         {/* Offline banner if disconnected (works cleanly from cached state) */}
@@ -1058,11 +1061,11 @@ export function A2zSheetPage() {
                   />
                 )}
                 <div className="min-w-0 flex-1">
-                  <h1 className="font-display text-xl font-extrabold text-ink sm:text-2xl">
-                    Striver&apos;s A2Z DSA Sheet
-                  </h1>
-                  <p className="mt-0.5 text-xs font-medium text-ink-muted">
-                    {A2Z_ATTRIBUTION}
+                  <h2 className="font-heading text-lg font-bold text-nb-ink sm:text-xl">
+                    Sheet Progress
+                  </h2>
+                  <p className="mt-0.5 text-xs font-medium text-nb-ink-2">
+                    Step-by-step mastery across all 20 sections
                   </p>
                   <p
                     className="mt-1.5 font-display text-sm font-extrabold tabular-nums text-ink"
@@ -1095,13 +1098,13 @@ export function A2zSheetPage() {
 
               {/* Basic / Core / Pro small sticker counters */}
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#15803D]/35 bg-[#DCFCE7] px-2.5 py-1 text-xs font-extrabold tabular-nums text-[#14532D] dark:bg-emerald-950/80 dark:text-emerald-200">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-nb-sage bg-[var(--tint-sage)] px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[#1D4E2B] dark:text-[#BBF7D0]">
                   Basic {levelBreakdown.Basic.done}/{levelBreakdown.Basic.total}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B45309]/35 bg-[#FEF3C7] px-2.5 py-1 text-xs font-extrabold tabular-nums text-[#78350F] dark:bg-amber-950/80 dark:text-amber-200">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-nb-yellow bg-[var(--tint-yellow)] px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[#6B4A00] dark:text-[#FDE68A]">
                   Core {levelBreakdown.Core.done}/{levelBreakdown.Core.total}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#9D174D]/35 bg-[#FCE7F3] px-2.5 py-1 text-xs font-extrabold tabular-nums text-[#831843] dark:bg-pink-950/80 dark:text-pink-200">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-nb-rose bg-[var(--tint-rose)] px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[#8A2222] dark:text-[#FCA5A5]">
                   Pro {levelBreakdown.Pro.done}/{levelBreakdown.Pro.total}
                 </span>
               </div>
@@ -1139,7 +1142,7 @@ export function A2zSheetPage() {
             </div>
 
             {/* Right panel: Pace Tracker & Target */}
-            <div className="flex flex-col justify-between gap-3 rounded-2xl border-2 border-[#1F2430]/15 bg-black/[0.025] p-3.5 lg:col-span-5 dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="flex flex-col justify-between gap-3 rounded-[11px] border border-nb-border bg-nb-paper-2/60 p-3.5 lg:col-span-5">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-display text-xs font-extrabold uppercase tracking-wider text-ink-muted">

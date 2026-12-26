@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { RefreshCw } from 'lucide-react';
+import { NotebookPage } from '@/components/notebook';
 import { ToastContainer, useToast } from '@/components/ui';
 import { playSfx } from '@/lib/soundPack';
 import { triggerHaptic } from '@/utils/haptics';
@@ -11,12 +12,12 @@ import {
   useHasRoadmapMetricsProvider,
 } from '@/contexts/RoadmapMetricsContext';
 import { StreakProvider, useHasStreakProvider } from '@/contexts/StreakContext';
-import { PushStackRouteTransition } from '@/motion/PushStack';
+import { PageTransition } from '@/motion/PageTransition';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import { BottomTabBar } from './BottomTabBar';
 import { FloatingActions } from './FloatingActions';
 import { FooterBanner } from './FooterBanner';
-import { PosterBackground } from './HeaderDecorators';
+import { PaperSidebar } from './PaperSidebar';
 import { TopNav } from './TopNav';
 
 export interface AppShellProps {
@@ -36,7 +37,7 @@ export function AppShell({ children, showFooterBanner = true }: AppShellProps) {
 
   const shellContent = (
     <div
-      className="min-h-dvh-fallback relative flex flex-col overflow-x-clip"
+      className="notebook-desk-bg min-h-dvh-fallback relative flex flex-col overflow-x-clip lg:p-4 xl:p-6"
       onTouchStart={(e) => {
         if (window.scrollY <= 2 && !document.querySelector('[role="dialog"]')) {
           pullStartYRef.current = e.touches[0]?.clientY ?? null;
@@ -74,39 +75,50 @@ export function AppShell({ children, showFooterBanner = true }: AppShellProps) {
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-brand-red focus:px-3 focus:py-2 focus:text-xs focus:font-bold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[10px] focus:bg-nb-red focus:px-3 focus:py-2 focus:text-xs focus:font-bold focus:text-white"
       >
         Skip to main content
       </a>
-      <PosterBackground />
-      <TopNav />
+
       {(pullOffset > 12 || refreshing) && (
         <div
           aria-live="polite"
-          className="pointer-events-none flex justify-center py-2 text-xs font-extrabold text-brand-red"
+          className="pointer-events-none flex justify-center py-2 text-xs font-semibold text-nb-red"
         >
-          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1F2430] bg-white px-3 py-1 shadow-sticker-sm dark:bg-[#141B30] dark:text-amber-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-nb-ink/60 bg-nb-paper px-3 py-1 notebook-shadow">
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             {refreshing ? 'Syncing roadmap...' : pullOffset >= 52 ? 'Release to refresh' : 'Pull to refresh'}
           </span>
         </div>
       )}
-      <main
-        id="main-content"
-        className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 pb-[calc(8.75rem+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-24 md:pt-6 lg:px-8"
-      >
-        <PushStackRouteTransition>
-          <EmailVerificationBanner />
-          <StreakAlertBanners />
-          {children}
-        </PushStackRouteTransition>
-        {showFooterBanner && (
-          <FooterBanner
-            className="mt-auto pt-10"
-            onShowShortcuts={() => setShortcutsModalOpen(true)}
-          />
-        )}
-      </main>
+
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1">
+        <NotebookPage className="flex-1 rounded-none border-0 lg:rounded-[14px] lg:border">
+          <div className="flex min-h-full">
+            <PaperSidebar />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <TopNav />
+              <main
+                id="main-content"
+                className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 md:px-6 lg:pb-10 lg:pt-6 xl:px-8"
+              >
+                <PageTransition>
+                  <EmailVerificationBanner />
+                  <StreakAlertBanners />
+                  {children}
+                </PageTransition>
+                {showFooterBanner && (
+                  <FooterBanner
+                    className="mt-auto pt-10"
+                    onShowShortcuts={() => setShortcutsModalOpen(true)}
+                  />
+                )}
+              </main>
+            </div>
+          </div>
+        </NotebookPage>
+      </div>
+
       <InstallPwaBanner floatingBottom />
       <FloatingActions />
       <BottomTabBar />

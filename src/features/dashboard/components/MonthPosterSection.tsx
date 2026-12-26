@@ -1,6 +1,6 @@
 import { Fragment, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Layers, Target } from 'lucide-react';
+import { ArrowRight, Check, Target } from 'lucide-react';
 import { RibbonBanner } from '@/components/layout';
 import {
   Card,
@@ -9,11 +9,9 @@ import {
   MonthStickerIllustration,
   ProgressBar,
   RevealSection,
-  TiltCard,
   type MonthNumber,
 } from '@/components/ui';
 import { HEADER_TEXTS, SEED_MONTHS } from '@/data/roadmapMeta';
-import { PourScroll, PushStack, useMotion } from '@/motion';
 import type { ProgressCounts } from '@/utils/progress';
 
 interface MonthPosterSectionProps {
@@ -22,15 +20,6 @@ interface MonthPosterSectionProps {
   projectsByMonth: Record<MonthNumber, { done: number; total: number }>;
 }
 
-const MONTH_WIPE_TINTS: Record<MonthNumber, string> = {
-  1: 'rgba(253, 236, 238, 0.72)',
-  2: 'rgba(255, 246, 216, 0.75)',
-  3: 'rgba(227, 245, 251, 0.75)',
-  4: 'rgba(241, 236, 255, 0.75)',
-  5: 'rgba(255, 241, 229, 0.75)',
-  6: 'rgba(232, 250, 239, 0.75)',
-};
-
 export function MonthPosterSection({
   monthProgress,
   dsaSolvedCount,
@@ -38,9 +27,6 @@ export function MonthPosterSection({
 }: MonthPosterSectionProps) {
   const carouselRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [deckProgress, setDeckProgress] = useState(0);
-  const { level, reduced } = useMotion();
-  const isFullStack = level === 'full' && !reduced;
 
   const handleCarouselScroll = () => {
     const el = carouselRef.current;
@@ -225,9 +211,7 @@ export function MonthPosterSection({
                 data-month-carousel-card
                 className="group flex w-[82vw] max-w-[330px] shrink-0 snap-center sm:w-auto sm:max-w-none"
               >
-                <TiltCard className="flex h-full w-full">
-                  {renderMonthCard(m, false)}
-                </TiltCard>
+                {renderMonthCard(m, false)}
               </Link>
 
               {idx < SEED_MONTHS.length - 1 && (
@@ -270,76 +254,17 @@ export function MonthPosterSection({
     </>
   );
 
-  const currentMonthNum = (Math.min(6, Math.max(1, activeIdx + 1))) as MonthNumber;
-  const nextMonthNum = (Math.min(6, currentMonthNum + 1)) as MonthNumber;
-
   return (
     <RevealSection>
-      <PourScroll
-        variant="section-wipe"
-        progress={deckProgress}
-        colour={MONTH_WIPE_TINTS[currentMonthNum]}
-        nextColour={MONTH_WIPE_TINTS[nextMonthNum]}
-        className="mt-8 rounded-poster-lg border border-poster-border shadow-poster dark:border-white/10 dark:bg-[#151a26]/85 sm:mt-10"
+      <section
+        aria-label="6 Months Roadmap"
+        className="mt-8 rounded-[14px] border border-nb-border bg-nb-paper px-3.5 pb-5 pt-7 notebook-shadow sm:mt-10 sm:px-5 sm:pt-8"
       >
-        <section
-          aria-label="6 Months Roadmap"
-          className="relative px-2.5 pb-5 pt-7 sm:px-5 sm:pt-8"
-        >
-          <div className="mb-4" style={{ marginTop: '-2.6rem' }}>
-            <RibbonBanner title={HEADER_TEXTS.ribbonTitle} />
-          </div>
-
-          {isFullStack && (
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-poster-border bg-white/90 px-3 py-1 text-[11px] font-extrabold text-ink shadow-sm dark:border-white/15 dark:bg-[#151a26]">
-                <Layers className="h-3.5 w-3.5 text-brand-red" aria-hidden="true" />
-                <span>Stacked Month Deck · Scroll to push cards</span>
-              </span>
-              <div className="no-scrollbar flex max-w-full flex-nowrap gap-1 overflow-x-auto pb-0.5">
-                {SEED_MONTHS.map((m, idx) => (
-                  <button
-                    key={m.month}
-                    type="button"
-                    onClick={() => scrollToMonth(idx)}
-                    className={`min-h-[34px] shrink-0 rounded-full border px-2.5 text-[11px] font-extrabold transition-colors ${
-                      activeIdx === idx
-                        ? 'border-[#1F2430] bg-ribbon-red text-white dark:border-amber-400/75'
-                        : 'border-poster-border bg-white/85 text-ink-muted hover:text-ink dark:border-white/10 dark:bg-[#19202e]'
-                    }`}
-                  >
-                    M{m.month}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <PushStack
-            mode="scroll-deck"
-            stickyTop={76}
-            onActiveIndexChange={(idx, prog) => {
-              setActiveIdx(idx);
-              setDeckProgress(prog);
-            }}
-            liteFallback={liteGridOrCarousel}
-            className={isFullStack ? 'mx-auto max-w-3xl' : undefined}
-          >
-            {SEED_MONTHS.map((m) => (
-              <Link
-                key={m.month}
-                to={`/month/${m.month}`}
-                data-month-deck-card={m.month}
-                className="group block w-full"
-              >
-                <TiltCard className="w-full rounded-poster-sm">
-                  {renderMonthCard(m, true)}
-                </TiltCard>
-              </Link>
-            ))}
-          </PushStack>
-        </section>
-      </PourScroll>
+        <div className="mb-4" style={{ marginTop: '-2.6rem' }}>
+          <RibbonBanner title={HEADER_TEXTS.ribbonTitle} />
+        </div>
+        {liteGridOrCarousel}
+      </section>
     </RevealSection>
   );
 }

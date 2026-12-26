@@ -545,7 +545,7 @@ export function PracticeFinderContent({ initialTopic }: PracticeFinderContentPro
                 }}
                 onKeyDown={handleSearchKeyDown}
                 placeholder='Search topic (e.g. "Array", "dp", "Graph")...'
-                className="min-h-[48px] w-full rounded-2xl border-2 border-poster-border bg-white py-3 pl-11 pr-4 text-base font-semibold text-ink focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/20"
+                className="min-h-[48px] w-full rounded-[11px] border border-nb-border bg-nb-paper py-3 pl-11 pr-4 text-base font-medium text-nb-ink focus:border-nb-ink focus:outline-none focus:ring-2 focus:ring-nb-ink/15"
               />
             </div>
             <Button

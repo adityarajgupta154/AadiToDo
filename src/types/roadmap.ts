@@ -72,6 +72,7 @@ export interface SoundAndThemePreferencesDoc {
   hapticsEnabled: boolean;
   quizCountsForStreak?: boolean;
   quizExplanationStyle?: 'hinglish' | 'english';
+  handwrittenAccents?: boolean;
 }
 
 export interface SeedTask {

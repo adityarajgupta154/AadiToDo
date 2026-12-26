@@ -34,7 +34,8 @@ import {
 } from '@/hooks/useRoadmapData';
 import { AiQuizClientError, fetchGeneratedAiQuiz } from '@/lib/aiQuizClient';
 import { playSfx, unlockSoundPack } from '@/lib/soundPack';
-import { WaterfillLogo, useMotion } from '@/motion';
+import { InkRing } from '@/components/notebook';
+import { useMotion } from '@/motion';
 import { useGamificationFeedbackStore } from '@/store/useGamificationFeedbackStore';
 import { useRoadmapStore } from '@/store/useRoadmapStore';
 import type { QuizAttemptDoc } from '@/types';
@@ -99,19 +100,19 @@ interface StoredQuizDraft {
 }
 
 const TOKEN_COLORS: Record<CodeTokenKind, string> = {
-  keyword: 'text-sky-300 font-semibold',
-  string: 'text-amber-300',
-  number: 'text-violet-300',
-  comment: 'text-slate-400 italic',
-  operator: 'text-rose-300',
-  plain: 'text-slate-100',
+  keyword: 'text-[#B3122A] font-semibold dark:text-[#FCA5A5]',
+  string: 'text-[#1D4E2B] dark:text-[#BBF7D0]',
+  number: 'text-[#6B4A00] dark:text-[#FDE68A]',
+  comment: 'text-nb-ink-2 italic',
+  operator: 'text-[#1B426E] dark:text-[#BFDBFE]',
+  plain: 'text-nb-ink',
 };
 
 function QuizCodeBlock({ code, language }: { code: string; language: QuizLanguage }) {
   const lines = code.split('\n');
   return (
     <div
-      className="w-full max-w-full overflow-x-auto rounded-2xl border-2 border-[#1F2430] bg-[#141824] px-3.5 py-3 shadow-inner"
+      className="notebook-graph w-full max-w-full overflow-x-auto rounded-[11px] border border-nb-border px-3.5 py-3"
       aria-label="Code snippet"
       data-testid="quiz-code-block"
     >
@@ -565,11 +566,11 @@ function TopicQuizModalInner({
         picked = opts?.retryIds
           ? await buildPresentedFromQuestionIdsAsync(opts.retryIds)
           : await selectQuizQuestionsAsync({
-              topicId: tId,
-              difficulty: diff,
-              recentQuestionIds: recentIds,
-              count: 5,
-            });
+            topicId: tId,
+            difficulty: diff,
+            recentQuestionIds: recentIds,
+            count: 5,
+          });
       } catch {
         toast.info('Is topic ka offline bank load nahi ho paaya — internet on karke dubara try karo!');
         return;
@@ -1148,10 +1149,10 @@ function TopicQuizModalInner({
 
       <div
         style={{ maxHeight: '100dvh' }}
-        className="toy-card-sticker relative z-10 flex h-[100dvh] w-full max-w-3xl flex-col overflow-hidden bg-white pb-[env(safe-area-inset-bottom)] dark:bg-[#151a26] md:h-auto md:max-h-[90dvh] md:rounded-poster"
+        className="relative z-10 flex h-[100dvh] w-full max-w-3xl flex-col overflow-hidden border-[1.25px] border-nb-ink/85 bg-nb-paper pb-[env(safe-area-inset-bottom)] notebook-shadow md:h-auto md:max-h-[90dvh] md:rounded-[14px]"
       >
-        {/* Header with Step Progress */}
-        <header className="shrink-0 border-b-2 border-[#1F2430]/15 bg-ribbon-red px-4 py-3 text-white sm:px-6 sm:py-4">
+        {/* Paper Test Sheet Header */}
+        <header className="shrink-0 border-b border-nb-line bg-[var(--tint-yellow)] px-4 py-3 text-nb-ink sm:px-6 sm:py-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2">
               {step !== DEFAULT_START_STEP && step !== 'quiz' && step !== 'result' && (
@@ -1168,7 +1169,7 @@ function TopicQuizModalInner({
                     }
                   }}
                   aria-label="Go back"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white hover:bg-white/25"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-nb-ink/30 bg-nb-paper text-nb-ink hover:bg-nb-paper-2"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </button>
@@ -1176,15 +1177,15 @@ function TopicQuizModalInner({
               <div className="min-w-0">
                 <h2
                   id="topic-quiz-title"
-                  className="truncate font-display text-base font-black sm:text-lg"
+                  className="truncate font-hand text-2xl font-bold leading-tight text-nb-ink sm:text-3xl"
                 >
                   Topic Quiz{' '}
                   {(aiCustomTopicLabel || activeTopicMeta?.name) && step !== 'language'
                     ? `· ${aiCustomTopicLabel || activeTopicMeta?.name}`
                     : ''}
                 </h2>
-                <p className="text-[11px] font-semibold text-white/85">
-                  Chalo shuru karte hain! · 5 Questions · Learn by doing
+                <p className="font-mono text-[11px] font-medium text-nb-ink-2">
+                  Paper Test Sheet · 5 Questions · Learn by doing
                 </p>
               </div>
             </div>
@@ -1194,7 +1195,7 @@ function TopicQuizModalInner({
               onClick={requestClose}
               aria-label="Close Topic Quiz"
               data-testid="close-topic-quiz-btn"
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl bg-white/15 text-white hover:bg-white/25"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[9px] border border-nb-ink/25 bg-nb-paper text-nb-ink hover:bg-nb-paper-2"
             >
               <X className="h-5 w-5" />
             </button>
@@ -1210,12 +1211,12 @@ function TopicQuizModalInner({
                 return (
                   <span
                     key={s.id}
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${
                       current
-                        ? 'bg-month-2 text-ink shadow-[0_2px_0_#1F2430]'
+                        ? 'border-nb-ink bg-nb-paper text-nb-ink'
                         : done
-                          ? 'bg-white/25 text-white'
-                          : 'bg-black/15 text-white/70'
+                          ? 'border-nb-sage bg-[var(--tint-sage)] text-[#1D4E2B] dark:text-[#BBF7D0]'
+                          : 'border-nb-ink/20 bg-nb-paper/55 text-nb-ink-2'
                     }`}
                   >
                     <span>{idx + 1}.</span>
@@ -1396,11 +1397,10 @@ function TopicQuizModalInner({
                     playSfx('pop');
                     setFreshAiToggle((prev) => !prev);
                   }}
-                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-xs font-extrabold transition ${
-                    freshAiToggle
-                      ? 'border-[#1F2430] bg-brand-red text-white shadow-[0_2px_0_#1F2430]'
-                      : 'border-[#1F2430]/40 bg-white text-ink dark:border-navy-border dark:bg-navy-card'
-                  }`}
+                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-xs font-extrabold transition ${freshAiToggle
+                    ? 'border-[#1F2430] bg-brand-red text-white shadow-[0_2px_0_#1F2430]'
+                    : 'border-[#1F2430]/40 bg-white text-ink dark:border-navy-border dark:bg-navy-card'
+                    }`}
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{freshAiToggle ? 'Fresh AI: ON' : 'Fresh AI: OFF'}</span>
@@ -1682,11 +1682,10 @@ function TopicQuizModalInner({
                           playSfx('pop');
                           setDifficultyMode(mode.id);
                         }}
-                        className={`flex min-h-[82px] flex-col justify-between rounded-2xl border-2 p-3.5 text-left transition ${
-                          selected
-                            ? 'border-[#1F2430] bg-month-2-tint shadow-[0_4px_0_#1F2430] dark:border-amber-300 dark:bg-navy-elevated'
-                            : 'border-[#1F2430]/25 bg-white hover:bg-poster-pink/35 dark:border-navy-border dark:bg-navy-card'
-                        }`}
+                        className={`flex min-h-[82px] flex-col justify-between rounded-2xl border-2 p-3.5 text-left transition ${selected
+                          ? 'border-[#1F2430] bg-month-2-tint shadow-[0_4px_0_#1F2430] dark:border-amber-300 dark:bg-navy-elevated'
+                          : 'border-[#1F2430]/25 bg-white hover:bg-poster-pink/35 dark:border-navy-border dark:bg-navy-card'
+                          }`}
                       >
                         <div className="font-display text-base font-black text-ink">
                           {mode.title}
@@ -1753,16 +1752,13 @@ function TopicQuizModalInner({
           {/* STEP 4: ACTIVE QUESTION SCREEN */}
           {step === 'quiz' && currentItem && (
             <div className="space-y-4" data-testid="quiz-question-screen">
-              {/* Top Dots + Waterfill + Mascot Reaction */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#1F2430]/15 bg-poster-pink/40 px-3.5 py-2.5 dark:border-navy-border dark:bg-navy-elevated">
+              {/* Top Dots + InkRing + Mascot Reaction */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[11px] border border-nb-border bg-nb-paper-2/70 px-3.5 py-2.5">
                 <div className="flex items-center gap-3">
-                  <WaterfillLogo
-                    shape="drop"
-                    size={40}
-                    month={language === 'java' ? 1 : 2}
-                    progress={answeredCount / Math.max(1, presented.length)}
-                    enableTilt={false}
-                    label={`Quiz progress ${answeredCount} of ${presented.length} answered`}
+                  <InkRing
+                    size={44}
+                    value={Math.round((answeredCount / Math.max(1, presented.length)) * 100)}
+                    label={`${answeredCount}/${presented.length}`}
                   />
                   <div>
                     <div className="flex items-center gap-1.5" aria-label={`Question ${currentIndex + 1} of ${presented.length}`}>
@@ -1773,15 +1769,14 @@ function TopicQuizModalInner({
                         return (
                           <span
                             key={idx}
-                            className={`h-2.5 rounded-full transition-all ${
-                              idx === currentIndex
-                                ? 'w-6 bg-brand-red'
-                                : right
-                                  ? 'w-2.5 bg-emerald-500'
-                                  : checked
-                                    ? 'w-2.5 bg-rose-400'
-                                    : 'w-2.5 bg-[#1F2430]/20 dark:bg-white/25'
-                            }`}
+                            className={`h-2.5 rounded-full transition-all ${idx === currentIndex
+                              ? 'w-6 bg-brand-red'
+                              : right
+                                ? 'w-2.5 bg-emerald-500'
+                                : checked
+                                  ? 'w-2.5 bg-rose-400'
+                                  : 'w-2.5 bg-[#1F2430]/20 dark:bg-white/25'
+                              }`}
                           />
                         );
                       })}
@@ -1814,13 +1809,12 @@ function TopicQuizModalInner({
                 <div className="flex items-center gap-2">
                   <span
                     aria-live="polite"
-                    className={`rounded-xl px-2.5 py-1 text-xs font-extrabold ${
-                      !currentChecked
-                        ? 'bg-white/80 text-ink dark:bg-navy-card'
-                        : currentIsCorrect
-                          ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200'
-                          : 'bg-rose-500/20 text-rose-800 dark:text-rose-200'
-                    }`}
+                    className={`rounded-xl px-2.5 py-1 text-xs font-extrabold ${!currentChecked
+                      ? 'bg-white/80 text-ink dark:bg-navy-card'
+                      : currentIsCorrect
+                        ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200'
+                        : 'bg-rose-500/20 text-rose-800 dark:text-rose-200'
+                      }`}
                     data-testid="quiz-feedback-pill"
                   >
                     {quizMascotSpeech}
@@ -1917,11 +1911,10 @@ function TopicQuizModalInner({
                   role="status"
                   aria-live="polite"
                   data-testid="quiz-explanation-box"
-                  className={`rounded-2xl border-2 p-3.5 text-xs leading-relaxed ${
-                    currentIsCorrect
-                      ? 'border-emerald-400 bg-emerald-50/90 text-emerald-950 dark:border-emerald-500/40 dark:bg-emerald-950/35 dark:text-emerald-100'
-                      : 'border-amber-400 bg-month-2-tint/85 text-ink dark:border-amber-500/40 dark:bg-amber-950/35 dark:text-amber-100'
-                  }`}
+                  className={`rounded-2xl border-2 p-3.5 text-xs leading-relaxed ${currentIsCorrect
+                    ? 'border-emerald-400 bg-emerald-50/90 text-emerald-950 dark:border-emerald-500/40 dark:bg-emerald-950/35 dark:text-emerald-100'
+                    : 'border-amber-400 bg-month-2-tint/85 text-ink dark:border-amber-500/40 dark:bg-amber-950/35 dark:text-amber-100'
+                    }`}
                 >
                   <span className="font-extrabold">Explanation: </span>
                   {currentItem.question.explanation}
@@ -2005,49 +1998,49 @@ function TopicQuizModalInner({
               }
             >
               <TopicQuizResultView
-              language={language}
-              topicId={topicId}
-              topicName={aiCustomTopicLabel || activeTopicMeta?.name || topicId}
-              difficultyMode={difficultyMode}
-              quizSource={quizSource}
-              aiDsaTopics={aiDsaTopics}
-              questions={presented.map((p) => p.question)}
-              canonicalAnswers={canonicalAnswers}
-              score={lastScore}
-              reward={lastReward}
-              wrongCount={lastWrongIds.length}
-              isRetryWrongOnly={isRetryWrongOnly}
-              onReportQuestion={async (q, reason) => {
-                const qHash =
-                  q.questionHash ??
-                  computeQuestionHash({
+                language={language}
+                topicId={topicId}
+                topicName={aiCustomTopicLabel || activeTopicMeta?.name || topicId}
+                difficultyMode={difficultyMode}
+                quizSource={quizSource}
+                aiDsaTopics={aiDsaTopics}
+                questions={presented.map((p) => p.question)}
+                canonicalAnswers={canonicalAnswers}
+                score={lastScore}
+                reward={lastReward}
+                wrongCount={lastWrongIds.length}
+                isRetryWrongOnly={isRetryWrongOnly}
+                onReportQuestion={async (q, reason) => {
+                  const qHash =
+                    q.questionHash ??
+                    computeQuestionHash({
+                      language: q.language,
+                      question: q.question,
+                      code: q.code,
+                    });
+                  return reportQuestion({
+                    questionHash: qHash,
                     language: q.language,
-                    question: q.question,
-                    code: q.code,
+                    topicName: aiCustomTopicLabel || activeTopicMeta?.name || topicId,
+                    questionText: q.question.slice(0, 400),
+                    reason,
                   });
-                return reportQuestion({
-                  questionHash: qHash,
-                  language: q.language,
-                  topicName: aiCustomTopicLabel || activeTopicMeta?.name || topicId,
-                  questionText: q.question.slice(0, 400),
-                  reason,
-                });
-              }}
-              onRetryWrong={() => {
-                if (lastWrongIds.length > 0) {
-                  if (quizSource === 'ai') {
-                    const wrongQs = presented
-                      .map((p) => p.question)
-                      .filter((q) => lastWrongIds.includes(q.id));
-                    startRetryInlineQuestions(wrongQs);
-                  } else {
-                    void startQuiz({ retryIds: lastWrongIds });
+                }}
+                onRetryWrong={() => {
+                  if (lastWrongIds.length > 0) {
+                    if (quizSource === 'ai') {
+                      const wrongQs = presented
+                        .map((p) => p.question)
+                        .filter((q) => lastWrongIds.includes(q.id));
+                      startRetryInlineQuestions(wrongQs);
+                    } else {
+                      void startQuiz({ retryIds: lastWrongIds });
+                    }
                   }
-                }
-              }}
-              onNewQuiz={() => setStep(DEFAULT_START_STEP)}
-              onBackToPlan={closeTopicQuiz}
-              onReviseTopic={() => setStep('topic')}
+                }}
+                onNewQuiz={() => setStep(DEFAULT_START_STEP)}
+                onBackToPlan={closeTopicQuiz}
+                onReviseTopic={() => setStep('topic')}
               />
             </Suspense>
           )}

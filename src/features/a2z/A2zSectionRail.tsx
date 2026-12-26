@@ -61,7 +61,7 @@ export const A2zSectionRail = memo(function A2zSectionRail({
           type="button"
           onClick={() => setJumpSheetOpen(true)}
           data-testid="a2z-mobile-jump-btn"
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border-2 border-[#1F2430] bg-brand-gold px-3 py-2 font-display text-xs font-extrabold text-[#1F2430] shadow-[0_2px_0_0_#1F2430]"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[10px] border border-nb-ink/75 bg-[var(--tint-yellow)] px-3 py-2 text-xs font-semibold text-nb-ink"
         >
           <List className="h-4 w-4" aria-hidden="true" />
           <span>Sections</span>
@@ -80,10 +80,10 @@ export const A2zSectionRail = memo(function A2zSectionRail({
                 key={sec.id}
                 type="button"
                 onClick={() => onJumpToSection(sec)}
-                className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
+                className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   isActive
-                    ? 'border-[#1F2430] bg-brand-red text-white shadow-[0_2px_0_0_#9E172A]'
-                    : 'border-[#1F2430]/20 bg-white text-ink hover:bg-black/5 dark:border-white/15 dark:bg-[#141B30]'
+                    ? 'border-nb-ink bg-nb-red text-white'
+                    : 'border-nb-border bg-nb-paper text-nb-ink hover:bg-nb-paper-2'
                 }`}
               >
                 <span className="whitespace-nowrap">{sec.title}</span>
@@ -138,23 +138,23 @@ export const A2zSectionRail = memo(function A2zSectionRail({
         aria-label="A2Z sheet section navigation"
         className="hidden lg:block lg:w-72 lg:shrink-0"
       >
-        <div className="toy-card sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-poster border-2 border-[#1F2430]/20 bg-white/95 p-3 dark:border-white/15 dark:bg-[#141B30]/95">
+        <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-[12px] border border-nb-border bg-nb-paper p-3 notebook-shadow">
           {hasNextUnsolved && onJumpNextUnsolved && (
             <button
               type="button"
               onClick={onJumpNextUnsolved}
               data-testid="a2z-rail-next-unsolved"
-              className="mb-2.5 flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border-2 border-[#1F2430] bg-brand-gold px-3 py-1.5 font-display text-xs font-extrabold text-[#1F2430] shadow-[0_2px_0_0_#1F2430] transition-transform active:translate-y-0.5"
+              className="mb-2.5 flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-[10px] border border-nb-ink/75 bg-[var(--tint-yellow)] px-3 py-1.5 text-xs font-semibold text-nb-ink transition-colors hover:opacity-90"
             >
               <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Jump to next unsolved</span>
             </button>
           )}
           <div className="mb-2 flex items-center justify-between px-2">
-            <span className="font-display text-xs font-extrabold uppercase tracking-wider text-ink-muted">
-              20 Sheet Steps
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-nb-ink-2">
+              Table of Contents
             </span>
-            <span className="text-[11px] font-bold text-ink-muted">Done / Total</span>
+            <span className="font-mono text-[10px] text-nb-ink-2">Done / All</span>
           </div>
           <nav className="space-y-1">
             {sections.map((sec) => {

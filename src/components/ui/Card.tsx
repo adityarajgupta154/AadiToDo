@@ -43,17 +43,17 @@ const GLOW_COLORS: Record<CardAccent, string> = {
 
 function getSurfaceClasses(accent: CardAccent, tinted: boolean): string {
   if (accent === 'red') {
-    return `${tinted ? 'bg-month-1-tint' : 'bg-white dark:bg-navy-card'} border-[#1F2430]/25 dark:border-red-400/40`;
+    return `${tinted ? 'bg-[var(--tint-rose)]' : 'bg-nb-paper'} border-nb-border`;
   }
   if (accent === 'gold') {
-    return `${tinted ? 'bg-month-2-tint' : 'bg-white dark:bg-navy-card'} border-[#1F2430]/25 dark:border-amber-400/45`;
+    return `${tinted ? 'bg-[var(--tint-yellow)]' : 'bg-nb-paper'} border-nb-border`;
   }
   if (accent.startsWith('month')) {
     const monthNum = Number(accent.replace('month', '')) as MonthNumber;
     const theme = MONTH_THEMES[monthNum];
-    return `${tinted ? theme.tintClass : 'bg-white dark:bg-navy-card'} ${theme.borderClass}`;
+    return `${tinted ? theme.tintClass : 'bg-nb-paper'} border-nb-border`;
   }
-  return 'bg-white dark:bg-navy-card border-[#1F2430]/18 dark:border-navy-border';
+  return 'bg-nb-paper border-nb-border';
 }
 
 export function Card({
@@ -76,10 +76,12 @@ export function Card({
   return (
     <div
       style={glowStyle}
-      className={`toy-gloss-top ${RADIUS_CLASSES[radius]} ${getSurfaceClasses(accent, tinted)} ${PADDING_CLASSES[padding]} ${
-        variant === 'sticker' ? 'toy-card-sticker' : 'toy-card'
+      className={`${RADIUS_CLASSES[radius]} ${getSurfaceClasses(accent, tinted)} ${PADDING_CLASSES[padding]} ${
+        variant === 'sticker'
+          ? 'border-[1.25px] border-nb-ink/85 notebook-shadow'
+          : 'border border-nb-border notebook-shadow'
       } ${
-        hoverable ? 'card-hoverable transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-1' : ''
+        hoverable ? 'card-hoverable transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5' : ''
       } ${className}`}
       {...props}
     >

@@ -7,6 +7,43 @@ export type FunLevelPreference = 'auto' | FunLevel;
 export const ANIMATION_PREF_KEY = 'ai-roadmap-animation-pref';
 export const FPS_PROBE_CACHE_KEY = 'ai-roadmap-fps-probe';
 export const FPS_OVERLAY_TOGGLE_EVENT = 'ai-roadmap-fps-overlay-toggle';
+export const PAGE_FLIP_SOUND_KEY = 'ai-roadmap-page-flip-sound';
+
+export function readPageFlipSoundEnabled(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(PAGE_FLIP_SOUND_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function writePageFlipSoundEnabled(enabled: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(PAGE_FLIP_SOUND_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // ignore
+  }
+}
+
+export const NOTEBOOK_DURATIONS = {
+  instant: 0,
+  lite: 0.15,
+  tab: 0.18,
+  highlighter: 0.18,
+  stamp: 0.22,
+  mobilePage: 0.24,
+  desktopPage: 0.31,
+  sticky: 0.26,
+} as const;
+
+export const NOTEBOOK_EASINGS = {
+  paperSettle: [0.22, 1, 0.36, 1] as const,
+  paperTurnOut: [0.4, 0, 0.7, 0.9] as const,
+  highlighterSwipe: [0.16, 1, 0.3, 1] as const,
+  stampSpring: { type: 'spring', stiffness: 460, damping: 26, mass: 0.75 } satisfies Transition,
+} as const;
 
 export function toggleFpsMeterOverlay(force?: boolean): void {
   if (typeof window === 'undefined') return;

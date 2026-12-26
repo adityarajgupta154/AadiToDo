@@ -47,19 +47,19 @@ export function useToast() {
 
 const STYLE_MAP: Record<ToastType, { wrap: string; Icon: typeof Info }> = {
   success: {
-    wrap: 'border-[#B7E4BC] bg-[#E8F7E9] text-[#153620] dark:border-emerald-500/40 dark:bg-emerald-950/95 dark:text-emerald-100',
+    wrap: 'border-nb-sage bg-[var(--tint-sage)] text-[#1D4E2B] dark:text-[#BBF7D0]',
     Icon: CheckCircle2,
   },
   error: {
-    wrap: 'border-poster-border bg-month-1-tint text-brand-red-deep dark:border-red-400/40 dark:text-red-200',
+    wrap: 'border-nb-rose bg-[var(--tint-rose)] text-[#8A2222] dark:text-[#FCA5A5]',
     Icon: AlertCircle,
   },
   warning: {
-    wrap: 'border-[#F8DC88] bg-month-2-tint text-[#7A4900] dark:border-amber-500/40 dark:text-amber-100',
+    wrap: 'border-nb-yellow bg-[var(--tint-yellow)] text-[#6B4A00] dark:text-[#FDE68A]',
     Icon: AlertCircle,
   },
   info: {
-    wrap: 'border-[#B3D1FF] bg-month-3-tint text-[#13294B] dark:border-blue-500/40 dark:text-blue-100',
+    wrap: 'border-nb-sky bg-[var(--tint-sky)] text-[#1B426E] dark:text-[#BFDBFE]',
     Icon: Info,
   },
 };
@@ -81,7 +81,7 @@ export function ToastContainer({ hasBottomBar = false }: { hasBottomBar?: boolea
         return (
           <div
             key={t.id}
-            className={`toy-speech-bubble pointer-events-auto flex items-center gap-2.5 rounded-2xl py-2 pl-3.5 pr-1.5 text-sm font-bold transition-transform duration-150 ${wrap}`}
+            className={`pointer-events-auto flex items-center gap-2.5 rounded-[12px] border-[1.25px] py-2 pl-3.5 pr-1.5 text-sm font-semibold notebook-shadow transition-transform duration-150 ${wrap}`}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1 [overflow-wrap:break-word]">{t.message}</span>

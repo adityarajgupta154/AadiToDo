@@ -46,3 +46,12 @@ export const MotionContext = createContext<MotionContextValue>(DEFAULT_CONTEXT);
 export function useMotion(): MotionContextValue {
   return useContext(MotionContext);
 }
+
+/**
+ * Returns effective runtime animation level ('full' | 'lite' | 'off').
+ * Automatically returns 'off' when `prefers-reduced-motion: reduce` is active.
+ */
+export function useMotionLevel(): FunLevel {
+  const { level, reduced } = useContext(MotionContext);
+  return reduced ? 'off' : level;
+}

@@ -108,7 +108,7 @@ export function BottomSheet({
             exit={{ opacity: 0 }}
             transition={{ duration: reduced ? 0 : 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 overscroll-contain bg-ink/45 backdrop-blur-[2px]"
+            className="fixed inset-0 overscroll-contain bg-nb-ink/35"
             aria-hidden="true"
           />
 
@@ -131,7 +131,7 @@ export function BottomSheet({
             }
             transition={{ duration: reduced ? 0.08 : 0.22, ease: 'easeOut' }}
             style={{ maxHeight: 'min(92dvh, calc(var(--vv-height, 100dvh) - 0.75rem))' }}
-            className={`max-h-dvh-sheet toy-card-sticker relative z-10 flex w-full flex-col overflow-hidden rounded-t-poster-lg bg-white dark:bg-[#151a26] md:rounded-poster ${SIZE_CLASSES[desktopSize]}`}
+            className={`max-h-dvh-sheet relative z-10 flex w-full flex-col overflow-hidden rounded-t-[16px] border-[1.25px] border-nb-ink/85 bg-nb-paper notebook-shadow md:rounded-[14px] ${SIZE_CLASSES[desktopSize]}`}
           >
             {/* Mobile Drag Handle */}
             <div
@@ -141,7 +141,7 @@ export function BottomSheet({
               className="flex touch-none justify-center pt-2.5 md:hidden"
               aria-hidden="true"
             >
-              <span className="h-1.5 w-10 rounded-full bg-ink/20 dark:bg-white/25" />
+              <span className="h-1.5 w-10 rounded-full bg-nb-ink/20" />
             </div>
 
             {/* Header */}
@@ -149,20 +149,20 @@ export function BottomSheet({
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
-              className="toy-gloss-top flex items-start justify-between gap-3 border-b-2 border-[#1F2430]/15 bg-poster-pink/80 px-5 py-3.5 dark:border-white/10 dark:bg-white/5 sm:px-6"
+              className="flex items-start justify-between gap-3 border-b border-nb-line bg-nb-paper-2 px-5 py-3.5 sm:px-6"
             >
               <div className="min-w-0">
-                <h2 id={headingId} className="font-display text-base font-bold text-ink sm:text-lg">
+                <h2 id={headingId} className="font-heading text-base font-bold text-nb-ink sm:text-lg">
                   {title}
                 </h2>
-                {description && <p className="mt-0.5 text-xs text-ink-muted">{description}</p>}
+                {description && <p className="mt-0.5 text-xs text-nb-ink-2">{description}</p>}
               </div>
 
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close sheet"
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-black/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/60"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[10px] text-nb-ink-2 transition-colors hover:bg-nb-paper hover:text-nb-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nb-red/60"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -174,7 +174,7 @@ export function BottomSheet({
             </div>
 
             {footer && (
-              <div className="border-t-2 border-[#1F2430]/15 bg-white px-5 py-3 pb-safe-bottom dark:border-white/10 dark:bg-[#151a26] sm:px-6">
+              <div className="border-t border-nb-line bg-nb-paper-2 px-5 py-3 pb-safe-bottom sm:px-6">
                 {footer}
               </div>
             )}

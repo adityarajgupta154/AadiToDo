@@ -23,7 +23,6 @@ import {
 } from '@/components/ui';
 import { SEED_MONTHS } from '@/data/roadmapMeta';
 import { useRoadmapMetrics, useToggleTask, useWeeks } from '@/hooks/useRoadmapData';
-import { WaterfillLogo } from '@/motion';
 import type { TaskType, WeekStatus } from '@/types';
 import { formatShortDateRange } from '@/utils/progress';
 
@@ -109,16 +108,8 @@ export function MonthPage() {
         <div className={`${mt.gradientClass} px-4 py-4 sm:px-7 sm:py-6 ${mt.headerTextClass}`}>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3 sm:gap-4">
-              <div className="flex shrink-0 items-center justify-center rounded-2xl bg-white/90 p-1.5 shadow-sm">
-                <WaterfillLogo
-                  shape="month"
-                  month={monthNum}
-                  monthGlyph={seedMonth.emoji}
-                  progress={mProg.percent / 100}
-                  size={54}
-                  enableTilt={false}
-                  label={`${seedMonth.title} progress ${mProg.percent}%`}
-                />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] border border-nb-ink/20 bg-nb-paper text-2xl">
+                {seedMonth.emoji}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">

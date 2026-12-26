@@ -12,7 +12,6 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Badge, Button, Mascot, useToast } from '@/components/ui';
-import type { MonthNumber } from '@/components/ui/monthThemes';
 import {
   getProblemUrl,
   type CuratedProblem,
@@ -32,7 +31,8 @@ import {
   type LeetCodeInput,
 } from '@/lib/firestoreService';
 import { playSfx } from '@/lib/soundPack';
-import { WaterfillLogo, useMotion } from '@/motion';
+import { InkRing } from '@/components/notebook';
+import { useMotion } from '@/motion';
 import type { QuizRewardResult } from '@/utils/topicQuiz';
 import { findTrackedMatch } from '@/utils/practiceFinder';
 import { formatDateKey } from '@/utils/progress';
@@ -217,20 +217,16 @@ export function TopicQuizResultView({
     toast.success(`Added "${input.title}" to your DSA Tracker!`);
   };
 
-  const monthTint: MonthNumber = language === 'java' ? 1 : 2;
 
   return (
     <div className="space-y-5" data-testid="quiz-result-screen">
-      {/* Score Summary Banner */}
-      <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border-2 border-[#1F2430] bg-gradient-to-br from-poster-pink/70 via-white to-month-2-tint/60 p-4 dark:border-navy-border dark:bg-none dark:bg-navy-elevated sm:flex-row sm:p-5">
+      {/* Graded Paper Report Banner */}
+      <div className="flex flex-col items-center justify-between gap-4 rounded-[12px] border-[1.25px] border-nb-ink/80 bg-[var(--tint-yellow)] p-4 sm:flex-row sm:p-5">
         <div className="flex items-center gap-4">
-          <WaterfillLogo
-            shape="drop"
-            month={monthTint}
+          <InkRing
             size={68}
-            progress={ratio}
-            enableTilt={false}
-            label={`Quiz score ${score} out of ${total}`}
+            value={Math.round(ratio * 100)}
+            label={`${score}/${total}`}
           />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 leading-tight">

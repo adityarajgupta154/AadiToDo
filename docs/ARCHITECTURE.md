@@ -38,6 +38,8 @@ flowchart LR
 Features live under `src/features/<domain>/` so pages, feature-specific modals/components, and domain logic stay colocated, while reusable primitives live in `src/components/`:
 
 - **`src/features/`**: Domain screens (`landing`, `auth`, `dashboard`, `roadmap`, `week`, `briefing`, `dsa`, `practice`, `projects`, `log`, `analytics`, `resources`, `settings`, `notfound`, plus `DEV`-only `debug`, `styleguide`, `dev`).
+- **`src/components/notebook/`**: **Personal Engineering Notebook** UI library (`NotebookPage`, `SpiralBinding`, `PaperCard`, `StickyNote`, `WashiTape`, `StatTile`, `StickerBadge`, `InkRing`, `InkProgressBar`, `NotebookSheet`, `MarkerButton`, `HandDrawnUnderline`, `Doodle`), styled via `src/styles/notebook.css` tokens (Light `#F5F0E5`/`#FFFDF7` and Night Notebook `#171B2A`/`#20263A`) and self-hosted `@fontsource` WOFF2 fonts (`Caveat`, `Nunito Sans`, `Inter`, `JetBrains Mono`).
+- **Retired Production 3D/Cartoon Chrome:** `TrophyShelf3D`, `MonthTower3D`, `OrbitText`, `WaterfillLogo` flame/drop, and `PourScroll` glass tubes are no longer mounted in production routes (keeping the `three-vendor` chunk out of production builds). The DEV-only `/motion-lab` playground remains available during development.
 - **`src/components/`**: Shared UI primitives (`ui/`), app chrome (`layout/`), streak/PWA notifications (`notifications/`), responsive helpers (`responsive/`), charts (`charts/`), and XP/achievements (`gamification/`).
 - **`src/contexts/`**:
   - `RoadmapMetricsContext`: Memoizes derived metrics (`weekProgress`, `monthProgress`, `weekStatus`, `activityMap`, `streaks`, `hoursSummary`, `dsaSummary`) **once** per state update and shares them across all consumers.

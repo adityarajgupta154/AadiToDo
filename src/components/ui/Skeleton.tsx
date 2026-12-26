@@ -7,7 +7,7 @@ export interface SkeletonProps {
 }
 
 const SHIMMER_BASE =
-  'skeleton-shimmer relative overflow-hidden rounded-xl border border-[#1F2430]/10 bg-[#F9E8EA] shadow-toy-inset dark:border-white/10 dark:bg-[#1e263b]';
+  'skeleton-shimmer relative overflow-hidden rounded-[10px] border border-nb-line bg-nb-paper-2';
 
 export function Skeleton({ className = '', variant = 'rect' }: SkeletonProps) {
   if (variant === 'circle') {
@@ -35,7 +35,7 @@ export function Skeleton({ className = '', variant = 'rect' }: SkeletonProps) {
 export function SkeletonCard({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`toy-card rounded-poster border-[#1F2430]/20 bg-white p-5 dark:border-navy-border dark:bg-navy-card ${className}`}
+      className={`rounded-[12px] border border-nb-border bg-nb-paper p-5 ${className}`}
       aria-hidden="true"
     >
       <div className="flex items-center justify-between gap-3">
@@ -54,7 +54,7 @@ export function SkeletonCard({ className = '' }: { className?: string }) {
 export function SkeletonRow({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-[#1F2430]/15 bg-white px-4 py-3 dark:border-navy-border dark:bg-navy-card ${className}`}
+      className={`flex min-h-[56px] items-center justify-between gap-3 rounded-[10px] border border-nb-line bg-nb-paper px-4 py-3 ${className}`}
       aria-hidden="true"
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -75,7 +75,7 @@ export function SkeletonStats({ count = 4, className = '' }: { count?: number; c
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="toy-card rounded-poster border-[#1F2430]/18 bg-white p-4 dark:border-navy-border dark:bg-navy-card"
+          className="rounded-[12px] border border-nb-border bg-nb-paper p-4"
         >
           <div className="flex items-center justify-between gap-2">
             <div className={`${SHIMMER_BASE} h-3.5 w-20 rounded-md`} />
@@ -92,7 +92,7 @@ export function SkeletonStats({ count = 4, className = '' }: { count?: number; c
 export function SkeletonChart({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`toy-card rounded-poster border-[#1F2430]/20 bg-white p-5 dark:border-navy-border dark:bg-navy-card ${className}`}
+      className={`rounded-[12px] border border-nb-border bg-nb-paper p-5 ${className}`}
       aria-hidden="true"
     >
       <div className="flex items-center justify-between gap-3">
@@ -128,10 +128,10 @@ export function RouteSkeletonFallback() {
       aria-live="polite"
       aria-label="Loading route"
       data-testid="route-skeleton-fallback"
-      className="min-h-dvh-fallback bg-poster-bg dark:bg-[#0B1020]"
+      className="min-h-dvh-fallback bg-nb-desk"
     >
       {/* Reserved navbar bar placeholder height matching desktop & mobile headers */}
-      <div className="h-14 border-b-2 border-[#1F2430]/10 bg-white/95 dark:border-white/10 dark:bg-[#111726]/95 md:h-16" />
+      <div className="h-14 border-b border-nb-line bg-nb-paper md:h-[58px]" />
       <main className="mx-auto max-w-[1200px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
         <div className={`${SHIMMER_BASE} h-20 w-full rounded-poster`} />
         <SkeletonStats />

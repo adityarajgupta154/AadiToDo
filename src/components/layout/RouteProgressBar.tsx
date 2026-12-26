@@ -74,7 +74,7 @@ export function RouteProgressBar() {
       className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-[3px] bg-transparent"
     >
       <div
-        className="h-full bg-gradient-to-r from-brand-red via-brand-gold to-brand-red shadow-[0_0_8px_rgba(245,179,1,0.5)] transition-[width,opacity] duration-200 ease-out"
+        className="h-full bg-nb-red transition-[width,opacity] duration-200 ease-out"
         style={{ width: `${percent}%` }}
       />
     </div>

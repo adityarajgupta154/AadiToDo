@@ -2,7 +2,7 @@
 
 # AI Engineering Roadmap Tracker (24-Week)
 
-**Your comic-hero-inspired, offline-ready Mission Control to go from Java + DSA foundations to shipping Machine Learning, RAG, and AI Agent products in 6 months.**
+**Your warm, notebook-styled, offline-ready Engineering Journal to go from Java + DSA foundations to shipping Machine Learning, RAG, and AI Agent products in 6 months.**
 
 [![CI](https://github.com/adityarajgupta154/AadiToDo/actions/workflows/ci.yml/badge.svg)](https://github.com/adityarajgupta154/AadiToDo/actions/workflows/ci.yml)
 [![React 18](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=white)](https://react.dev/)
@@ -17,7 +17,7 @@
 
 <br />
 
-<img src="docs/screenshots/dashboard-1280x800.png" alt="AI Engineering Roadmap Tracker Desktop Dashboard" width="90%" />
+<img src="docs/design/compare/final/desktop-01-dashboard.png" alt="AI Engineering Roadmap Tracker — Notebook Redesign Side-by-Side" width="90%" />
 
 </div>
 
@@ -27,7 +27,13 @@
 
 Preparing for Software + AI Engineering roles across 6 months means juggling dozens of moving pieces: Java & Python fundamentals, 120+ DSA problems, React frontend builds, Machine Learning pipelines, RAG systems, and deployed AI Agents. Generic to-do lists quickly break down when you need week-by-week targets, streak accountability, spaced topic quizzes, weak-topic analytics, and instant practice problem suggestions—especially offline on your phone.
 
-**AI Engineering Roadmap Tracker** combines a playful chunky 3D cartoon UI (`"Byte"` mascot, 12 starburst badges, 7 XP ranks up to `Grandmaster`), an offline `182`-question Java quiz bank paired with a secure Gemini-powered custom topic quiz generator, real-time Firebase sync, and strict mobile usability.
+**AI Engineering Roadmap Tracker** features the **Personal Engineering Notebook** design system (`Caveat`, `Nunito Sans`, `Inter`, `JetBrains Mono` self-hosted fonts, warm cream desk paper, spiral binding on desktop, Night Notebook dark mode, and flat scrapbook tints), the `"Byte"` mascot, 12 achievement stickers, 7 XP ranks up to `Grandmaster`, an offline `182`-question Java quiz bank paired with a secure Gemini-powered custom topic quiz generator, real-time Firebase sync, and strict mobile usability.
+
+### Design System (Personal Engineering Notebook)
+- **Light & Night Notebook Modes:** Warm cream desk (`#F5F0E5`) and paper (`#FFFDF7`) with pastel paper tints (`--tint-rose`, `--tint-yellow`, `--tint-sage`, `--tint-sky`, `--tint-lavender`), plus a desaturated Night Notebook dark variant (`#171B2A` / `#20263A`).
+- **Self-Hosted Typography & Handwritten Accents Toggle:** Subset WOFF2 fonts (`Caveat`, `Nunito Sans`, `Inter`, `JetBrains Mono`). Users can toggle **Handwritten Accents** in Settings → Appearance to swap `Caveat` titles/numbers for `Nunito Sans` bold.
+- **Notebook Shell & Components (`src/components/notebook/`):** Desktop spiral-bound sidebar + header search/XP pill, mobile compact header + 5-tab bottom navigation (`Home`, `Roadmap`, `DSA`, `Practice`, `More`), and tree-shakeable primitives (`NotebookPage`, `PaperCard`, `StickyNote`, `WashiTape`, `StatTile`, `StickerBadge`, `InkRing`, `InkProgressBar`, `NotebookSheet`, `MarkerButton`, `HandDrawnUnderline`).
+- **Side-by-Side Audit Gallery:** Desktop and mobile comparison PNGs (reference crop vs. live app) live under [`docs/design/compare/final/`](docs/design/compare/final/).
 
 ---
 
@@ -62,7 +68,7 @@ Preparing for Software + AI Engineering roles across 6 months means juggling doz
   - 6 color-coded themed months spanning 24 weeks and `142` curated tasks across `study`, `practice`, `build`, and `revise` types.
   - Focuses on Java, DSA, Python, React, ML, RAG, AI Agents & DevOps, with per-track chips (`All`, `Java`, `DSA`), per-track mini progress counters, and a safe resumable **v3 roadmap migration** (`removeJavaScriptContent`) with one-click JSON backup and streak/XP preservation.
 - **Task Checklist, Audio Feedback & Drag/Swipe Gestures:**
-  - Optimistic completion with animated Progress Pour Cup (`PourScroll`), XP bursts (`+25 XP`), study notes, resource URLs, time-spent tracking, drag-and-drop reordering (`@dnd-kit`), swipe-to-complete / swipe-to-edit gestures, and custom audio playback (`public/sounds/nuagghhhh-scream_H3TDo14.mp3` preloaded via Web Audio `AudioBuffer` + `HTMLAudioElement` fallback) on task & week completion ticks.
+  - Optimistic completion with animated progress bar, XP bursts (`+25 XP`), study notes, resource URLs, time-spent tracking, drag-and-drop reordering (`@dnd-kit`), swipe-to-complete / swipe-to-edit gestures, and custom audio playback (`public/sounds/shabas-beta.mp3`) on task & week completion ticks.
 - **Topic Quiz Engine (`"Aaj ka topic test karo"` — Offline Bank + Gemini AI):**
   - **Offline Bank (`src/data/quizBank/`):** `18` structured Java topics and `182` MCQs, fuzzy topic search, smart suggestions from today's pending tasks, randomized options/order avoiding recent repeats, keyboard `1–4` / `Enter` shortcuts, pause/resume draft persistence, wrong-answer spaced revision (`1 → 3 → 7 → 14` days), topic mastery analytics, and linked LeetCode `"Practice this now"` recommendations (`src/data/topicToDsa.ts`).
   - **AI Custom Topic Generator (`api/generate-quiz.ts`):** For Java topics outside the bank (e.g. `"Streams API"`, `"Reflection API"`) or via the `"Fresh AI questions"` toggle on bank topics. Calls Google Gemini (`gemini-3.5-flash-lite` default via server-only `GEMINI_MODEL`, `x-goog-api-key` header, `responseJsonSchema`, `thinkingLevel: LOW`) through a Vercel Node serverless endpoint protected by Firebase Admin ID token verification, `OWNER_EMAIL` allowlist, strict CORS, `<topic_data>` prompt-injection isolation, transactional Firestore rate limits (`20/day`, `5/min` per user; `100/day` global), 14-day `quizCache` (capped at 20 per user), `quizReports` issue reporting, Hinglish/English explanations setting, lower daily AI XP cap (`30 XP/day`), and one-tap fallback to nearest offline bank topics.

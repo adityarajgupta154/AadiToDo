@@ -89,27 +89,27 @@ export function Modal({
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 24 }}
             transition={{ duration: reduced ? 0.08 : 0.2, ease: 'easeOut' }}
             style={{ maxHeight: 'min(90dvh, calc(var(--vv-height, 100dvh) - 1rem))' }}
-            className={`toy-card-sticker relative z-10 flex max-h-[90vh] w-full ${SIZE_CLASSES[size]} flex-col overflow-hidden rounded-t-poster-lg bg-white dark:bg-[#151a26] md:rounded-poster`}
+            className={`relative z-10 flex max-h-[90vh] w-full ${SIZE_CLASSES[size]} flex-col overflow-hidden rounded-t-[14px] border-[1.25px] border-nb-ink/85 bg-nb-paper notebook-shadow md:rounded-[14px]`}
           >
             {/* Mobile bottom-sheet handle */}
             <div className="flex shrink-0 justify-center pt-2 md:hidden" aria-hidden="true">
-              <span className="h-1.5 w-10 rounded-full bg-ink/20 dark:bg-white/25" />
+              <span className="h-1 w-10 rounded-full bg-nb-border" />
             </div>
 
-            <div className="toy-gloss-top flex shrink-0 items-start justify-between gap-3 border-b-2 border-[#1F2430]/15 bg-poster-pink/80 px-5 py-3.5 dark:border-white/10 dark:bg-white/5 sm:px-6 sm:py-4">
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-nb-line bg-nb-paper-2/85 px-5 py-3.5 sm:px-6 sm:py-4">
               <div className="min-w-0">
-                <h2 id={titleId} className="font-display text-base font-bold text-ink sm:text-lg">
+                <h2 id={titleId} className="font-heading text-base font-bold text-nb-ink sm:text-lg">
                   {title}
                 </h2>
                 {description && (
-                  <p className="mt-0.5 text-xs text-ink-muted">{description}</p>
+                  <p className="mt-0.5 text-xs text-nb-ink-2">{description}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-black/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/50"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[10px] text-nb-ink-2 transition-colors hover:bg-nb-paper hover:text-nb-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nb-red/50"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -117,7 +117,7 @@ export function Modal({
             <div className="overscroll-sheet min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">{children}</div>
             {footer ? (
               <div
-                className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-black/5 bg-gray-50/70 px-5 py-3 dark:border-white/10 dark:bg-white/5 sm:px-6"
+                className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-nb-line bg-nb-paper-2/70 px-5 py-3 sm:px-6"
                 style={{ paddingBottom: 'max(0.875rem, env(safe-area-inset-bottom))' }}
               >
                 {footer}
