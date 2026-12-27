@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-M35PBMI35U
 import { NavLink, useLocation } from 'react-router-dom';
 import { m as motion } from 'framer-motion';
 import { HandDrawnUnderline, StickyNote } from '@/components/notebook';

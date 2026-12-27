@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-IZI7MCAAD4
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import type { A2zProgressSectionDoc, A2zSettingsDoc } from '@/data/a2z/types';

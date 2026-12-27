@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-ODLOU4A4DJ
 import { Cpu, Rocket, Target, Trophy } from 'lucide-react';
 import { RevealSection } from '@/components/ui';
 import { GOAL_STRIP } from '@/data/roadmapMeta';

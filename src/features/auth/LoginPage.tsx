@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-OX4J5FAUT4
 import { useState, type FocusEvent, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import {

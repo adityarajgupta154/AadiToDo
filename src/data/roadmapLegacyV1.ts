@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-3GT7GYBR6X
 /**
  * Immutable snapshot of v1 seeded titles (before JavaScript was added in Task J1)
  * used by migrateRoadmap to safely detect untouched default tasks vs user edits.

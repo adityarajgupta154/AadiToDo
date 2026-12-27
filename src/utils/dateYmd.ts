@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-T5DEE5RJ3F
 /**
  * Zero-dependency local calendar key helper (`yyyy-MM-dd`).
  * Avoids pulling `date-fns/format` (~45 KB raw) into the initial app shell.

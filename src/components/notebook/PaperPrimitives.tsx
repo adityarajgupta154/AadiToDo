@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-IJODSYUOV7
 import type { HTMLAttributes, ReactNode } from 'react';
 
 export type PaperTint = 'paper' | 'paper-2' | 'yellow' | 'sticky' | 'sage' | 'sky' | 'rose' | 'lavender';

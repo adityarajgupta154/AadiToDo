@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-FSGHWNKY7C
 import { Award, Shield, Sparkles, Zap } from 'lucide-react';
 import { InkProgressBar, PaperCard, StickerBadge } from '@/components/notebook';
 import type { XpStats } from '@/utils/gamification';

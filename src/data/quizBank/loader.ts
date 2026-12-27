@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-PRTE4MMFY7
 import type { QuizQuestion } from './types';
 
 const TOPIC_MODULES = import.meta.glob<{ default: QuizQuestion[] }>('./topics/*.json');

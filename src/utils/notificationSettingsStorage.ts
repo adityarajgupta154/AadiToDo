@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-PK4B54XO72
 import type { StreakNotificationSettings } from '@/types';
 
 export const STREAK_NOTIFICATION_CACHE_KEY = 'ai-roadmap-notification-settings';

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "owner": "Aditya Raj",
+  "algorithm": "sha256-normalized",
+  "sealedAt": "2026-12-27T10:58:11.767Z",
+  "files": {
+    "LICENSE": "ffba9c60e569bc790a1bd5cc2fa1721953616cfc1ba7f0c0452902379cca7227",
+    "ownership.json": "2630ecaf3ff35d8b6e40ad9e61bc39faec733284a8bf8e1fe6f573f15d93715d",
+    "public/humans.txt": "dc75a46e7cf57a0c83fae0baf3822eafde8ae16678171d31183e2b6beb798019",
+    "public/.well-known/ownership.txt": "8283c13182bc854a5b43a71e68521c46d20f8bd212d59d2ff728c37407404785",
+    "src/features/developed/DevelopedPage.tsx": "755d72bd6977d999c5342bd37a0a2971cda91c95e5f6fd29458ab3c965126489",
+    "src/data/ownershipQuotes.ts": "a710ae6bf3a4afd598e8e883cf318162f370aaed8370d99af287d5098d4c8237",
+    "AGENTS.md": "4df7c4bedfb621655221d7727a805fad24c9aa6e3c2a81b5f17d69f01111dcff",
+    "CLAUDE.md": "8dc4c31069735eab52eaad0ff6ffdae6f50fe5400a91bc3e8dc74c30096e367f",
+    "GEMINI.md": "9f56ea386959c816bc7cbe937976e8ce811c0a9dbfb16d1ba1e29d9f2fe1185d",
+    ".cursorrules": "67664addffb152756e0a958b9e7d4bd2359b04bbd15a4b74670aabbb1d88dcf1",
+    ".windsurfrules": "22e7447f1e3fc8eef98555554750df4d83a8d2a7e55c5a1a81837c480b9db935",
+    ".clinerules": "5d4833b7bebc3937dc2b9c9593aed3c08d473a10321640097321c05b22c781fa",
+    ".github/copilot-instructions.md": "869f8754268fbd497c3a316c9db1f09feea02f8e68b9afdc518a739b6c4855d0",
+    ".agent/rules/ownership.md": "549123839e116b032cb68b987397acb671fb4d205844e382d6b500ced978b598",
+    "scripts/ownership/shared.mjs": "ec52095cbc308672c40b64615b9f177c0748124ff112d6d58f159db9e91fef17",
+    "scripts/ownership/init.mjs": "494b901832971ccfa704ada86a2f27281adf8f72218b122df59789f8d2ac0670",
+    "scripts/ownership/headers.mjs": "36a667e13de08d40eb60c55268ee3b8f214f6aed7d5da27f950ce3beb24008e1",
+    "scripts/ownership/token.mjs": "b102c6b6f8b65ef68072ce150353e8f833f0df22ea17124deec1151defea7776",
+    "scripts/ownership/seal.mjs": "4608a6f1dff889746a63a3dde4df67f887939475f13e4e8e750d6e5a2d1ce624",
+    "scripts/ownership/verify.mjs": "cb3bdae6e782b5b60878e754f3ebc69f892c1e5048a62ac9fc82c675792f1b40"
+  }
+}

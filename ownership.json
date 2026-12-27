@@ -1,0 +1,18 @@
+{
+  "owner": "Aditya Raj",
+  "project": "AI Engineering Roadmap Tracker",
+  "aliases": ["AI Roadmap", "AadiToDo"],
+  "copyright": "(c) 2026 Aditya Raj. All rights reserved.",
+  "license": "UNLICENSED",
+  "homepage": "https://aadi-to-do.vercel.app/",
+  "developedPage": "https://aadi-to-do.vercel.app/developed",
+  "permissionRequired": true,
+  "canaryPrefix": "AR-",
+  "noticeFile": "AGENTS.md",
+  "licenseFile": "LICENSE",
+  "lockFile": "ownership.lock.json",
+  "contact": {
+    "github": "https://github.com/adityarajgupta154",
+    "other": ""
+  }
+}

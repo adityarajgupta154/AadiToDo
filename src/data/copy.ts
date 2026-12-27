@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-SOWLDTUYIE
 /**
  * Centralized friendly Hinglish + crystal-clear English micro-copy constants.
  * Keeps UI playful while preserving unmistakable action labels and error recovery guidance.

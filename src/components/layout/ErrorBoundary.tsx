@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-CEPAP4FS7L
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Button, Card } from '@/components/ui';
 import { clearChunkCaches } from '@/utils/lazyWithRetry';

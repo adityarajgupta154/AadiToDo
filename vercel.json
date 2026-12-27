@@ -7,6 +7,15 @@
   },
   "headers": [
     {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Developed-By",
+          "value": "Aditya Raj"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {

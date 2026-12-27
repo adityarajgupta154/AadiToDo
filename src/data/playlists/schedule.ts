@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-3EKWPWWJGR
 import type { SeedTask, TaskTrack } from '@/types';
 import {
   CODEHELP_JAVA_PLAYLIST,

@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-QTIVPECCZV
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { ALL_QUIZ_QUESTIONS } from '../src/data/quizBank/index.ts';
 import { getAdminAuth, getAdminFirestore } from './_lib/firebaseAdmin.ts';

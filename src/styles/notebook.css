@@ -1,3 +1,5 @@
+/* (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed */
+/* Ownership-Token: AR-JBMN7RRPVN */
 /* ==========================================================================
    Personal Engineering Notebook — Design Tokens & Paper Textures (DESIGN.md 4)
    ========================================================================== */
@@ -215,9 +217,24 @@ body {
   transform: translate3d(0, 1px, 0);
 }
 
-/* Sticky note hover transition */
+/* Sticky note hover transition + Full-only drop entrance */
 .nb-sticky-wobble {
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease-out;
+}
+
+@keyframes nb-sticky-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(-1deg);
+  }
+}
+
+.nb-sticky-drop {
+  animation: nb-sticky-drop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Subtle 2-frame pencil line boil (Full only, pauses off-screen/hidden) */

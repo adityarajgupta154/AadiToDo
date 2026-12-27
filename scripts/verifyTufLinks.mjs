@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-3GUQMKIA5D
 /**
  * Discovers and verifies exact public takeUforward (/practice/dsa/<slug>) URLs
  * for Striver's A2Z DSA Sheet problems without guessing.

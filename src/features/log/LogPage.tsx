@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-22J5IAQEEW
 import { useMemo, useState, type FormEvent } from 'react';
 import { CalendarDays, Clock, Flame, Minus, Plus, Trash2, Trophy } from 'lucide-react';
 import { AppShell, Breadcrumbs } from '@/components/layout';

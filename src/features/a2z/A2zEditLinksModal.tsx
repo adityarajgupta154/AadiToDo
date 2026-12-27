@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-JOVYC57AEB
 import { useState } from 'react';
 import { Check, Link2, RotateCcw } from 'lucide-react';
 import { Badge, Button, Modal } from '@/components/ui';

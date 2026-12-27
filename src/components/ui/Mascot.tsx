@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-UE7TUUQOB3
 import { useEffect, useId, useRef, useState, type HTMLAttributes } from 'react';
 import { observeIntersectionPooled } from '@/motion/hooks';
 import { useMotion } from '@/motion/useMotion';

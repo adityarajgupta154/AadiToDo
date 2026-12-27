@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-RPG3EQYR5X
 import { useEffect, useRef, type ReactNode } from 'react';
 import { bindScrollTriggerMediaRefresh, loadGsapMotion, type LoadedGsap } from './gsapLoader';
 import { useMotion } from './useMotion';

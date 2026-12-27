@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-A4LV6DHZ7J
 /**
  * Verifies curated A2Z -> LeetCode slug mappings via LeetCode GraphQL (questionData),
  * throttled at 1 request/sec, checks normalised title similarity, records difficulty &

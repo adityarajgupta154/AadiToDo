@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-7XEZTAQ7YN
 import type { MonthNumber } from '@/types';
 import type { A2zGroup, A2zItem, A2zProgressSectionDoc, A2zSection, A2zSettingsDoc, A2zSheet } from './types';
 

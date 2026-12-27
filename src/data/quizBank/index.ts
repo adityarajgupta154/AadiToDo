@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-WSBEAG7K3R
 import { QUIZ_TOPICS, QUIZ_TOPICS_BY_ID } from './catalog';
 import { JAVA_ADVANCED_QUESTIONS } from './javaAdvanced';
 import { JAVA_CORE_QUESTIONS } from './javaCore';

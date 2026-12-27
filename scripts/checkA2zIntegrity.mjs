@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-4S2EGW2N4R
 /**
  * Build integrity check for Striver's A2Z DSA Sheet data:
  * 1. Ensures src/data/a2z/sheet.ts has no duplicate item/section/group IDs.

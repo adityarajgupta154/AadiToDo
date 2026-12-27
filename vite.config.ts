@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-AC4CELLBG6
 import fs from 'fs';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
@@ -120,7 +122,7 @@ export default defineConfig(({ command }) => ({
         globIgnores: ['splash/**', 'images/**', 'sounds/**'],
         maximumFileSizeToCacheInBytes: 1500 * 1024,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/__/, /^\/api/, /^\/offline\.html$/, /^\/robots\.txt$/, /^\/sitemap\.xml$/, /^\/google[a-z0-9]+\.html$/i],
+        navigateFallbackDenylist: [/^\/__/, /^\/api/, /^\/offline\.html$/, /^\/robots\.txt$/, /^\/humans\.txt$/, /^\/\.well-known\//, /^\/sitemap\.xml$/, /^\/google[a-z0-9]+\.html$/i],
         runtimeCaching: [
           {
             urlPattern: /^\/api\/.*/i,

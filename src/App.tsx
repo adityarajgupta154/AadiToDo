@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-Y2KXSWF6BS
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { lazyWithRetry } from '@/utils/lazyWithRetry';
@@ -21,6 +23,9 @@ const LandingPage = lazyWithRetry(() =>
 );
 const LoginPage = lazyWithRetry(() =>
   import('@/features/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+const DevelopedPage = lazyWithRetry(() =>
+  import('@/features/developed/DevelopedPage').then((m) => ({ default: m.DevelopedPage }))
 );
 const ProtectedRoute = lazyWithRetry(() =>
   import('@/features/auth/ProtectedRoute').then((m) => ({ default: m.ProtectedRoute }))
@@ -197,6 +202,7 @@ export function App() {
             <Suspense fallback={<RouteSkeletonFallback />}>
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/developed" element={<DevelopedPage />} />
                 {import.meta.env.DEV && StyleGuidePage && (
                   <Route path="/styleguide" element={<StyleGuidePage />} />
                 )}

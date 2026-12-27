@@ -1,3 +1,5 @@
+# (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+# Ownership-Token: AR-FXQ3GIJXA7
 name: CI
 
 on:
@@ -22,6 +24,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Verify ownership notices
+        run: npm run ownership:verify
 
       - name: Lint
         run: npm run lint

@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-DVFVDRRVN2
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PaperCard } from '@/components/notebook';
 import { usePrefersReducedMotion } from '@/hooks/useResponsive';

@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-SH2XDE2P2A
 import { useMemo, useState, type FormEvent } from 'react';
 import { AlertTriangle, Check, Minus, Plus, Search, Tags } from 'lucide-react';
 import { BottomSheet, Button, Modal } from '@/components/ui';

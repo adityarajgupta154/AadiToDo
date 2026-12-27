@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-ZDMFW5L4UF
 import type { Transition, Variants } from 'framer-motion';
 
 export const REDUCE_ANIMATIONS_KEY = 'ai-roadmap-reduce-animations';

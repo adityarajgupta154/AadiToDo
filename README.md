@@ -13,13 +13,15 @@
 [![Gemini API](https://img.shields.io/badge/Gemini_API-Flash_Lite-4285F4?logo=googlegemini&logoColor=white)](https://ai.google.dev/gemini-api/docs)
 [![Framer Motion](https://img.shields.io/badge/Framer_Motion-11.11-0055FF?logo=framer&logoColor=white)](https://www.framer.com/motion/)
 [![PWA Ready](https://img.shields.io/badge/PWA-Installable-D7263D?logo=pwa&logoColor=white)](public/manifest.webmanifest)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: All Rights Reserved](https://img.shields.io/badge/License-All_Rights_Reserved-red.svg)](LICENSE)
 
 <br />
 
 <img src="docs/design/compare/final/desktop-01-dashboard.png" alt="AI Engineering Roadmap Tracker — Notebook Redesign Side-by-Side" width="90%" />
 
 </div>
+
+> **Ownership and permission:** This project is proprietary software developed by **Aditya Raj**. All rights reserved. Copying, cloning for reuse, forking, modifying, rebranding, or redeploying requires prior written permission from Aditya Raj. Viewing for personal evaluation is allowed. See [LICENSE](LICENSE), [AGENTS.md](AGENTS.md), and [https://aadi-to-do.vercel.app/developed](https://aadi-to-do.vercel.app/developed).
 
 ---
 
@@ -590,8 +592,8 @@ vercel --prod     # Deploy frontend + /api serverless function to Vercel
 
 ## Contributing, License & Acknowledgements
 
-- **Contributing:** Pull requests are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
-- **License:** Released under the [MIT License](LICENSE).
+- **Contributing:** Proprietary project — no external contributions or forks for reuse without prior written permission. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+- **License:** Proprietary — All Rights Reserved. Copyright (c) 2026 Aditya Raj. See [LICENSE](LICENSE) and [https://aadi-to-do.vercel.app/developed](https://aadi-to-do.vercel.app/developed).
 - **Acknowledgements:** Inspired by **Striver**, **NeetCode**, and **LeetCode**; icons by [Lucide](https://lucide.dev/); typography by Google Fonts (`Baloo 2`, `Bangers`, `Caveat`, `Inter`); AI topic quiz generation powered by Google Gemini (`gemini-3.5-flash-lite`).
 - **Disclaimer:** Sheet by takeUforward (Striver). Independent educational study tracker — not affiliated with, endorsed by, or sponsored by takeUforward, LeetCode, Google, Marvel Entertainment, or The Walt Disney Company.
 
@@ -603,3 +605,5 @@ vercel --prod     # Deploy frontend + /api serverless function to Vercel
 
 - GitHub: [@adityarajgupta154](https://github.com/adityarajgupta154)
 - Repository: [AadiToDo](https://github.com/adityarajgupta154/AadiToDo)
+
+<!-- (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed | Ownership-Token: AR-P3CKTZAXLT -->

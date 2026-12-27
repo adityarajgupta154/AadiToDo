@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-R3LU4ARNQQ
 // Auto-generated lookup mapping question IDs to their topic JSON chunk.
 export const QUESTION_ID_TO_TOPIC: Record<string, string> = {
   "j-var-1": "java-variables",

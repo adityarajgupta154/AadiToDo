@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-553KH4NCLF
 import { useNavigate } from 'react-router-dom';
 import { MONTH_THEMES, type MonthNumber } from '@/components/ui/monthThemes';
 import { SEED_MONTHS } from '@/data/roadmapMeta';

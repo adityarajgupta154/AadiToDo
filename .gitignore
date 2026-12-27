@@ -29,6 +29,7 @@ firestore-debug.log*
 scripts/validation-report.json
 
 # Signing keys, service accounts & local CLI state (kept out of version control)
+.ownership-secret
 *.jks
 *.keystore
 *.pem

@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-U2BN3C6GP3
 import type { QuizDifficultyMode, QuizLanguage, QuizQuestion } from '@/data/quizBank/types';
 import type { AllowedDsaTopic } from '@/utils/aiQuizShared';
 export type { QuizDifficultyMode, QuizLanguage } from '@/data/quizBank/types';

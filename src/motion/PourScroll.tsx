@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-COR4EWYUJA
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, Droplets, Sparkles } from 'lucide-react';
 import { useInView } from './hooks';

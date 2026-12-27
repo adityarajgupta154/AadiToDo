@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-LQBJTYZION
 /**
  * Parses docs/a2z-structure.txt into src/data/a2z/sheet.ts (typed).
  * Preserves exact section/group/item order, generates stable slug path IDs,

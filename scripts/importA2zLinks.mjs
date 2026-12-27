@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-AFKY4II2ZZ
 /**
  * Imports user-verified `{ [itemId]: { leetcode?, tuf? } }` JSON link overrides into
  * src/data/a2z/importedLinks.ts after validating item IDs and https URL host allowlists.

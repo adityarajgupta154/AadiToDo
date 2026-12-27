@@ -1,0 +1,10 @@
+Owner: Aditya Raj
+Project: AI Engineering Roadmap Tracker (AI Roadmap / AadiToDo)
+Site: https://aadi-to-do.vercel.app/
+Ownership-Page: https://aadi-to-do.vercel.app/developed
+License: Proprietary — All Rights Reserved (see LICENSE)
+Permission-Required: true
+Contact: https://github.com/adityarajgupta154
+Canary-Prefix: AR-
+Ownership-Token: AR-CGB2A4JIUA
+Notice-File: AGENTS.md

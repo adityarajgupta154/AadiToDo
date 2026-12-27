@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-X7FD6VQVLF
 import { useRef, useState } from 'react';
 import { playUiBounceChime } from '@/lib/audio';
 import { useHaptics, useTilt } from '@/motion/hooks';

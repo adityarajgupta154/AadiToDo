@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-5L6XZD3K57
 import { addDays, subDays } from 'date-fns';
 import { formatYmd } from '@/utils/dateYmd';
 import { resolveA2zItemLinks } from './links';

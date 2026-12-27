@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-WOCJOD5LRF
 const HAPTICS_STORAGE_KEY = 'ai-roadmap-haptics';
 
 export type HapticKind = 'tap' | 'complete' | 'milestone';

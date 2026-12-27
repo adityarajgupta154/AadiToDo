@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-USB6U2GQCJ
 /**
  * Scans public/, src/assets/, and docs/screenshots* for images, sounds, fonts,
  * and icons, checking every reference across source, HTML, manifest, CSS,

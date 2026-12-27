@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-2QKFKVBJO4
 import { useEffect } from 'react';
 import { notifyRouteSuspensePending } from '@/lib/routeProgress';
 

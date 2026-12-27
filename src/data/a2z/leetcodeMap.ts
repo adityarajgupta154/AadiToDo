@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-ZKCHBDLEZK
 /**
  * Curated mapping from Striver's A2Z item IDs (stable slug paths) to verified
  * LeetCode problem slugs.

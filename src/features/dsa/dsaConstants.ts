@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-PA3EZDI2MJ
 import type { Difficulty, DsaStatus, LeetCodeQuestionDoc } from '@/types';
 import { formatDateKey } from '@/utils/progress';
 

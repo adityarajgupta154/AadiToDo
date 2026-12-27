@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-GUFE5NDTQS
 import { useId } from 'react';
 import { m as motion, useReducedMotion } from 'framer-motion';
 import { CountUp } from './MotionPrimitives';

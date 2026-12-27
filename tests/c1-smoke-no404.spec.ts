@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-O5PJY2WSQW
 import { expect, test, type Page } from '@playwright/test';
 
 const ROUTES = [
@@ -13,6 +15,7 @@ const ROUTES = [
   '/analytics',
   '/resources',
   '/settings',
+  '/developed',
 ] as const;
 
 async function installMockRoutes(page: Page) {

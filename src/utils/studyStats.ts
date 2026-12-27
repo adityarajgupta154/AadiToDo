@@ -1,3 +1,5 @@
+// (c) 2026 Aditya Raj, AI Roadmap Tracker. All rights reserved. Permission required before reuse: see LICENSE, AGENTS.md and https://aadi-to-do.vercel.app/developed
+// Ownership-Token: AR-6C2Z3CYKBJ
 import { addDays, differenceInCalendarDays, subDays } from 'date-fns';
 import { WEEKLY_TIMETABLE } from '@/data/roadmapMeta';
 import type {
